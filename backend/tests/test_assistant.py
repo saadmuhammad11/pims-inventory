@@ -1,0 +1,309 @@
+"""ANA, the assistant: a fake model scripts the steps; the tools and guards are real."""
+# ruff: noqa: F811 (pytest fixtures imported from another test module)
+
+import json
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.ai import get_chat_model
+from app.ai.base import ProviderError
+from app.core.config import Settings
+from tests.test_reporting import hvac, icu, med, register  # noqa: F401 (fixtures)
+
+
+class FakeChat:
+    """Replies with the scripted steps in order and records what it was sent."""
+
+    model = "fake"
+
+    def __init__(self, *steps: dict[str, Any] | Exception) -> None:
+        self.steps = list(steps)
+        self.seen: list[list[dict[str, str]]] = []
+
+    def complete(self, messages, *, json_schema, timeout) -> str:
+        self.seen.append([dict(m) for m in messages])
+        step = self.steps.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return json.dumps(step)
+
+    def stream(self, messages, *, json_schema, timeout):
+        text = self.complete(messages, json_schema=json_schema, timeout=timeout)
+        for start in range(0, len(text), 7):  # arrives a few characters at a time
+            yield text[start : start + 7]
+
+
+def call(tool: str, **args: Any) -> dict[str, Any]:
+    return {"tool": tool, "args": args, "answer": ""}
+
+
+def say(text: str) -> dict[str, Any]:
+    return {"tool": "answer", "args": {}, "answer": text}
+
+
+@pytest.fixture
+def use_model(client: TestClient):
+    def install(*steps: dict[str, Any] | Exception) -> FakeChat:
+        fake = FakeChat(*steps)
+        client.app.dependency_overrides[get_chat_model] = lambda: fake
+        return fake
+
+    return install
+
+
+def ask(client: TestClient, headers: dict, text: str, expect: int = 200, **extra: Any) -> dict:
+    body = {"messages": [{"role": "user", "content": text}], **extra}
+    response = client.post("/api/v1/assistant/chat", json=body, headers=headers)
+    assert response.status_code == expect, response.text
+    return response.json()
+
+
+def tool_result(fake: FakeChat, step: int = 1) -> dict[str, Any]:
+    """What the model was shown after its first tool call."""
+    content = fake.seen[step][-1]["content"]
+    return json.loads(content.split("\n", 1)[1].split("\n\nREMINDER", 1)[0])
+
+
+def test_assistant_needs_a_token_and_reports_when_it_is_off(client, staff_headers):
+    assert client.get("/api/v1/assistant").status_code == 401
+    assert client.post("/api/v1/assistant/chat", json={}).status_code == 401
+    info = client.get("/api/v1/assistant", headers=staff_headers).json()
+    assert info["enabled"] is False and info["name"] == "ANA" and info["starters"]
+    assert ask(client, staff_headers, "hello", expect=503)["detail"]
+
+
+def test_answers_from_the_inventory_with_sources(client, admin_headers, use_model, med, icu):
+    item = register(client, admin_headers, med, icu, manufacturer="Hamilton")
+    register(client, admin_headers, med, icu, name="Infusion pump")
+    fake = use_model(
+        call("search_items", q="ventilator", department="icu"),
+        say(f"One ventilator in ICU: {item['asset_id']}."),
+    )
+
+    reply = ask(client, admin_headers, "How many ventilators in ICU?")
+
+    assert item["asset_id"] in reply["content"]
+    assert reply["sources"] == [
+        {"id": item["id"], "asset_id": item["asset_id"], "name": "Ventilator"}
+    ]
+    result = tool_result(fake)
+    assert result["total_matches"] == 1
+    assert result["items"][0]["manufacturer"] == "Hamilton"
+    assert client.get("/api/v1/assistant", headers=admin_headers).json()["enabled"] is True
+
+
+def test_unknown_department_lists_the_real_ones(client, admin_headers, use_model, med, icu):
+    fake = use_model(call("search_items", department="Radiology"), say("No such department."))
+    ask(client, admin_headers, "What is in Radiology?")
+    result = tool_result(fake)
+    assert "error" in result and any("ICU" in name for name in result["available_departments"])
+
+
+def test_invented_asset_ids_are_sent_back_then_refused(client, admin_headers, use_model):
+    fake = use_model(say("See PIMS-MED-2026-999999."), say("Still PIMS-MED-2026-999999."))
+    reply = ask(client, admin_headers, "Any ventilators?")
+    assert "PIMS-MED-2026-999999" not in reply["content"]
+    assert "do not exist" in fake.seen[1][-1]["content"]
+
+
+def test_staff_do_not_get_admin_data(
+    client, staff_headers, admin_headers, use_model, med, department
+):
+    register(client, admin_headers, med, department, purchase_cost="5000")
+    fake = use_model(call("list_alerts"), call("inventory_summary"), say("Done."))
+    ask(client, staff_headers, "Show me the alerts and the repair costs")
+    assert "administrators" in tool_result(fake, 1)["error"]
+    summary = tool_result(fake, 2)
+    assert summary["total_items"] == 1
+    assert "repairs_last_12_months" not in summary and "dates_due" not in summary
+
+    fake = use_model(call("inventory_summary"), say("Done."))
+    ask(client, admin_headers, "Summary please")
+    assert "repairs_last_12_months" in tool_result(fake)
+
+
+def test_the_item_being_viewed_is_given_to_the_model(client, admin_headers, use_model, med, icu):
+    item = register(client, admin_headers, med, icu, serial_number="SN-42")
+    fake = use_model(say("It is a ventilator."))
+    reply = ask(client, admin_headers, "What is this item?", item_id=item["id"])
+    assert "SN-42" in fake.seen[0][0]["content"]
+    assert reply["sources"][0]["asset_id"] == item["asset_id"]
+
+
+def test_model_failures_and_bad_requests(client, admin_headers, use_model):
+    use_model(ProviderError("down"))
+    assert "try again" in ask(client, admin_headers, "hi", expect=502)["detail"]
+
+    use_model(*[call("list_reference")] * 10)  # never answers
+    ask(client, admin_headers, "hi", expect=502)
+
+    use_model(say("hi"))
+    body = {"messages": [{"role": "assistant", "content": "hello"}]}
+    response = client.post("/api/v1/assistant/chat", json=body, headers=admin_headers)
+    assert response.status_code == 422 and response.json()["detail"][0]["type"]
+
+
+def test_the_chat_model_must_be_local():
+    with pytest.raises(ValueError, match="not a local address"):
+        Settings(ai_chat_base_url="https://api.example.com/v1")
+
+
+def test_guides_are_listed_and_readable(client, staff_headers, use_model):
+    fake = use_model(call("read_guide", topic="register-item"), say("### Register an item"))
+    ask(client, staff_headers, "How do I add an item?")
+    assert "- register-item:" in fake.seen[0][0]["content"]  # the index is in the prompt
+    guide = tool_result(fake)
+    assert guide["title"].startswith("Register a new item") and "**Save item**" in guide["document"]
+
+    fake = use_model(call("read_guide", topic="nonsense"), say("Not sure."))
+    ask(client, staff_headers, "How do I fly?")
+    assert "qr-stickers" in tool_result(fake)["available_topics"]
+
+
+def test_every_knowledge_file_has_a_title_and_summary():
+    from app.services import assistant_knowledge as knowledge
+
+    docs = knowledge.documents()
+    assert len(docs) >= 10 and "readme" not in {topic.lower() for topic in docs}
+    for doc in docs.values():
+        assert doc.title and doc.summary, doc.topic
+        assert doc.topic == doc.topic.lower() and " " not in doc.topic
+        assert len(doc.text) < knowledge.MAX_CHARS, doc.topic
+
+
+def test_a_repeated_tool_call_does_not_loop(client, staff_headers, use_model):
+    again = call("read_guide", topic="repairs")
+    fake = use_model(again, again, say("### Log a repair"))
+    assert ask(client, staff_headers, "How do I log a repair?")["content"] == "### Log a repair"
+    assert "already have the result" in fake.seen[2][-1]["content"]
+
+    # The finished answer beside a repeated call is taken as the answer.
+    use_model(again, {**again, "answer": "1. Tap **Log repair**."})
+    assert ask(client, staff_headers, "How do I log a repair?")["content"].startswith("1. Tap")
+
+
+def test_steps_without_a_guide_are_sent_back_then_refused(client, staff_headers, use_model):
+    made_up = say("1. Open **Users**.\n2. An email is sent.")
+    fake = use_model(
+        made_up,
+        call("read_guide", topic="manage-users-reset-password"),
+        say("1. Open **Users**.\n2. Tap."),
+    )
+    assert ask(client, staff_headers, "Reset a password?")["content"].startswith("1. Open")
+    assert "without reading a guide" in fake.seen[1][-1]["content"]
+
+    use_model(made_up, made_up)
+    assert (
+        "not sure of the exact steps" in ask(client, staff_headers, "Reset a password?")["content"]
+    )
+
+
+def test_example_asset_ids_from_a_guide_may_be_quoted(client, staff_headers, use_model):
+    use_model(call("read_guide", topic="register-item"), say("Ids look like PIMS-MED-2026-000123."))
+    assert "PIMS-MED-2026-000123" in ask(client, staff_headers, "What is an asset id?")["content"]
+
+
+def test_glossary_and_roles_are_always_in_the_prompt(client, staff_headers, use_model):
+    fake = use_model(say("**Condemned** - declared unfit for use."))
+    ask(client, staff_headers, "What does condemned mean?")
+    system = fake.seen[0][0]["content"]
+    assert "Declared unfit for use; awaiting disposal" in system and "| Task | Staff |" in system
+
+
+def stream(client: TestClient, headers: dict, text: str) -> list[dict[str, Any]]:
+    body = {"messages": [{"role": "user", "content": text}]}
+    response = client.post("/api/v1/assistant/chat/stream", json=body, headers=headers)
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/event-stream")
+    return [json.loads(line[6:]) for line in response.text.split("\n\n") if line]
+
+
+def test_streaming_sends_status_then_the_answer_piece_by_piece(
+    client, admin_headers, use_model, med, icu
+):
+    item = register(client, admin_headers, med, icu)
+    text = f'One "ventilator" in ICU:\n\n| Asset ID |\n|---|\n| {item["asset_id"]} |'
+    use_model(call("search_items", q="ventilator"), say(text))
+
+    received = stream(client, admin_headers, "Any ventilators?")
+
+    kinds = [event["type"] for event in received]
+    assert kinds[0] == "status" and kinds[-1] == "done" and kinds.count("delta") > 3
+    assert "".join(e["text"] for e in received if e["type"] == "delta") == text
+    assert received[-1]["content"] == text
+    assert received[-1]["sources"][0]["asset_id"] == item["asset_id"]
+
+
+def test_streaming_takes_back_an_answer_that_fails_a_check(client, admin_headers, use_model):
+    use_model(say("See PIMS-MED-2026-999999."), say("Nothing matches."))
+    received = stream(client, admin_headers, "Any ventilators?")
+    kinds = [event["type"] for event in received]
+    assert "reset" in kinds and kinds.index("reset") > kinds.index("delta")
+    after = received[kinds.index("reset") + 1 :]
+    assert "".join(e["text"] for e in after if e["type"] == "delta") == "Nothing matches."
+
+
+def test_streaming_reports_failures(client, admin_headers, staff_headers, use_model):
+    use_model(ProviderError("down"))
+    assert stream(client, admin_headers, "hi")[-1]["type"] == "error"
+    client.app.dependency_overrides[get_chat_model] = lambda: None
+    body = {"messages": [{"role": "user", "content": "hi"}]}
+    response = client.post("/api/v1/assistant/chat/stream", json=body, headers=staff_headers)
+    assert response.status_code == 503
+    assert client.post("/api/v1/assistant/chat/stream", json=body).status_code == 401
+
+
+def test_an_empty_answer_is_asked_for_again(client, staff_headers, use_model):
+    fake = use_model(say(""), say("You're welcome!"))
+    assert ask(client, staff_headers, "thanks")["content"] == "You're welcome!"
+    assert "was empty" in fake.seen[1][-1]["content"]
+
+
+def test_search_can_page_through_results(client, admin_headers, use_model, med, icu):
+    for number in range(3):
+        register(client, admin_headers, med, icu, name=f"Pump {number}")
+    fake = use_model(call("search_items", q="pump", limit=2, offset=2), say("**1** more."))
+    ask(client, admin_headers, "next")
+    page = tool_result(fake)
+    assert page["total_matches"] == 3 and page["showing_rows"] == "3-3"
+    assert page["more_available"] is False and page["items"][0]["name"] == "Pump 2"
+
+
+class CutOff(FakeChat):
+    """A model whose reply runs out of room before the JSON is closed."""
+
+    def complete(self, messages, *, json_schema, timeout) -> str:
+        return super().complete(messages, json_schema=json_schema, timeout=timeout)[:-25]
+
+
+def test_an_answer_that_runs_out_of_room_is_kept_not_failed(client, admin_headers):
+    long_answer = "The inventory has **74** items.\n\n" + "| Row | Items |\n" * 12
+    for path in ("chat", "chat/stream"):
+        client.app.dependency_overrides[get_chat_model] = lambda: CutOff(say(long_answer))
+        body = {"messages": [{"role": "user", "content": "Summary?"}]}
+        response = client.post(f"/api/v1/assistant/{path}", json=body, headers=admin_headers)
+        assert response.status_code == 200
+        assert "cut short" in response.text and "**74**" in response.text
+        assert '"error"' not in response.text
+
+
+def test_summary_is_short_and_details_are_separate_sections(
+    client, admin_headers, staff_headers, use_model, med, icu
+):
+    register(client, admin_headers, med, icu, condition_rating=2)
+    fake = use_model(call("inventory_summary"), say("Done."))
+    ask(client, admin_headers, "Summary")
+    summary = tool_result(fake)
+    assert summary["replacement_candidates_total"] == 1 and "most_urgent_items" not in summary
+    assert len(json.dumps(summary)) < 2500
+
+    fake = use_model(call("inventory_summary", section="replacement"), say("Done."))
+    reply = ask(client, admin_headers, "What should we replace?")
+    assert tool_result(fake)["replacement_candidates"]["total"] == 1
+    assert reply["sources"][0]["name"] == "Ventilator"
+
+    fake = use_model(call("inventory_summary", section="repairs"), say("Done."))
+    ask(client, staff_headers, "Repair costs?")
+    assert "administrators" in tool_result(fake)["error"]

@@ -27,17 +27,17 @@ export function CustomFieldInput({
     case 'boolean':
       return (
         <div>
-          <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-slate-700">
+          <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-neutral-700">
             <input
               type="checkbox"
-              className="size-5 rounded border-slate-300 accent-emerald-700"
+              className="size-5 rounded border-neutral-300 accent-secondary-600"
               checked={value === true}
               onChange={(e) => onChange(e.target.checked)}
             />
             {field.label}
             {labelExtra}
           </label>
-          {hint && <p className="text-xs text-slate-500">{hint}</p>}
+          {hint && <p className="text-xs text-neutral-500">{hint}</p>}
         </div>
       )
     case 'select':

@@ -132,7 +132,7 @@ export function CategoriesPage() {
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {categories?.length === 0 && <EmptyState>No categories yet. Add the first one.</EmptyState>}
 
       <ul className="space-y-3">
@@ -141,32 +141,32 @@ export function CategoriesPage() {
           return (
             <li
               key={category.id}
-              className={`rounded-xl border border-slate-200 p-4 ${
-                category.is_active ? 'bg-white' : 'bg-slate-100/70'
+              className={`rounded-xl border border-neutral-200 p-4 ${
+                category.is_active ? 'bg-white' : 'bg-neutral-100/70'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <Link
                     to={`/admin/categories/${category.id}`}
-                    className="font-medium break-words text-slate-900 hover:underline"
+                    className="font-medium break-words text-neutral-900 hover:underline"
                   >
                     {category.name}
                   </Link>
-                  <div className="mt-0.5 text-sm text-slate-500">
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                  <div className="mt-0.5 text-sm text-neutral-500">
+                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-neutral-700">
                       {category.code}
                     </span>{' '}
                     · {activeFields} {activeFields === 1 ? 'field' : 'fields'} ·{' '}
                     {category.item_count} {category.item_count === 1 ? 'item' : 'items'}
                   </div>
                   {category.description && (
-                    <p className="mt-1 text-sm break-words text-slate-600">{category.description}</p>
+                    <p className="mt-1 text-sm break-words text-neutral-600">{category.description}</p>
                   )}
                 </div>
                 <ActiveBadge active={category.is_active} />
               </div>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-100 pt-3">
                 <Link to={`/admin/categories/${category.id}`} className={LINK}>
                   Fields & form preview
                 </Link>

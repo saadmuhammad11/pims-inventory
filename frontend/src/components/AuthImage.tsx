@@ -33,12 +33,12 @@ export function AuthImage({ path, alt, className = '', ...props }: AuthImageProp
       <div
         role="img"
         aria-label={alt}
-        className={`flex items-center justify-center bg-slate-100 text-xs text-slate-400 ${className}`}
+        className={`flex items-center justify-center bg-neutral-100 text-xs text-neutral-400 ${className}`}
       >
         No image
       </div>
     )
   }
-  if (!url) return <div className={`animate-pulse bg-slate-100 ${className}`} aria-hidden="true" />
+  if (!url) return <div className={`animate-pulse bg-neutral-100 ${className}`} aria-hidden="true" />
   return <img src={url} alt={alt} className={className} {...props} />
 }

@@ -1,0 +1,26 @@
+# Who can do what (Staff, Department manager, Administrator)
+> The three roles and what each may see and do. Use for "can I...", "why can't I see...", "who approves...".
+
+Every member of staff and every manager belongs to one department. They see and work with **their own department's items only**. Administrators see every department.
+
+| Task | Staff | Department manager | Administrator |
+|---|---|---|---|
+| See and search items | Own department | Own department | Every department |
+| Register an item, add photos | Own department | Own department | Any department |
+| Log and close repairs | Own department | Own department | Any |
+| Move an item between In use, In store, Under repair | Yes, at once | Yes, at once | Yes, at once |
+| Condemn an item | Request - the manager approves | Yes, for own department | Yes |
+| Dispose of an item | Request - an administrator approves | Request - an administrator approves | Yes |
+| Transfer an item to another department | Request - the manager approves | Yes, for own department | Yes |
+| Approve or reject requests | No | Own department's (not disposal) | All |
+| Dashboard | Own department | Own department | Whole hospital |
+| Manage user accounts | No | Own department's staff (My team) | Everyone |
+| Alerts page, Reports, Excel export, Import | No | No | Yes |
+| Categories, fields, departments, locations | No | No | Yes |
+
+Notes:
+- Each department has one manager.
+- A reason is required for every status change and transfer.
+- Once an item is transferred to another department, the old department no longer sees it.
+- Disposed items are read-only for everyone.
+- Editing or deleting a saved item is not available in the web app yet.

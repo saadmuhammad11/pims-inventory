@@ -23,7 +23,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import Engine, create_engine, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app.ai import get_ocr_engine, get_vision_extractor  # noqa: E402
+from app.ai import get_chat_model, get_ocr_engine, get_vision_extractor  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db.session import get_db, get_session_factory  # noqa: E402
@@ -102,6 +102,7 @@ def client(db: Session, storage: LocalStorage) -> Iterator[TestClient]:
     # Tests never talk to real model servers, whatever .env says.
     app.dependency_overrides[get_vision_extractor] = lambda: None
     app.dependency_overrides[get_ocr_engine] = lambda: None
+    app.dependency_overrides[get_chat_model] = lambda: None
     with TestClient(app) as test_client:
         yield test_client
 
@@ -133,8 +134,19 @@ def admin(db: Session) -> User:
 
 
 @pytest.fixture
-def staff(db: Session) -> User:
-    return make_user(db, "staff", Role.STAFF)
+def staff(db: Session, department: Department) -> User:
+    # Staff see and register items for their own department only.
+    return make_user(db, "staff", Role.STAFF, department_id=department.id)
+
+
+@pytest.fixture
+def manager(db: Session, department: Department) -> User:
+    return make_user(db, "manager", Role.MANAGER, department_id=department.id)
+
+
+@pytest.fixture
+def manager_headers(client: TestClient, manager: User) -> dict[str, str]:
+    return auth_headers(client, manager)
 
 
 def login(client: TestClient, username: str, password: str = PASSWORD) -> dict[str, str]:

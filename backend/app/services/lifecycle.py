@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.config import get_settings
-from app.core.permissions import Permission, has_permission
+from app.core.permissions import can_approve_status, can_approve_transfer
 from app.models import (
     ChangeRequest,
     Department,
@@ -152,7 +152,7 @@ def request_status_change(
         raise Conflict(f"The item is already {target.value.replace('_', ' ')}")
 
     needs_admin = target in RESTRICTED_STATUSES or item.status in RESTRICTED_STATUSES
-    apply_now = not needs_admin or has_permission(user, Permission.STATUS_APPROVE)
+    apply_now = not needs_admin or can_approve_status(user, item, target)
     request = _new_request(
         db,
         item,
@@ -193,9 +193,7 @@ def request_transfer(
     if (department_id, location_id) == (item.department_id, item.location_id):
         raise Conflict("The item is already at that department and location")
 
-    apply_now = not get_settings().transfer_approval_required or has_permission(
-        user, Permission.TRANSFERS_APPROVE
-    )
+    apply_now = not get_settings().transfer_approval_required or can_approve_transfer(user, item)
     request = _new_request(
         db,
         item,
@@ -216,13 +214,14 @@ def request_transfer(
 
 
 def _check_can_decide(request: ChangeRequest, user: User) -> None:
-    needed = (
-        Permission.STATUS_APPROVE
-        if request.request_type == RequestType.STATUS_CHANGE
-        else Permission.TRANSFERS_APPROVE
-    )
-    if not has_permission(user, needed):
-        raise Forbidden(f"Missing permission: {needed}")
+    item = request.item
+    if request.request_type == RequestType.STATUS_CHANGE:
+        assert request.target_status is not None
+        allowed = can_approve_status(user, item, request.target_status)
+    else:
+        allowed = can_approve_transfer(user, item)
+    if not allowed:
+        raise Forbidden("You cannot decide this request: it needs an administrator")
     if request.status != RequestStatus.PENDING:
         raise Conflict(f"This request has already been {request.status.value}")
 

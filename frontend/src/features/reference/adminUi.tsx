@@ -5,13 +5,13 @@ import { Button, ErrorNote, Modal } from '@/components/ui'
 import { errorMessage } from '@/lib/api/client'
 
 export const LINK =
-  'text-sm font-medium text-emerald-700 hover:underline disabled:text-slate-400 disabled:no-underline'
+  'text-sm font-medium text-primary-600 hover:underline disabled:text-neutral-400 disabled:no-underline'
 
 export function ActiveBadge({ active, off = 'Deactivated' }: { active: boolean; off?: string }) {
   return (
     <span
       className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-        active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'
+        active ? 'bg-success-50 text-success-700' : 'bg-neutral-200 text-neutral-600'
       }`}
     >
       {active ? 'Active' : off}
@@ -46,7 +46,7 @@ export function FormActions({
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
+    <p className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
       {children}
     </p>
   )
@@ -77,7 +77,7 @@ export function ConfirmDialog({
   return (
     <Modal title={title} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <div className="space-y-2 text-sm text-slate-600">{children}</div>
+        <div className="space-y-2 text-sm text-neutral-600">{children}</div>
         <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
         <FormActions
           onCancel={onClose}

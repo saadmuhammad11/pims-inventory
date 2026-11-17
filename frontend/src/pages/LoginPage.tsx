@@ -1,9 +1,11 @@
 import { type FormEvent, useState } from 'react'
 import { Navigate, useLocation } from 'react-router'
 
+import { PoweredBy } from '@/components/PoweredBy'
 import { Button, ErrorNote, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { errorMessage } from '@/lib/api/client'
+import { PimsLogo } from '@/components/PimsLogo'
 
 export function LoginPage() {
   const { isAuthenticated, login } = useAuth()
@@ -31,21 +33,17 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-slate-100 px-4 py-10">
+    <div className="flex min-h-full items-center justify-center bg-neutral-100 px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-xl bg-emerald-800">
-            <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
-              <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff" />
-            </svg>
-          </div>
-          <h1 className="text-xl font-semibold text-slate-900">PIMS Inventory</h1>
-          <p className="mt-1 text-sm text-slate-600">Pakistan Institute of Medical Sciences</p>
+          <PimsLogo className="mx-auto mb-3 size-24 shadow-sm" />
+          <h1 className="text-xl font-semibold text-primary-800">PIMS Asset Management System</h1>
+          <p className="mt-1 text-sm text-neutral-600">Pakistan Institute of Medical Sciences</p>
         </div>
 
         <form
           onSubmit={onSubmit}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm"
         >
           <TextField
             label="Username"
@@ -74,9 +72,10 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-xs text-slate-500">
+        <p className="mt-4 text-center text-xs text-neutral-500">
           Forgot your password? Ask an administrator to reset it.
         </p>
+        <PoweredBy className="mt-8" />
       </div>
     </div>
   )

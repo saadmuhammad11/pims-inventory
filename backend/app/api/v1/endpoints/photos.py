@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, StorageDep, require, run_service
 from app.core.config import get_settings
-from app.core.permissions import Permission, can_edit_item, has_permission
-from app.models import ItemPhoto, User
+from app.core.permissions import Permission, can_edit_item, can_view_item, has_permission
+from app.models import Item, ItemPhoto, User
 from app.models.enums import PhotoKind
 from app.schemas.item import PhotoRead
 from app.services import items as item_service
@@ -35,6 +35,11 @@ def _visible_photo(db: Session, photo_id: int, user: User) -> ItemPhoto:
     )
     if photo is None or hidden:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo not found")
+    # A photo of another department's item is as hidden as the item itself.
+    if photo.item_id is not None:
+        item = db.get(Item, photo.item_id)
+        if item is None or not can_view_item(user, item):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo not found")
     return photo
 
 
@@ -83,7 +88,7 @@ def upload_photos(
     first_photo = False
     if item_id is not None:
         item = item_service.get_item(db, item_id)
-        if item is None:
+        if item is None or not can_view_item(user, item):
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
         run_service(lambda: lifecycle.ensure_mutable(item))
         first_photo = not item.photos

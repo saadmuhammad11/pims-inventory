@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     ai,
     alerts,
+    assistant,
     auth,
     departments,
     health,
@@ -28,3 +29,4 @@ api_router.include_router(ai.router)
 api_router.include_router(reports.router)
 api_router.include_router(alerts.router)
 api_router.include_router(imports.router)
+api_router.include_router(assistant.router)

@@ -117,7 +117,6 @@ def run_check(client: TestClient, headers: dict) -> dict:
 @pytest.mark.parametrize(
     ("method", "path", "permission"),
     [
-        ("GET", "/reports/dashboard", "reports:view"),
         ("GET", "/exports/items", "exports:create"),
         ("GET", "/exports/asset-register", "exports:create"),
         ("GET", "/exports/department-inventory", "exports:create"),
@@ -742,3 +741,46 @@ def test_a_failing_check_does_not_kill_the_scheduler(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(scheduler.alerts, "run_check", explode)
     scheduler.alert_check()  # logged, not raised
+
+
+def test_dashboard_condition_by_rating_and_average(
+    client: TestClient, admin_headers: dict, med: Category, icu: Department
+) -> None:
+    for rating in (2, 8, 8, None):
+        register(client, admin_headers, med, icu, condition_rating=rating)
+    condition = get(client, admin_headers, "/reports/dashboard").json()["condition"]
+    assert [row["rating"] for row in condition["by_rating"]] == list(range(1, 11))
+    assert {row["rating"]: row["count"] for row in condition["by_rating"] if row["count"]} == {
+        2: 1,
+        8: 2,
+    }
+    assert condition["average"] == 6.0 and condition["unrated"] == 1
+
+
+def test_dashboard_compares_with_the_start_of_the_month(
+    client: TestClient, admin_headers: dict, db: Session, med: Category, icu: Department
+) -> None:
+    from datetime import datetime, timedelta
+
+    from app.models import Item, StatusHistory
+
+    board = get(client, admin_headers, "/reports/dashboard").json()
+    assert board["previous_month"] is None  # nothing on record before this month
+
+    old = register(client, admin_headers, med, icu)
+    moved = register(client, admin_headers, med, icu)
+    register(client, admin_headers, med, icu)  # registered this month
+    long_ago = datetime.now(get_settings().timezone) - timedelta(days=70)
+    for item in (old, moved):
+        db.get(Item, item["id"]).created_at = long_ago
+        for row in db.query(StatusHistory).filter_by(item_id=item["id"]):
+            row.changed_at = long_ago
+    db.commit()
+    change_status(client, admin_headers, moved, "under_repair")  # this month
+
+    board = get(client, admin_headers, "/reports/dashboard").json()
+    assert board["total_items"] == 3
+    previous = board["previous_month"]
+    assert previous["total_items"] == 2
+    assert previous["in_use"] == 2 and previous["under_repair"] == 0
+    assert previous["as_of"] < board["today"]

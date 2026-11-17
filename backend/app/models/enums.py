@@ -18,6 +18,7 @@ def str_enum(enum_cls: type[StrEnum], name: str) -> Enum:
 
 class Role(StrEnum):
     ADMIN = "admin"
+    MANAGER = "manager"  # runs one department: its staff and their requests
     STAFF = "staff"
 
 

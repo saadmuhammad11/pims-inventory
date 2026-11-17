@@ -19,9 +19,9 @@ function ReportCard({
   action: ReactNode
 }) {
   return (
-    <li className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-      <p className="mt-1 flex-1 text-sm text-slate-600">{children}</p>
+    <li className="flex flex-col rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+      <h2 className="text-sm font-semibold text-neutral-900">{title}</h2>
+      <p className="mt-1 flex-1 text-sm text-neutral-600">{children}</p>
       {extra && <div className="mt-3">{extra}</div>}
       <div className="mt-4">{action}</div>
     </li>
@@ -174,14 +174,14 @@ export function ReportsPage() {
         >
           One row per item with every detail, including each category's own fields as columns. For a
           narrower list, filter the{' '}
-          <Link to={`/inventory${scopeQuery}`} className="font-medium text-emerald-700 hover:underline">
+          <Link to={`/inventory${scopeQuery}`} className="font-medium text-primary-600 hover:underline">
             inventory
           </Link>{' '}
           and use Export there.
         </ReportCard>
       </ul>
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-neutral-500">
         PDFs are A4 landscape. Large registers can take a little while to prepare.
       </p>
     </>

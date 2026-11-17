@@ -1,6 +1,6 @@
 """Figures for the administration dashboard. Read-only."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.core.config import get_settings
-from app.models import Category, Department, Item, RepairLog
+from app.models import Category, Department, Item, RepairLog, StatusHistory
 from app.models.enums import ItemStatus
 from app.schemas.reports import (
     CategoryCount,
@@ -19,6 +19,8 @@ from app.schemas.reports import (
     DepartmentCount,
     DueCount,
     DueItem,
+    MonthSnapshot,
+    RatingCount,
     RepairLeader,
     RepairMonth,
     RepairReport,
@@ -109,6 +111,64 @@ def _condition(db: Session, scope: list[Any]) -> ConditionDistribution:
             for low, high in CONDITION_BANDS
         ],
         unrated=counts.get(None, 0),
+        by_rating=[RatingCount(rating=r, count=counts.get(r, 0)) for r in range(1, 11)],
+        average=_average({r: n for r, n in counts.items() if r is not None}),
+    )
+
+
+def _average(counts: dict[int, int]) -> float | None:
+    rated = sum(counts.values())
+    return round(sum(r * n for r, n in counts.items()) / rated, 1) if rated else None
+
+
+def _previous_month(
+    db: Session, today: date, department_id: int | None, category_id: int | None
+) -> MonthSnapshot | None:
+    """How the scope stood at the start of this month.
+
+    An item counts if it was registered before then and not deleted before
+    then. Its status then is the last status change before that moment (every
+    item has one from registration). Department and category are today's: a
+    transfer since then moves the item's whole history with it."""
+    start = datetime.combine(today.replace(day=1), time.min, tzinfo=get_settings().timezone)
+    existed = [
+        Item.created_at < start,
+        or_(Item.deleted_at.is_(None), Item.deleted_at >= start),
+    ]
+    if department_id is not None:
+        existed.append(Item.department_id == department_id)
+    if category_id is not None:
+        existed.append(Item.category_id == category_id)
+    total = db.scalar(select(func.count()).select_from(Item).where(*existed)) or 0
+    if total == 0:
+        return None
+    last_change = (
+        select(
+            StatusHistory.item_id,
+            StatusHistory.new_status,
+            func.row_number()
+            .over(
+                partition_by=StatusHistory.item_id,
+                order_by=(StatusHistory.changed_at.desc(), StatusHistory.id.desc()),
+            )
+            .label("recency"),
+        )
+        .join(Item, Item.id == StatusHistory.item_id)
+        .where(*existed, StatusHistory.changed_at < start)
+        .subquery()
+    )
+    then = dict(
+        db.execute(
+            select(last_change.c.new_status, func.count())
+            .where(last_change.c.recency == 1)
+            .group_by(last_change.c.new_status)
+        ).all()
+    )
+    return MonthSnapshot(
+        as_of=today.replace(day=1) - timedelta(days=1),
+        total_items=total,
+        in_use=then.get(ItemStatus.IN_USE, 0),
+        under_repair=then.get(ItemStatus.UNDER_REPAIR, 0),
     )
 
 
@@ -156,7 +216,12 @@ def _repairs(db: Session, scope: list[Any], today: date, months: int) -> RepairR
 
     def leaders(rows: Any) -> list[RepairLeader]:
         return [
-            RepairLeader(item=items[row.item_id], repairs=row.repairs, cost=Decimal(row.cost))
+            RepairLeader(
+                item=items[row.item_id],
+                repairs=row.repairs,
+                cost=Decimal(row.cost),
+                condition_rating=items[row.item_id].condition_rating,
+            )
             for row in rows
         ]
 
@@ -284,4 +349,5 @@ def dashboard(
         due_items=due_items,
         replacement=_replacement(db, scope),
         recent_items=item_service.annotate_repair_stats(db, recent),
+        previous_month=_previous_month(db, today, department_id, category_id),
     )

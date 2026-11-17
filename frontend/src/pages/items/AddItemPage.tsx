@@ -50,8 +50,8 @@ type SetDraft = (update: (draft: Draft) => Draft) => void
 
 function Card({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      {title && <h2 className="mb-3 text-sm font-semibold text-slate-900">{title}</h2>}
+    <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+      {title && <h2 className="mb-3 text-sm font-semibold text-neutral-900">{title}</h2>}
       {children}
     </section>
   )
@@ -65,7 +65,7 @@ function AiBadge({ confidence, threshold }: { confidence: number | undefined; th
   return (
     <span
       className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-        low ? 'bg-amber-200 text-amber-900' : 'bg-violet-100 text-violet-700'
+        low ? 'bg-warning-200 text-warning-900' : 'bg-ai-100 text-ai-700'
       }`}
       title={
         low
@@ -94,7 +94,7 @@ function AiBanner({
   if (state.phase === 'idle') {
     if (!onRun) return null
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ai-200 bg-ai-50 p-3 text-sm text-ai-900">
         <span>AI can fill in details from your photos.</span>
         <Button variant="secondary" onClick={onRun}>
           Read details from photos
@@ -106,10 +106,10 @@ function AiBanner({
     return (
       <div
         role="status"
-        className="flex items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900"
+        className="flex items-center gap-3 rounded-xl border border-ai-200 bg-ai-50 p-3 text-sm text-ai-900"
       >
         <span
-          className="size-4 shrink-0 animate-spin rounded-full border-2 border-violet-300 border-t-violet-700"
+          className="size-4 shrink-0 animate-spin rounded-full border-2 border-ai-300 border-t-ai-700"
           aria-hidden="true"
         />
         <span>
@@ -129,8 +129,8 @@ function AiBanner({
         role="status"
         className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm ${
           quiet
-            ? 'border-slate-200 bg-slate-50 text-slate-600'
-            : 'border-amber-300 bg-amber-50 text-amber-900'
+            ? 'border-neutral-200 bg-neutral-50 text-neutral-600'
+            : 'border-warning-300 bg-warning-50 text-warning-900'
         }`}
       >
         <span>{state.message}</span>
@@ -145,7 +145,7 @@ function AiBanner({
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ai-200 bg-ai-50 p-3 text-sm text-ai-900"
     >
       <span>
         {!summary ? (
@@ -176,11 +176,11 @@ function AiBanner({
 function DuplicateWarning({ duplicates }: { duplicates: ItemSummary[] | undefined }) {
   if (!duplicates?.length) return null
   return (
-    <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
-      <p className="font-medium text-amber-900">
+    <div role="alert" className="rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm">
+      <p className="font-medium text-warning-900">
         This manufacturer and serial number is already registered
       </p>
-      <ul className="mt-1 space-y-0.5 text-amber-900">
+      <ul className="mt-1 space-y-0.5 text-warning-900">
         {duplicates.map((item) => (
           <li key={item.id}>
             <Link
@@ -194,7 +194,7 @@ function DuplicateWarning({ duplicates }: { duplicates: ItemSummary[] | undefine
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-amber-800">
+      <p className="mt-1 text-warning-800">
         Check you are not registering the same item twice. You can still save.
       </p>
     </div>
@@ -223,10 +223,10 @@ function CategoryStep({
         <button
           type="button"
           onClick={onPhotosFirst}
-          className="rounded-xl border border-dashed border-violet-300 bg-violet-50 p-4 text-left sm:col-span-2"
+          className="rounded-xl border border-dashed border-ai-300 bg-ai-50 p-4 text-left sm:col-span-2"
         >
-          <div className="font-medium text-violet-900">Not sure? Take photos first</div>
-          <div className="mt-1 text-sm text-violet-800">AI will suggest a category from them.</div>
+          <div className="font-medium text-ai-900">Not sure? Take photos first</div>
+          <div className="mt-1 text-sm text-ai-800">AI will suggest a category from them.</div>
         </button>
       )}
       {categories.map((category) => (
@@ -237,20 +237,20 @@ function CategoryStep({
           aria-pressed={selected === category.id}
           className={`rounded-xl border p-4 text-left transition-colors ${
             selected === category.id
-              ? 'border-emerald-600 bg-emerald-50 ring-1 ring-emerald-600'
-              : 'border-slate-200 bg-white hover:border-slate-300'
+              ? 'border-secondary-600 bg-secondary-50 ring-1 ring-secondary-600'
+              : 'border-neutral-200 bg-white hover:border-neutral-300'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 font-medium text-slate-900">
+          <div className="flex items-center justify-between gap-2 font-medium text-neutral-900">
             {category.name}
             {suggested?.category_id === category.id && (
-              <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700">
+              <span className="shrink-0 rounded bg-ai-100 px-1.5 py-0.5 text-[10px] font-semibold text-ai-700">
                 AI suggestion · {Math.round(suggested.confidence * 100)}%
               </span>
             )}
           </div>
           {category.description && (
-            <div className="mt-1 text-sm text-slate-600">{category.description}</div>
+            <div className="mt-1 text-sm text-neutral-600">{category.description}</div>
           )}
         </button>
       ))}
@@ -314,7 +314,7 @@ function PhotoSlot({
 
   return (
     <Card title={slot.title}>
-      <p className="-mt-2 mb-3 text-sm text-slate-600">{slot.hint}</p>
+      <p className="-mt-2 mb-3 text-sm text-neutral-600">{slot.hint}</p>
 
       {photos.length > 0 && (
         <ul className="mb-3 flex flex-wrap gap-3">
@@ -329,7 +329,7 @@ function PhotoSlot({
                 type="button"
                 onClick={() => remove(photo.id)}
                 aria-label="Remove photo"
-                className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full bg-slate-900 text-sm text-white shadow"
+                className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full bg-neutral-900 text-sm text-white shadow"
               >
                 ×
               </button>
@@ -518,9 +518,9 @@ function DetailsStep({
         </div>
       </Card>
 
-      <details className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-        <summary className="cursor-pointer text-sm font-semibold text-slate-900">
-          Purchase and warranty <span className="font-normal text-slate-500">(optional)</span>
+      <details className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+        <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
+          Purchase and warranty <span className="font-normal text-neutral-500">(optional)</span>
         </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <TextField label="Purchase date" type="date" {...text('purchase_date')} />
@@ -566,7 +566,7 @@ function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }
                 className={`h-12 rounded-lg border text-base font-semibold transition-colors ${
                   selected
                     ? `${conditionBand(rating).style} border-transparent text-white`
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
                 }`}
               >
                 {rating}
@@ -574,7 +574,7 @@ function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }
             )
           })}
         </div>
-        <p className="mt-3 text-sm text-slate-600" aria-live="polite">
+        <p className="mt-3 text-sm text-neutral-600" aria-live="polite">
           {draft.condition === null
             ? 'Choose a rating from 1 to 10.'
             : `${draft.condition}/10 — ${selectedBand!.description}`}
@@ -587,7 +587,7 @@ function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }
             <li
               key={band.label}
               className={`flex items-center gap-3 rounded-lg p-2 text-sm ${
-                band === selectedBand ? 'bg-slate-100 font-medium' : ''
+                band === selectedBand ? 'bg-neutral-100 font-medium' : ''
               }`}
             >
               <span
@@ -595,7 +595,7 @@ function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }
               >
                 {band.label}
               </span>
-              <span className="text-slate-700">{band.description}</span>
+              <span className="text-neutral-700">{band.description}</span>
             </li>
           ))}
         </ul>
@@ -610,8 +610,8 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   if (value === null || value === undefined || value === '') return null
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
-      <dt className="shrink-0 text-slate-500">{label}</dt>
-      <dd className="text-right font-medium break-words text-slate-900">{value}</dd>
+      <dt className="shrink-0 text-neutral-500">{label}</dt>
+      <dd className="text-right font-medium break-words text-neutral-900">{value}</dd>
     </div>
   )
 }
@@ -628,7 +628,7 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
     <div className="space-y-4">
       <DuplicateWarning duplicates={duplicates.data} />
       {draft.photos.length === 0 && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-900">
           No photos added. You can save without them, but photos make audits much easier.
         </p>
       )}
@@ -650,7 +650,7 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
       )}
 
       <Card title="Item">
-        <dl className="divide-y divide-slate-100">
+        <dl className="divide-y divide-neutral-100">
           <Row label="Category" value={category.name} />
           <Row label="Name" value={draft.name} />
           <Row label="Manufacturer" value={draft.manufacturer} />
@@ -684,7 +684,7 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
       </Card>
 
       <Card title="Location and purchase">
-        <dl className="divide-y divide-slate-100">
+        <dl className="divide-y divide-neutral-100">
           <Row label="Department" value={department?.name} />
           <Row label="Location" value={location && locationLabel(location)} />
           <Row label="Custodian" value={draft.custodian_name} />
@@ -707,12 +707,12 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
 function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () => void }) {
   return (
     <div className="mx-auto max-w-md space-y-4 text-center">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="text-sm font-medium text-emerald-700">Item saved</p>
-        <p className="mt-2 font-mono text-2xl font-bold tracking-tight break-all text-slate-900">
+      <div className="rounded-2xl border border-neutral-200 bg-white p-6">
+        <p className="text-sm font-medium text-success-700">Item saved</p>
+        <p className="mt-2 font-mono text-2xl font-bold tracking-tight break-all text-neutral-900">
           {item.asset_id}
         </p>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-neutral-600">
           {item.name} · {item.department.name}
         </p>
         <AuthImage
@@ -720,7 +720,7 @@ function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () =
           alt={`QR code for ${item.asset_id}`}
           className="mx-auto mt-4 size-48"
         />
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-neutral-500">
           Print the sticker and fix it to the item where it can be scanned.
         </p>
       </div>
@@ -738,7 +738,7 @@ function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () =
         </Button>
         <Link
           to={`/inventory/${item.id}`}
-          className="py-2 text-sm font-medium text-emerald-700 hover:underline"
+          className="py-2 text-sm font-medium text-primary-600 hover:underline"
         >
           View item
         </Link>
@@ -914,8 +914,8 @@ export function AddItemPage() {
 
       <div className="mb-5">
         <div className="mb-2 flex items-baseline justify-between text-sm">
-          <span className="font-semibold text-slate-900">{STEPS[step]}</span>
-          <span className="text-slate-500">
+          <span className="font-semibold text-neutral-900">{STEPS[step]}</span>
+          <span className="text-neutral-500">
             Step {step + 1} of {STEPS.length}
             {category && step > 0 && ` · ${category.name}`}
           </span>
@@ -930,13 +930,13 @@ export function AddItemPage() {
           {STEPS.map((name, index) => (
             <div
               key={name}
-              className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-emerald-600' : 'bg-slate-200'}`}
+              className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-secondary-600' : 'bg-neutral-200'}`}
             />
           ))}
         </div>
       </div>
 
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
 
       {categories && step === 0 && (
@@ -978,7 +978,7 @@ export function AddItemPage() {
       {category && step === 4 && <ReviewStep draft={draft} category={category} />}
 
       {problems.length > 0 && (
-        <div role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div role="alert" className="mt-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-700">
           <ul className="list-inside list-disc">
             {problems.map((problem) => (
               <li key={problem}>{problem}</li>
@@ -988,7 +988,7 @@ export function AddItemPage() {
       )}
 
       {/* Pinned to the bottom of the screen on phones so it is always in reach. */}
-      <div className="fixed inset-x-0 bottom-0 z-10 flex gap-3 border-t border-slate-200 bg-white p-3 sm:static sm:mt-6 sm:justify-between sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="fixed inset-x-0 bottom-0 z-10 flex gap-3 border-t border-neutral-200 bg-white p-3 sm:static sm:mt-6 sm:justify-between sm:border-0 sm:bg-transparent sm:p-0">
         <Button
           variant="secondary"
           className="flex-1 sm:flex-none"

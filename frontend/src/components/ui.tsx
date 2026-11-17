@@ -11,7 +11,7 @@ import { useEffect, useId } from 'react'
 import { CloseIcon } from '@/components/icons'
 
 const CONTROL =
-  'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30 disabled:bg-slate-100 sm:text-sm'
+  'block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 disabled:bg-neutral-100 sm:text-sm'
 
 interface FieldProps {
   label: string
@@ -22,12 +22,12 @@ interface FieldProps {
   highlight?: boolean
 }
 
-const HIGHLIGHT = ' border-amber-500 bg-amber-50 ring-1 ring-amber-500'
+const HIGHLIGHT = ' border-warning-500 bg-warning-50 ring-1 ring-warning-500'
 const control = (highlight?: boolean) => CONTROL + (highlight ? HIGHLIGHT : '')
 
 function FieldLabel({ id, label, labelExtra }: { id: string } & FieldProps) {
   return (
-    <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-medium text-slate-700">
+    <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-medium text-neutral-700">
       {label}
       {labelExtra}
     </label>
@@ -46,7 +46,7 @@ export function TextField({
     <div>
       <FieldLabel id={id} label={label} labelExtra={labelExtra} />
       <input id={id} className={control(highlight)} {...props} />
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
     </div>
   )
 }
@@ -63,7 +63,7 @@ export function TextAreaField({
     <div>
       <FieldLabel id={id} label={label} labelExtra={labelExtra} />
       <textarea id={id} rows={3} className={control(highlight)} {...props} />
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
     </div>
   )
 }
@@ -83,7 +83,7 @@ export function SelectField({
       <select id={id} className={control(highlight)} {...props}>
         {children}
       </select>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
     </div>
   )
 }
@@ -91,9 +91,9 @@ export function SelectField({
 type ButtonVariant = 'primary' | 'secondary' | 'danger'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
-  secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary: 'bg-primary-800 text-white hover:bg-primary-900',
+  secondary: 'border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50',
+  danger: 'bg-danger-600 text-white hover:bg-danger-700',
 }
 
 export function Button({
@@ -113,7 +113,7 @@ export function Button({
 export function ErrorNote({ children }: { children: ReactNode }) {
   if (!children) return null
   return (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+    <p role="alert" className="rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-700">
       {children}
     </p>
   )
@@ -137,7 +137,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-slate-900/50" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-neutral-900/50" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
@@ -145,13 +145,13 @@ export function Modal({ title, onClose, children }: ModalProps) {
         className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:max-w-md sm:rounded-2xl"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+          <h2 id={titleId} className="text-lg font-semibold text-neutral-900">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-2 rounded-md p-2 text-slate-500 hover:bg-slate-100"
+            className="-mr-2 rounded-md p-2 text-neutral-500 hover:bg-neutral-100"
             aria-label="Close"
           >
             <CloseIcon />

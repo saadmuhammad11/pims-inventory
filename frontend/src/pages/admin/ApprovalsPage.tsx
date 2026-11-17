@@ -11,16 +11,16 @@ import { DecisionDialog } from '@/features/lifecycle/dialogs'
 import { errorMessage } from '@/lib/api/client'
 
 const STATUS_STYLES: Record<ChangeRequest['status'], string> = {
-  pending: 'bg-amber-50 text-amber-800',
-  approved: 'bg-emerald-50 text-emerald-700',
-  rejected: 'bg-red-50 text-red-700',
-  cancelled: 'bg-slate-100 text-slate-600',
+  pending: 'bg-warning-50 text-warning-800',
+  approved: 'bg-success-50 text-success-700',
+  rejected: 'bg-danger-50 text-danger-700',
+  cancelled: 'bg-neutral-100 text-neutral-600',
 }
 
 const TYPE_STYLES = {
-  transfer: 'bg-sky-50 text-sky-700',
-  condemn: 'bg-red-50 text-red-700',
-  status: 'bg-slate-100 text-slate-700',
+  transfer: 'bg-info-50 text-info-700',
+  condemn: 'bg-danger-50 text-danger-700',
+  status: 'bg-neutral-100 text-neutral-700',
 }
 
 function typeBadge(request: ChangeRequest): { label: string; style: string } {
@@ -47,7 +47,7 @@ export function ApprovalsPage() {
         description="Requests to condemn, dispose of or transfer items."
       />
 
-      <div className="mb-4 inline-flex rounded-lg border border-slate-300 bg-white p-0.5" role="group">
+      <div className="mb-4 inline-flex rounded-lg border border-neutral-300 bg-white p-0.5" role="group">
         {(['pending', 'all'] as const).map((option) => (
           <button
             key={option}
@@ -55,7 +55,7 @@ export function ApprovalsPage() {
             aria-pressed={show === option}
             onClick={() => setShow(option)}
             className={`rounded-md px-4 py-2 text-sm font-medium ${
-              show === option ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+              show === option ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
             }`}
           >
             {option === 'pending' ? 'Waiting for you' : 'All requests'}
@@ -63,10 +63,10 @@ export function ApprovalsPage() {
         ))}
       </div>
 
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {data && requests.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
           {show === 'pending' ? 'Nothing is waiting for approval.' : 'No requests yet.'}
         </div>
       )}
@@ -75,7 +75,7 @@ export function ApprovalsPage() {
         {requests.map((request) => {
           const badge = typeBadge(request)
           return (
-            <li key={request.id} className="rounded-xl border border-slate-200 bg-white p-4">
+            <li key={request.id} className="rounded-xl border border-neutral-200 bg-white p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -90,21 +90,21 @@ export function ApprovalsPage() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-2 font-medium text-slate-900">{requestTitle(request)}</div>
+                  <div className="mt-2 font-medium text-neutral-900">{requestTitle(request)}</div>
                   <Link
                     to={`/inventory/${request.item.id}`}
-                    className="text-sm text-emerald-700 hover:underline"
+                    className="text-sm text-primary-600 hover:underline"
                   >
                     {request.item.name} · <span className="font-mono">{request.item.asset_id}</span>
                   </Link>
-                  <div className="text-sm text-slate-500">{requestFrom(request)}</div>
-                  <p className="mt-2 text-sm break-words text-slate-700">“{request.reason}”</p>
-                  <div className="mt-1 text-xs text-slate-500">
+                  <div className="text-sm text-neutral-500">{requestFrom(request)}</div>
+                  <p className="mt-2 text-sm break-words text-neutral-700">“{request.reason}”</p>
+                  <div className="mt-1 text-xs text-neutral-500">
                     Requested by {request.requested_by.full_name} on{' '}
                     {formatDate(request.requested_at)}
                   </div>
                   {request.decided_at && request.status !== 'pending' && (
-                    <div className="mt-1 text-xs text-slate-500">
+                    <div className="mt-1 text-xs text-neutral-500">
                       <span className="capitalize">{request.status}</span>
                       {request.decided_by && ` by ${request.decided_by.full_name}`} on{' '}
                       {formatDate(request.decided_at)}

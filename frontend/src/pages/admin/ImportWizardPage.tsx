@@ -28,7 +28,7 @@ import { locationLabel, useDepartments, useLocations } from '@/features/referenc
 import { errorMessage, errorMessages } from '@/lib/api/client'
 
 const SELECT =
-  'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30 sm:text-sm'
+  'block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 sm:text-sm'
 
 function Steps({ current }: { current: 1 | 2 | 3 }) {
   const steps = ['Match columns', 'Check rows', 'Done']
@@ -42,10 +42,10 @@ function Steps({ current }: { current: 1 | 2 | 3 }) {
             aria-current={state === 'now' ? 'step' : undefined}
             className={`flex-1 rounded-lg border px-2 py-2 text-center ${
               state === 'now'
-                ? 'border-emerald-700 bg-emerald-700 text-white'
+                ? 'border-secondary-600 bg-secondary-600 text-white'
                 : state === 'done'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-slate-200 bg-white text-slate-500'
+                  ? 'border-secondary-200 bg-secondary-50 text-secondary-800'
+                  : 'border-neutral-200 bg-white text-neutral-500'
             }`}
           >
             {index + 1}. {label}
@@ -105,7 +105,7 @@ function SaveTemplateForm({
         </Button>
       </div>
       {save.isSuccess && !name && (
-        <p className="text-xs text-emerald-700" role="status">
+        <p className="text-xs text-success-700" role="status">
           Saved as “{save.data.name}”. It will be offered for the next {batch.category.name} file.
         </p>
       )}
@@ -208,7 +208,7 @@ function MapStep({
 
   return (
     <div className="space-y-4">
-      <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
+      <section className="grid gap-4 rounded-xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
         <SelectField
           label="The headings are in row"
           value={layout.header_row}
@@ -306,22 +306,22 @@ function MapStep({
 
       <section aria-label="Columns">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-neutral-900">
             {layout.columns.length} columns in the file
           </h2>
           {unmatched.length > 0 && (
-            <div className="flex items-center gap-2 text-xs text-slate-600">
+            <div className="flex items-center gap-2 text-xs text-neutral-600">
               {unmatched.length} not recognised:
               <button
                 type="button"
-                className="font-medium text-emerald-700 hover:underline"
+                className="font-medium text-primary-600 hover:underline"
                 onClick={() => setAllUnmatched('notes_extra')}
               >
                 add all to notes
               </button>
               <button
                 type="button"
-                className="font-medium text-emerald-700 hover:underline"
+                className="font-medium text-primary-600 hover:underline"
                 onClick={() => setAllUnmatched('ignore')}
               >
                 ignore all
@@ -338,21 +338,21 @@ function MapStep({
               <li
                 key={column.index}
                 className={`grid gap-2 rounded-xl border p-3 sm:grid-cols-2 sm:items-center sm:gap-4 ${
-                  ignored ? 'border-slate-200 bg-slate-50' : 'border-slate-200 bg-white'
+                  ignored ? 'border-neutral-200 bg-neutral-50' : 'border-neutral-200 bg-white'
                 }`}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium break-words text-slate-900">
+                    <span className="text-sm font-medium break-words text-neutral-900">
                       {column.header}
                     </span>
                     {!matched && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+                      <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-900">
                         Not recognised
                       </span>
                     )}
                   </div>
-                  <div className="truncate text-xs text-slate-500">
+                  <div className="truncate text-xs text-neutral-500">
                     {column.samples.length > 0 ? `e.g. ${column.samples.join(' · ')}` : 'No values'}
                   </div>
                 </div>
@@ -390,12 +390,12 @@ function MapStep({
         </ul>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
         <SaveTemplateForm batch={batch} layout={layout} chosen={chosen} dateOrder={draft.dateOrder} />
       </section>
 
       {problems.length > 0 && (
-        <ul className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <ul className="rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-900">
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}
@@ -404,7 +404,7 @@ function MapStep({
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
         <Link
           to="/admin/import"
-          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
         >
           Upload a different file
         </Link>
@@ -419,9 +419,9 @@ function MapStep({
 // --- step 2: check rows -----------------------------------------------------------------
 
 const ROW_STYLES: Record<RowStatus, { badge: string; label: string; border: string }> = {
-  valid: { badge: 'bg-emerald-50 text-emerald-700', label: 'Ready', border: 'border-slate-200' },
-  warning: { badge: 'bg-amber-100 text-amber-900', label: 'Check', border: 'border-amber-300' },
-  error: { badge: 'bg-red-50 text-red-700', label: 'Cannot import', border: 'border-red-300' },
+  valid: { badge: 'bg-success-50 text-success-700', label: 'Ready', border: 'border-neutral-200' },
+  warning: { badge: 'bg-warning-100 text-warning-900', label: 'Check', border: 'border-warning-300' },
+  error: { badge: 'bg-danger-50 text-danger-700', label: 'Cannot import', border: 'border-danger-300' },
 }
 
 function RowCard({ row }: { row: ImportRow }) {
@@ -431,10 +431,10 @@ function RowCard({ row }: { row: ImportRow }) {
     <li className={`rounded-xl border bg-white p-3 ${style.border}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-sm font-medium break-words text-slate-900">
-            {name ?? <span className="text-slate-400">(no name)</span>}
+          <div className="text-sm font-medium break-words text-neutral-900">
+            {name ?? <span className="text-neutral-400">(no name)</span>}
           </div>
-          <div className="text-xs text-slate-500">Row {row.row} of the file</div>
+          <div className="text-xs text-neutral-500">Row {row.row} of the file</div>
         </div>
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${style.badge}`}>
           {style.label}
@@ -444,12 +444,12 @@ function RowCard({ row }: { row: ImportRow }) {
       {(row.errors.length > 0 || row.warnings.length > 0) && (
         <ul className="mt-2 space-y-1 text-sm">
           {row.errors.map((message, index) => (
-            <li key={`e${index}`} className="break-words text-red-700">
+            <li key={`e${index}`} className="break-words text-danger-700">
               <span className="font-medium">{message.column ?? 'Row'}:</span> {message.message}
             </li>
           ))}
           {row.warnings.map((message, index) => (
-            <li key={`w${index}`} className="break-words text-amber-900">
+            <li key={`w${index}`} className="break-words text-warning-900">
               {message.column && <span className="font-medium">{message.column}: </span>}
               {message.message}
             </li>
@@ -463,7 +463,7 @@ function RowCard({ row }: { row: ImportRow }) {
               key={duplicate.id}
               to={`/inventory/${duplicate.id}`}
               target="_blank"
-              className="mr-3 font-medium text-emerald-700 hover:underline"
+              className="mr-3 font-medium text-primary-600 hover:underline"
             >
               Open {duplicate.asset_id}
             </Link>
@@ -472,11 +472,11 @@ function RowCard({ row }: { row: ImportRow }) {
       )}
 
       {Object.keys(rest).length > 0 && (
-        <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-0.5 border-t border-slate-100 pt-2 text-xs sm:grid-cols-2">
+        <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-0.5 border-t border-neutral-100 pt-2 text-xs sm:grid-cols-2">
           {Object.entries(rest).map(([label, value]) => (
             <div key={label} className="flex min-w-0 gap-1.5">
-              <dt className="shrink-0 text-slate-500">{label}:</dt>
-              <dd className="min-w-0 truncate text-slate-800" title={value}>
+              <dt className="shrink-0 text-neutral-500">{label}:</dt>
+              <dd className="min-w-0 truncate text-neutral-800" title={value}>
                 {value}
               </dd>
             </div>
@@ -538,12 +538,12 @@ function PreviewStep({
 
   return (
     <div className="space-y-4">
-      {preview.isPending && <p className="text-sm text-slate-500">Checking every row…</p>}
+      {preview.isPending && <p className="text-sm text-neutral-500">Checking every row…</p>}
 
       {summary && preview.data && (
         <>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
-            <strong className="text-slate-900">Nothing has been imported yet.</strong> Of{' '}
+          <div className="rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
+            <strong className="text-neutral-900">Nothing has been imported yet.</strong> Of{' '}
             {summary.rows.toLocaleString()} rows, {summary.valid.toLocaleString()} are ready,{' '}
             {summary.warnings.toLocaleString()} need a look and{' '}
             {summary.errors.toLocaleString()} cannot be imported
@@ -564,8 +564,8 @@ function PreviewStep({
                 }}
                 className={`rounded-lg border px-3 py-2 text-sm font-medium ${
                   status === tab.key
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-neutral-900 bg-neutral-900 text-white'
+                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
                 }`}
               >
                 {tab.label} <span className="tabular-nums">({tab.count?.toLocaleString()})</span>
@@ -574,7 +574,7 @@ function PreviewStep({
           </div>
 
           {preview.data.rows.length === 0 && (
-            <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
+            <p className="rounded-xl border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-600">
               No rows of this kind.
             </p>
           )}
@@ -584,7 +584,7 @@ function PreviewStep({
             ))}
           </ul>
           {pages > 1 && (
-            <div className="flex items-center justify-between text-sm text-slate-600">
+            <div className="flex items-center justify-between text-sm text-neutral-600">
               <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>
                 Previous
               </Button>
@@ -601,25 +601,25 @@ function PreviewStep({
             </div>
           )}
 
-          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-            <label className="flex items-start gap-3 text-sm text-slate-700">
+          <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+            <label className="flex items-start gap-3 text-sm text-neutral-700">
               <input
                 type="checkbox"
-                className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-emerald-700"
+                className="mt-0.5 size-5 shrink-0 rounded border-neutral-300 accent-secondary-600"
                 checked={includeWarnings}
                 onChange={(e) => setIncludeWarnings(e.target.checked)}
               />
               <span>
                 <span className="font-medium">Import the rows marked “Check” as well</span>
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-neutral-500">
                   Their values were read, but something about them is unusual.
                 </span>
               </span>
             </label>
-            <label className="flex items-start gap-3 text-sm text-slate-700">
+            <label className="flex items-start gap-3 text-sm text-neutral-700">
               <input
                 type="checkbox"
-                className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-emerald-700"
+                className="mt-0.5 size-5 shrink-0 rounded border-neutral-300 accent-secondary-600"
                 checked={skipDuplicates}
                 onChange={(e) => setSkipDuplicates(e.target.checked)}
               />
@@ -627,7 +627,7 @@ function PreviewStep({
                 <span className="font-medium">
                   Leave out rows that match an item already in the inventory
                 </span>
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-neutral-500">
                   Same manufacturer and serial number. Keeps a file uploaded twice from doubling up.
                 </span>
               </span>
@@ -635,7 +635,7 @@ function PreviewStep({
             {summary.errors > 0 && (
               <button
                 type="button"
-                className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 hover:underline disabled:text-slate-400"
+                className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 hover:underline disabled:text-neutral-400"
                 disabled={report.busy !== null}
                 onClick={() =>
                   void report.download(
@@ -665,14 +665,14 @@ function PreviewStep({
 
       {confirming && summary && (
         <Modal title="Import these items?" onClose={() => setConfirming(false)}>
-          <div className="space-y-4 text-sm text-slate-600">
+          <div className="space-y-4 text-sm text-neutral-600">
             <p>
-              <strong className="text-slate-900">{willImport.toLocaleString()}</strong>{' '}
+              <strong className="text-neutral-900">{willImport.toLocaleString()}</strong>{' '}
               {willImport === 1 ? 'item' : 'items'} will be added to{' '}
               <strong>{batch.category.name}</strong>, each with a new asset ID.{' '}
               {(summary.rows - willImport).toLocaleString()} rows will be left out.
             </p>
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
+            <p className="rounded-lg bg-warning-50 px-3 py-2 text-warning-900">
               This cannot be undone in one step: items are never deleted in bulk. Check a few rows
               above first if you are unsure.
             </p>
@@ -706,12 +706,12 @@ function DoneStep({ batch }: { batch: ImportBatch }) {
     'inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium'
   return (
     <div className="space-y-4 lg:max-w-2xl">
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
-        <h2 className="text-lg font-semibold text-emerald-900">
+      <div className="rounded-xl border border-success-200 bg-success-50 p-4 sm:p-5">
+        <h2 className="text-lg font-semibold text-success-900">
           {(batch.imported_count ?? 0).toLocaleString()}{' '}
           {batch.imported_count === 1 ? 'item' : 'items'} imported
         </h2>
-        <p className="mt-1 text-sm text-emerald-900">
+        <p className="mt-1 text-sm text-success-900">
           Each has its own asset ID and is marked as imported. They have no photos yet: staff can
           find them under <strong>Inventory → Filters → Photos → No photo yet</strong>, or by
           scanning the QR sticker, and add a photo from the item's page.
@@ -719,11 +719,11 @@ function DoneStep({ batch }: { batch: ImportBatch }) {
       </div>
 
       {left > 0 && (
-        <div className="rounded-xl border border-amber-300 bg-white p-4 sm:p-5">
-          <h2 className="text-sm font-semibold text-slate-900">
+        <div className="rounded-xl border border-warning-300 bg-white p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-neutral-900">
             {left.toLocaleString()} {left === 1 ? 'row was' : 'rows were'} left out
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-neutral-600">
             {batch.failed_count} with errors, {batch.skipped_count} skipped (duplicates or held
             back). The report lists each with the reason; correct the cells and upload that same
             file.
@@ -751,14 +751,14 @@ function DoneStep({ batch }: { batch: ImportBatch }) {
         {(batch.imported_count ?? 0) > 0 && (
           <Link
             to={`/inventory?import_batch_id=${batch.id}`}
-            className={`${link} bg-emerald-700 text-white hover:bg-emerald-800`}
+            className={`${link} bg-primary-800 text-white hover:bg-primary-900`}
           >
             See the imported items
           </Link>
         )}
         <Link
           to="/admin/import"
-          className={`${link} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`}
+          className={`${link} border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50`}
         >
           Import another file
         </Link>
@@ -798,10 +798,10 @@ export function ImportWizardPage() {
   const { data: batch, isPending, isError, error } = useImport(Number(id))
   return (
     <>
-      <Link to="/admin/import" className="mb-3 inline-block text-sm text-emerald-700 hover:underline">
+      <Link to="/admin/import" className="mb-3 inline-block text-sm text-primary-600 hover:underline">
         ← Import
       </Link>
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {batch && (
         <>

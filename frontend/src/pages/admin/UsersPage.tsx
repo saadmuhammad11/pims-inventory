@@ -57,6 +57,7 @@ function RoleSelect({
       onChange={(e) => onChange(e.target.value as Role)}
     >
       <option value="staff">Staff</option>
+      <option value="manager">Manager (one per department)</option>
       <option value="admin">Admin</option>
     </SelectField>
   )
@@ -86,6 +87,8 @@ function FormActions({
 }
 
 function CreateUserForm({ onClose }: { onClose: () => void }) {
+  // A department manager adds staff to their own department: nothing to choose.
+  const anyUser = useAuth().can('users:manage')
   const createUser = useCreateUser()
   const [fullName, setFullName] = useState('')
   const [username, setUsername] = useState('')
@@ -139,8 +142,14 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      <RoleSelect value={role} onChange={setRole} />
-      <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+      {anyUser ? (
+        <>
+          <RoleSelect value={role} onChange={setRole} />
+          <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+        </>
+      ) : (
+        <p className="text-sm text-neutral-600">They will join your department as staff.</p>
+      )}
       <ErrorNote>{createUser.isError && errorMessage(createUser.error)}</ErrorNote>
       <FormActions onCancel={onClose} submitLabel="Create user" pending={createUser.isPending} />
     </form>
@@ -148,7 +157,8 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
 }
 
 function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
-  const { user: me } = useAuth()
+  const { user: me, can } = useAuth()
+  const anyUser = can('users:manage')
   const updateUser = useUpdateUser()
   const [fullName, setFullName] = useState(user.full_name)
   const [email, setEmail] = useState(user.email ?? '')
@@ -179,8 +189,12 @@ function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <RoleSelect value={role} onChange={setRole} disabled={me?.id === user.id} />
-      <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+      {anyUser && (
+        <>
+          <RoleSelect value={role} onChange={setRole} disabled={me?.id === user.id} />
+          <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+        </>
+      )}
       <ErrorNote>{updateUser.isError && errorMessage(updateUser.error)}</ErrorNote>
       <FormActions onCancel={onClose} submitLabel="Save changes" pending={updateUser.isPending} />
     </form>
@@ -198,7 +212,7 @@ function ResetPasswordForm({ user, onClose }: { user: User; onClose: () => void 
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-neutral-600">
         Set a new password for <strong>{user.full_name}</strong>. They will be signed out on all
         devices.
       </p>
@@ -229,7 +243,7 @@ function ToggleActiveForm({ user, onClose }: { user: User; onClose: () => void }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-neutral-600">
         {deactivating ? (
           <>
             <strong>{user.full_name}</strong> will be signed out immediately and will not be able to
@@ -257,7 +271,7 @@ function StatusBadge({ active }: { active: boolean }) {
   return (
     <span
       className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-        active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+        active ? 'bg-success-50 text-success-700' : 'bg-neutral-100 text-neutral-600'
       }`}
     >
       {active ? 'Active' : 'Deactivated'}
@@ -265,11 +279,15 @@ function StatusBadge({ active }: { active: boolean }) {
   )
 }
 
-const LINK = 'text-sm font-medium text-emerald-700 hover:underline disabled:text-slate-400 disabled:no-underline'
+const LINK = 'text-sm font-medium text-primary-600 hover:underline disabled:text-neutral-400 disabled:no-underline'
 
 function RowActions({ user, open }: { user: User; open: (dialog: Dialog) => void }) {
-  const { user: me } = useAuth()
+  const { user: me, can } = useAuth()
   const isSelf = me?.id === user.id
+  // A department manager's own account is looked after by an administrator.
+  if (isSelf && !can('users:manage')) {
+    return <span className="text-xs text-neutral-500">You (manager)</span>
+  }
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-2">
       <button type="button" className={LINK} onClick={() => open({ kind: 'edit', user })}>
@@ -299,6 +317,8 @@ const DIALOG_TITLES: Record<Dialog['kind'], string> = {
 }
 
 export function UsersPage() {
+  const { can, user: me } = useAuth()
+  const anyUser = can('users:manage')
   const [search, setSearch] = useState('')
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const { data, isPending, isError, error } = useUsers(search.trim())
@@ -307,7 +327,14 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Who can sign in, and what they can do." />
+      <PageHeader
+        title={anyUser ? 'Users' : 'My team'}
+        description={
+          anyUser
+            ? 'Who can sign in, and what they can do.'
+            : `The staff of ${me?.department?.name ?? 'your department'}. You can add staff, reset passwords and deactivate accounts.`
+        }
+      />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <input
@@ -316,15 +343,15 @@ export function UsersPage() {
           aria-label="Search users"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30 sm:max-w-xs sm:text-sm"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 sm:max-w-xs sm:text-sm"
         />
         <Button onClick={() => setDialog({ kind: 'create' })}>Add user</Button>
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {data && users.length === 0 && (
-        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
+        <p className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
           No users match “{search}”.
         </p>
       )}
@@ -332,18 +359,18 @@ export function UsersPage() {
       {/* Phones: one card per user */}
       <ul className="space-y-3 md:hidden">
         {users.map((user) => (
-          <li key={user.id} className="rounded-xl border border-slate-200 bg-white p-4">
+          <li key={user.id} className="rounded-xl border border-neutral-200 bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate font-medium text-slate-900">{user.full_name}</div>
-                <div className="truncate text-sm text-slate-500">{user.username}</div>
+                <div className="truncate font-medium text-neutral-900">{user.full_name}</div>
+                <div className="truncate text-sm text-neutral-500">{user.username}</div>
               </div>
               <StatusBadge active={user.is_active} />
             </div>
-            <div className="mt-2 text-sm text-slate-600 capitalize">
+            <div className="mt-2 text-sm text-neutral-600 capitalize">
               {user.role} · {user.department?.name ?? 'No department'}
             </div>
-            <div className="mt-3 border-t border-slate-100 pt-3">
+            <div className="mt-3 border-t border-neutral-100 pt-3">
               <RowActions user={user} open={setDialog} />
             </div>
           </li>
@@ -352,9 +379,9 @@ export function UsersPage() {
 
       {/* Tablets and up: table */}
       {users.length > 0 && (
-        <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
+        <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500 uppercase">
+            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Role</th>
@@ -363,15 +390,15 @@ export function UsersPage() {
                 <th className="px-4 py-3 font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-neutral-100">
               {users.map((user) => (
-                <tr key={user.id} className={user.is_active ? '' : 'bg-slate-50/60'}>
+                <tr key={user.id} className={user.is_active ? '' : 'bg-neutral-50/60'}>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-slate-900">{user.full_name}</div>
-                    <div className="text-slate-500">{user.username}</div>
+                    <div className="font-medium text-neutral-900">{user.full_name}</div>
+                    <div className="text-neutral-500">{user.username}</div>
                   </td>
-                  <td className="px-4 py-3 text-slate-700 capitalize">{user.role}</td>
-                  <td className="px-4 py-3 text-slate-700">{user.department?.name ?? '—'}</td>
+                  <td className="px-4 py-3 text-neutral-700 capitalize">{user.role}</td>
+                  <td className="px-4 py-3 text-neutral-700">{user.department?.name ?? '—'}</td>
                   <td className="px-4 py-3">
                     <StatusBadge active={user.is_active} />
                   </td>

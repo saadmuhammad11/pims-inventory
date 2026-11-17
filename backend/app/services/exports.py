@@ -15,7 +15,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core import clock
+from app.core import branding, clock
 from app.core.config import get_settings
 from app.models import Category, CategoryField, Item, RepairLog, User
 from app.models.enums import FieldType
@@ -31,8 +31,10 @@ EXPORT_LOAD_OPTIONS = (
 )
 
 HEADER_FONT = Font(bold=True, color="FFFFFF")
-HEADER_FILL = PatternFill("solid", fgColor="065F46")
-CUSTOM_FILL = PatternFill("solid", fgColor="334155")
+# PIMS brand colours (see core/branding.py): navy for the core columns, teal
+# for the category's custom fields.
+HEADER_FILL = PatternFill("solid", fgColor=branding.PRIMARY.lstrip("#"))
+CUSTOM_FILL = PatternFill("solid", fgColor=branding.SECONDARY.lstrip("#"))
 DATE_FORMAT = "dd mmm yyyy"
 MONEY_FORMAT = "#,##0.00"
 

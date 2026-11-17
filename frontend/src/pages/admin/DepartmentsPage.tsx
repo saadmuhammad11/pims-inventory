@@ -99,7 +99,7 @@ function LocationForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-neutral-600">
         In <strong>{department.name}</strong>.
       </p>
       <TextField
@@ -201,13 +201,13 @@ function Locations({
 }) {
   const { data: locations, isPending, isError, error } = useAdminLocations(department.id)
   return (
-    <div className="mt-3 border-t border-slate-100 pt-3">
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+    <div className="mt-3 border-t border-neutral-100 pt-3">
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {locations?.length === 0 && (
-        <p className="text-sm text-slate-500">No locations yet for this department.</p>
+        <p className="text-sm text-neutral-500">No locations yet for this department.</p>
       )}
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-neutral-100">
         {locations?.map((location) => (
           <li
             key={location.id}
@@ -216,7 +216,7 @@ function Locations({
             <div className="flex min-w-0 items-center gap-2">
               <span
                 className={`text-sm break-words ${
-                  location.is_active ? 'text-slate-800' : 'text-slate-500 line-through'
+                  location.is_active ? 'text-neutral-800' : 'text-neutral-500 line-through'
                 }`}
               >
                 {locationLabel(location)}
@@ -287,7 +287,7 @@ export function DepartmentsPage() {
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {departments?.length === 0 && <EmptyState>No departments yet. Add the first one.</EmptyState>}
 
       <ul className="space-y-3">
@@ -296,14 +296,14 @@ export function DepartmentsPage() {
           return (
             <li
               key={department.id}
-              className={`rounded-xl border border-slate-200 p-4 ${
-                department.is_active ? 'bg-white' : 'bg-slate-100/70'
+              className={`rounded-xl border border-neutral-200 p-4 ${
+                department.is_active ? 'bg-white' : 'bg-neutral-100/70'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-medium break-words text-slate-900">{department.name}</div>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                  <div className="font-medium break-words text-neutral-900">{department.name}</div>
+                  <span className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-neutral-700">
                     {department.code}
                   </span>
                 </div>

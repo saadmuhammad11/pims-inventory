@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageHeader title="Page not found" description="This page doesn't exist." />
-      <Link to="/" className="text-sm font-medium text-emerald-700 hover:underline">
+      <Link to="/" className="text-sm font-medium text-primary-600 hover:underline">
         Back to dashboard
       </Link>
     </>

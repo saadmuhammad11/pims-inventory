@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 
+import { Assistant } from '@/components/Assistant'
+import { PoweredBy } from '@/components/PoweredBy'
 import { Sidebar } from '@/components/Sidebar'
 import { TopBar } from '@/components/TopBar'
 
@@ -8,16 +10,22 @@ export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="flex h-full bg-slate-50 text-slate-900">
+    <div className="flex h-full bg-neutral-100 text-neutral-900">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        {/* A container, with its padding published as --page-pad, so a page can
+            run one block edge to edge (see .page-bleed in index.css). */}
+        <main className="@container flex-1 overflow-y-auto p-4 [--page-pad:1rem] sm:p-6 sm:[--page-pad:1.5rem] lg:p-8 lg:[--page-pad:2rem]">
           <div className="mx-auto max-w-6xl">
             <Outlet />
           </div>
         </main>
+        {/* The sidebar carries the mark; where it is a closed drawer (phones), show it here. */}
+        <PoweredBy className="shrink-0 border-t border-neutral-200 bg-white py-1.5 lg:hidden" />
       </div>
+      <Assistant />
+      
     </div>
   )
 }

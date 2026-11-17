@@ -12,7 +12,7 @@ from app.api.deps import DbSession, require
 from app.api.item_filters import ItemFilterDep
 from app.api.v1.endpoints.items import SORTS, Sort
 from app.core import clock
-from app.core.permissions import Permission
+from app.core.permissions import Permission, department_scope
 from app.models import Item, User
 from app.schemas.reports import DashboardRead
 from app.services import exports as export_service
@@ -37,7 +37,7 @@ PDF = {200: {"content": {"application/pdf": {}}, "description": "PDF report (A4 
 
 @router.get("/reports/dashboard", tags=["reports"], summary="Figures for the dashboard")
 def get_dashboard(
-    _: Annotated[User, Depends(require(Permission.REPORTS_VIEW))],
+    user: Annotated[User, Depends(require(Permission.DASHBOARD_VIEW))],
     db: DbSession,
     department_id: DepartmentId = None,
     category_id: CategoryId = None,
@@ -45,6 +45,11 @@ def get_dashboard(
         int, Query(ge=1, le=36, description="How many months of repairs to chart")
     ] = 12,
 ) -> DashboardRead:
+    """Administrators get the whole hospital, or the department they ask for.
+    Managers and staff always get their own department, whatever is asked."""
+    scope = department_scope(user)
+    if scope is not None:
+        department_id = scope
     return report_service.dashboard(
         db, department_id=department_id, category_id=category_id, months=months
     )

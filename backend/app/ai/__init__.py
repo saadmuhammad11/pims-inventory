@@ -3,6 +3,7 @@
 from functools import lru_cache
 
 from app.ai.base import OcrEngine, VisionExtractor
+from app.ai.chat import ChatModel, OpenAICompatibleChat
 from app.ai.providers import OllamaVision, OpenAICompatibleOcr, OpenAICompatibleVision
 from app.core.config import get_settings
 
@@ -44,3 +45,13 @@ def get_ocr_engine() -> OcrEngine | None:
         settings.ai_ocr_api_key,
         prompt=settings.ai_ocr_prompt,
     )
+
+
+@lru_cache
+def get_chat_model() -> ChatModel | None:
+    """The assistant's model; None when no local chat model is configured."""
+    endpoint = get_settings().chat_endpoint
+    if endpoint is None:
+        return None
+    base_url, model, api_key = endpoint
+    return OpenAICompatibleChat(base_url, model, api_key)

@@ -33,16 +33,16 @@ function Check({
   onChange: (checked: boolean) => void
 }) {
   return (
-    <label className="flex items-start gap-3 py-1 text-sm text-slate-700">
+    <label className="flex items-start gap-3 py-1 text-sm text-neutral-700">
       <input
         type="checkbox"
-        className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-emerald-700"
+        className="mt-0.5 size-5 shrink-0 rounded border-neutral-300 accent-secondary-600"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span>
         <span className="font-medium">{label}</span>
-        {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+        {hint && <span className="block text-xs text-neutral-500">{hint}</span>}
       </span>
     </label>
   )
@@ -187,7 +187,7 @@ export function FieldForm({
         <ErrorNote>Could not check how many items use this field. Close and try again.</ErrorNote>
       )}
       {needsConfirmation && (
-        <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="space-y-2 rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm text-warning-900">
           <p className="font-semibold">
             {affected} {affected === 1 ? 'item already has' : 'items already have'} a value for
             this field.
@@ -215,8 +215,8 @@ export function FieldForm({
         </div>
       )}
 
-      <div className="rounded-lg bg-slate-100 p-3">
-        <div className="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+      <div className="rounded-lg bg-neutral-100 p-3">
+        <div className="mb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
           Preview
         </div>
         <CustomFieldInput

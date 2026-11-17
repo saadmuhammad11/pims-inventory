@@ -66,7 +66,7 @@ export const router = createBrowserRouter([
       {
         path: 'admin/users',
         element: (
-          <RequireAuth permission="users:manage">
+          <RequireAuth permission={['users:manage', 'users:manage_department']}>
             <UsersPage />
           </RequireAuth>
         ),

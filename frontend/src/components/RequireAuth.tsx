@@ -6,15 +6,15 @@ import { useAuth } from '@/features/auth/useAuth'
 
 function CenteredMessage({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 p-6 text-center text-sm text-slate-600">
+    <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 p-6 text-center text-sm text-neutral-600">
       {children}
     </div>
   )
 }
 
 interface RequireAuthProps {
-  /** When set, the signed-in user must also hold this permission. */
-  permission?: Permission
+  /** When set, the signed-in user must also hold this permission (any one of a list). */
+  permission?: Permission | Permission[]
   children: ReactNode
 }
 
@@ -36,7 +36,7 @@ export function RequireAuth({ permission, children }: RequireAuthProps) {
         <button
           type="button"
           onClick={() => retry()}
-          className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
+          className="rounded-lg bg-primary-800 px-4 py-2 font-medium text-white hover:bg-primary-900"
         >
           Try again
         </button>
@@ -45,10 +45,10 @@ export function RequireAuth({ permission, children }: RequireAuthProps) {
   }
   if (!user) return <CenteredMessage>Loading…</CenteredMessage>
 
-  if (permission && !can(permission)) {
+  if (permission && ![permission].flat().some((needed) => can(needed))) {
     return (
       <CenteredMessage>
-        <h1 className="text-lg font-semibold text-slate-900">Not authorised</h1>
+        <h1 className="text-lg font-semibold text-neutral-900">Not authorised</h1>
         <p>Your account does not have access to this page.</p>
       </CenteredMessage>
     )

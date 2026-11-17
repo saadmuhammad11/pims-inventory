@@ -45,6 +45,8 @@ def test_staff_permissions_are_exactly_the_agreed_set() -> None:
         Permission.REPAIRS_LOG,
         Permission.TRANSFERS_REQUEST,
         Permission.STATUS_REQUEST,
+        Permission.ASSISTANT_USE,
+        Permission.DASHBOARD_VIEW,
     }
 
 
@@ -81,17 +83,23 @@ def test_staff_lack_admin_permissions(permission: Permission) -> None:
 
 
 def _item(created_by_id: int, **kwargs: object) -> Item:
-    return Item(created_by_id=created_by_id, locked_at=None, deleted_at=None, **kwargs)
+    return Item(
+        created_by_id=created_by_id,
+        locked_at=None,
+        deleted_at=None,
+        **{"department_id": 7} | kwargs,
+    )
 
 
 def test_staff_can_edit_only_their_own_unlocked_items() -> None:
-    staff = User(id=1, role=Role.STAFF)
+    staff = User(id=1, role=Role.STAFF, department_id=7)
     now = datetime.now(UTC)
 
     assert can_edit_item(staff, _item(created_by_id=1))
     assert not can_edit_item(staff, _item(created_by_id=2))  # someone else's
-    assert not can_edit_item(staff, Item(created_by_id=1, locked_at=now))  # locked by admin
-    assert not can_edit_item(staff, Item(created_by_id=1, deleted_at=now))  # deleted
+    assert not can_edit_item(staff, _item(created_by_id=1, department_id=8))  # moved away
+    assert not can_edit_item(staff, Item(created_by_id=1, department_id=7, locked_at=now))
+    assert not can_edit_item(staff, Item(created_by_id=1, department_id=7, deleted_at=now))
 
 
 def test_admin_can_edit_any_item_even_when_locked() -> None:

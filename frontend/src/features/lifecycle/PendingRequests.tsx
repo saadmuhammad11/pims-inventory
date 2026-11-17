@@ -28,11 +28,11 @@ export function PendingRequests({ requests }: { requests: ChangeRequest[] }) {
         return (
           <div
             key={request.id}
-            className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+            className="rounded-xl border border-warning-300 bg-warning-50 p-3 text-sm text-warning-900"
           >
             <div className="font-medium">Waiting for approval: {requestTitle(request)}</div>
             <div className="mt-0.5">“{request.reason}”</div>
-            <div className="mt-0.5 text-xs text-amber-800">
+            <div className="mt-0.5 text-xs text-warning-800">
               Requested by {request.requested_by.full_name} on {formatDate(request.requested_at)}
             </div>
             <div className="mt-2 flex flex-wrap gap-2">

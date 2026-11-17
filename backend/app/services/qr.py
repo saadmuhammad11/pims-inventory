@@ -12,6 +12,8 @@ from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
+from app.core import branding
+
 
 def _qr(text: str) -> segno.QRCode:
     # Level M survives a scuffed sticker while keeping modules large; micro
@@ -56,6 +58,7 @@ SHEETS: dict[SheetLayout, _Sheet] = {
 
 
 MAX_QR_MM = 24
+EMBLEM_MM = 7
 
 
 @dataclass(frozen=True)
@@ -119,8 +122,21 @@ def _draw_sticker(canvas: Canvas, sticker: Sticker, x: float, y: float, sheet: _
         canvas.drawString(text_x, cursor, _latin1(line))
         cursor -= 9
 
+    # Small PIMS emblem in the bottom-right corner. It is well clear of the QR
+    # code, which stays pure black on white so it scans reliably.
+    emblem = EMBLEM_MM * mm
+    canvas.drawImage(
+        str(branding.EMBLEM_PATH),
+        x + sheet.label_width * mm - padding - emblem,
+        y + padding,
+        width=emblem,
+        height=emblem,
+        preserveAspectRatio=True,
+    )
+
     department = _latin1(sticker.department)
-    canvas.setFont("Helvetica", _fit_font_size(department, "Helvetica", 7, text_width))
+    department_width = text_width - emblem - 1.5 * mm
+    canvas.setFont("Helvetica", _fit_font_size(department, "Helvetica", 7, department_width))
     canvas.setFillGray(0.3)
     canvas.drawString(text_x, y + padding + 1, department)
     canvas.setFillGray(0)

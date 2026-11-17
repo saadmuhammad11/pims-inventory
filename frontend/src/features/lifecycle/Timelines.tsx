@@ -29,7 +29,7 @@ function Timeline<T extends { id: number }>({
   empty: string
   render: (entry: T) => { dot?: string; when: string; title: ReactNode; body?: ReactNode }
 }) {
-  if (query.isPending) return <p className="p-5 text-sm text-slate-500">Loading…</p>
+  if (query.isPending) return <p className="p-5 text-sm text-neutral-500">Loading…</p>
   if (query.isError) {
     return (
       <div className="p-5">
@@ -37,23 +37,23 @@ function Timeline<T extends { id: number }>({
       </div>
     )
   }
-  if (!query.data?.length) return <p className="p-6 text-center text-sm text-slate-500">{empty}</p>
+  if (!query.data?.length) return <p className="p-6 text-center text-sm text-neutral-500">{empty}</p>
 
   return (
     <ol className="p-4 sm:p-5">
       {query.data.map((entry, index) => {
-        const { dot = 'bg-slate-400', when, title, body } = render(entry)
+        const { dot = 'bg-neutral-400', when, title, body } = render(entry)
         const last = index === query.data!.length - 1
         return (
           <li key={entry.id} className="relative flex gap-3 pb-5 last:pb-0">
             {!last && (
-              <span className="absolute top-4 bottom-0 left-[5px] w-px bg-slate-200" aria-hidden="true" />
+              <span className="absolute top-4 bottom-0 left-[5px] w-px bg-neutral-200" aria-hidden="true" />
             )}
             <span className={`relative mt-1.5 size-[11px] shrink-0 rounded-full ${dot}`} aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <div className="text-xs text-slate-500">{when}</div>
-              <div className="text-sm font-medium break-words text-slate-900">{title}</div>
-              {body && <div className="mt-1 space-y-1 text-sm break-words text-slate-600">{body}</div>}
+              <div className="text-xs text-neutral-500">{when}</div>
+              <div className="text-sm font-medium break-words text-neutral-900">{title}</div>
+              {body && <div className="mt-1 space-y-1 text-sm break-words text-neutral-600">{body}</div>}
             </div>
           </li>
         )
@@ -64,7 +64,7 @@ function Timeline<T extends { id: number }>({
 
 function By({ verb, person, requester }: { verb: string; person: string; requester?: string }) {
   return (
-    <div className="text-xs text-slate-500">
+    <div className="text-xs text-neutral-500">
       {verb} {person}
       {requester && ` · requested by ${requester}`}
     </div>
@@ -82,13 +82,13 @@ export function RepairsTimeline({ item }: { item: ItemDetail }) {
         query={useRepairs(item.id)}
         empty="No repairs have been logged for this item."
         render={(repair) => ({
-          dot: repair.is_open ? 'bg-amber-500' : 'bg-emerald-600',
+          dot: repair.is_open ? 'bg-warning-500' : 'bg-success-600',
           when: formatDate(repair.repair_date),
           title: (
             <span className="flex flex-wrap items-center gap-2">
               {repair.issue}
               {repair.is_open && (
-                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                <span className="rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-800">
                   Open
                 </span>
               )}
@@ -108,7 +108,7 @@ export function RepairsTimeline({ item }: { item: ItemDetail }) {
               </div>
               <By verb="Logged by" person={repair.logged_by.full_name} />
               {repair.closed_at && (
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-neutral-500">
                   Closed {formatDate(repair.closed_at)}
                   {repair.closed_by && ` by ${repair.closed_by.full_name}`}
                 </div>
@@ -133,7 +133,7 @@ export function TransfersTimeline({ item }: { item: ItemDetail }) {
       query={useTransfers(item.id)}
       empty="This item has not been transferred."
       render={(move) => ({
-        dot: 'bg-sky-600',
+        dot: 'bg-info-600',
         when: dateTime(move.transferred_at),
         title: `${placeLabel(move.from_department, move.from_location)} → ${placeLabel(move.to_department, move.to_location)}`,
         body: (
@@ -162,7 +162,7 @@ export function StatusTimeline({ item }: { item: ItemDetail }) {
           <span className="flex flex-wrap items-center gap-2">
             {change.old_status ? (
               <>
-                <span className="font-normal text-slate-600">
+                <span className="font-normal text-neutral-600">
                   {STATUS_LABELS[change.old_status]} →
                 </span>
                 <StatusBadge status={change.new_status} />
@@ -196,7 +196,7 @@ function auditValue(value: unknown): string {
 }
 
 const AUDIT_TITLES = { create: 'Record created', update: 'Record updated', delete: 'Record deleted' }
-const AUDIT_DOTS = { create: 'bg-emerald-600', update: 'bg-slate-400', delete: 'bg-red-600' }
+const AUDIT_DOTS = { create: 'bg-success-600', update: 'bg-neutral-400', delete: 'bg-danger-600' }
 
 export function AuditTimeline({ item }: { item: ItemDetail }) {
   const { can } = useAuth()
@@ -205,7 +205,7 @@ export function AuditTimeline({ item }: { item: ItemDetail }) {
 
   if (!allowed) {
     return (
-      <p className="p-6 text-center text-sm text-slate-500">
+      <p className="p-6 text-center text-sm text-neutral-500">
         Only administrators can view the audit history.
       </p>
     )
@@ -222,14 +222,14 @@ export function AuditTimeline({ item }: { item: ItemDetail }) {
           <ul className="space-y-0.5">
             {entry.changes.map((change) => (
               <li key={change.field}>
-                <span className="text-slate-500">{change.field.replaceAll('_', ' ')}:</span>{' '}
+                <span className="text-neutral-500">{change.field.replaceAll('_', ' ')}:</span>{' '}
                 {entry.action === 'update' && (
                   <>
-                    <span className="text-slate-400 line-through">{auditValue(change.before)}</span>
+                    <span className="text-neutral-400 line-through">{auditValue(change.before)}</span>
                     {' → '}
                   </>
                 )}
-                <span className="text-slate-800">
+                <span className="text-neutral-800">
                   {auditValue(entry.action === 'delete' ? change.before : change.after)}
                 </span>
               </li>

@@ -46,11 +46,11 @@ export function AlertBell() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={unseen > 0 ? `Alerts, ${unseen} new` : 'Alerts'}
-        className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+        className="relative rounded-lg p-2 text-neutral-600 hover:bg-neutral-100"
       >
         <BellIcon />
         {unseen > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs leading-5 font-semibold text-white">
+          <span className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-danger-600 px-1 text-center text-xs leading-5 font-semibold text-white">
             {unseen > 99 ? '99+' : unseen}
           </span>
         )}
@@ -60,29 +60,29 @@ export function AlertBell() {
         <div
           role="dialog"
           aria-label="Alerts"
-          className="fixed inset-x-2 top-16 z-30 mt-1 max-h-[75vh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:w-96"
+          className="fixed inset-x-2 top-16 z-30 mt-1 max-h-[75vh] overflow-y-auto rounded-xl border border-neutral-200 bg-white shadow-lg sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:w-96"
         >
-          <div className="flex items-baseline justify-between border-b border-slate-100 px-4 py-3">
-            <h2 className="text-sm font-semibold text-slate-900">Alerts</h2>
-            <span className="text-xs text-slate-500">
+          <div className="flex items-baseline justify-between border-b border-neutral-100 px-4 py-3">
+            <h2 className="text-sm font-semibold text-neutral-900">Alerts</h2>
+            <span className="text-xs text-neutral-500">
               {active === 0
                 ? 'All clear'
                 : `${unseen} new · ${summary?.overdue ?? 0} overdue · ${active} in all`}
             </span>
           </div>
 
-          {alerts.isPending && <p className="px-4 py-3 text-sm text-slate-500">Loading…</p>}
+          {alerts.isPending && <p className="px-4 py-3 text-sm text-neutral-500">Loading…</p>}
           {alerts.isError && (
-            <p className="px-4 py-3 text-sm text-red-700">Alerts could not be loaded.</p>
+            <p className="px-4 py-3 text-sm text-danger-700">Alerts could not be loaded.</p>
           )}
           {alerts.data?.items.length === 0 && (
-            <p className="px-4 py-6 text-center text-sm text-slate-600">
+            <p className="px-4 py-6 text-center text-sm text-neutral-600">
               Nothing is coming due. New alerts appear here after the daily check.
             </p>
           )}
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {alerts.data?.items.map((alert) => (
-              <li key={alert.id} className={`px-4 py-3 ${alert.status === 'open' ? 'bg-amber-50/40' : ''}`}>
+              <li key={alert.id} className={`px-4 py-3 ${alert.status === 'open' ? 'bg-warning-50/40' : ''}`}>
                 <div className="flex items-start justify-between gap-3">
                   <AlertSubject alert={alert} onNavigate={close} />
                   <DueBadge alert={alert} />
@@ -90,14 +90,14 @@ export function AlertBell() {
                 {alert.status === 'open' ? (
                   <button
                     type="button"
-                    className="mt-1.5 text-xs font-medium text-emerald-700 hover:underline disabled:text-slate-400"
+                    className="mt-1.5 text-xs font-medium text-primary-600 hover:underline disabled:text-neutral-400"
                     disabled={acknowledge.isPending}
                     onClick={() => acknowledge.mutate(alert.id)}
                   >
                     Acknowledge
                   </button>
                 ) : (
-                  <div className="mt-1.5 text-xs text-slate-500">
+                  <div className="mt-1.5 text-xs text-neutral-500">
                     Acknowledged{alert.acknowledged_by && ` by ${alert.acknowledged_by.full_name}`}
                   </div>
                 )}
@@ -108,7 +108,7 @@ export function AlertBell() {
           <Link
             to="/alerts"
             onClick={close}
-            className="block border-t border-slate-100 px-4 py-3 text-center text-sm font-medium text-emerald-700 hover:bg-slate-50"
+            className="block border-t border-neutral-100 px-4 py-3 text-center text-sm font-medium text-primary-600 hover:bg-neutral-50"
           >
             {active > PANEL_SIZE ? `See all ${active} alerts` : 'Open the alerts page'}
           </Link>

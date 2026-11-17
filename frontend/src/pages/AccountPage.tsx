@@ -44,7 +44,7 @@ export function AccountPage() {
       />
       <form
         onSubmit={onSubmit}
-        className="max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+        className="max-w-md space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
       >
         <TextField
           label="Current password"
@@ -75,7 +75,7 @@ export function AccountPage() {
         />
         <ErrorNote>{error}</ErrorNote>
         {done && (
-          <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <p role="status" className="rounded-lg bg-success-50 px-3 py-2 text-sm text-success-800">
             Password changed.
           </p>
         )}

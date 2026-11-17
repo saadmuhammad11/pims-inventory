@@ -82,7 +82,7 @@ export function PrintStickers({
       {open && (
         <Modal title="Print QR stickers" onClose={() => setOpen(false)}>
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-neutral-600">
               {itemIds.length === 1 ? '1 sticker' : `${itemIds.length} stickers`}. Each shows the
               QR code, asset ID, item name and department.
             </p>
@@ -107,7 +107,7 @@ export function PrintStickers({
               onChange={(e) => setStart(e.target.value)}
               hint={`1 = top-left, counted across then down (1–${perSheet}). Use this to finish a part-used sheet.`}
             />
-            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+            <p className="rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
               In the print dialog choose <strong>Actual size / 100%</strong>, not “Fit to page”, or
               the stickers will not line up.
             </p>

@@ -54,6 +54,14 @@ class Settings(BaseSettings):
     ai_image_max_dimension: int = 1280
     ai_max_images: int = 4
 
+    # --- Assistant (ANA) - chat over the inventory, same local-only rule ---
+    ai_chat_enabled: bool = True
+    # Empty = use the vision model's server (AI_VLM_*), when it is OpenAI-compatible.
+    ai_chat_base_url: str = ""
+    ai_chat_model: str = ""
+    ai_chat_api_key: str = ""
+    ai_chat_timeout_seconds: int = Field(default=60, ge=5, le=600)
+
     # --- Item lifecycle ---
     # true: a staff transfer waits for an admin. false: it is applied at once.
     transfer_approval_required: bool = True
@@ -119,7 +127,7 @@ class Settings(BaseSettings):
     seed_staff2_username: str | None = None
     seed_staff2_password: str | None = None
 
-    @field_validator("ai_vlm_base_url", "ai_ocr_base_url")
+    @field_validator("ai_vlm_base_url", "ai_ocr_base_url", "ai_chat_base_url")
     @classmethod
     def _must_be_on_this_network(cls, url: str) -> str:
         """Enforces "no hospital data leaves the machine": photos may only be
@@ -169,6 +177,17 @@ class Settings(BaseSettings):
     @property
     def ai_enabled(self) -> bool:
         return bool(self.ai_vlm_provider and self.ai_vlm_base_url and self.ai_vlm_model)
+
+    @property
+    def chat_endpoint(self) -> tuple[str, str, str] | None:
+        """(base url, model, api key) for the assistant, or None when it is off."""
+        if not self.ai_chat_enabled:
+            return None
+        if self.ai_chat_base_url and self.ai_chat_model:
+            return self.ai_chat_base_url, self.ai_chat_model, self.ai_chat_api_key
+        if self.ai_vlm_provider == "openai_compatible" and self.ai_enabled:
+            return self.ai_vlm_base_url, self.ai_vlm_model, self.ai_vlm_api_key
+        return None
 
     @property
     def database_url(self) -> URL:

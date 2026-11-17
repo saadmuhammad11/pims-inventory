@@ -4,7 +4,8 @@ Asset inventory for the Pakistan Institute of Medical Sciences. Staff photograph
 an asset, on-machine AI pre-fills what it can read, staff complete the record,
 and it lands in a central inventory used for records, audits and planning.
 
-Built so far: sign-in with Admin and Staff roles, registering items with photos,
+Built so far: sign-in with Admin, Manager and Staff roles (managers and staff see
+only their own department; each department has one manager), registering items with photos,
 searching and filtering the inventory, QR stickers, repairs, status changes and
 transfers with admin approval, an automatic audit trail and admin user management.
 Administrators also get a reporting dashboard, Excel export, printable PDF
@@ -13,6 +14,9 @@ Existing registers can be imported in bulk from Excel or CSV (Administration →
 Import): match the columns, check every row in a dry run, then import.
 AI auto-fill from photos is built and needs a local vision model to be
 configured (see below).
+ANA, a built-in chat assistant, answers questions about the inventory and how to
+use the system; she runs on the same local model, is read-only, and appears
+only when a model is configured.
 
 | Part | Tech |
 |---|---|

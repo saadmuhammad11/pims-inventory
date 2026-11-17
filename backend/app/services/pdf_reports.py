@@ -31,7 +31,7 @@ from reportlab.platypus import (
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core import clock
+from app.core import branding, clock
 from app.core.config import get_settings
 from app.models import Category, Department, Item, RepairLog, StatusHistory, User
 from app.models.enums import ItemStatus
@@ -40,7 +40,9 @@ from app.services.exports import location_label, status_label
 PAGE = landscape(A4)
 PAGE_COMPRESSION = 1  # tests switch it off to read the text back
 MARGIN = 12 * mm
-GREEN = colors.HexColor("#065F46")
+BRAND = colors.HexColor(branding.PRIMARY)
+BRAND_ACCENT = colors.HexColor(branding.SECONDARY)
+EMBLEM_SIZE = 11 * mm
 RULE = colors.HexColor("#CBD5E1")
 STRIPE = colors.HexColor("#F1F5F9")
 
@@ -136,18 +138,31 @@ class _Header:
         width, height = PAGE
         top = height - MARGIN
         canvas.saveState()
-        canvas.setFillColor(GREEN)
+        # The PIMS emblem, then the text beside it.
+        canvas.drawImage(
+            str(branding.EMBLEM_PATH),
+            MARGIN,
+            top - EMBLEM_SIZE,
+            width=EMBLEM_SIZE,
+            height=EMBLEM_SIZE,
+            preserveAspectRatio=True,
+        )
+        text_x = MARGIN + EMBLEM_SIZE + 3 * mm
+        canvas.setFillColor(BRAND)
         canvas.setFont("Helvetica-Bold", 12)
-        canvas.drawString(MARGIN, top - 4 * mm, self.organisation)
+        canvas.drawString(text_x, top - 4 * mm, self.organisation)
         canvas.setFillColor(colors.black)
         canvas.setFont("Helvetica-Bold", 10)
-        canvas.drawString(MARGIN, top - 9.5 * mm, self.title)
+        canvas.drawString(text_x, top - 9.5 * mm, self.title)
         canvas.setFont("Helvetica", 8)
         canvas.drawRightString(width - MARGIN, top - 4 * mm, self.generated)
         canvas.drawRightString(width - MARGIN, top - 9.5 * mm, self.scope)
-        canvas.setStrokeColor(GREEN)
-        canvas.setLineWidth(1)
-        canvas.line(MARGIN, top - 12 * mm, width - MARGIN, top - 12 * mm)
+        canvas.setStrokeColor(BRAND)
+        canvas.setLineWidth(1.5)
+        canvas.line(MARGIN, top - 12.5 * mm, width - MARGIN, top - 12.5 * mm)
+        canvas.setStrokeColor(BRAND_ACCENT)
+        canvas.setLineWidth(0.75)
+        canvas.line(MARGIN, top - 13.3 * mm, width - MARGIN, top - 13.3 * mm)
 
         canvas.setStrokeColor(RULE)
         canvas.setLineWidth(0.5)
@@ -170,7 +185,7 @@ def _table(report: Report, section: Section, width: float) -> Flowable:
     data = [line([column.title for column in report.columns], HEAD)]
     data += [line(row, CELL) for row in section.rows]
     style = [
-        ("BACKGROUND", (0, 0), (-1, 0), GREEN),
+        ("BACKGROUND", (0, 0), (-1, 0), BRAND),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LINEBELOW", (0, 0), (-1, -1), 0.25, RULE),
         ("LEFTPADDING", (0, 0), (-1, -1), 3),

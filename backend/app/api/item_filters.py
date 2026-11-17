@@ -12,7 +12,7 @@ from sqlalchemy import Select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require
-from app.core.permissions import Permission, has_permission
+from app.core.permissions import Permission, department_scope, has_permission
 from app.models import Category, Department, Item, Location, User
 from app.models.enums import ItemStatus
 from app.services import items as item_service
@@ -36,8 +36,17 @@ class ItemFilter:
     import_batch_id: int | None
     has_photo: bool | None
     include_deleted: bool
+    # The asking user's department scope (core.permissions.department_scope):
+    # None = every department. Not a filter the client chooses.
+    visible_department_id: int | None = None
 
     def select(self) -> Select[tuple[Item]]:
+        query = self._filtered()
+        if self.visible_department_id is not None:
+            query = query.where(Item.department_id == self.visible_department_id)
+        return query
+
+    def _filtered(self) -> Select[tuple[Item]]:
         return item_service.filter_items(
             q=self.q,
             category_id=self.category_id,
@@ -157,6 +166,7 @@ def item_filter(
         import_batch_id=import_batch_id,
         has_photo=has_photo,
         include_deleted=include_deleted,
+        visible_department_id=department_scope(user),
     )
 
 

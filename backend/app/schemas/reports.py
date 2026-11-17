@@ -33,11 +33,20 @@ class ConditionBandCount(BaseModel):
     count: int
 
 
+class RatingCount(BaseModel):
+    rating: int  # 1 (worst) to 10 (new)
+    count: int
+
+
 class ConditionDistribution(BaseModel):
     """Items in service (not condemned or disposed), by condition rating band."""
 
     bands: list[ConditionBandCount]  # best band first
     unrated: int
+    # Every rating from 1 to 10, in that order, zero counts included.
+    by_rating: list[RatingCount] = []
+    # Mean rating of the rated items, to one decimal place. None when none are rated.
+    average: float | None = None
 
 
 class RepairMonth(BaseModel):
@@ -50,6 +59,7 @@ class RepairLeader(BaseModel):
     item: ItemRef
     repairs: int
     cost: Decimal
+    condition_rating: int | None = None
 
 
 class RepairReport(BaseModel):
@@ -99,6 +109,16 @@ class ReplacementReport(BaseModel):
     items: list[ReplacementCandidate]
 
 
+class MonthSnapshot(BaseModel):
+    """The same scope as it stood when the current month began, for "change
+    since last month". Rebuilt from registration dates and the status history."""
+
+    as_of: date  # the last day of the previous month
+    total_items: int
+    in_use: int
+    under_repair: int
+
+
 class DashboardRead(BaseModel):
     """Everything on the administration dashboard, for the chosen department
     and/or category. Deleted items are never counted."""
@@ -117,3 +137,5 @@ class DashboardRead(BaseModel):
     due_items: list[DueItem]  # the most urgent, soonest first
     replacement: ReplacementReport
     recent_items: list[ItemSummary]  # newest first
+    # None when nothing was on record before this month began.
+    previous_month: MonthSnapshot | None = None

@@ -12,7 +12,7 @@ function alertWord(alert: Alert, days: number): string {
 export function DueBadge({ alert }: { alert: Alert }) {
   const days = daysUntil(alert.due_date)
   const style =
-    days < 0 ? 'bg-red-50 text-red-700' : days <= 7 ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'
+    days < 0 ? 'bg-danger-50 text-danger-700' : days <= 7 ? 'bg-warning-50 text-warning-800' : 'bg-neutral-100 text-neutral-700'
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${style}`}>
       {days < 0 ? alertWord(alert, days) : `Due ${dueText(days)}`}
@@ -24,17 +24,17 @@ export function DueBadge({ alert }: { alert: Alert }) {
 export function AlertSubject({ alert, onNavigate }: { alert: Alert; onNavigate?: () => void }) {
   return (
     <div className="min-w-0">
-      <div className="text-sm font-medium text-slate-900">
+      <div className="text-sm font-medium text-neutral-900">
         {alertTitle(alert.alert_type, daysUntil(alert.due_date))} · {formatDate(alert.due_date)}
       </div>
       <Link
         to={`/inventory/${alert.item.id}`}
         onClick={onNavigate}
-        className="block truncate text-sm text-emerald-700 hover:underline"
+        className="block truncate text-sm text-primary-600 hover:underline"
       >
         {alert.item.name} · <span className="font-mono">{alert.item.asset_id}</span>
       </Link>
-      <div className="truncate text-xs text-slate-500">{alert.item.department.name}</div>
+      <div className="truncate text-xs text-neutral-500">{alert.item.department.name}</div>
     </div>
   )
 }

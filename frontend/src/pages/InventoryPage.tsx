@@ -44,7 +44,7 @@ function Thumb({ item, className }: { item: ItemSummary; className: string }) {
   if (item.primary_photo_id === null) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-100 text-[10px] text-slate-400 ${className}`}
+        className={`flex items-center justify-center bg-neutral-100 text-[10px] text-neutral-400 ${className}`}
       >
         No photo
       </div>
@@ -62,7 +62,7 @@ function Thumb({ item, className }: { item: ItemSummary; className: string }) {
 function ReplaceBadge() {
   return (
     <span
-      className="inline-flex rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-orange-800"
+      className="inline-flex rounded-full bg-attention-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-attention-800"
       title="Repaired frequently - consider replacing"
     >
       Replace?
@@ -75,7 +75,7 @@ function NeedsPhotoBadge({ item }: { item: ItemSummary }) {
   if (!item.is_imported || item.primary_photo_id !== null) return null
   return (
     <span
-      className="inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-violet-800"
+      className="inline-flex rounded-full bg-ai-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ai-800"
       title="Imported from a register - open it to add a photo"
     >
       No photo yet
@@ -170,7 +170,7 @@ export function InventoryPage() {
         {can('items:create') && (
           <Link
             to="/inventory/new"
-            className="shrink-0 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
+            className="shrink-0 rounded-lg bg-primary-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-900"
           >
             Add item
           </Link>
@@ -184,7 +184,7 @@ export function InventoryPage() {
           aria-label="Search inventory"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30 sm:text-sm"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 sm:text-sm"
         />
         <div className="flex gap-2">
           <Button
@@ -195,7 +195,7 @@ export function InventoryPage() {
           >
             Filters{activeFilters > 0 && ` (${activeFilters})`}
           </Button>
-          <div className="flex rounded-lg border border-slate-300 bg-white p-0.5" role="group" aria-label="View">
+          <div className="flex rounded-lg border border-neutral-300 bg-white p-0.5" role="group" aria-label="View">
             {(['table', 'cards'] as const).map((option) => (
               <button
                 key={option}
@@ -203,7 +203,7 @@ export function InventoryPage() {
                 aria-pressed={view === option}
                 onClick={() => chooseView(option)}
                 className={`rounded-md px-3 text-sm font-medium capitalize ${
-                  view === option ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  view === option ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
                 }`}
               >
                 {option}
@@ -214,7 +214,7 @@ export function InventoryPage() {
       </div>
 
       {showFilters && (
-        <div className="mb-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mb-4 grid gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
           <SelectField
             label="Category"
             value={filterValue('category_id')}
@@ -330,14 +330,14 @@ export function InventoryPage() {
         </div>
       )}
 
-      <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+      <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm text-neutral-600">
         <span aria-live="polite">
           {isPending ? 'Loading…' : `${total.toLocaleString()} ${total === 1 ? 'item' : 'items'}`}
         </span>
         {selected.size === 0 && can('exports:create') && total > 0 && (
           <button
             type="button"
-            className="font-medium text-emerald-700 hover:underline disabled:text-slate-400"
+            className="font-medium text-primary-600 hover:underline disabled:text-neutral-400"
             disabled={exporter.busy !== null}
             title="Every item in this list, with all details and category fields as columns"
             onClick={() =>
@@ -351,7 +351,7 @@ export function InventoryPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="font-medium text-slate-600 underline"
+              className="font-medium text-neutral-600 underline"
               onClick={() => setSelected(new Set())}
             >
               Clear
@@ -369,7 +369,7 @@ export function InventoryPage() {
       {exporter.error && <ErrorNote>{exporter.error}</ErrorNote>}
 
       {data && items.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
           {filters.q || activeFilters > 0
             ? 'No items match your search and filters.'
             : 'No items have been registered yet.'}
@@ -382,18 +382,18 @@ export function InventoryPage() {
             {items.map((item) => (
               <li
                 key={item.id}
-                className="relative flex gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                className="relative flex gap-3 rounded-xl border border-neutral-200 bg-white p-3"
               >
                 <Thumb item={item} className="size-20 shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <Link
                     to={`/inventory/${item.id}`}
-                    className="block truncate font-medium text-slate-900 after:absolute after:inset-0"
+                    className="block truncate font-medium text-neutral-900 after:absolute after:inset-0"
                   >
                     {item.name}
                   </Link>
-                  <div className="truncate font-mono text-xs text-slate-500">{item.asset_id}</div>
-                  <div className="mt-1 truncate text-sm text-slate-600">
+                  <div className="truncate font-mono text-xs text-neutral-500">{item.asset_id}</div>
+                  <div className="mt-1 truncate text-sm text-neutral-600">
                     {item.department.name} · {makeModel(item)}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -408,7 +408,7 @@ export function InventoryPage() {
                   aria-label={`Select ${item.asset_id}`}
                   checked={selected.has(item.id)}
                   onChange={() => toggle(item.id)}
-                  className="relative z-10 size-5 shrink-0 accent-emerald-700"
+                  className="relative z-10 size-5 shrink-0 accent-secondary-600"
                 />
               </li>
             ))}
@@ -416,9 +416,9 @@ export function InventoryPage() {
         )}
 
         {view === 'table' && items.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
             <table className="w-full min-w-[56rem] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500 uppercase">
+              <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
                 <tr>
                   <th className="w-10 px-3 py-3">
                     <input
@@ -426,7 +426,7 @@ export function InventoryPage() {
                       aria-label="Select all on this page"
                       checked={allOnPageSelected}
                       onChange={toggleAllOnPage}
-                      className="size-4 accent-emerald-700"
+                      className="size-4 accent-secondary-600"
                     />
                   </th>
                   <th className="px-3 py-3 font-medium">Item</th>
@@ -438,37 +438,37 @@ export function InventoryPage() {
                   <th className="px-3 py-3 font-medium">Warranty</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100">
                 {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr key={item.id} className="hover:bg-neutral-50">
                     <td className="px-3 py-2">
                       <input
                         type="checkbox"
                         aria-label={`Select ${item.asset_id}`}
                         checked={selected.has(item.id)}
                         onChange={() => toggle(item.id)}
-                        className="size-4 accent-emerald-700"
+                        className="size-4 accent-secondary-600"
                       />
                     </td>
                     <td className="px-3 py-2">
                       <Link to={`/inventory/${item.id}`} className="flex items-center gap-3">
                         <Thumb item={item} className="size-10 shrink-0 rounded-md" />
                         <span>
-                          <span className="block font-medium text-slate-900">{item.name}</span>
-                          <span className="block font-mono text-xs text-slate-500">
+                          <span className="block font-medium text-neutral-900">{item.name}</span>
+                          <span className="block font-mono text-xs text-neutral-500">
                             {item.asset_id}
                           </span>
                         </span>
                       </Link>
                     </td>
-                    <td className="px-3 py-2 text-slate-700">{makeModel(item)}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-slate-700">
+                    <td className="px-3 py-2 text-neutral-700">{makeModel(item)}</td>
+                    <td className="px-3 py-2 font-mono text-xs text-neutral-700">
                       {item.serial_number ?? '—'}
                     </td>
-                    <td className="px-3 py-2 text-slate-700">
+                    <td className="px-3 py-2 text-neutral-700">
                       {item.department.name}
                       {item.location && (
-                        <span className="block text-xs text-slate-500">
+                        <span className="block text-xs text-neutral-500">
                           {locationLabel(item.location)}
                         </span>
                       )}
@@ -487,7 +487,7 @@ export function InventoryPage() {
                     <td className="px-3 py-2">
                       <ConditionBadge rating={item.condition_rating} />
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap text-slate-700">
+                    <td className="px-3 py-2 whitespace-nowrap text-neutral-700">
                       {formatDate(item.warranty_expiry)}
                     </td>
                   </tr>
@@ -507,7 +507,7 @@ export function InventoryPage() {
           >
             Previous
           </Button>
-          <span className="text-sm text-slate-600">
+          <span className="text-sm text-neutral-600">
             Page {page + 1} of {pageCount}
           </span>
           <Button

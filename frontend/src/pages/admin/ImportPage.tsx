@@ -40,7 +40,7 @@ export function ImportPage() {
 
       <form
         onSubmit={onSubmit}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 lg:max-w-2xl"
+        className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5 lg:max-w-2xl"
       >
         <SelectField
           label="Category *"
@@ -58,7 +58,7 @@ export function ImportPage() {
         </SelectField>
 
         <div>
-          <span className="mb-1 block text-sm font-medium text-slate-700">File *</span>
+          <span className="mb-1 block text-sm font-medium text-neutral-700">File *</span>
           <input
             ref={input}
             type="file"
@@ -70,11 +70,11 @@ export function ImportPage() {
             <Button variant="secondary" onClick={() => input.current?.click()}>
               {file ? 'Choose another file' : 'Choose a file'}
             </Button>
-            <span className="min-w-0 text-sm break-all text-slate-600">
+            <span className="min-w-0 text-sm break-all text-neutral-600">
               {file ? file.name : 'Excel (.xlsx) or CSV'}
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-neutral-500">
             Titles, blank rows and merged headings above the table are fine. Old .xls files must
             be saved as .xlsx first.
           </p>
@@ -87,7 +87,7 @@ export function ImportPage() {
           </Button>
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 text-sm font-medium text-emerald-700 hover:underline disabled:text-slate-400 disabled:no-underline"
+            className="inline-flex items-center justify-center gap-2 text-sm font-medium text-primary-600 hover:underline disabled:text-neutral-400 disabled:no-underline"
             disabled={!category || template.busy !== null}
             title={category ? undefined : 'Choose a category first'}
             onClick={() =>
@@ -106,22 +106,22 @@ export function ImportPage() {
         {template.error && <ErrorNote>{template.error}</ErrorNote>}
       </form>
 
-      <h2 className="mt-8 mb-3 text-sm font-semibold text-slate-900">Recent uploads</h2>
-      {imports.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      <h2 className="mt-8 mb-3 text-sm font-semibold text-neutral-900">Recent uploads</h2>
+      {imports.isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {imports.isError && <ErrorNote>{errorMessage(imports.error)}</ErrorNote>}
       {imports.data?.items.length === 0 && (
-        <p className="text-sm text-slate-500">Nothing has been uploaded yet.</p>
+        <p className="text-sm text-neutral-500">Nothing has been uploaded yet.</p>
       )}
       <ul className="space-y-2 lg:max-w-2xl">
         {imports.data?.items.map((batch) => (
           <li key={batch.id}>
             <Link
               to={`/admin/import/${batch.id}`}
-              className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-600"
+              className="flex items-start justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4 hover:border-secondary-600"
             >
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-slate-900">{batch.filename}</div>
-                <div className="text-xs text-slate-500">
+                <div className="truncate text-sm font-medium text-neutral-900">{batch.filename}</div>
+                <div className="text-xs text-neutral-500">
                   {batch.category.name} · {formatDate(batch.created_at)} ·{' '}
                   {batch.created_by.full_name}
                 </div>
@@ -129,8 +129,8 @@ export function ImportPage() {
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                   batch.status === 'imported'
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-amber-50 text-amber-800'
+                    ? 'bg-success-50 text-success-700'
+                    : 'bg-warning-50 text-warning-800'
                 }`}
               >
                 {batch.status === 'imported'

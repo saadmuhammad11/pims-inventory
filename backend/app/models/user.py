@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Index, func, true
+from sqlalchemy import ForeignKey, Index, func, text, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, TimestampMixin, intpk
@@ -25,6 +25,13 @@ class User(TimestampMixin, Base):
 
 Index("uq_users_username_lower", func.lower(User.username), unique=True)
 Index("uq_users_email_lower", func.lower(User.email), unique=True)
+# A department has at most one (active) manager.
+Index(
+    "uq_users_one_manager_per_department",
+    User.department_id,
+    unique=True,
+    postgresql_where=text("role = 'manager' AND is_active"),
+)
 
 
 class RefreshToken(CreatedAtMixin, Base):

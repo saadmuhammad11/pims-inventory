@@ -4,11 +4,11 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, require, run_service
-from app.core.permissions import Permission, has_permission
+from app.core.permissions import Permission, can_view_item, department_scope, has_permission
 from app.models import AuditLog, ChangeRequest, Item, RepairLog, StatusHistory, Transfer, User
 from app.models.enums import AuditAction, RequestStatus, RequestType
 from app.schemas.common import Page
@@ -38,21 +38,33 @@ def _item(db: Session, item_id: int, user: User) -> Item:
     item = item_service.get_item(
         db, item_id, include_deleted=has_permission(user, Permission.ITEMS_DELETE)
     )
-    if item is None:
+    if item is None or not can_view_item(user, item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
     return item
 
 
-def _repair(db: Session, repair_id: int) -> RepairLog:
+def _repair(db: Session, repair_id: int, user: User) -> RepairLog:
     repair = db.get(RepairLog, repair_id)
-    if repair is None or repair.deleted_at is not None:
+    item = db.get(Item, repair.item_id) if repair is not None else None
+    if (
+        repair is None
+        or repair.deleted_at is not None
+        or item is None
+        or not can_view_item(user, item)
+    ):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Repair not found")
     return repair
 
 
 def _request(db: Session, request_id: int, user: User) -> ChangeRequest:
+    """A request is visible to whoever made it, and to approvers for items
+    they may see (a manager: their own department's; an administrator: all)."""
     request = db.get(ChangeRequest, request_id)
-    if request is None or not (_is_approver(user) or request.requested_by_id == user.id):
+    mine = request is not None and request.requested_by_id == user.id
+    for_me_to_decide = (
+        request is not None and _is_approver(user) and can_view_item(user, request.item)
+    )
+    if request is None or not (mine or for_me_to_decide):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Request not found")
     return request
 
@@ -110,7 +122,7 @@ def close_repair(
     """Marks the work done. If logging this repair put the item under repair,
     the item goes back to its earlier status (unless another repair is still
     open). `downtime_days` defaults to the days since the repair date."""
-    repair = _repair(db, repair_id)
+    repair = _repair(db, repair_id, user)
     run_service(lambda: lifecycle.close_repair(db, repair, body, user))
     db.commit()
     db.refresh(repair)  # database-formatted values (e.g. cost to 2 decimals)
@@ -125,12 +137,12 @@ def close_repair(
 )
 def delete_repair(
     repair_id: int,
-    _: Annotated[User, Depends(require(Permission.ITEMS_DELETE))],
+    user: Annotated[User, Depends(require(Permission.ITEMS_DELETE))],
     db: DbSession,
 ) -> None:
     """For entries logged by mistake. The row is kept; it stops counting
     towards the item's repair count and cost."""
-    repair = _repair(db, repair_id)
+    repair = _repair(db, repair_id, user)
     repair.deleted_at = datetime.now(UTC)
     db.commit()
 
@@ -200,10 +212,21 @@ def list_change_requests(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[ChangeRequestRead]:
     """Administrators see every request (`status=pending` is the approvals
-    queue, oldest first). Staff see only the requests they made."""
+    queue, oldest first). A department manager sees the requests for their
+    department's items. Staff see only the requests they made."""
     query = select(ChangeRequest)
+    scope = department_scope(user)
     if not _is_approver(user):
         query = query.where(ChangeRequest.requested_by_id == user.id)
+    elif scope is not None:
+        # A manager: their department's items, plus anything they asked for themselves.
+        in_my_department = select(Item.id).where(Item.department_id == scope)
+        query = query.where(
+            or_(
+                ChangeRequest.item_id.in_(in_my_department),
+                ChangeRequest.requested_by_id == user.id,
+            )
+        )
     if status is not None:
         query = query.where(ChangeRequest.status == status)
     if request_type is not None:

@@ -5,9 +5,9 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import DbSession, require
+from app.api.deps import CurrentUser, DbSession
 from app.core import security
-from app.core.permissions import Permission
+from app.core.permissions import Permission, has_permission
 from app.models.enums import Role
 from app.models.org import Department
 from app.models.user import User
@@ -16,23 +16,80 @@ from app.schemas.user import PasswordReset, UserCreate, UserRead, UserUpdate
 from app.services import auth as auth_service
 from app.services.items import like_pattern
 
-# Every route here is admin-only.
-Manager = Annotated[User, Depends(require(Permission.USERS_MANAGE))]
+# For administrators (every account) and department managers (their own staff).
 router = APIRouter(prefix="/users", tags=["users"])
 
 DUPLICATE = HTTPException(status.HTTP_409_CONFLICT, detail="Username or email is already in use")
+NOT_FOUND = HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
 
 
-def _get_user_or_404(db: Session, user_id: int) -> User:
+def _user_manager(user: CurrentUser) -> User:
+    """Administrators manage every account. A department manager manages the
+    staff accounts of their own department - see `_team_of`."""
+    if not (
+        has_permission(user, Permission.USERS_MANAGE)
+        or has_permission(user, Permission.USERS_MANAGE_DEPARTMENT)
+    ):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail=f"Missing permission: {Permission.USERS_MANAGE}"
+        )
+    return user
+
+
+Manager = Annotated[User, Depends(_user_manager)]
+
+
+def _team_of(actor: User) -> int | None:
+    """None for an administrator (everyone); otherwise the one department
+    whose staff this manager looks after."""
+    if has_permission(actor, Permission.USERS_MANAGE):
+        return None
+    if actor.department_id is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="You have no department to manage")
+    return actor.department_id
+
+
+def _get_user_or_404(db: Session, user_id: int, actor: User) -> User:
     user = db.get(User, user_id)
-    if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
+    team = _team_of(actor)
+    # A manager can open their own staff, and themselves - nobody else exists to them.
+    outside = team is not None and (
+        user is None
+        or user.department_id != team
+        or (user.role != Role.STAFF and user.id != actor.id)
+    )
+    if user is None or outside:
+        raise NOT_FOUND
     return user
 
 
 def _check_department(db: Session, department_id: int | None) -> None:
     if department_id is not None and db.get(Department, department_id) is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Department not found")
+
+
+def _check_manager_seat(
+    db: Session, role: Role, department_id: int | None, is_active: bool, user_id: int | None
+) -> None:
+    """A manager belongs to a department, and a department has one manager."""
+    if role != Role.MANAGER or not is_active:
+        return
+    if department_id is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="A manager needs a department")
+    other = db.scalar(
+        select(User).where(
+            User.role == Role.MANAGER,
+            User.is_active,
+            User.department_id == department_id,
+            User.id != (user_id or 0),
+        )
+    )
+    if other is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail=f"This department already has a manager ({other.full_name}). "
+            "Change their role or deactivate them first.",
+        )
 
 
 def _commit_or_conflict(db: Session) -> None:
@@ -45,7 +102,7 @@ def _commit_or_conflict(db: Session) -> None:
 
 @router.get("", summary="List users")
 def list_users(
-    _: Manager,
+    actor: Manager,
     db: DbSession,
     q: Annotated[
         str | None, Query(max_length=100, description="Search in name and username")
@@ -54,7 +111,14 @@ def list_users(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[UserRead]:
+    """Administrators get every user. A department manager gets the people of
+    their own department."""
     query = select(User)
+    team = _team_of(actor)
+    if team is not None:
+        query = query.where(
+            User.department_id == team, or_(User.role == Role.STAFF, User.id == actor.id)
+        )
     if q:
         pattern = like_pattern(q.strip())
         query = query.where(or_(User.full_name.ilike(pattern), User.username.ilike(pattern)))
@@ -67,15 +131,27 @@ def list_users(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, summary="Create a user")
-def create_user(body: UserCreate, _: Manager, db: DbSession) -> UserRead:
-    _check_department(db, body.department_id)
+def create_user(body: UserCreate, actor: Manager, db: DbSession) -> UserRead:
+    """A department manager can only add staff, and only to their own
+    department: `role` and `department_id` are set for them."""
+    team = _team_of(actor)
+    role, department_id = body.role, body.department_id
+    if team is not None:
+        if body.role != Role.STAFF or body.department_id not in (None, team):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="You can only add staff to your own department",
+            )
+        role, department_id = Role.STAFF, team
+    _check_department(db, department_id)
+    _check_manager_seat(db, role, department_id, True, None)
     user = User(
         full_name=body.full_name,
         username=body.username,
         email=body.email,
         password_hash=security.hash_password(body.password),
-        role=body.role,
-        department_id=body.department_id,
+        role=role,
+        department_id=department_id,
     )
     db.add(user)
     _commit_or_conflict(db)
@@ -83,22 +159,36 @@ def create_user(body: UserCreate, _: Manager, db: DbSession) -> UserRead:
 
 
 @router.get("/{user_id}", summary="Get a user")
-def get_user(user_id: int, _: Manager, db: DbSession) -> UserRead:
-    return _get_user_or_404(db, user_id)
+def get_user(user_id: int, actor: Manager, db: DbSession) -> UserRead:
+    return _get_user_or_404(db, user_id, actor)
 
 
 @router.patch("/{user_id}", summary="Update, activate or deactivate a user")
 def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -> UserRead:
     """Users are never deleted; set `is_active` to false to deactivate.
-    Deactivating a user signs them out everywhere."""
-    user = _get_user_or_404(db, user_id)
+    Deactivating a user signs them out everywhere. A department manager can
+    rename, deactivate and reactivate their staff, but not change anyone's
+    role or department."""
+    user = _get_user_or_404(db, user_id, actor)
     changes = body.model_dump(exclude_unset=True)
 
     for required in ("full_name", "role", "is_active"):
         if required in changes and changes[required] is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"{required} cannot be null")
 
-    if user.id == actor.id and (
+    if _team_of(actor) is not None:
+        moved = {
+            field
+            for field in ("role", "department_id")
+            if field in changes and changes[field] != getattr(user, field)
+        }
+        if moved or user.id == actor.id:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="Only an administrator can change a role or department, "
+                "or a manager's own account",
+            )
+    elif user.id == actor.id and (
         changes.get("is_active") is False or changes.get("role", Role.ADMIN) != Role.ADMIN
     ):
         # Guarantees at least one active admin always exists.
@@ -108,6 +198,13 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
         )
     if "department_id" in changes:
         _check_department(db, changes["department_id"])
+    _check_manager_seat(
+        db,
+        changes.get("role", user.role),
+        changes.get("department_id", user.department_id),
+        changes.get("is_active", user.is_active),
+        user.id,
+    )
 
     for field, value in changes.items():
         setattr(user, field, value)
@@ -124,9 +221,14 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Set a new password for a user",
 )
-def reset_user_password(user_id: int, body: PasswordReset, _: Manager, db: DbSession) -> None:
-    """Signs the user out everywhere."""
-    user = _get_user_or_404(db, user_id)
+def reset_user_password(user_id: int, body: PasswordReset, actor: Manager, db: DbSession) -> None:
+    """Signs the user out everywhere. A department manager can do this for
+    their own staff."""
+    user = _get_user_or_404(db, user_id, actor)
+    if _team_of(actor) is not None and user.id == actor.id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail="Change your own password from your account page"
+        )
     user.password_hash = security.hash_password(body.new_password)
     auth_service.revoke_all_refresh_tokens(db, user.id)
     db.commit()

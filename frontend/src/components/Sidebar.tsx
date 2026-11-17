@@ -18,6 +18,8 @@ import type { Permission } from '@/features/auth/types'
 import { useAlertSummary } from '@/features/alerts/api'
 import { useAuth } from '@/features/auth/useAuth'
 import { useChangeRequests } from '@/features/lifecycle/api'
+import { PimsLogo } from '@/components/PimsLogo'
+import { PoweredBy } from '@/components/PoweredBy'
 
 interface NavItem {
   to: string
@@ -26,6 +28,8 @@ interface NavItem {
   end?: boolean
   /** Hidden unless the user holds this permission. */
   permission?: Permission
+  /** Hidden when the user holds this one (a wider version of the page exists). */
+  unless?: Permission
   /** Shows a count next to the label. */
   badge?: 'approvals' | 'alerts'
 }
@@ -80,6 +84,13 @@ const NAV: NavSection[] = [
       },
       { to: '/admin/users', label: 'Users', icon: <UsersIcon />, permission: 'users:manage' },
       {
+        to: '/admin/users',
+        label: 'My team',
+        icon: <UsersIcon />,
+        permission: 'users:manage_department',
+        unless: 'users:manage',
+      },
+      {
         to: '/admin/categories',
         label: 'Categories & fields',
         icon: <CategoryIcon />,
@@ -112,33 +123,42 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
   const sections = NAV.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.permission || can(item.permission)),
+    // A department manager's section is about their department, not the hospital.
+    title: section.title && !can('inventory:view_all') ? 'My department' : section.title,
+    items: section.items.filter(
+      (item) => (!item.permission || can(item.permission)) && !(item.unless && can(item.unless)),
+    ),
   })).filter((section) => section.items.length > 0)
 
   return (
     <>
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-neutral-900/50 lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-emerald-900 text-emerald-50 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-primary-800 text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
-          <div>
-            <div className="text-lg font-semibold tracking-tight">PIMS Inventory</div>
-            <div className="text-xs text-emerald-200/80">Pakistan Institute of Medical Sciences</div>
+          <div className="flex min-w-0 items-center gap-3">
+            <PimsLogo className="size-10" />
+            <div className="min-w-0">
+              <div className="text-base font-semibold tracking-tight">PIMS Inventory</div>
+              <div className="text-[11px] leading-tight text-primary-200">
+                Pakistan Institute of Medical Sciences
+              </div>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-2 rounded-md p-2 text-emerald-100 hover:bg-emerald-800 lg:hidden"
+            className="-mr-2 rounded-md p-2 text-primary-100 hover:bg-primary-700 lg:hidden"
             aria-label="Close menu"
           >
             <CloseIcon />
@@ -149,7 +169,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           {sections.map((section) => (
             <div key={section.title ?? 'main'} className="space-y-1">
               {section.title && (
-                <div className="px-3 pb-1 text-xs font-semibold tracking-wider text-emerald-300/80 uppercase">
+                <div className="px-3 pb-1 text-xs font-semibold tracking-wider text-accent/80 uppercase">
                   {section.title}
                 </div>
               )}
@@ -162,15 +182,15 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-emerald-800 text-white'
-                        : 'text-emerald-100 hover:bg-emerald-800/60 hover:text-white'
+                        ? 'bg-secondary-600 text-white'
+                        : 'text-primary-100 hover:bg-primary-700/60 hover:text-white'
                     }`
                   }
                 >
                   {item.icon}
                   {item.label}
                   {item.badge && badges[item.badge] > 0 && (
-                    <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-semibold text-amber-950">
+                    <span className="ml-auto rounded-full bg-warning-400 px-2 py-0.5 text-xs font-semibold text-warning-950">
                       {badges[item.badge]}
                     </span>
                   )}
@@ -179,6 +199,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             </div>
           ))}
         </nav>
+
+        <PoweredBy onDark className="shrink-0 border-t border-primary-700 py-3" />
       </aside>
     </>
   )

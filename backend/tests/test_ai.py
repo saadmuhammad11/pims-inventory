@@ -487,8 +487,12 @@ def test_public_model_urls_are_refused(url: str) -> None:
 
 
 def test_ai_is_off_until_provider_url_and_model_are_all_set() -> None:
-    assert not Settings().ai_enabled
-    assert not Settings(ai_vlm_provider="openai_compatible", ai_vlm_model="m").ai_enabled
+    # Every value is given: the result must not depend on what .env configures.
+    off = {"ai_vlm_provider": "", "ai_vlm_base_url": "", "ai_vlm_model": ""}
+    assert not Settings(**off).ai_enabled
+    assert not Settings(
+        **off | {"ai_vlm_provider": "openai_compatible", "ai_vlm_model": "m"}
+    ).ai_enabled
     assert Settings(
         ai_vlm_provider="openai_compatible",
         ai_vlm_base_url="http://localhost:1/v1",
@@ -712,7 +716,9 @@ def test_item_without_ai_or_with_someone_elses_extraction(
 
     use_models(client, FakeVision(reply({"model": f("X1")})))
     extraction = start(client, staff_headers, photos, category_id=category.id)
-    other = auth_headers(client, make_user(db, "otherstaff", Role.STAFF))
+    other = auth_headers(
+        client, make_user(db, "otherstaff", Role.STAFF, department_id=department.id)
+    )
     stolen = client.post(
         f"{API}/items", json={**payload, "ai_extraction_id": extraction["id"]}, headers=other
     )

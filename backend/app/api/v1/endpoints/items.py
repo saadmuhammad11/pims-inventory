@@ -9,8 +9,14 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, require, run_service
 from app.api.item_filters import ItemFilterDep, Viewer
-from app.core.permissions import Permission, can_edit_item, has_permission
-from app.models import ChangeRequest, Item, User
+from app.core.permissions import (
+    Permission,
+    can_edit_item,
+    can_view_item,
+    department_scope,
+    has_permission,
+)
+from app.models import ChangeRequest, Department, Item, User
 from app.models.enums import RequestStatus
 from app.schemas.common import Page
 from app.schemas.item import (
@@ -55,7 +61,8 @@ def _load(db: Session, item_id: int, user: User) -> Item:
     item = item_service.get_item(
         db, item_id, include_deleted=has_permission(user, Permission.ITEMS_DELETE)
     )
-    if item is None:
+    # Another department's item does not exist as far as this user can tell.
+    if item is None or not can_view_item(user, item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
     return item
 
@@ -88,7 +95,8 @@ def _saved(db: Session, item: Item, user: User) -> dict:
     duplicates = item_service.find_duplicates(
         db, item.manufacturer, item.serial_number, exclude_item_id=item.id
     )
-    return {**_detail(db, item, user), "duplicate_warnings": duplicates}
+    visible = [other for other in duplicates if can_view_item(user, other)]
+    return {**_detail(db, item, user), "duplicate_warnings": visible}
 
 
 _run = run_service
@@ -103,7 +111,10 @@ def list_items(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[ItemSummary]:
     """`GET /exports/items` takes the same filters and returns the whole
-    result as an Excel file."""
+    result as an Excel file.
+
+    Managers and staff get the items of their own department only;
+    administrators get every department."""
     query = filters.select()
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     items = list(
@@ -154,6 +165,14 @@ def create_item(
     the same body returns the item that was created (with the header
     `Idempotency-Replayed: true`) instead of registering it twice. Reusing a
     key with a different body is a 422. Keys are remembered for 48 hours."""
+    scope = department_scope(user)
+    # (A department that does not exist is left to validation, as a 422.)
+    elsewhere = body.department_id != scope and db.get(Department, body.department_id) is not None
+    if scope is not None and elsewhere:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="You can only register items for your own department",
+        )
     operation = "create_item"
     request_body = body.model_dump(mode="json")
     if idempotency_key:
@@ -191,7 +210,7 @@ def create_item(
 
 @router.get("/duplicate-check", summary="Find items with the same manufacturer and serial number")
 def check_duplicates(
-    _: Viewer,
+    user: Viewer,
     db: DbSession,
     serial_number: Annotated[str, Query(max_length=200)],
     manufacturer: Annotated[str | None, Query(max_length=200)] = None,
@@ -199,9 +218,10 @@ def check_duplicates(
 ) -> list[ItemSummary]:
     """For warning the user while they type. An empty list means no duplicate.
     Duplicates are never rejected by the API."""
-    return item_service.find_duplicates(
+    found = item_service.find_duplicates(
         db, manufacturer, serial_number, exclude_item_id=exclude_item_id
     )
+    return [item for item in found if can_view_item(user, item)]
 
 
 @router.get("/by-asset-id/{asset_id}", summary="Look up an item by its asset id (QR scan)")
@@ -228,7 +248,7 @@ def get_item_by_asset_id(
     response_class=Response,
     responses=PDF,
 )
-def create_qr_sheet(body: QrSheetRequest, _: Viewer, db: DbSession) -> Response:
+def create_qr_sheet(body: QrSheetRequest, user: Viewer, db: DbSession) -> Response:
     """One sticker per item, in the order given: QR code (asset id), asset id,
     item name and department. Layouts are A4 sticker sheets: `a4_21`
     (63.5 x 38.1 mm, Avery L7160), `a4_24` (63.5 x 33.9 mm, L7159), `a4_14`
@@ -240,6 +260,7 @@ def create_qr_sheet(body: QrSheetRequest, _: Viewer, db: DbSession) -> Response:
             .where(Item.id.in_(body.item_ids), Item.deleted_at.is_(None))
             .options(*item_service.ITEM_LOAD_OPTIONS)
         )
+        if can_view_item(user, item)
     }
     missing = [item_id for item_id in body.item_ids if item_id not in found]
     if missing:

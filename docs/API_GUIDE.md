@@ -337,6 +337,52 @@ The same token model; these need admin permissions:
 - **Files:** `GET /exports/items` (Excel, same filters as `GET /items`) and
   `GET /exports/asset-register` etc. (PDF) return the file itself.
 
+## 6. The assistant (ANA)
+
+A chat assistant that answers questions about the inventory and about using the
+system. It runs on a model on the hospital's server, reads data under the
+signed-in user's permissions and changes nothing. Permission: `assistant:use`
+(both roles).
+
+- `GET /assistant` -> `{enabled, name, starters}`. Hide the assistant when
+  `enabled` is false. `starters` are example questions for the user's role.
+- `POST /assistant/chat` with `{messages: [{role, content}, ...], item_id}`.
+  Send the **whole conversation** each time, oldest first, ending with the
+  user's new message; the server stores nothing. Set `item_id` when the user is
+  on an item's screen so "this item" works.
+- The reply is `{content, sources}`. `content` is Markdown (bold, lists, small
+  tables). `sources` are the items mentioned (`id`, `asset_id`, `name`): turn
+  asset ids in the text into links to those items.
+- Expect 2-10 seconds. `503` = not configured, `502` = the model failed (show
+  "try again" and keep the user's question in the box).
+- **To show the answer as it is written** use `POST /assistant/chat/stream`
+  (same body). It answers with server-sent events, one `data: {...}` line each:
+  `status {text}` (a lookup is running), `delta {text}` (append to the answer),
+  `reset {}` (discard what you showed; a corrected answer follows),
+  `done {content, sources}` (always last; replace what you showed with
+  `content`), `error {detail}`. Errors before the stream starts are normal JSON.
+
+## 7. Roles and what a user can see
+
+There are three roles: `admin`, `manager` (one per department) and `staff`.
+Decide what to show from the `permissions` list in `GET /auth/me`, never from
+the role name.
+
+- **Managers and staff only ever get their own department's items.** `GET /items`
+  returns that department's items whatever filters are sent; another
+  department's item, photo, repair or QR code answers `404`. An item that has
+  been transferred away disappears for its old department. Users with
+  `inventory:view_all` (administrators) see every department.
+- `POST /items` for another department is a `403`.
+- `GET /reports/dashboard` works for every role (`dashboard:view`) and is limited
+  the same way. It also returns `condition.by_rating`, `condition.average` and
+  `previous_month` for "change since last month".
+- **Approvals:** users with `status:approve` / `transfers:approve` see a queue at
+  `GET /change-requests?status=pending`. A manager's queue holds their
+  department's requests. Approving a disposal as a manager is a `403`.
+- **Team:** users with `users:manage_department` can call `/users` for the staff of
+  their own department (list, create staff, deactivate, reset password).
+
 ## Checklist before release
 
 - [ ] Tokens in secure storage; refresh is serialised; 401 -> refresh once -> retry.

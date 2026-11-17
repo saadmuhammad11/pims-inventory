@@ -19,6 +19,7 @@ export interface RepairLeader {
   item: ItemRef
   repairs: number
   cost: string
+  condition_rating: number | null
 }
 
 export interface DueCount {
@@ -46,7 +47,14 @@ export interface Dashboard {
   by_category: { category: { id: number; name: string; code: string }; count: number }[]
   by_department: { department: Department; count: number }[]
   by_status: { status: ItemStatus; count: number }[]
-  condition: { bands: { min: number; max: number; count: number }[]; unrated: number }
+  condition: {
+    bands: { min: number; max: number; count: number }[]
+    unrated: number
+    /** Every rating 1-10, in order, zero counts included. */
+    by_rating: { rating: number; count: number }[]
+    /** Mean of the rated items, one decimal. Null when none are rated. */
+    average: number | null
+  }
   repairs: {
     months: RepairMonth[]
     total_repairs: number
@@ -64,6 +72,13 @@ export interface Dashboard {
     items: ReplacementCandidate[]
   }
   recent_items: ItemSummary[]
+  /** The same scope when this month began. Null if nothing was on record then. */
+  previous_month: {
+    as_of: string
+    total_items: number
+    in_use: number
+    under_repair: number
+  } | null
 }
 
 export interface ReportScope {

@@ -48,7 +48,7 @@ function Note({ tone, children }: { tone: 'info' | 'warn'; children: ReactNode }
   return (
     <p
       className={`rounded-lg px-3 py-2 text-sm ${
-        tone === 'warn' ? 'bg-amber-50 text-amber-900' : 'bg-slate-50 text-slate-600'
+        tone === 'warn' ? 'bg-warning-50 text-warning-900' : 'bg-neutral-50 text-neutral-600'
       }`}
     >
       {children}
@@ -88,7 +88,7 @@ export function StatusDialog({ item, onClose, onDone }: DialogProps & { item: It
   return (
     <Modal title="Change status" onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-neutral-600">
           Currently <strong>{STATUS_LABELS[item.status]}</strong>.
         </p>
         <SelectField
@@ -163,7 +163,7 @@ export function TransferDialog({ item, onClose, onDone }: DialogProps & { item: 
   return (
     <Modal title="Transfer item" onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-neutral-600">
           Currently at <strong>{item.department.name}</strong>
           {item.location && `, ${locationLabel(item.location)}`}.
         </p>
@@ -315,26 +315,26 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
           value={issue}
           onChange={(e) => setIssue(e.target.value)}
         />
-        <label className="flex min-h-11 items-center gap-3 text-sm text-slate-700">
+        <label className="flex min-h-11 items-center gap-3 text-sm text-neutral-700">
           <input
             type="checkbox"
-            className="size-5 accent-emerald-700"
+            className="size-5 accent-secondary-600"
             checked={completed}
             onChange={(e) => setCompleted(e.target.checked)}
           />
           The repair is already finished
         </label>
         {canMove && !completed && (
-          <label className="flex min-h-11 items-center gap-3 text-sm text-slate-700">
+          <label className="flex min-h-11 items-center gap-3 text-sm text-neutral-700">
             <input
               type="checkbox"
-              className="size-5 accent-emerald-700"
+              className="size-5 accent-secondary-600"
               checked={moveToRepair}
               onChange={(e) => setMoveToRepair(e.target.checked)}
             />
             <span>
               Mark the item as <strong>Under repair</strong>
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-neutral-500">
                 It returns to {STATUS_LABELS[item.status]} when the repair is closed.
               </span>
             </span>
@@ -384,7 +384,7 @@ export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: R
   return (
     <Modal title="Close repair" onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <p className="text-sm text-slate-600">{repair.issue}</p>
+        <p className="text-sm text-neutral-600">{repair.issue}</p>
         <RepairDetails
           action={action}
           setAction={setAction}
@@ -430,14 +430,14 @@ export function DecisionDialog({
   return (
     <Modal title={approving ? 'Approve request' : 'Reject request'} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
-        <div className="rounded-lg bg-slate-50 p-3 text-sm">
-          <div className="font-medium text-slate-900">{requestTitle(request)}</div>
-          <div className="text-slate-600">
+        <div className="rounded-lg bg-neutral-50 p-3 text-sm">
+          <div className="font-medium text-neutral-900">{requestTitle(request)}</div>
+          <div className="text-neutral-600">
             {request.item.name} · <span className="font-mono">{request.item.asset_id}</span>
           </div>
-          <div className="text-slate-600">{requestFrom(request)}</div>
-          <div className="mt-2 text-slate-700">“{request.reason}”</div>
-          <div className="text-xs text-slate-500">— {request.requested_by.full_name}</div>
+          <div className="text-neutral-600">{requestFrom(request)}</div>
+          <div className="mt-2 text-neutral-700">“{request.reason}”</div>
+          <div className="text-xs text-neutral-500">— {request.requested_by.full_name}</div>
         </div>
         <TextAreaField
           label={approving ? 'Remarks (optional)' : 'Reason for rejecting *'}

@@ -9,11 +9,11 @@ export const STATUS_LABELS: Record<ItemStatus, string> = {
 }
 
 export const STATUS_STYLES: Record<ItemStatus, string> = {
-  in_use: 'bg-emerald-50 text-emerald-700',
-  in_store: 'bg-sky-50 text-sky-700',
-  under_repair: 'bg-amber-50 text-amber-800',
-  condemned: 'bg-red-50 text-red-700',
-  disposed: 'bg-slate-100 text-slate-600',
+  in_use: 'bg-success-50 text-success-700',
+  in_store: 'bg-info-50 text-info-700',
+  under_repair: 'bg-warning-50 text-warning-800',
+  condemned: 'bg-danger-50 text-danger-700',
+  disposed: 'bg-neutral-300 text-neutral-800',
 }
 
 /** Statuses anyone may set; condemned and disposed need an administrator. */
@@ -28,15 +28,15 @@ export interface ConditionBand {
 }
 
 export const CONDITION_RUBRIC: ConditionBand[] = [
-  { min: 10, max: 10, label: '10', description: 'New / perfect', style: 'bg-emerald-600' },
-  { min: 7, max: 9, label: '7–9', description: 'Good, minor wear', style: 'bg-lime-600' },
-  { min: 4, max: 6, label: '4–6', description: 'Working, with issues', style: 'bg-amber-500' },
+  { min: 10, max: 10, label: '10', description: 'New / perfect', style: 'bg-success-600' },
+  { min: 7, max: 9, label: '7–9', description: 'Good, minor wear', style: 'bg-condition-good' },
+  { min: 4, max: 6, label: '4–6', description: 'Working, with issues', style: 'bg-warning-500' },
   {
     min: 1,
     max: 3,
     label: '1–3',
     description: 'Barely working / needs replacement',
-    style: 'bg-red-600',
+    style: 'bg-danger-600',
   },
 ]
 

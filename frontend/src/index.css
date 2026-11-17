@@ -1,14 +1,207 @@
 @import 'tailwindcss';
 
-/* System fonts only: the app must work on a network with no internet access,
-   so nothing (fonts, icons, scripts) may be loaded from a CDN. */
+/* ---------------------------------------------------------------------------
+   Design tokens - the ONLY place colours are defined.
+
+   Tailwind v4 has no tailwind.config: `@theme` both declares the CSS variables
+   on :root and creates the utilities (`bg-primary-800`, `text-danger-700`, ...).
+   Components use these token names only - never a hex value and never a raw
+   palette name (emerald, amber, red, slate, ...).
+
+   Brand colours come from the PIMS website (pims.gov.pk): navy #102f48 and
+   teal #047e80, with mint #52dbca as an accent.
+
+   Contrast (WCAG AA, 4.5:1 for text):
+   - primary-500 and darker pass as text on white; white text passes on them.
+   - secondary-600 (the brand teal) is 4.9:1 - fine for backgrounds under white
+     text and for large text; small teal text uses secondary-700 (6.8:1).
+   - accent (mint) is 1.7:1 on white: use it on primary-800/900 only (8.1:1),
+     or as a background under accent-ink.
+   --------------------------------------------------------------------------- */
 @theme {
+  /* System fonts only: the app must work with no internet access, so nothing
+     (fonts, icons, scripts) may be loaded from a CDN. */
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
     Arial, sans-serif;
+
+  /* Primary - PIMS navy. Sidebar, main buttons, links. Base = 800. */
+  --color-primary-50: #f0f5f9;
+  --color-primary-100: #dee9f2;
+  --color-primary-200: #bcd3e6;
+  --color-primary-300: #8cb4d4;
+  --color-primary-400: #5592c3;
+  --color-primary-500: #3573a7;
+  --color-primary-600: #255983;
+  --color-primary-700: #184162;
+  --color-primary-800: #102f48;
+  --color-primary-900: #09283f;
+  --color-primary-950: #082538;
+
+  /* Secondary - PIMS teal. Active nav, focus, selection, highlights. Base = 600. */
+  --color-secondary-50: #ebf9f9;
+  --color-secondary-100: #cff2f2;
+  --color-secondary-200: #9de5e7;
+  --color-secondary-300: #5ad6d8;
+  --color-secondary-400: #22bcbf;
+  --color-secondary-500: #0d999c;
+  --color-secondary-600: #047e80;
+  --color-secondary-700: #036668;
+  --color-secondary-800: #045152;
+  --color-secondary-900: #053c3d;
+
+  /* Accent - PIMS mint. On dark navy only. */
+  --color-accent: #52dbca;
+  --color-accent-ink: #073c43;
+
+  /* Neutral greys - backgrounds, borders, text. */
+  --color-neutral-50: var(--color-slate-50);
+  --color-neutral-100: var(--color-slate-100);
+  --color-neutral-200: var(--color-slate-200);
+  --color-neutral-300: var(--color-slate-300);
+  --color-neutral-400: var(--color-slate-400);
+  --color-neutral-500: var(--color-slate-500);
+  --color-neutral-600: var(--color-slate-600);
+  --color-neutral-700: var(--color-slate-700);
+  --color-neutral-800: var(--color-slate-800);
+  --color-neutral-900: var(--color-slate-900);
+  --color-neutral-950: var(--color-slate-950);
+
+  /* Semantic colours - meaning, never brand. Kept apart from the brand hues:
+     success is a yellow-leaning green (not emerald) so "In use" cannot be
+     mistaken for brand teal; info is a light sky blue, far from brand navy. */
+  --color-success-50: var(--color-green-50);
+  --color-success-100: var(--color-green-100);
+  --color-success-200: var(--color-green-200);
+  --color-success-300: var(--color-green-300);
+  --color-success-500: var(--color-green-500);
+  --color-success-600: var(--color-green-600);
+  --color-success-700: var(--color-green-700);
+  --color-success-800: var(--color-green-800);
+  --color-success-900: var(--color-green-900);
+
+  --color-info-50: var(--color-sky-50);
+  --color-info-100: var(--color-sky-100);
+  --color-info-200: var(--color-sky-200);
+  --color-info-500: var(--color-sky-500);
+  --color-info-600: var(--color-sky-600);
+  --color-info-700: var(--color-sky-700);
+  --color-info-800: var(--color-sky-800);
+
+  --color-warning-50: var(--color-amber-50);
+  --color-warning-100: var(--color-amber-100);
+  --color-warning-200: var(--color-amber-200);
+  --color-warning-300: var(--color-amber-300);
+  --color-warning-400: var(--color-amber-400);
+  --color-warning-500: var(--color-amber-500);
+  --color-warning-600: var(--color-amber-600);
+  --color-warning-700: var(--color-amber-700);
+  --color-warning-800: var(--color-amber-800);
+  --color-warning-900: var(--color-amber-900);
+  --color-warning-950: var(--color-amber-950);
+
+  --color-danger-50: var(--color-red-50);
+  --color-danger-100: var(--color-red-100);
+  --color-danger-200: var(--color-red-200);
+  --color-danger-300: var(--color-red-300);
+  --color-danger-400: var(--color-red-400);
+  --color-danger-500: var(--color-red-500);
+  --color-danger-600: var(--color-red-600);
+  --color-danger-700: var(--color-red-700);
+  --color-danger-800: var(--color-red-800);
+  --color-danger-900: var(--color-red-900);
+
+  /* Needs attention but is not a fault (replacement candidate, no photo yet). */
+  --color-attention-50: var(--color-orange-50);
+  --color-attention-100: var(--color-orange-100);
+  --color-attention-800: var(--color-orange-800);
+  --color-attention-900: var(--color-orange-900);
+
+  /* Values suggested by AI auto-fill. */
+  --color-ai-50: var(--color-violet-50);
+  --color-ai-100: var(--color-violet-100);
+  --color-ai-200: var(--color-violet-200);
+  --color-ai-300: var(--color-violet-300);
+  --color-ai-700: var(--color-violet-700);
+  --color-ai-800: var(--color-violet-800);
+  --color-ai-900: var(--color-violet-900);
+
+  /* Condition heat scale, one step per rating: 1 (worst) red, through amber,
+     to 10 (new) green. Used by the dashboard's condition strip. */
+  --color-condition-1: var(--color-red-600);
+  --color-condition-2: var(--color-red-500);
+  --color-condition-3: var(--color-orange-500);
+  --color-condition-4: var(--color-amber-500);
+  --color-condition-5: var(--color-amber-400);
+  --color-condition-6: var(--color-yellow-400);
+  --color-condition-7: var(--color-lime-400);
+  --color-condition-8: var(--color-lime-500);
+  --color-condition-9: var(--color-green-500);
+  --color-condition-10: var(--color-green-600);
+
+  /* Second step of the condition scale (7-9, "good"), between success and warning. */
+  --color-condition-good: var(--color-lime-600);
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   ANA, the assistant's mascot - the same animations as in RFP Radar: she bobs,
+   waves, blinks, her antenna light pulses and a ring ripples off the button.
+   --------------------------------------------------------------------------- */
+@keyframes bot-dance {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  20% { transform: translateY(-4px) rotate(-6deg); }
+  40% { transform: translateY(0) rotate(0deg); }
+  60% { transform: translateY(-4px) rotate(6deg); }
+  80% { transform: translateY(0) rotate(0deg); }
+}
+@keyframes bot-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-35deg); }
+  80% { transform: rotate(10deg); }
+  90% { transform: rotate(-30deg); }
+}
+@keyframes bot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes bot-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes bot-ring { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes bot-hint-in { from { opacity: 0; transform: translateY(6px) scale(0.95); } to { opacity: 1; transform: none; } }
+@keyframes ana-slide { from { transform: translateX(100%); } to { transform: none; } }
+
+.bot-btn .bot-body { animation: bot-dance 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.bot-btn:hover .bot-body { animation-duration: 0.9s; }
+.bot-arm { animation: bot-wave 3.6s ease-in-out infinite; }
+.bot-eyes { animation: bot-blink 4.5s ease-in-out infinite; transform-origin: 32px 27px; }
+.bot-antenna { animation: bot-pulse 1.6s ease-in-out infinite; }
+.bot-ring { animation: bot-ring 2.4s ease-out infinite; pointer-events: none; }
+.bot-hint { position: relative; animation: bot-hint-in 0.35s ease-out both; }
+.bot-hint::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: 10px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-white);
+  border-right: 1px solid var(--color-neutral-200);
+  border-top: 1px solid var(--color-neutral-200);
+  transform: rotate(45deg);
+}
+.ana-panel { animation: ana-slide 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .bot-body, .bot-arm, .bot-eyes, .bot-antenna, .bot-ring, .ana-panel { animation: none !important; }
+}
+
+/* Lets one block on a page run edge to edge of the content area (the dashboard's
+   hero band), cancelling the page padding that AppLayout sets as --page-pad. */
+.page-bleed {
+  width: calc(100cqw + 2 * var(--page-pad, 0px));
+  margin-left: calc(50% - 50cqw - var(--page-pad, 0px));
+  margin-top: calc(-1 * var(--page-pad, 0px));
 }

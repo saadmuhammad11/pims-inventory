@@ -377,9 +377,11 @@ def test_staff_transfer_waits_for_approval_then_moves_the_item(
 
     post(client, admin_headers, f"/change-requests/{request['id']}/approve")
 
-    after = get_item(client, staff_headers, item)
+    # It now belongs to ICU, so Radiology's staff can no longer see it.
+    assert client.get(f"{API}/items/{item['id']}", headers=staff_headers).status_code == 404
+    after = get_item(client, admin_headers, item)
     assert after["department"]["id"] == icu.id and after["location"]["id"] == bay.id
-    moves = timeline(client, staff_headers, item, "transfers")
+    moves = timeline(client, admin_headers, item, "transfers")
     assert len(moves) == 1
     assert moves[0]["from_department"]["id"] == department.id
     assert moves[0]["to_department"]["id"] == icu.id and moves[0]["to_location"]["id"] == bay.id
@@ -411,6 +413,7 @@ def test_transfer_approval_can_be_switched_off(
     client: TestClient,
     staff: User,
     staff_headers: dict,
+    admin_headers: dict,
     item: dict,
     icu: Department,
     monkeypatch: pytest.MonkeyPatch,
@@ -420,8 +423,8 @@ def test_transfer_approval_can_be_switched_off(
     result = transfer(client, staff_headers, item, icu)
 
     assert result["status"] == "approved"
-    assert get_item(client, staff_headers, item)["department"]["id"] == icu.id
-    move = timeline(client, staff_headers, item, "transfers")[0]
+    assert get_item(client, admin_headers, item)["department"]["id"] == icu.id
+    move = timeline(client, admin_headers, item, "transfers")[0]
     assert move["transferred_by"]["id"] == staff.id and move["requested_by"] is None
 
 
@@ -434,7 +437,7 @@ def test_admin_transfers_immediately_and_invalid_transfers_are_refused(
     icu: Department,
 ) -> None:
     assert transfer(client, admin_headers, item, icu)["status"] == "approved"
-    assert get_item(client, staff_headers, item)["department"]["id"] == icu.id
+    assert get_item(client, admin_headers, item)["department"]["id"] == icu.id
 
     transfer(client, admin_headers, item, icu, expect=409)  # already there
     bad = client.post(
@@ -475,7 +478,8 @@ def test_approvals_queue_shows_admin_everything_and_staff_only_their_own(
     icu: Department,
 ) -> None:
     payload = {"category_id": category.id, "department_id": department.id, "name": "Item"}
-    other_headers = auth_headers(client, make_user(db, "otherstaff", Role.STAFF))
+    colleague = make_user(db, "otherstaff", Role.STAFF, department_id=department.id)
+    other_headers = auth_headers(client, colleague)
     first = create(client, staff_headers, payload)
     second = create(client, other_headers, payload)
 

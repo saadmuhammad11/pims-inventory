@@ -305,7 +305,7 @@ def test_other_manufacturer_or_missing_serial_is_not_a_duplicate(
 
 @pytest.fixture
 def inventory(
-    client: TestClient, db: Session, staff_headers: dict, payload: dict, location: Location
+    client: TestClient, db: Session, admin_headers: dict, payload: dict, location: Location
 ) -> dict[str, dict]:
     other_dept = Department(name="ICU", code="ICU")
     furniture = Category(name="Furniture", code="FUR")
@@ -313,13 +313,13 @@ def inventory(
     db.commit()
     today = date.today()
     return {
-        "pc": create(client, staff_headers, payload, location_id=location.id,
+        "pc": create(client, admin_headers, payload, location_id=location.id,
                      warranty_expiry=str(today + timedelta(days=20))),
-        "monitor": create(client, staff_headers, payload, name="Samsung Monitor",
+        "monitor": create(client, admin_headers, payload, name="Samsung Monitor",
                           manufacturer="Samsung", model="S24R350", serial_number="ZX-777",
                           condition_rating=3, status="under_repair",
                           warranty_expiry=str(today + timedelta(days=200))),
-        "chair": create(client, staff_headers, payload, name="Office chair",
+        "chair": create(client, admin_headers, payload, name="Office chair",
                         category_id=furniture.id, department_id=other_dept.id,
                         manufacturer="Interwood", model=None, serial_number=None,
                         condition_rating=None, status="in_store", custom_fields={},
@@ -348,14 +348,14 @@ def names(client: TestClient, headers: dict, **params: object) -> list[str]:
     ],
 )
 def test_search(
-    client: TestClient, staff_headers: dict, inventory: dict, query: str, expected: list[str]
+    client: TestClient, admin_headers: dict, inventory: dict, query: str, expected: list[str]
 ) -> None:
-    assert names(client, staff_headers, q=query) == expected
+    assert names(client, admin_headers, q=query) == expected
 
 
-def test_filters(client: TestClient, staff_headers: dict, inventory: dict) -> None:
+def test_filters(client: TestClient, admin_headers: dict, inventory: dict) -> None:
     pc, chair = inventory["pc"], inventory["chair"]
-    h = staff_headers
+    h = admin_headers
     assert names(client, h, category_id=chair["category"]["id"]) == ["Office chair"]
     assert names(client, h, department_id=chair["department"]["id"]) == ["Office chair"]
     assert names(client, h, location_id=pc["location"]["id"]) == ["Dell OptiPlex 7010"]
@@ -375,9 +375,9 @@ def test_filters(client: TestClient, staff_headers: dict, inventory: dict) -> No
     assert names(client, h, q="dell", status="in_store") == []
 
 
-def test_pagination_and_sorting(client: TestClient, staff_headers: dict, inventory: dict) -> None:
+def test_pagination_and_sorting(client: TestClient, admin_headers: dict, inventory: dict) -> None:
     def page(**params: object) -> dict:
-        return client.get(f"{API}/items", params=params, headers=staff_headers).json()
+        return client.get(f"{API}/items", params=params, headers=admin_headers).json()
 
     first = page(limit=2, sort="name")
     assert first["total"] == 3 and first["limit"] == 2 and first["offset"] == 0
@@ -386,17 +386,17 @@ def test_pagination_and_sorting(client: TestClient, staff_headers: dict, invento
     # Newest first by default.
     assert page()["items"][0]["name"] == "Office chair"
     assert (
-        client.get(f"{API}/items", params={"limit": 500}, headers=staff_headers).status_code == 422
+        client.get(f"{API}/items", params={"limit": 500}, headers=admin_headers).status_code == 422
     )
 
 
 def test_lookup_by_asset_id_for_qr_scans(
-    client: TestClient, staff_headers: dict, inventory: dict
+    client: TestClient, admin_headers: dict, inventory: dict
 ) -> None:
     asset_id = inventory["pc"]["asset_id"]
-    found = client.get(f"{API}/items/by-asset-id/{asset_id.lower()}", headers=staff_headers)
+    found = client.get(f"{API}/items/by-asset-id/{asset_id.lower()}", headers=admin_headers)
     assert found.status_code == 200 and found.json()["id"] == inventory["pc"]["id"]
-    missing = client.get(f"{API}/items/by-asset-id/PIMS-XXX-2026-000001", headers=staff_headers)
+    missing = client.get(f"{API}/items/by-asset-id/PIMS-XXX-2026-000001", headers=admin_headers)
     assert missing.status_code == 404
 
 
@@ -429,7 +429,7 @@ def test_staff_edit_their_own_item_until_it_is_locked(
 def test_staff_cannot_edit_items_registered_by_someone_else(
     client: TestClient, db: Session, staff_headers: dict, payload: dict
 ) -> None:
-    other = make_user(db, "otherstaff", Role.STAFF)
+    other = make_user(db, "otherstaff", Role.STAFF, department_id=payload["department_id"])
     item = create(client, auth_headers(client, other), payload)
 
     url = f"{API}/items/{item['id']}"
@@ -579,7 +579,8 @@ def test_oversized_upload_is_rejected(
 def test_unattached_photos_are_private_to_the_uploader(
     client: TestClient, db: Session, staff_headers: dict, payload: dict
 ) -> None:
-    other_headers = auth_headers(client, make_user(db, "otherstaff", Role.STAFF))
+    colleague = make_user(db, "otherstaff", Role.STAFF, department_id=payload["department_id"])
+    other_headers = auth_headers(client, colleague)
     photo = upload(client, staff_headers, jpeg_bytes())[0]
     url = f"{API}/photos/{photo['id']}"
 

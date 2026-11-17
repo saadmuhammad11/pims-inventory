@@ -82,17 +82,17 @@ function FieldRow({
       ref={rowRef}
       className={`flex items-stretch rounded-xl border transition-shadow ${
         dragging
-          ? 'relative z-10 border-emerald-600 bg-emerald-50 shadow-lg'
+          ? 'relative z-10 border-secondary-600 bg-secondary-50 shadow-lg'
           : field.is_active
-            ? 'border-slate-200 bg-white'
-            : 'border-slate-200 bg-slate-100/70'
+            ? 'border-neutral-200 bg-white'
+            : 'border-neutral-200 bg-neutral-100/70'
       }`}
     >
       <button
         type="button"
         aria-label={`Move ${field.label}. Drag, or use the up and down arrow keys.`}
         title="Drag to reorder"
-        className={`flex w-11 shrink-0 touch-none items-center justify-center rounded-l-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-emerald-600 ${
+        className={`flex w-11 shrink-0 touch-none items-center justify-center rounded-l-xl text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-secondary-600 ${
           dragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         {...handleProps}
@@ -102,12 +102,12 @@ function FieldRow({
       <div className="min-w-0 flex-1 py-3 pr-4 pl-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="font-medium break-words text-slate-900">{field.label}</div>
-            <div className="text-sm text-slate-500">
+            <div className="font-medium break-words text-neutral-900">{field.label}</div>
+            <div className="text-sm text-neutral-500">
               {tags.join(' · ')} · <span className="font-mono text-xs">{field.key}</span>
             </div>
             {field.field_type === 'select' && (
-              <div className="mt-0.5 text-xs break-words text-slate-500">
+              <div className="mt-0.5 text-xs break-words text-neutral-500">
                 {field.options?.join(', ')}
               </div>
             )}
@@ -142,8 +142,8 @@ function Fields({ category }: { category: Category }) {
     <div className="grid items-start gap-6 xl:grid-cols-2">
       <section aria-label="Fields">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Fields{fields.length > 1 && <span className="font-normal text-slate-500"> · drag to reorder</span>}
+          <h2 className="text-sm font-semibold text-neutral-900">
+            Fields{fields.length > 1 && <span className="font-normal text-neutral-500"> · drag to reorder</span>}
           </h2>
           <Button onClick={() => setDialog({ kind: 'create' })}>Add field</Button>
         </div>
@@ -198,10 +198,10 @@ export function CategoryFieldsPage() {
 
   return (
     <>
-      <Link to="/admin/categories" className="mb-3 inline-block text-sm text-emerald-700 hover:underline">
+      <Link to="/admin/categories" className="mb-3 inline-block text-sm text-primary-600 hover:underline">
         ← All categories
       </Link>
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {categories && !category && <EmptyState>This category does not exist.</EmptyState>}
       {category && (

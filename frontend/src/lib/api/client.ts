@@ -151,6 +151,51 @@ export async function apiBlob(path: string, init: ApiRequestInit = {}): Promise<
   return response.blob()
 }
 
+/**
+ * For endpoints that answer with server-sent events (`text/event-stream`):
+ * calls `onEvent` with each `data: {...}` object as it arrives. Resolves when
+ * the stream ends; rejects with ApiError if the request itself is refused.
+ */
+export async function apiStream<TEvent>(
+  path: string,
+  body: unknown,
+  onEvent: (event: TEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await request(path, {
+    method: 'POST',
+    body,
+    signal,
+    headers: { Accept: 'text/event-stream' },
+  })
+  if (!response.ok) throw new ApiError(response.status, await parseBody(response))
+  if (!response.body) throw new ApiError(502, { detail: 'The server sent no answer.' })
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let pending = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    pending += decoder.decode(value, { stream: !done })
+    // Events are separated by a blank line; the last piece may be incomplete.
+    const events = pending.split('\n\n')
+    pending = done ? '' : (events.pop() ?? '')
+    for (const event of events) {
+      const data = event
+        .split('\n')
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).trim())
+        .join('')
+      if (!data) continue
+      try {
+        onEvent(JSON.parse(data) as TEvent)
+      } catch {
+        /* not JSON: a comment or keep-alive line */
+      }
+    }
+    if (done) return
+  }
+}
+
 export const api = {
   get: <T>(path: string, init?: ApiRequestInit) => apiFetch<T>(path, { ...init, method: 'GET' }),
   post: <T>(path: string, body?: unknown, init?: ApiRequestInit) =>

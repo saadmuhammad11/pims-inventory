@@ -12,8 +12,8 @@ export function StatusBadge({ status }: { status: ItemStatus }) {
 }
 
 export function ConditionBadge({ rating }: { rating: number | null }) {
-  if (rating === null) return <span className="text-slate-400">—</span>
+  if (rating === null) return <span className="text-neutral-400">—</span>
   const tone =
-    rating >= 7 ? 'text-emerald-700' : rating >= 4 ? 'text-amber-700' : 'text-red-700'
+    rating >= 7 ? 'text-success-700' : rating >= 4 ? 'text-warning-700' : 'text-danger-700'
   return <span className={`font-medium ${tone}`}>{rating}/10</span>
 }

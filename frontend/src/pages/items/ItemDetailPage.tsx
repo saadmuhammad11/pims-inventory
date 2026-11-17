@@ -22,8 +22,8 @@ import { ApiError, errorMessage } from '@/lib/api/client'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <h2 className="mb-2 text-sm font-semibold text-slate-900">{title}</h2>
+    <section className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+      <h2 className="mb-2 text-sm font-semibold text-neutral-900">{title}</h2>
       {children}
     </section>
   )
@@ -33,13 +33,13 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   const empty = children === null || children === undefined || children === ''
   return (
     <div className="py-2">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="mt-0.5 text-sm break-words text-slate-900">{empty ? '—' : children}</dd>
+      <dt className="text-xs text-neutral-500">{label}</dt>
+      <dd className="mt-0.5 text-sm break-words text-neutral-900">{empty ? '—' : children}</dd>
     </div>
   )
 }
 
-const GRID = 'grid grid-cols-2 gap-x-6 divide-slate-100 sm:grid-cols-3'
+const GRID = 'grid grid-cols-2 gap-x-6 divide-neutral-100 sm:grid-cols-3'
 
 /** Take or choose photos for an item that already exists - how imported
  *  items (which arrive without any) get theirs. */
@@ -84,7 +84,7 @@ function Gallery({ item }: { item: ItemDetail }) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   if (item.photos.length === 0) {
     return (
-      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">
+      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-neutral-300 p-4 text-sm text-neutral-500">
         <p className="text-center">
           {item.is_imported
             ? 'Imported from a register - no photo yet.'
@@ -105,7 +105,7 @@ function Gallery({ item }: { item: ItemDetail }) {
         key={current.id}
         path={`/photos/${current.id}/file`}
         alt={current.kind === 'label' ? `Label of ${item.name}` : item.name}
-        className="aspect-[4/3] w-full rounded-xl bg-slate-100 object-contain"
+        className="aspect-[4/3] w-full rounded-xl bg-neutral-100 object-contain"
       />
       {item.photos.length > 1 && (
         <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
@@ -117,7 +117,7 @@ function Gallery({ item }: { item: ItemDetail }) {
                 aria-label={photo.kind === 'label' ? 'Show label photo' : 'Show item photo'}
                 aria-pressed={photo.id === current.id}
                 className={`block overflow-hidden rounded-lg ring-2 ${
-                  photo.id === current.id ? 'ring-emerald-600' : 'ring-transparent'
+                  photo.id === current.id ? 'ring-secondary-600' : 'ring-transparent'
                 }`}
               >
                 <AuthImage
@@ -146,8 +146,8 @@ function HistoryTabs({ item }: { item: ItemDetail }) {
   const [active, setActive] = useState<(typeof TABS)[number]['key']>('repairs')
   const { Panel } = TABS.find((candidate) => candidate.key === active)!
   return (
-    <section className="rounded-xl border border-slate-200 bg-white">
-      <div className="flex overflow-x-auto border-b border-slate-200" role="tablist">
+    <section className="rounded-xl border border-neutral-200 bg-white">
+      <div className="flex overflow-x-auto border-b border-neutral-200" role="tablist">
         {TABS.map((candidate) => (
           <button
             key={candidate.key}
@@ -157,8 +157,8 @@ function HistoryTabs({ item }: { item: ItemDetail }) {
             onClick={() => setActive(candidate.key)}
             className={`-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-medium whitespace-nowrap ${
               candidate.key === active
-                ? 'border-emerald-600 text-emerald-700'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                ? 'border-secondary-600 text-secondary-700'
+                : 'border-transparent text-neutral-600 hover:text-neutral-900'
             }`}
           >
             {candidate.label}
@@ -183,7 +183,7 @@ function ItemActions({ item }: { item: ItemDetail }) {
 
   if (item.status === 'disposed' || item.deleted_at) {
     return (
-      <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+      <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-600">
         {item.deleted_at
           ? 'This record has been deleted. It is kept for reference and cannot be changed.'
           : 'This item has been disposed. Its record is read-only.'}
@@ -219,7 +219,7 @@ function ItemActions({ item }: { item: ItemDetail }) {
         )}
       </div>
       {notice && (
-        <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <p role="status" className="rounded-lg bg-success-50 px-3 py-2 text-sm text-success-800">
           {notice}
         </p>
       )}
@@ -241,13 +241,13 @@ export function ItemDetailPage() {
   const { data: item, isPending, isError, error } = useItem(id)
   const { data: categories } = useCategories()
 
-  if (isPending) return <p className="text-sm text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-sm text-neutral-500">Loading…</p>
   if (isError) {
     const notFound = error instanceof ApiError && (error.status === 404 || error.status === 422)
     return (
       <div className="space-y-3">
         <ErrorNote>{notFound ? 'This item does not exist.' : errorMessage(error)}</ErrorNote>
-        <Link to="/inventory" className="text-sm font-medium text-emerald-700 hover:underline">
+        <Link to="/inventory" className="text-sm font-medium text-primary-600 hover:underline">
           Back to inventory
         </Link>
       </div>
@@ -262,32 +262,32 @@ export function ItemDetailPage() {
   return (
     <div className="space-y-4">
       <div>
-        <Link to="/inventory" className="text-sm font-medium text-emerald-700 hover:underline">
+        <Link to="/inventory" className="text-sm font-medium text-primary-600 hover:underline">
           ← Inventory
         </Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight break-words text-slate-900">
+            <h1 className="text-2xl font-semibold tracking-tight break-words text-neutral-900">
               {item.name}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm text-slate-600">{item.asset_id}</span>
+              <span className="font-mono text-sm text-neutral-600">{item.asset_id}</span>
               <StatusBadge status={item.status} />
               {item.is_replacement_candidate && (
                 <span
-                  className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800"
+                  className="rounded-full bg-attention-100 px-2 py-0.5 text-xs font-medium text-attention-800"
                   title={`${item.recent_repair_count} repairs recently`}
                 >
                   Replacement candidate
                 </span>
               )}
               {item.is_locked && (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">
                   Locked
                 </span>
               )}
               {item.deleted_at && (
-                <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+                <span className="rounded-full bg-danger-50 px-2 py-0.5 text-xs font-medium text-danger-700">
                   Deleted
                 </span>
               )}
@@ -311,7 +311,7 @@ export function ItemDetailPage() {
                 className="size-28 shrink-0"
               />
               <div className="min-w-0 space-y-2">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500">
                   Scanning this code gives the asset ID.
                 </p>
                 <PrintStickers itemIds={[item.id]} />
@@ -321,11 +321,11 @@ export function ItemDetailPage() {
 
           <Section title="Condition">
             {item.condition_rating === null ? (
-              <p className="text-sm text-slate-500">Not rated</p>
+              <p className="text-sm text-neutral-500">Not rated</p>
             ) : (
-              <p className="text-sm text-slate-900">
+              <p className="text-sm text-neutral-900">
                 <span className="text-2xl font-semibold">{item.condition_rating}</span>
-                <span className="text-slate-500">/10</span> —{' '}
+                <span className="text-neutral-500">/10</span> —{' '}
                 {conditionBand(item.condition_rating).description}
               </p>
             )}
@@ -340,7 +340,7 @@ export function ItemDetailPage() {
               <Field label="Total repair cost">{formatMoney(item.total_repair_cost)}</Field>
             </dl>
             {item.is_replacement_candidate && (
-              <p className="mt-1 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-900">
+              <p className="mt-1 rounded-lg bg-attention-50 px-3 py-2 text-sm text-attention-900">
                 {item.recent_repair_count} repairs recently — consider replacing this item.
               </p>
             )}
@@ -407,7 +407,7 @@ export function ItemDetailPage() {
 
       {item.notes && (
         <Section title="Notes">
-          <p className="text-sm whitespace-pre-wrap text-slate-900">{item.notes}</p>
+          <p className="text-sm whitespace-pre-wrap text-neutral-900">{item.notes}</p>
         </Section>
       )}
 
