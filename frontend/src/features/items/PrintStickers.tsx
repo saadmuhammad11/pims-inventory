@@ -1,0 +1,128 @@
+import { useState } from 'react'
+
+import { Button, ErrorNote, Modal, SelectField, TextField } from '@/components/ui'
+import { fetchStickerSheet } from '@/features/items/api'
+import type { SheetLayout } from '@/features/items/types'
+import { errorMessage } from '@/lib/api/client'
+
+const LAYOUTS: { value: SheetLayout; label: string; perSheet: number }[] = [
+  { value: 'a4_21', label: '21 per A4 sheet — 63.5 × 38.1 mm (Avery L7160)', perSheet: 21 },
+  { value: 'a4_24', label: '24 per A4 sheet — 63.5 × 33.9 mm (Avery L7159)', perSheet: 24 },
+  { value: 'a4_14', label: '14 per A4 sheet — 99.1 × 38.1 mm (Avery L7163)', perSheet: 14 },
+]
+const LAYOUT_KEY = 'pims.stickerLayout'
+
+function rememberedLayout(): SheetLayout {
+  try {
+    const stored = localStorage.getItem(LAYOUT_KEY)
+    return LAYOUTS.some((layout) => layout.value === stored) ? (stored as SheetLayout) : 'a4_21'
+  } catch {
+    return 'a4_21'
+  }
+}
+
+interface PrintStickersProps {
+  itemIds: number[]
+  label?: string
+  variant?: 'primary' | 'secondary'
+  className?: string
+}
+
+/** Button + dialog that opens a printable PDF of QR stickers in a new tab. */
+export function PrintStickers({
+  itemIds,
+  label = 'Print QR sticker',
+  variant = 'secondary',
+  className,
+}: PrintStickersProps) {
+  const [open, setOpen] = useState(false)
+  const [layout, setLayout] = useState<SheetLayout>(rememberedLayout)
+  const [start, setStart] = useState('1')
+  const [error, setError] = useState<string | null>(null)
+  const [working, setWorking] = useState(false)
+  const perSheet = LAYOUTS.find((option) => option.value === layout)!.perSheet
+
+  async function print() {
+    setError(null)
+    setWorking(true)
+    // Opened before the request so the browser treats it as a user-initiated
+    // tab, not a pop-up to block.
+    const tab = window.open('', '_blank')
+    try {
+      const position = Math.min(Math.max(Number(start) || 1, 1), perSheet)
+      const pdf = await fetchStickerSheet(itemIds, layout, position)
+      const url = URL.createObjectURL(pdf)
+      if (tab) tab.location.href = url
+      else window.location.href = url // pop-ups blocked: show it in this tab
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      try {
+        localStorage.setItem(LAYOUT_KEY, layout)
+      } catch {
+        // remembering the layout is only a convenience
+      }
+      setOpen(false)
+    } catch (e) {
+      tab?.close()
+      setError(errorMessage(e))
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  return (
+    <>
+      <Button
+        variant={variant}
+        className={className}
+        disabled={itemIds.length === 0}
+        onClick={() => setOpen(true)}
+      >
+        {label}
+      </Button>
+      {open && (
+        <Modal title="Print QR stickers" onClose={() => setOpen(false)}>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">
+              {itemIds.length === 1 ? '1 sticker' : `${itemIds.length} stickers`}. Each shows the
+              QR code, asset ID, item name and department.
+            </p>
+            <SelectField
+              label="Sticker sheet"
+              value={layout}
+              onChange={(e) => setLayout(e.target.value as SheetLayout)}
+            >
+              {LAYOUTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </SelectField>
+            <TextField
+              label="Start at label"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={perSheet}
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              hint={`1 = top-left, counted across then down (1–${perSheet}). Use this to finish a part-used sheet.`}
+            />
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              In the print dialog choose <strong>Actual size / 100%</strong>, not “Fit to page”, or
+              the stickers will not line up.
+            </p>
+            <ErrorNote>{error}</ErrorNote>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="secondary" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={() => void print()} disabled={working}>
+                {working ? 'Preparing…' : 'Open PDF'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
+  )
+}

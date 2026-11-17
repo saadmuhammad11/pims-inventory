@@ -1,0 +1,57 @@
+import type { ReactNode } from 'react'
+import { Navigate, useLocation } from 'react-router'
+
+import type { Permission } from '@/features/auth/types'
+import { useAuth } from '@/features/auth/useAuth'
+
+function CenteredMessage({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 p-6 text-center text-sm text-slate-600">
+      {children}
+    </div>
+  )
+}
+
+interface RequireAuthProps {
+  /** When set, the signed-in user must also hold this permission. */
+  permission?: Permission
+  children: ReactNode
+}
+
+/**
+ * Route guard. This only decides what the UI shows - the API enforces the
+ * same rules on every request and is the real security boundary.
+ */
+export function RequireAuth({ permission, children }: RequireAuthProps) {
+  const { isAuthenticated, user, isError, retry, can } = useAuth()
+  const location = useLocation()
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  }
+  if (isError) {
+    return (
+      <CenteredMessage>
+        <p>Cannot reach the server.</p>
+        <button
+          type="button"
+          onClick={() => retry()}
+          className="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
+        >
+          Try again
+        </button>
+      </CenteredMessage>
+    )
+  }
+  if (!user) return <CenteredMessage>Loading…</CenteredMessage>
+
+  if (permission && !can(permission)) {
+    return (
+      <CenteredMessage>
+        <h1 className="text-lg font-semibold text-slate-900">Not authorised</h1>
+        <p>Your account does not have access to this page.</p>
+      </CenteredMessage>
+    )
+  }
+  return children
+}

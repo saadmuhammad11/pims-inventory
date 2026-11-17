@@ -1,0 +1,551 @@
+"""Printable PDF reports for the administration and for audits.
+
+Every page carries the organisation name, the report title, what the report
+covers, when it was generated and by whom, and "Page x of y" - a loose page
+can always be traced back to its report.
+"""
+
+import io
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+from xml.sax.saxutils import escape
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.platypus import (
+    Flowable,
+    KeepTogether,
+    LongTable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.core import clock
+from app.core.config import get_settings
+from app.models import Category, Department, Item, RepairLog, StatusHistory, User
+from app.models.enums import ItemStatus
+from app.services.exports import location_label, status_label
+
+PAGE = landscape(A4)
+PAGE_COMPRESSION = 1  # tests switch it off to read the text back
+MARGIN = 12 * mm
+GREEN = colors.HexColor("#065F46")
+RULE = colors.HexColor("#CBD5E1")
+STRIPE = colors.HexColor("#F1F5F9")
+
+CELL = ParagraphStyle("cell", fontName="Helvetica", fontSize=7.5, leading=9)
+CELL_BOLD = ParagraphStyle("cell-bold", parent=CELL, fontName="Helvetica-Bold")
+HEAD = ParagraphStyle("head", parent=CELL_BOLD, textColor=colors.white)
+SECTION = ParagraphStyle(
+    "section", fontName="Helvetica-Bold", fontSize=11, leading=14, spaceAfter=3
+)
+NOTE = ParagraphStyle("note", fontName="Helvetica", fontSize=8.5, leading=11)
+TA_RIGHT = 2
+
+
+def _aligned(style: ParagraphStyle, align: str) -> ParagraphStyle:
+    if align != "RIGHT":
+        return style
+    return ParagraphStyle(f"{style.name}-right", parent=style, alignment=TA_RIGHT)
+
+
+def _text(value: Any) -> str:
+    """Display text for a cell. The built-in PDF fonts only cover Latin-1."""
+    if value is None or value == "":
+        return ""
+    if isinstance(value, datetime):
+        value = value.astimezone(get_settings().timezone).date()
+    if isinstance(value, date):
+        return f"{value.day}\xa0{value:%b}\xa0{value.year}"  # never split across lines
+    if isinstance(value, Decimal):
+        return f"{value:,.2f}"
+    return str(value).encode("latin-1", "replace").decode("latin-1")
+
+
+def _cell(value: Any, style: ParagraphStyle = CELL) -> Paragraph:
+    return Paragraph(escape(_text(value)), style)
+
+
+@dataclass
+class Column:
+    title: str
+    width: float  # relative; scaled to the page
+    align: str = "LEFT"
+
+
+@dataclass
+class Section:
+    """One table. `heading` starts it; `new_page` puts it on a fresh page."""
+
+    rows: list[list[Any]]
+    heading: str | None = None
+    footer: list[Any] | None = None  # a totals row
+    new_page: bool = False
+
+
+@dataclass
+class Report:
+    title: str
+    columns: list[Column]
+    sections: list[Section]
+    scope: list[str] = field(default_factory=list)  # filters, in words
+    summary: list[str] = field(default_factory=list)  # closing lines, e.g. totals
+    empty_message: str = "No records."
+
+
+class _NumberedCanvas(Canvas):
+    """Draws the header and footer on every page once the page count is known."""
+
+    def __init__(self, *args: Any, header: "_Header", **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._header = header
+        self._pages: list[dict[str, Any]] = []
+
+    def showPage(self) -> None:  # noqa: N802 (reportlab's name)
+        self._pages.append(dict(self.__dict__))
+        self._startPage()
+
+    def save(self) -> None:
+        total = len(self._pages)
+        for number, state in enumerate(self._pages, start=1):
+            self.__dict__.update(state)
+            self._header.draw(self, number, total)
+            super().showPage()
+        super().save()
+
+
+@dataclass
+class _Header:
+    organisation: str
+    title: str
+    scope: str
+    generated: str
+
+    def draw(self, canvas: Canvas, page: int, pages: int) -> None:
+        width, height = PAGE
+        top = height - MARGIN
+        canvas.saveState()
+        canvas.setFillColor(GREEN)
+        canvas.setFont("Helvetica-Bold", 12)
+        canvas.drawString(MARGIN, top - 4 * mm, self.organisation)
+        canvas.setFillColor(colors.black)
+        canvas.setFont("Helvetica-Bold", 10)
+        canvas.drawString(MARGIN, top - 9.5 * mm, self.title)
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(width - MARGIN, top - 4 * mm, self.generated)
+        canvas.drawRightString(width - MARGIN, top - 9.5 * mm, self.scope)
+        canvas.setStrokeColor(GREEN)
+        canvas.setLineWidth(1)
+        canvas.line(MARGIN, top - 12 * mm, width - MARGIN, top - 12 * mm)
+
+        canvas.setStrokeColor(RULE)
+        canvas.setLineWidth(0.5)
+        canvas.line(MARGIN, MARGIN + 4 * mm, width - MARGIN, MARGIN + 4 * mm)
+        canvas.setFillColor(colors.HexColor("#475569"))
+        canvas.setFont("Helvetica", 7.5)
+        canvas.drawString(MARGIN, MARGIN, f"{self.title} - {self.generated}")
+        canvas.drawRightString(width - MARGIN, MARGIN, f"Page {page} of {pages}")
+        canvas.restoreState()
+
+
+def _table(report: Report, section: Section, width: float) -> Flowable:
+    total = sum(column.width for column in report.columns)
+    widths = [width * column.width / total for column in report.columns]
+    aligns = [column.align for column in report.columns]
+
+    def line(values: list[Any], style: ParagraphStyle) -> list[Paragraph]:
+        return [_cell(v, _aligned(style, a)) for v, a in zip(values, aligns, strict=True)]
+
+    data = [line([column.title for column in report.columns], HEAD)]
+    data += [line(row, CELL) for row in section.rows]
+    style = [
+        ("BACKGROUND", (0, 0), (-1, 0), GREEN),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.25, RULE),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("ROWBACKGROUNDS", (0, 1), (-1, len(section.rows)), [colors.white, STRIPE]),
+    ]
+    if section.footer:
+        data.append(line(section.footer, CELL_BOLD))
+        style.append(("LINEABOVE", (0, -1), (-1, -1), 0.75, colors.black))
+    table = LongTable(data, colWidths=widths, repeatRows=1)
+    table.setStyle(TableStyle(style))
+    return table
+
+
+def _signatures(width: float) -> Flowable:
+    """Blank lines for the people who sign a printed register."""
+    labels = ["Prepared by", "Verified by", "Approved by"]
+    gap = 12 * mm
+    line_width = (width - 2 * gap) / 3
+    table = Table(
+        [[""] * 5, [labels[0], "", labels[1], "", labels[2]]],
+        colWidths=[line_width, gap, line_width, gap, line_width],
+        rowHeights=[14 * mm, 5 * mm],
+    )
+    table.setStyle(
+        TableStyle(
+            [
+                *[("LINEABOVE", (c, 1), (c, 1), 0.5, colors.black) for c in (0, 2, 4)],
+                ("FONT", (0, 1), (-1, 1), "Helvetica", 8),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ]
+        )
+    )
+    return KeepTogether([Spacer(1, 6 * mm), table])
+
+
+def render(report: Report, generated_by: User) -> bytes:
+    settings = get_settings()
+    header = _Header(
+        organisation=_text(settings.organisation_name),
+        title=_text(report.title),
+        scope=_text("; ".join(report.scope) or "All departments and categories"),
+        generated=_text(
+            f"Generated {clock.now():%d %b %Y %H:%M} by "
+            f"{generated_by.full_name} ({generated_by.username})"
+        ),
+    )
+    buffer = io.BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=PAGE,
+        leftMargin=MARGIN,
+        rightMargin=MARGIN,
+        topMargin=MARGIN + 15 * mm,
+        bottomMargin=MARGIN + 7 * mm,
+        title=header.title,
+        author=header.organisation,
+        subject=header.generated,
+        pageCompression=PAGE_COMPRESSION,
+    )
+    width = PAGE[0] - 2 * MARGIN
+    story: list[Flowable] = []
+    sections = [section for section in report.sections if section.rows]
+    if not sections:
+        story.append(Paragraph(escape(report.empty_message), NOTE))
+    for index, section in enumerate(sections):
+        if section.new_page and index > 0:
+            story.append(PageBreak())
+        elif index > 0:
+            story.append(Spacer(1, 5 * mm))
+        if section.heading:
+            story.append(Paragraph(escape(_text(section.heading)), SECTION))
+        story.append(_table(report, section, width))
+    if report.summary:
+        story.append(Spacer(1, 4 * mm))
+        story += [Paragraph(escape(_text(line)), NOTE) for line in report.summary]
+    story.append(_signatures(width))
+    document.build(story, canvasmaker=lambda *a, **k: _NumberedCanvas(*a, header=header, **k))
+    return buffer.getvalue()
+
+
+# --- the reports ---------------------------------------------------------------------
+
+ITEM_OPTIONS = (
+    selectinload(Item.category),
+    selectinload(Item.department),
+    selectinload(Item.location),
+)
+
+
+def _scope(
+    db: Session, department_id: int | None, category_id: int | None
+) -> tuple[list[Any], list[str]]:
+    conditions: list[Any] = [Item.deleted_at.is_(None)]
+    words: list[str] = []
+    if department_id is not None:
+        conditions.append(Item.department_id == department_id)
+        department = db.get(Department, department_id)
+        words.append(f"Department: {department.name if department else department_id}")
+    if category_id is not None:
+        conditions.append(Item.category_id == category_id)
+        category = db.get(Category, category_id)
+        words.append(f"Category: {category.name if category else category_id}")
+    return conditions, words
+
+
+def _make_model(item: Item) -> str:
+    return " ".join(filter(None, [item.manufacturer, item.model]))
+
+
+def _count(number: int, noun: str = "item") -> str:
+    return f"{number:,} {noun}{'' if number == 1 else 's'}"
+
+
+REGISTER_COLUMNS = [
+    Column("#", 3),
+    Column("Asset ID", 16.5),
+    Column("Item", 19),
+    Column("Category", 11),
+    Column("Make / model", 14),
+    Column("Serial no.", 12),
+    Column("Location", 16),
+    Column("Status", 8),
+    Column("Cond.", 5, "RIGHT"),
+    Column("Purchased", 8.5),
+    Column("Cost (PKR)", 9.5, "RIGHT"),
+    Column("Warranty to", 8.5),
+]
+
+
+def _register_row(number: int, item: Item, *, department: bool) -> list[Any]:
+    where = location_label(item)
+    return [
+        number,
+        item.asset_id,
+        item.name,
+        item.category.name,
+        _make_model(item),
+        item.serial_number,
+        ", ".join(filter(None, [item.department.name, where])) if department else where,
+        status_label(item.status.value),
+        item.condition_rating,
+        item.purchase_date,
+        item.purchase_cost,
+        item.warranty_expiry,
+    ]
+
+
+def _cost_footer(items: list[Item], label: str) -> list[Any]:
+    cost = sum((item.purchase_cost or Decimal(0) for item in items), Decimal(0))
+    return ["", "", f"{label}: {_count(len(items))}", "", "", "", "", "", "", "", cost, ""]
+
+
+def asset_register(
+    db: Session, *, department_id: int | None = None, category_id: int | None = None
+) -> Report:
+    """Every item on record (deleted ones excluded), in asset id order."""
+    conditions, scope = _scope(db, department_id, category_id)
+    items = list(
+        db.scalars(select(Item).where(*conditions).options(*ITEM_OPTIONS).order_by(Item.asset_id))
+    )
+    rows = [_register_row(n, item, department=True) for n, item in enumerate(items, start=1)]
+    return Report(
+        title="Asset Register",
+        columns=REGISTER_COLUMNS,
+        sections=[Section(rows=rows, footer=_cost_footer(items, "Total"))],
+        scope=scope,
+        summary=["Purchase cost is totalled over the items that have one recorded."],
+        empty_message="No items match.",
+    )
+
+
+def department_inventory(
+    db: Session, *, department_id: int | None = None, category_id: int | None = None
+) -> Report:
+    """What each department holds: one section (and page) per department.
+    Disposed items have left the hospital and are not listed."""
+    conditions, scope = _scope(db, department_id, category_id)
+    items = list(
+        db.scalars(
+            select(Item)
+            .join(Item.department)
+            .where(*conditions, Item.status != ItemStatus.DISPOSED)
+            .options(*ITEM_OPTIONS)
+            .order_by(Department.name, Item.asset_id)
+        )
+    )
+    groups: dict[int, list[Item]] = {}
+    for item in items:
+        groups.setdefault(item.department_id, []).append(item)
+    sections = [
+        Section(
+            heading=f"{group[0].department.name} ({group[0].department.code})",
+            rows=[_register_row(n, item, department=False) for n, item in enumerate(group, 1)],
+            footer=_cost_footer(group, "Department total"),
+            new_page=True,
+        )
+        for group in groups.values()
+    ]
+    return Report(
+        title="Department-wise Inventory",
+        columns=REGISTER_COLUMNS,
+        sections=sections,
+        scope=[*scope, "Disposed items excluded"],
+        summary=[f"{_count(len(items))} in {_count(len(groups), 'department')}."],
+        empty_message="No items match.",
+    )
+
+
+def condemned_disposed_register(
+    db: Session, *, department_id: int | None = None, category_id: int | None = None
+) -> Report:
+    """Items written off, with when, why and on whose authority - taken from
+    the status history, which is never edited."""
+    conditions, scope = _scope(db, department_id, category_id)
+    retired = (ItemStatus.CONDEMNED, ItemStatus.DISPOSED)
+    items = list(
+        db.scalars(
+            select(Item)
+            .where(*conditions, Item.status.in_(retired))
+            .options(*ITEM_OPTIONS)
+            .order_by(Item.status, Item.asset_id)
+        )
+    )
+    # The latest move into each item's current status.
+    history: dict[int, StatusHistory] = {}
+    if items:
+        rows = db.scalars(
+            select(StatusHistory)
+            .where(
+                StatusHistory.item_id.in_([item.id for item in items]),
+                StatusHistory.new_status.in_(retired),
+            )
+            .options(
+                selectinload(StatusHistory.changed_by),
+                selectinload(StatusHistory.change_request),
+            )
+            .order_by(StatusHistory.changed_at, StatusHistory.id)
+        )
+        by_item = {item.id: item for item in items}
+        for row in rows:
+            if row.new_status == by_item[row.item_id].status:
+                history[row.item_id] = row
+
+    def section(status: ItemStatus, title: str) -> Section:
+        group = [item for item in items if item.status == status]
+        rows = []
+        for number, item in enumerate(group, start=1):
+            entry = history.get(item.id)
+            rows.append(
+                [
+                    number,
+                    item.asset_id,
+                    item.name,
+                    item.category.name,
+                    _make_model(item),
+                    item.serial_number,
+                    item.department.name,
+                    entry.changed_at if entry else None,
+                    entry.reason if entry else None,
+                    entry.changed_by.full_name if entry else None,
+                    item.purchase_date,
+                    item.purchase_cost,
+                ]
+            )
+        cost = sum((item.purchase_cost or Decimal(0) for item in group), Decimal(0))
+        footer = ["", "", f"Total: {_count(len(group))}", "", "", "", "", "", "", "", "", cost]
+        return Section(heading=title, rows=rows, footer=footer, new_page=True)
+
+    return Report(
+        title="Condemned and Disposed Register",
+        columns=[
+            Column("#", 3),
+            Column("Asset ID", 16.5),
+            Column("Item", 16),
+            Column("Category", 10),
+            Column("Make / model", 12),
+            Column("Serial no.", 11),
+            Column("Department", 11),
+            Column("Date", 8.5),
+            Column("Reason", 20),
+            Column("Authorised by", 11),
+            Column("Purchased", 8.5),
+            Column("Cost (PKR)", 9.5, "RIGHT"),
+        ],
+        sections=[
+            section(ItemStatus.CONDEMNED, "Condemned (awaiting disposal)"),
+            section(ItemStatus.DISPOSED, "Disposed"),
+        ],
+        scope=scope,
+        summary=['"Authorised by" is the administrator who made or approved the status change.'],
+        empty_message="No condemned or disposed items.",
+    )
+
+
+def repair_history(
+    db: Session,
+    *,
+    department_id: int | None = None,
+    category_id: int | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> Report:
+    """Every repair logged in the period, oldest first, with the total cost."""
+    conditions, scope = _scope(db, department_id, category_id)
+    query = (
+        select(RepairLog, Item)
+        .join(Item, Item.id == RepairLog.item_id)
+        .where(*conditions, RepairLog.deleted_at.is_(None))
+        .options(selectinload(Item.department), selectinload(Item.category))
+        .order_by(RepairLog.repair_date, RepairLog.id)
+    )
+    if date_from is not None:
+        query = query.where(RepairLog.repair_date >= date_from)
+    if date_to is not None:
+        query = query.where(RepairLog.repair_date <= date_to)
+    if date_from or date_to:
+        scope.append(
+            f"Period: {_text(date_from) or 'the beginning'} to {_text(date_to) or 'today'}"
+        )
+    repairs = db.execute(query).all()
+
+    rows = [
+        [
+            number,
+            repair.repair_date,
+            item.asset_id,
+            item.name,
+            item.department.name,
+            repair.issue,
+            repair.action_taken,
+            repair.technician,
+            repair.downtime_days,
+            repair.cost,
+            "Open" if repair.closed_at is None else "Closed",
+        ]
+        for number, (repair, item) in enumerate(repairs, start=1)
+    ]
+    cost = sum((repair.cost or Decimal(0) for repair, _ in repairs), Decimal(0))
+    downtime = sum(repair.downtime_days or 0 for repair, _ in repairs)
+    footer = [
+        "",
+        "",
+        "",
+        f"Total: {_count(len(repairs), 'repair')}",
+        "",
+        "",
+        "",
+        "",
+        downtime,
+        cost,
+        "",
+    ]
+    return Report(
+        title="Repair History Report",
+        columns=[
+            Column("#", 3),
+            Column("Date", 8.5),
+            Column("Asset ID", 16.5),
+            Column("Item", 15),
+            Column("Department", 11),
+            Column("Issue", 21),
+            Column("Action taken", 21),
+            Column("Technician / vendor", 12),
+            Column("Days down", 6, "RIGHT"),
+            Column("Cost (PKR)", 9.5, "RIGHT"),
+            Column("State", 6),
+        ],
+        sections=[Section(rows=rows, footer=footer)],
+        scope=scope,
+        summary=[
+            f"{_count(len({item.id for _, item in repairs}))} repaired; "
+            f"{sum(repair.closed_at is None for repair, _ in repairs)} repair(s) still open."
+        ],
+        empty_message="No repairs in this period.",
+    )

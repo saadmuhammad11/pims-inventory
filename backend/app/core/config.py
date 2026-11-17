@@ -1,0 +1,187 @@
+import ipaddress
+from functools import lru_cache
+from typing import Literal
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
+
+
+class Settings(BaseSettings):
+    """All configuration comes from environment variables (see .env.example)."""
+
+    model_config = SettingsConfigDict(extra="ignore")
+
+    app_name: str = "PIMS Inventory API"
+    app_env: Literal["development", "production", "test"] = "development"
+    log_level: str = "INFO"
+    log_json: bool = False
+    cors_origins: list[str] = []
+
+    postgres_user: str = "pims"
+    postgres_password: str
+    postgres_db: str = "pims"
+    postgres_host: str = "db"
+    postgres_port: int = 5432
+
+    storage_backend: Literal["local"] = "local"
+    storage_local_root: str = "/data/photos"
+
+    # Photos are re-encoded to JPEG at upload: longest edge capped, EXIF stripped.
+    photo_max_upload_mb: int = 15
+    photo_max_dimension: int = 2000
+    photo_thumbnail_dimension: int = 400
+
+    # --- AI auto-fill (models served on this machine) ---
+    # Vision model. Empty provider = AI auto-fill switched off.
+    ai_vlm_provider: Literal["", "openai_compatible", "ollama"] = ""
+    ai_vlm_base_url: str = ""
+    ai_vlm_model: str = ""
+    ai_vlm_api_key: str = ""
+    # How to ask the server for JSON: a full schema, plain JSON mode, or prompt only.
+    ai_vlm_json_mode: Literal["json_schema", "json_object", "none"] = "json_schema"
+    # OCR model for the label / serial-plate photo. Optional.
+    ai_ocr_provider: Literal["none", "openai_compatible"] = "none"
+    ai_ocr_base_url: str = ""
+    ai_ocr_model: str = ""
+    ai_ocr_api_key: str = ""
+    ai_ocr_prompt: str = "OCR:"
+    ai_extraction_timeout_seconds: int = Field(default=60, ge=5, le=600)
+    # Fields below this confidence are highlighted for the user to double-check.
+    ai_low_confidence_threshold: float = Field(default=0.7, ge=0, le=1)
+    ai_image_max_dimension: int = 1280
+    ai_max_images: int = 4
+
+    # --- Item lifecycle ---
+    # true: a staff transfer waits for an admin. false: it is applied at once.
+    transfer_approval_required: bool = True
+    # An item with this many repairs within the window is flagged as a
+    # replacement candidate.
+    replacement_repair_threshold: int = Field(default=3, ge=1)
+    replacement_repair_window_months: int = Field(default=12, ge=1)
+
+    # Also counted as a replacement candidate on the dashboard: condition
+    # rating at or below this.
+    replacement_condition_max: int = Field(default=3, ge=1, le=10)
+
+    # --- Reports and alerts ---
+    # Printed at the top of every PDF report.
+    organisation_name: str = "Pakistan Institute of Medical Sciences (PIMS), Islamabad"
+    # "Today", report timestamps and the daily alert check use this time zone.
+    app_timezone: str = "Asia/Karachi"
+    # When the scheduler runs the daily alert check (HH:MM, app_timezone).
+    alert_check_time: str = Field(default="07:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    # How many days ahead of the date each kind of alert is raised.
+    alert_warranty_lead_days: int = Field(default=30, ge=0, le=365)
+    alert_calibration_lead_days: int = Field(default=14, ge=0, le=365)
+    alert_amc_lead_days: int = Field(default=30, ge=0, le=365)
+    alert_service_lead_days: int = Field(default=14, ge=0, le=365)
+    # Extra delivery channels for new alerts (see app/notifications). Alerts
+    # always appear in the app; this adds to that.
+    alert_channels: list[str] = []
+
+    # --- Bulk import ---
+    import_max_file_mb: int = Field(default=10, ge=1, le=100)
+    # Data rows per file. One import is one request and one transaction.
+    import_max_rows: int = Field(default=5000, ge=1, le=50000)
+
+    # --- Hardening ---
+    # Sign-in attempts: failures allowed for one username from one address
+    # within the window, and the (higher) cap per address / per username.
+    login_max_failures: int = Field(default=5, ge=1)
+    login_ip_max_failures: int = Field(default=30, ge=1)
+    login_window_minutes: int = Field(default=15, ge=1)
+    # How long an Idempotency-Key is remembered.
+    idempotency_key_ttl_hours: int = Field(default=48, ge=1)
+    # Largest request accepted (uploads). JSON requests are capped at 1 MB.
+    request_max_body_mb: int = Field(default=160, ge=1)
+    # Send Strict-Transport-Security. Only when the site is served over HTTPS.
+    hsts_enabled: bool = False
+    # The interactive docs page (/api/v1/docs) loads Swagger UI from a public
+    # CDN in the browser of whoever opens it. Switch it off in production; the
+    # OpenAPI document itself (/api/v1/openapi.json) is always served.
+    api_docs_enabled: bool = True
+    # Trust X-Forwarded-For from the reverse proxy for the client address
+    # (rate limiting, logs). Only behind a proxy that sets it.
+    trust_proxy_headers: bool = False
+
+    jwt_secret: str = Field(min_length=32)
+    access_token_ttl_minutes: int = 15
+    refresh_token_ttl_days: int = 14
+
+    # Only read by `make seed`.
+    seed_admin_username: str | None = None
+    seed_admin_password: str | None = None
+    seed_staff1_username: str | None = None
+    seed_staff1_password: str | None = None
+    seed_staff2_username: str | None = None
+    seed_staff2_password: str | None = None
+
+    @field_validator("ai_vlm_base_url", "ai_ocr_base_url")
+    @classmethod
+    def _must_be_on_this_network(cls, url: str) -> str:
+        """Enforces "no hospital data leaves the machine": photos may only be
+        sent to this host, a docker service, or a private-network address."""
+        if not url:
+            return url
+        host = urlsplit(url).hostname or ""
+        try:
+            address = ipaddress.ip_address(host)
+            local = address.is_loopback or address.is_private or address.is_link_local
+        except ValueError:
+            # Not an IP: allow localhost, the docker host alias and bare
+            # (dot-less) names such as compose services; refuse internet names.
+            local = host in {"localhost", "host.docker.internal"} or (
+                bool(host) and "." not in host
+            )
+        if not local:
+            raise ValueError(
+                f"{host!r} is not a local address. AI models must run on this machine "
+                "or its private network - hospital photos must not be sent elsewhere."
+            )
+        return url.rstrip("/")
+
+    @field_validator("app_timezone")
+    @classmethod
+    def _known_timezone(cls, name: str) -> str:
+        try:
+            ZoneInfo(name)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError(f"{name!r} is not a time zone name (e.g. Asia/Karachi)") from None
+        return name
+
+    @field_validator("alert_channels")
+    @classmethod
+    def _known_channels(cls, names: list[str]) -> list[str]:
+        from app.notifications import SENDERS
+
+        unknown = sorted(set(names) - set(SENDERS))
+        if unknown:
+            raise ValueError(f"Unknown alert channel(s) {unknown}; available: {sorted(SENDERS)}")
+        return names
+
+    @property
+    def timezone(self) -> ZoneInfo:
+        return ZoneInfo(self.app_timezone)
+
+    @property
+    def ai_enabled(self) -> bool:
+        return bool(self.ai_vlm_provider and self.ai_vlm_base_url and self.ai_vlm_model)
+
+    @property
+    def database_url(self) -> URL:
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

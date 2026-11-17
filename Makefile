@@ -1,0 +1,55 @@
+COMPOSE := docker compose
+
+# Backend image runs as the host user so files it writes into the bind
+# mount (e.g. Alembic revisions) are not owned by root.
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
+
+.DEFAULT_GOAL := help
+.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai
+
+help: ## Show this help
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
+
+.env:
+	cp .env.example .env
+	@echo ">> Created .env from .env.example - change POSTGRES_PASSWORD before real use."
+
+up: .env ## Build and start everything, wait until healthy
+	$(COMPOSE) up -d --build --renew-anon-volumes --wait
+	@echo ">> Web: http://localhost:$${FRONTEND_PORT:-5173}  API docs: http://localhost:$${BACKEND_PORT:-8000}/api/v1/docs"
+
+down: ## Stop everything (data volumes are kept)
+	$(COMPOSE) down
+
+migrate: ## Apply all Alembic migrations
+	$(COMPOSE) exec -T backend alembic upgrade head
+
+revision: ## Autogenerate a migration: make revision m="add assets table"
+	@test -n "$(m)" || (echo 'usage: make revision m="message"' && exit 1)
+	$(COMPOSE) exec -T backend alembic revision --autogenerate -m "$(m)"
+
+seed: ## Load seed data (idempotent)
+	$(COMPOSE) exec -T backend python -m app.scripts.seed
+
+test: ## Run backend and frontend tests
+	$(COMPOSE) exec -T backend pytest
+	$(COMPOSE) exec -T frontend npm run typecheck
+	$(COMPOSE) exec -T frontend npm test
+
+lint: ## Lint and format-check the backend
+	$(COMPOSE) exec -T backend ruff check .
+	$(COMPOSE) exec -T backend ruff format --check .
+
+lock: ## Re-resolve backend/uv.lock after editing pyproject.toml
+	$(COMPOSE) run --rm --no-deps backend uv lock
+
+eval-ai: ## Score AI auto-fill on test photos: make eval-ai dir=eval_data [args="--model x"]
+	@test -n "$(dir)" || (echo 'usage: make eval-ai dir=<folder inside backend/> [args="..."]' && exit 1)
+	$(COMPOSE) exec -T backend python -m app.scripts.eval_extraction $(dir) $(args)
+
+logs: ## Follow logs from all services
+	$(COMPOSE) logs -f --tail=100
+
+ps: ## Show service status
+	$(COMPOSE) ps

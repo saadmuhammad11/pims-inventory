@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+/data/
+# AI evaluation photos (real hospital assets - never commit)
+backend/eval_data/
+# Database dumps and the photo mirror (./run.sh backup)
+/backups/

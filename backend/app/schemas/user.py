@@ -1,0 +1,76 @@
+from datetime import datetime
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+from app.core.permissions import Permission
+from app.models.enums import Role
+from app.schemas.auth import Password
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Username = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        to_lower=True,
+        min_length=3,
+        max_length=50,
+        pattern=r"^[A-Za-z0-9._-]+$",
+    ),
+]
+Email = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    ),
+]
+
+
+class DepartmentRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    code: str
+    is_active: bool
+
+
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    full_name: str
+    username: str
+    email: str | None
+    role: Role
+    department: DepartmentRead | None
+    is_active: bool
+    created_at: datetime
+
+
+class CurrentUserRead(UserRead):
+    # Clients decide what to show from this list, not from the role name.
+    permissions: list[Permission]
+
+
+class UserCreate(BaseModel):
+    full_name: Name
+    username: Username
+    email: Email | None = None
+    password: Password
+    role: Role = Role.STAFF
+    department_id: int | None = None
+
+
+class UserUpdate(BaseModel):
+    """Partial update: only fields present in the request body are changed."""
+
+    full_name: Name | None = None
+    email: Email | None = None
+    role: Role | None = None
+    department_id: int | None = None
+    is_active: bool | None = None
+
+
+class PasswordReset(BaseModel):
+    new_password: Password

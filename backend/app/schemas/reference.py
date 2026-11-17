@@ -1,0 +1,181 @@
+from typing import Annotated, Any
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
+
+from app.models.enums import FieldType
+
+
+class LocationRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    department_id: int
+    block: str
+    floor: str
+    room: str | None
+    is_active: bool
+
+
+class CategoryFieldRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    key: str
+    label: str
+    field_type: FieldType
+    options: list[Any] | None
+    is_required: bool
+    ai_extractable: bool
+    help_text: str | None
+    display_order: int
+    is_active: bool
+
+
+class CategoryBrief(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    code: str
+
+
+class CategoryRead(CategoryBrief):
+    description: str | None
+    is_active: bool
+    fields: list[CategoryFieldRead]
+    # Items ever registered in this category (deleted ones included).
+    item_count: int = 0
+    # True once items exist: asset ids contain the code, so it cannot change.
+    code_locked: bool = False
+
+
+# --- admin: managing reference data ---------------------------------------------
+
+
+def _blank_to_none(value: Any) -> Any:
+    if isinstance(value, str):
+        return value.strip() or None
+    return value
+
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+OptionalText = Annotated[
+    Annotated[str, StringConstraints(max_length=500)] | None, BeforeValidator(_blank_to_none)
+]
+# Appears in asset ids (PIMS-<code>-2026-000123): short, capitals and digits only.
+CategoryCode = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9]{2,6}$"),
+]
+DepartmentCode = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9-]{2,10}$"),
+]
+FieldKey = Annotated[
+    str, StringConstraints(strip_whitespace=True, pattern=r"^[a-z][a-z0-9_]{0,49}$")
+]
+PlaceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
+class CategoryCreate(BaseModel):
+    name: Name
+    code: CategoryCode
+    description: OptionalText = None
+
+
+class CategoryUpdate(BaseModel):
+    """Partial update. `code` can only change while the category has no items.
+    Set `is_active` to false to retire a category: it disappears from the Add
+    Item form; existing items keep it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name | None = None
+    code: CategoryCode | None = None
+    description: OptionalText = None
+    is_active: bool | None = None
+
+
+class CategoryFieldCreate(BaseModel):
+    label: Name
+    # Key inside items.custom_fields. Generated from the label when omitted.
+    # It can never be changed afterwards.
+    key: FieldKey | None = None
+    field_type: FieldType
+    # Required for `select`, not allowed otherwise.
+    options: list[str] | None = None
+    is_required: bool = False
+    ai_extractable: bool = False
+    help_text: OptionalText = None
+
+
+class CategoryFieldUpdate(BaseModel):
+    """Partial update. The key cannot be changed. Set `is_active` to false to
+    hide a field from forms; values already stored on items are kept.
+
+    Changing `field_type` (or removing select options) while items hold values
+    for the field: allowed only if every stored value converts cleanly to the
+    new type, and only with `confirm_conversion: true`. Otherwise the request
+    is refused with 409 and nothing changes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: Name | None = None
+    field_type: FieldType | None = None
+    options: list[str] | None = None
+    is_required: bool | None = None
+    ai_extractable: bool | None = None
+    help_text: OptionalText = None
+    is_active: bool | None = None
+    confirm_conversion: bool = False
+
+
+class FieldOrder(BaseModel):
+    # Every field id of the category, in the order they should appear.
+    field_ids: list[int] = Field(min_length=1, max_length=200)
+
+
+class ValueCount(BaseModel):
+    value: Any
+    items: int
+
+
+class FieldUsage(BaseModel):
+    """How many items hold a value for a field - what a type change would touch."""
+
+    items_with_value: int
+    # The most common stored values.
+    values: list[ValueCount]
+
+
+class DepartmentCreate(BaseModel):
+    name: Name
+    code: DepartmentCode
+
+
+class DepartmentUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name | None = None
+    code: DepartmentCode | None = None
+    is_active: bool | None = None
+
+
+class LocationCreate(BaseModel):
+    department_id: int
+    block: PlaceText
+    floor: PlaceText
+    room: Annotated[
+        Annotated[str, StringConstraints(max_length=80)] | None, BeforeValidator(_blank_to_none)
+    ] = None
+
+
+class LocationUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    block: PlaceText | None = None
+    floor: PlaceText | None = None
+    room: Annotated[
+        Annotated[str, StringConstraints(max_length=80)] | None, BeforeValidator(_blank_to_none)
+    ] = None
+    is_active: bool | None = None

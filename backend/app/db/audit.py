@@ -1,0 +1,113 @@
+"""Automatic audit trail.
+
+Every INSERT/UPDATE/DELETE the ORM flushes is copied into audit_log inside the
+same transaction, so a change and its audit row commit or roll back together.
+Nothing needs to call this module; importing it (app.db.session does) is enough.
+
+Who did it comes from `session.info["actor_id"]`, set by the auth dependency.
+
+Limits: bulk statements (`session.execute(update(...))`) bypass the ORM unit of
+work and are NOT audited - change audited rows through ORM objects. JSONB values
+must be reassigned, not mutated in place, for the change to be detected.
+"""
+
+from datetime import date, datetime
+from decimal import Decimal
+from enum import Enum
+from typing import Any
+
+from sqlalchemy import event, insert, inspect
+from sqlalchemy.orm import Session, UOWTransaction
+
+from app.models.audit import AuditLog
+from app.models.enums import AuditAction
+
+# Operational tables, not inventory records.
+UNAUDITED_TABLES = {
+    "audit_log",
+    "refresh_tokens",
+    "asset_counters",
+    "ai_extractions",
+    "import_batches",  # holds whole spreadsheets; the items it creates are audited
+    "login_attempts",
+    "idempotency_keys",
+}
+REDACTED_COLUMNS = {"password_hash"}
+REDACTED = "[redacted]"
+
+
+def _jsonable(key: str, value: Any) -> Any:
+    if key in REDACTED_COLUMNS:
+        return REDACTED
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, datetime | date):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
+    return value
+
+
+def _snapshot(obj: Any) -> dict[str, Any]:
+    state = inspect(obj)
+    # state.dict holds loaded values only: reading it never triggers SQL mid-flush.
+    return {
+        attr.key: _jsonable(attr.key, state.dict[attr.key])
+        for attr in state.mapper.column_attrs
+        if state.dict.get(attr.key) is not None
+    }
+
+
+def _diff(obj: Any) -> tuple[dict[str, Any], dict[str, Any]]:
+    state = inspect(obj)
+    before: dict[str, Any] = {}
+    after: dict[str, Any] = {}
+    for attr in state.mapper.column_attrs:
+        history = state.attrs[attr.key].history
+        if not history.has_changes():
+            continue
+        before[attr.key] = _jsonable(attr.key, history.deleted[0] if history.deleted else None)
+        after[attr.key] = _jsonable(attr.key, history.added[0] if history.added else None)
+    return before, after
+
+
+@event.listens_for(Session, "after_flush")
+def _write_audit_rows(session: Session, flush_context: UOWTransaction) -> None:
+    rows: list[dict[str, Any]] = []
+
+    def add(action: AuditAction, obj: Any, before: dict | None, after: dict | None) -> None:
+        rows.append(
+            {
+                "user_id": session.info.get("actor_id"),
+                "request_id": session.info.get("request_id"),
+                "action": action,
+                "entity_type": obj.__tablename__,
+                "entity_id": obj.id,
+                "before": before,
+                "after": after,
+            }
+        )
+
+    def audited(obj: Any) -> bool:
+        return getattr(obj, "__tablename__", None) not in UNAUDITED_TABLES
+
+    for obj in session.new:
+        if audited(obj):
+            add(AuditAction.CREATE, obj, None, _snapshot(obj))
+
+    for obj in session.dirty:
+        if not audited(obj) or not session.is_modified(obj):
+            continue
+        before, after = _diff(obj)
+        if not after:
+            continue
+        # A soft delete is a delete as far as the audit trail is concerned.
+        soft_deleted = after.get("deleted_at") is not None and before.get("deleted_at") is None
+        add(AuditAction.DELETE if soft_deleted else AuditAction.UPDATE, obj, before, after)
+
+    for obj in session.deleted:
+        if audited(obj):
+            add(AuditAction.DELETE, obj, _snapshot(obj), None)
+
+    if rows:
+        session.connection().execute(insert(AuditLog.__table__), rows)

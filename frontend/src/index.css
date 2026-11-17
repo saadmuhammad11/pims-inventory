@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+/* System fonts only: the app must work on a network with no internet access,
+   so nothing (fonts, icons, scripts) may be loaded from a CDN. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}

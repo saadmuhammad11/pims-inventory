@@ -1,0 +1,175 @@
+"""Reporting for the administration: the dashboard figures, the Excel export
+and the PDF reports."""
+
+from datetime import date
+from typing import Annotated
+
+import structlog
+from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy.orm import Session
+
+from app.api.deps import DbSession, require
+from app.api.item_filters import ItemFilterDep
+from app.api.v1.endpoints.items import SORTS, Sort
+from app.core import clock
+from app.core.permissions import Permission
+from app.models import Item, User
+from app.schemas.reports import DashboardRead
+from app.services import exports as export_service
+from app.services import pdf_reports
+from app.services import reports as report_service
+
+log = structlog.get_logger(__name__)
+router = APIRouter()
+
+Exporter = Annotated[User, Depends(require(Permission.EXPORTS_CREATE))]
+DepartmentId = Annotated[int | None, Query(description="Only this department")]
+CategoryId = Annotated[int | None, Query(description="Only this category")]
+
+XLSX = {
+    200: {
+        "content": {export_service.XLSX_MEDIA_TYPE: {}},
+        "description": "Excel workbook (.xlsx)",
+    }
+}
+PDF = {200: {"content": {"application/pdf": {}}, "description": "PDF report (A4 landscape)"}}
+
+
+@router.get("/reports/dashboard", tags=["reports"], summary="Figures for the dashboard")
+def get_dashboard(
+    _: Annotated[User, Depends(require(Permission.REPORTS_VIEW))],
+    db: DbSession,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    months: Annotated[
+        int, Query(ge=1, le=36, description="How many months of repairs to chart")
+    ] = 12,
+) -> DashboardRead:
+    return report_service.dashboard(
+        db, department_id=department_id, category_id=category_id, months=months
+    )
+
+
+def _file(content: bytes, media_type: str, name: str, user: User, **details: object) -> Response:
+    filename = f"pims-{name}-{clock.today().isoformat()}.{'pdf' if 'pdf' in media_type else 'xlsx'}"
+    log.info("report_generated", report=name, user_id=user.id, bytes=len(content), **details)
+    return Response(
+        content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get(
+    "/exports/items",
+    tags=["exports"],
+    summary="Excel export of the inventory list",
+    response_class=Response,
+    responses=XLSX,
+)
+def export_items(
+    filters: ItemFilterDep, user: Exporter, db: DbSession, sort: Sort = "asset_id"
+) -> Response:
+    """Takes the same filters as `GET /items` and returns every matching item
+    (no paging) as an .xlsx workbook: the standard fields, repair count and
+    cost, then one column per custom field of the categories involved. A
+    second sheet records who generated it, when, and with which filters."""
+    items = db.scalars(
+        filters.select()
+        .options(*export_service.EXPORT_LOAD_OPTIONS)
+        .order_by(SORTS[sort], Item.id.desc())
+    ).all()
+    content = export_service.items_workbook(
+        db, items, generated_by=user, filters=filters.describe(db)
+    )
+    return _file(content, export_service.XLSX_MEDIA_TYPE, "inventory", user, items=len(items))
+
+
+def _pdf(db: Session, report: pdf_reports.Report, name: str, user: User) -> Response:
+    return _file(pdf_reports.render(report, user), "application/pdf", name, user)
+
+
+@router.get(
+    "/exports/asset-register",
+    tags=["exports"],
+    summary="PDF: full asset register",
+    response_class=Response,
+    responses=PDF,
+)
+def export_asset_register(
+    user: Exporter,
+    db: DbSession,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+) -> Response:
+    """Every item on record in asset id order, whatever its status. Each page
+    is headed with the organisation, the generation date and who generated it."""
+    report = pdf_reports.asset_register(db, department_id=department_id, category_id=category_id)
+    return _pdf(db, report, "asset-register", user)
+
+
+@router.get(
+    "/exports/department-inventory",
+    tags=["exports"],
+    summary="PDF: department-wise inventory",
+    response_class=Response,
+    responses=PDF,
+)
+def export_department_inventory(
+    user: Exporter,
+    db: DbSession,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+) -> Response:
+    """What each department holds, one department per section starting on a
+    new page, with a count and cost total. Disposed items are left out."""
+    report = pdf_reports.department_inventory(
+        db, department_id=department_id, category_id=category_id
+    )
+    return _pdf(db, report, "department-inventory", user)
+
+
+@router.get(
+    "/exports/condemned-disposed-register",
+    tags=["exports"],
+    summary="PDF: condemned and disposed register",
+    response_class=Response,
+    responses=PDF,
+)
+def export_condemned_disposed_register(
+    user: Exporter,
+    db: DbSession,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+) -> Response:
+    """Items written off, with the date, the reason and who authorised it."""
+    report = pdf_reports.condemned_disposed_register(
+        db, department_id=department_id, category_id=category_id
+    )
+    return _pdf(db, report, "condemned-disposed-register", user)
+
+
+@router.get(
+    "/exports/repair-history",
+    tags=["exports"],
+    summary="PDF: repair history report",
+    response_class=Response,
+    responses=PDF,
+)
+def export_repair_history(
+    user: Exporter,
+    db: DbSession,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    date_from: Annotated[date | None, Query(description="Repairs on or after this date")] = None,
+    date_to: Annotated[date | None, Query(description="Repairs on or before this date")] = None,
+) -> Response:
+    """Every repair in the period, oldest first, with cost and downtime totals."""
+    report = pdf_reports.repair_history(
+        db,
+        department_id=department_id,
+        category_id=category_id,
+        date_from=date_from,
+        date_to=date_to,
+    )
+    return _pdf(db, report, "repair-history", user)

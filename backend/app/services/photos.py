@@ -1,0 +1,149 @@
+"""Photo processing: validate, auto-orient, compress, thumbnail."""
+
+import io
+import uuid
+import warnings
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from PIL import Image, ImageOps, UnidentifiedImageError
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.models.enums import PhotoKind
+from app.models.item import ItemPhoto
+from app.storage import Storage
+
+# What phone cameras and browsers produce. MPO is the multi-frame JPEG some
+# Android cameras write. The real format is detected from the bytes; the
+# client-supplied content type and file name are never trusted.
+ALLOWED_FORMATS = {"JPEG", "MPO", "PNG", "WEBP"}
+HEIF_BRANDS = {b"heic", b"heix", b"hevc", b"heim", b"heis", b"mif1", b"msf1", b"avif"}
+MAX_PIXELS = 60_000_000  # ~60 MP; anything larger is refused before decoding fully
+OUTPUT_CONTENT_TYPE = "image/jpeg"
+
+
+class InvalidImage(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class ProcessedImage:
+    main: bytes
+    thumbnail: bytes
+
+
+def _to_jpeg(image: Image.Image, max_dimension: int, quality: int) -> bytes:
+    resized = image.copy()
+    resized.thumbnail((max_dimension, max_dimension), Image.Resampling.LANCZOS)
+    buffer = io.BytesIO()
+    # No exif= argument: metadata (including GPS position) is dropped.
+    resized.save(buffer, format="JPEG", quality=quality, optimize=True, progressive=True)
+    return buffer.getvalue()
+
+
+def sniff(data: bytes) -> str | None:
+    """The image type according to the file's first bytes, or None. Checked
+    before anything is decoded: the name and content type a client sends say
+    nothing reliable about what the bytes are."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "JPEG"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "PNG"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "WEBP"
+    if data[4:8] == b"ftyp" and data[8:12] in HEIF_BRANDS:
+        return "HEIC"
+    return None
+
+
+def process_image(data: bytes) -> ProcessedImage:
+    settings = get_settings()
+    kind = sniff(data)
+    if kind == "HEIC":
+        raise InvalidImage(
+            "HEIC photos are not accepted. Send JPEG: on an iPhone set Camera > Formats to "
+            "'Most Compatible', or convert the photo in the app before uploading"
+        )
+    if kind is None:
+        raise InvalidImage("Only JPEG, PNG and WebP images are accepted")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            image = Image.open(io.BytesIO(data))
+            if image.format not in ALLOWED_FORMATS:
+                raise InvalidImage("Only JPEG, PNG and WebP images are accepted")
+            if image.width * image.height > MAX_PIXELS:
+                raise InvalidImage("Image dimensions are too large")
+            image.load()
+    except InvalidImage:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombWarning, ValueError) as exc:
+        raise InvalidImage("File is not a readable image") from exc
+
+    # Phones store the sensor image plus an EXIF "rotate me" flag; bake the
+    # rotation in, since the EXIF data is about to be discarded.
+    image = ImageOps.exif_transpose(image)
+    if image.mode in ("RGBA", "LA", "P"):
+        rgba = image.convert("RGBA")
+        flattened = Image.new("RGB", rgba.size, "white")
+        flattened.paste(rgba, mask=rgba.getchannel("A"))
+        image = flattened
+    elif image.mode != "RGB":
+        image = image.convert("RGB")
+
+    return ProcessedImage(
+        main=_to_jpeg(image, settings.photo_max_dimension, quality=85),
+        thumbnail=_to_jpeg(image, settings.photo_thumbnail_dimension, quality=80),
+    )
+
+
+def store_photo(
+    db: Session,
+    storage: Storage,
+    data: bytes,
+    *,
+    kind: PhotoKind,
+    uploaded_by_id: int,
+    item_id: int | None,
+) -> ItemPhoto:
+    """Processes and stores one image and adds its row to the session."""
+    processed = process_image(data)
+    name = uuid.uuid4().hex
+    storage_key = f"photos/{name[:2]}/{name}.jpg"
+    thumbnail_key = f"photos/{name[:2]}/{name}_thumb.jpg"
+    storage.save(storage_key, io.BytesIO(processed.main))
+    storage.save(thumbnail_key, io.BytesIO(processed.thumbnail))
+
+    photo = ItemPhoto(
+        item_id=item_id,
+        storage_key=storage_key,
+        thumbnail_key=thumbnail_key,
+        kind=kind,
+        content_type=OUTPUT_CONTENT_TYPE,
+        size_bytes=len(processed.main),
+        uploaded_by_id=uploaded_by_id,
+    )
+    db.add(photo)
+    return photo
+
+
+def prune_unattached(db: Session, storage: Storage, *, older_than_hours: int = 48) -> int:
+    """Photos uploaded for an item that was then never saved (the form was
+    abandoned). After two days they are marked deleted and their files removed.
+    Photos attached to an item are never touched."""
+    cutoff = datetime.now(UTC) - timedelta(hours=older_than_hours)
+    abandoned = db.scalars(
+        select(ItemPhoto).where(
+            ItemPhoto.item_id.is_(None),
+            ItemPhoto.deleted_at.is_(None),
+            ItemPhoto.created_at < cutoff,
+        )
+    ).all()
+    for photo in abandoned:
+        photo.deleted_at = datetime.now(UTC)
+        for key in (photo.storage_key, photo.thumbnail_key):
+            if storage.exists(key):
+                storage.delete(key)
+    return len(abandoned)

@@ -1,0 +1,359 @@
+# PIMS Inventory API - guide for the mobile app
+
+Everything the web app does, it does through this API; the mobile app uses the
+same endpoints. This guide walks through the flows. The exact fields of every
+request and response are in the OpenAPI document, which is the contract:
+
+- OpenAPI JSON: `http://<host>:5000/api/v1/openapi.json` (generate your client from this)
+- Interactive docs: `http://<host>:5000/api/v1/docs` (needs internet access to load; may be switched off in production)
+
+`<host>` is the server's address on the hospital network. `./run.sh` prints it.
+
+## Ground rules
+
+| | |
+|---|---|
+| Base URL | `http://<host>:5000/api/v1` |
+| Auth | `Authorization: Bearer <access_token>` on every request except health, login, refresh, logout. No cookies. |
+| Bodies | JSON (`Content-Type: application/json`), except photo and import uploads, which are `multipart/form-data` |
+| Dates | `YYYY-MM-DD`. Timestamps are ISO 8601 with a time zone. |
+| Money | Decimal **strings** (`"125000.00"`), never floats |
+| Versioning | `/api/v1` only ever gains fields and endpoints. Ignore fields you do not know. Breaking changes would be `/api/v2`. |
+| Tracing | Every response has `X-Request-ID`. Send your own to find a request in the server logs. |
+| Method names | Each operation's `operationId` (`list_items`, `create_item`, ...) is stable; generated clients use it. |
+
+### Lists
+
+Lists that can grow return an envelope and take `limit` (default 50, max 200)
+and `offset`:
+
+```json
+{ "items": [ ... ], "total": 1342, "limit": 50, "offset": 0 }
+```
+
+These are `GET /items`, `/users`, `/alerts`, `/change-requests`, `/imports`.
+Small reference lists (`/categories`, `/departments`, `/locations`) and one
+item's history (`/items/{id}/repairs` etc.) return a plain array.
+
+### Errors
+
+Every error is JSON with a `detail`:
+
+| Status | Meaning | `detail` | What the app should do |
+|---|---|---|---|
+| 400 | The request cannot be used (e.g. wrong current password, unreadable file) | string | Show it |
+| 401 | No token, or it is invalid/expired | string | Refresh the token once and retry; if that fails, sign in again |
+| 403 | Signed in, but not allowed | string | Show it; hide the action next time (see permissions) |
+| 404 | No such record | string | Show "not found" |
+| 409 | Valid, but the record's state forbids it (already imported, pending request exists, item disposed) | string | Show it; reload the record |
+| 411 | Upload without `Content-Length` | string | Do not use chunked uploads |
+| 413 | Body too large (photo over 15 MB) | string | Shrink the photo and retry |
+| 415 | Not a JPEG / PNG / WebP image | string | Convert and retry |
+| 422 | One or more fields are invalid | **array** | Show each message beside its field |
+| 429 | Too many failed sign-ins | string | Wait `Retry-After` seconds |
+| 5xx | Server problem | - | Retry later (with the same `Idempotency-Key` where one applies) |
+
+A 422 looks like this; the last element of `loc` is the field:
+
+```json
+{
+  "detail": [
+    { "loc": ["body", "custom_fields", "ram"], "msg": "Must be a number", "type": "value_error" },
+    { "loc": ["body", "name"], "msg": "String should have at least 1 character", "type": "string_too_short" }
+  ]
+}
+```
+
+`detail` strings are written to be shown to the user as they are.
+
+## 1. Signing in
+
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+
+{ "username": "staff1", "password": "..." }
+```
+
+```json
+{ "access_token": "eyJ...", "refresh_token": "eyJ...", "token_type": "bearer", "expires_in": 900 }
+```
+
+- The **access token** lasts 15 minutes. Send it on every request.
+- The **refresh token** lasts 14 days and is **single-use**. Keep it in the
+  platform's secure storage (Keychain / Keystore), never in plain preferences.
+- Wrong credentials: 401. After 5 failures for the same username from the same
+  address within 15 minutes: 429 with `Retry-After` (seconds). A correct
+  password is also refused while blocked - tell the user to wait.
+
+### Keeping the session alive
+
+When any request returns 401:
+
+```http
+POST /api/v1/auth/refresh
+
+{ "refresh_token": "<the stored one>" }
+```
+
+You get a new pair. **Store both** - the old refresh token no longer works.
+Then repeat the original request once. If the refresh itself returns 401, the
+session is over: go to the sign-in screen.
+
+Serialise refreshes: if several requests fail at once, refresh once and let
+the others wait for it, or the second refresh will fail (single-use token).
+
+### Who am I, and what may I do
+
+```http
+GET /api/v1/auth/me
+```
+
+```json
+{
+  "id": 7, "full_name": "Staff User One", "username": "staff1", "role": "staff",
+  "department": { "id": 3, "name": "Radiology", "code": "RAD", "is_active": true },
+  "is_active": true,
+  "permissions": ["inventory:view", "items:create", "items:edit_own", "photos:upload",
+                  "repairs:log", "status:request", "transfers:request"]
+}
+```
+
+Decide what to show from `permissions`, never from `role`. The server checks
+every request anyway; this only avoids offering buttons that will be refused.
+
+Sign out with `POST /auth/logout` and the refresh token (always 204).
+
+## 2. Adding an item (with AI auto-fill)
+
+The order matters: **photos first**, so the AI can read them while the user is
+still on the form.
+
+### Step 1 - reference data
+
+```http
+GET /api/v1/categories          each with its `fields` (the category's own form fields)
+GET /api/v1/departments
+GET /api/v1/locations?department_id=3
+```
+
+A category's `fields` define extra inputs: `key`, `label`, `field_type`
+(`text` | `number` | `date` | `select` | `boolean`), `options` (for select),
+`is_required`, `help_text`. Render them in the order given. Their values go
+into the item's `custom_fields` object under `key`:
+number -> JSON number, date -> `"YYYY-MM-DD"`, boolean -> `true`/`false`,
+select -> one of `options`. Cache these lists for a few minutes.
+
+### Step 2 - upload the photos
+
+One request per photo is the most robust on a bad connection.
+
+```http
+POST /api/v1/photos
+Content-Type: multipart/form-data
+
+files=<the image>          (the part must be named "files"; repeat it for several, max 10)
+kind=product               "product" = the whole item, "label" = the serial / rating plate
+```
+
+```json
+[ { "id": 41, "item_id": null, "kind": "product", "is_primary": false,
+    "content_type": "image/jpeg", "size_bytes": 412345, "created_at": "..." } ]
+```
+
+- JPEG, PNG or WebP, up to **15 MB** and 60 megapixels each. The type is
+  detected from the bytes; the file name and part content type do not matter.
+- **HEIC is refused (415).** Ask the camera for JPEG, or convert before upload.
+- The server rotates the image upright, shrinks it to 2000 px on the long
+  edge, re-encodes it as JPEG and removes all metadata (including GPS). There
+  is no need to resize on the device, though doing so saves upload time.
+- Take one `product` photo and one `label` photo: the label photo is what
+  makes serial numbers reliable.
+- Until the item is saved, these photos are visible only to their uploader.
+  Abandoned ones are removed automatically after two days.
+
+Show a photo with `GET /photos/{id}/thumbnail` (or `/file`) - with the bearer
+token, like everything else.
+
+### Step 3 - ask the AI to read them (optional, never blocks)
+
+```http
+POST /api/v1/ai/extractions
+
+{ "photo_ids": [41, 42], "category_id": 2 }
+```
+
+Returns **202** at once with the job. Poll about once a second:
+
+```http
+GET /api/v1/ai/extractions/17
+```
+
+```json
+{
+  "id": 17, "status": "completed", "stage": null, "category_id": 2,
+  "fields": {
+    "manufacturer":  { "value": "Philips",    "confidence": 0.96 },
+    "serial_number": { "value": "DE12345678", "confidence": 0.48 },
+    "custom.next_calibration_due": { "value": "2027-01-15", "confidence": 0.81 }
+  },
+  "suggested_category": null,
+  "message": null,
+  "low_confidence_threshold": 0.7,
+  "timeout_seconds": 60
+}
+```
+
+- Keep polling while `status` is `pending` or `running` (`stage` says what it
+  is doing: `ocr`, then `vision`). Let the user type meanwhile.
+- `completed`: pre-fill from `fields`. Keys are core fields (`name`,
+  `manufacturer`, `model`, `serial_number`) or `custom.<field key>`. **A field
+  the AI could not read is absent** - leave it empty. Only fill inputs the
+  user has not touched.
+- Mark pre-filled inputs as "AI". Where `confidence` is below
+  `low_confidence_threshold`, highlight the input and ask the user to check it.
+- `failed`, `timed_out`, `unavailable`: no suggestions. Show `message` and
+  carry on by hand. `unavailable` means AI is not set up on this server.
+- Not sure of the category? Send `category_id: null`: the result then has
+  `suggested_category` (and core fields only). Let the user confirm it, then
+  run again with the category to get its own fields.
+
+### Step 4 - save
+
+```http
+POST /api/v1/items
+Idempotency-Key: 6f1c2f0e-8a57-4d5e-9c0b-2f6a1d3e4b5c
+
+{
+  "category_id": 2,
+  "name": "Patient monitor",
+  "department_id": 3,
+  "location_id": 7,
+  "manufacturer": "Philips",
+  "model": "IntelliVue MX450",
+  "serial_number": "DE12345678",
+  "condition_rating": 8,
+  "purchase_date": "2024-03-01",
+  "purchase_cost": "1250000.00",
+  "warranty_expiry": "2027-03-01",
+  "custom_fields": { "criticality": "high", "next_calibration_due": "2027-01-15" },
+  "photo_ids": [41, 42],
+  "ai_extraction_id": 17
+}
+```
+
+**201** with the saved item, including its new `asset_id`
+(`PIMS-MED-2026-000123`). Only `category_id`, `name` and `department_id` are
+required.
+
+- Pass `ai_extraction_id` if you used a result. Do **not** send which fields
+  the AI filled: the server works out what it suggested and what the user
+  changed, and stores it in `ai_filled_fields`.
+- `duplicate_warnings` in the response lists other items with the same
+  manufacturer + serial number. It is a warning: **the item has been saved.**
+  Show it. To warn while the user types, call
+  `GET /items/duplicate-check?serial_number=...&manufacturer=...`.
+- Staff cannot register an item as `condemned` or `disposed` (403).
+
+#### Retrying safely: `Idempotency-Key`
+
+A phone cannot tell "the request never arrived" from "the answer got lost".
+Generate one unique value (a UUID) when the user presses Save and send it with
+**every attempt of that one save**:
+
+- first attempt succeeds, response lost, you retry -> you get the **same item**
+  back (201, header `Idempotency-Replayed: true`). Nothing is created twice.
+- the same key with a *different* body -> 422. Use a new key per new item.
+- failed attempts (4xx/5xx) are not remembered - fix and retry with the same key.
+- keys are remembered for 48 hours, per user.
+
+Only `POST /items` supports this today.
+
+### Step 5 - the sticker
+
+`GET /items/{id}/qr` returns the QR code as PNG (`?scale=` 2-40 pixels per
+module). `POST /items/qr-sheet` with `{ "item_ids": [..], "layout": "a4_21" }`
+returns a printable PDF sheet.
+
+## 3. Scanning a QR code
+
+The code contains the **asset id as plain text and nothing else** - not a URL.
+
+```http
+GET /api/v1/items/by-asset-id/PIMS-MED-2026-000123
+```
+
+- 200: the full item (same shape as `GET /items/{id}`).
+- 404 `{"detail": "Item not found"}`: no such asset - also what a QR code from
+  some other product gives. Say "This is not a PIMS asset sticker".
+- Letter case and surrounding spaces are ignored. Reject scans longer than 64
+  characters on the device; the server answers 422 to them.
+
+From the item you can then:
+
+| Action | Request |
+|---|---|
+| Add photos (e.g. an imported item with none) | `POST /photos` with `item_id` |
+| Log a repair | `POST /items/{id}/repairs` |
+| Close a repair | `POST /repairs/{repair_id}/close` |
+| Change status | `POST /items/{id}/status-changes` `{ "status": "under_repair", "reason": "..." }` |
+| Transfer | `POST /items/{id}/transfers` `{ "to_department_id": 4, "to_location_id": 12, "reason": "..." }` |
+| History | `GET /items/{id}/repairs`, `/transfers`, `/status-history` |
+
+Status changes and transfers return a **request**. Read its `status`:
+`approved` means it has been done; `pending` means it is waiting for an
+administrator (condemning, disposing, and staff transfers). Show the user
+which. An item's `pending_requests` lists what is waiting.
+
+`can_edit` on an item says whether this user may `PATCH` it. Disposed items
+are read-only for everyone (409).
+
+## 4. Browsing and searching
+
+```http
+GET /api/v1/items?q=dell+optiplex&department_id=3&status=in_use&status=in_store&limit=50&offset=0
+```
+
+`q` matches words in asset id, serial number, manufacturer, model and name.
+Other filters: `category_id`, `location_id`, `condition_min`, `condition_max`,
+`warranty_expiring_days`, `created_by_me`, `replacement_candidate`,
+`has_photo`, `imported`. Sort with `sort` (`-created_at` default, `asset_id`,
+`name`, `condition_rating`, `-condition_rating`, `warranty_expiry`).
+
+`has_photo=false` lists items still waiting for a photo - items bulk-imported
+from old registers arrive without any (`is_imported: true`).
+
+## 5. For administrators
+
+The same token model; these need admin permissions:
+
+- **Approvals:** `GET /change-requests?status=pending`, then
+  `POST /change-requests/{id}/approve` or `/reject` (`{ "remarks": "..." }`).
+- **Alerts:** poll `GET /alerts/summary` (`open`, `acknowledged`, `overdue`)
+  for a badge - once a minute is plenty. `GET /alerts`, then
+  `POST /alerts/{id}/acknowledge` / `/resolve`. Push notifications are not
+  implemented.
+- **Dashboard:** `GET /reports/dashboard?department_id=&category_id=`.
+- **Files:** `GET /exports/items` (Excel, same filters as `GET /items`) and
+  `GET /exports/asset-register` etc. (PDF) return the file itself.
+
+## Checklist before release
+
+- [ ] Tokens in secure storage; refresh is serialised; 401 -> refresh once -> retry.
+- [ ] `Idempotency-Key` on every `POST /items`, reused across retries of the same save.
+- [ ] Photos sent as JPEG (not HEIC), one per request, with upload progress and retry.
+- [ ] AI results never overwrite what the user typed; low-confidence values are highlighted.
+- [ ] `duplicate_warnings` shown after saving.
+- [ ] 422 messages shown beside their fields; other `detail` strings shown as they are.
+- [ ] `pending` vs `approved` is clear after a status change or transfer.
+- [ ] Unknown JSON fields are ignored (the API will gain more).
+
+## Things to know
+
+- **No HTTPS yet.** The server speaks plain HTTP on the hospital network. On
+  iOS this needs an App Transport Security exception for the host; on Android,
+  `usesCleartextTraffic` (or a network security config) for it. Plan for this
+  to become HTTPS.
+- Status changes and transfers answer **200**, not 201, although they create a
+  request record.
+- Server time zone for "today" (alerts, due dates) is Asia/Karachi.

@@ -1,0 +1,124 @@
+name: pims
+
+# The whole system behind ONE port. Started by ./run.sh.
+#
+#   browser / phone  -->  web (nginx, port 5000)  -->  /        the built web app
+#                                                 -->  /api/*   backend
+#
+# Only `web` is published. Postgres, the backend and the scheduler are
+# reachable from inside the docker network only.
+#
+# Same project name and volumes as docker-compose.yml (development), so both
+# see the same data. Run one or the other, not both.
+# All images are multi-arch and run natively on ARM64 (NVIDIA DGX Spark).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Behind nginx: take the client address from X-Forwarded-For.
+      TRUST_PROXY_HEADERS: "true"
+    # Lets the backend reach model servers (vLLM, Ollama) running on this host
+    # as http://host.docker.internal:<port>.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # No --reload and no source mount: runs the code built into the image.
+    command: uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --workers 2
+    volumes:
+      - photos:/data/photos
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+      start_interval: 2s
+
+  # Daily alert check and housekeeping.
+  scheduler:
+    build:
+      context: ./backend
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    restart: unless-stopped
+    env_file: .env
+    command: python -m app.scheduler
+    volumes:
+      # Housekeeping removes photos that were uploaded but never attached.
+      - photos:/data/photos
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Daily database dump and photo mirror into ./backups on the host.
+  # ./run.sh backup makes one now; ./run.sh restore <file> restores one.
+  # ./backups is on the same disk as the data: copy it somewhere else too.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-21}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    entrypoint: ["/bin/sh", "/scripts/backup.sh"]
+    command: ["loop"]
+    volumes:
+      - ./scripts/backup.sh:/scripts/backup.sh:ro
+      - ./backups:/backups
+      - photos:/data/photos:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    ports:
+      # The only published port. 0.0.0.0 = reachable from the local network.
+      - "0.0.0.0:${APP_PORT:-5000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  pgdata:
+  photos:
