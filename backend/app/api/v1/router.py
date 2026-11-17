@@ -4,12 +4,14 @@ from app.api.v1.endpoints import (
     ai,
     alerts,
     assistant,
+    audit,
     auth,
     departments,
     health,
     imports,
     items,
     lifecycle,
+    maintenance,
     photos,
     reference,
     reports,
@@ -30,3 +32,5 @@ api_router.include_router(reports.router)
 api_router.include_router(alerts.router)
 api_router.include_router(imports.router)
 api_router.include_router(assistant.router)
+api_router.include_router(audit.router)
+api_router.include_router(maintenance.router)

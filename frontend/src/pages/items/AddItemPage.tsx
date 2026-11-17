@@ -422,8 +422,17 @@ function DetailsStep({
               {...text('name')}
             />
           </div>
-          <TextField label="Manufacturer" {...text('manufacturer')} />
-          <TextField label="Model" {...text('model')} />
+          <TextField label="Make (manufacturer) *" required {...text('manufacturer')} />
+          <TextField label="Model *" required {...text('model')} />
+          <div className="sm:col-span-2">
+            <TextField
+              label="Date of manufacture *"
+              type="date"
+              required
+              hint="From the label or serial plate. If it shows only a month, choose the 1st."
+              {...text('manufacture_date')}
+            />
+          </div>
           <div className="sm:col-span-2">
             <TextField
               label="Serial number"
@@ -518,18 +527,21 @@ function DetailsStep({
         </div>
       </Card>
 
-      <details className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
+      {/* Open from the start: the purchase date and price in it are compulsory. */}
+      <details open className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
         <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
-          Purchase and warranty <span className="font-normal text-neutral-500">(optional)</span>
+          Purchase and warranty{' '}
+          <span className="font-normal text-neutral-500">(date and price are required)</span>
         </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <TextField label="Purchase date" type="date" {...text('purchase_date')} />
+          <TextField label="Purchase date *" type="date" required {...text('purchase_date')} />
           <TextField
-            label="Purchase cost (PKR)"
+            label="Purchase price (PKR) *"
             type="number"
             min="0"
             step="0.01"
             inputMode="decimal"
+            required
             {...text('purchase_cost')}
           />
           <TextField label="Supplier / vendor" {...text('supplier')} />
@@ -655,6 +667,10 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
           <Row label="Name" value={draft.name} />
           <Row label="Manufacturer" value={draft.manufacturer} />
           <Row label="Model" value={draft.model} />
+          <Row
+            label="Date of manufacture"
+            value={draft.manufacture_date && formatDate(draft.manufacture_date)}
+          />
           <Row label="Serial number" value={draft.serial_number} />
           <Row label="Description" value={draft.description} />
           <Row
@@ -690,7 +706,7 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
           <Row label="Custodian" value={draft.custodian_name} />
           <Row label="Status" value={STATUS_LABELS[draft.status]} />
           <Row label="Purchase date" value={draft.purchase_date && formatDate(draft.purchase_date)} />
-          <Row label="Purchase cost" value={draft.purchase_cost && `PKR ${draft.purchase_cost}`} />
+          <Row label="Purchase price" value={draft.purchase_cost && `PKR ${draft.purchase_cost}`} />
           <Row label="Supplier" value={draft.supplier} />
           <Row label="PO / invoice" value={draft.po_invoice_number} />
           <Row label="Funding source" value={draft.funding_source} />

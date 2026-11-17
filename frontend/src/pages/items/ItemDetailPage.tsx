@@ -394,6 +394,9 @@ export function ItemDetailPage() {
 
       <Section title="Purchase and warranty">
         <dl className={GRID}>
+          <Field label="Date of manufacture">
+            {item.manufacture_date && formatDate(item.manufacture_date)}
+          </Field>
           <Field label="Purchase date">{item.purchase_date && formatDate(item.purchase_date)}</Field>
           <Field label="Purchase cost">{item.purchase_cost && formatMoney(item.purchase_cost)}</Field>
           <Field label="Supplier / vendor">{item.supplier}</Field>

@@ -41,6 +41,8 @@ class ItemFields(BaseModel):
     model: ShortText = None
     serial_number: ShortText = None
     condition_rating: Rating | None = None
+    # When the device was made, from its label (use the 1st if only a month is printed).
+    manufacture_date: date | None = None
     purchase_date: date | None = None
     purchase_cost: Cost | None = None
     supplier: ShortText = None
@@ -144,6 +146,7 @@ class ItemSummary(BaseModel):
 
 class ItemDetail(ItemSummary):
     description: str | None
+    manufacture_date: date | None
     purchase_date: date | None
     purchase_cost: Decimal | None
     supplier: str | None

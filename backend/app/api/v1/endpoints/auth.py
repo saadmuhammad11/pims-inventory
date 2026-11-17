@@ -2,11 +2,16 @@ from typing import Annotated
 
 import structlog
 from fastapi import APIRouter, Header, HTTPException, Request, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession
 from app.core import security
 from app.core.config import get_settings
 from app.core.permissions import permissions_for
+from app.db.audit import record_event
+from app.models import User
+from app.models.enums import AuditAction
 from app.schemas.auth import ChangePasswordRequest, LoginRequest, RefreshRequest, TokenPair
 from app.schemas.common import ErrorResponse
 from app.schemas.user import CurrentUserRead, UserRead
@@ -29,6 +34,18 @@ def client_address(request: Request) -> str:
         if last := forwarded.split(",")[-1].strip():
             return last
     return request.client.host if request.client else "unknown"
+
+
+def _record_failed_login(db: Session, username: str, address: str, *, blocked: bool) -> None:
+    """In the activity log, against the account if the username exists."""
+    known = db.scalar(select(User.id).where(func.lower(User.username) == username))
+    record_event(
+        db,
+        AuditAction.LOGIN_FAILED,
+        entity_type="users",
+        entity_id=known or 0,
+        details={"username": username[:80], "address": address, "blocked": blocked},
+    )
 
 
 @router.post(
@@ -55,6 +72,8 @@ def login(
         login_throttle.check(db, username, address)
     except login_throttle.TooManyAttempts as blocked:
         log.warning("login_blocked", username=username, address=address)
+        _record_failed_login(db, username, address, blocked=True)
+        db.commit()
         minutes = -(-blocked.retry_after_seconds // 60)
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
@@ -65,11 +84,20 @@ def login(
     user = auth_service.authenticate(db, body.username, body.password)
     if user is None:
         login_throttle.record_failure(db, username, address)
+        _record_failed_login(db, username, address, blocked=False)
         db.commit()
         log.warning("login_failed", username=username, address=address)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Incorrect username or password")
     login_throttle.record_success(db, username, address)
     tokens = auth_service.issue_tokens(db, user, user_agent)
+    record_event(
+        db,
+        AuditAction.LOGIN,
+        entity_type="users",
+        entity_id=user.id,
+        actor_id=user.id,
+        details={"address": address},
+    )
     db.commit()
     log.info("login_succeeded", user_id=user.id)
     return tokens
@@ -91,7 +119,11 @@ def refresh_tokens(body: RefreshRequest, db: DbSession, user_agent: UserAgent = 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Revoke a refresh token")
 def logout(body: RefreshRequest, db: DbSession) -> None:
     """Always succeeds, even if the token is already invalid."""
-    auth_service.revoke_refresh_token(db, body.refresh_token)
+    user_id = auth_service.revoke_refresh_token(db, body.refresh_token)
+    if user_id is not None:
+        record_event(
+            db, AuditAction.LOGOUT, entity_type="users", entity_id=user_id, actor_id=user_id
+        )
     db.commit()
 
 

@@ -383,6 +383,33 @@ the role name.
 - **Team:** users with `users:manage_department` can call `/users` for the staff of
   their own department (list, create staff, deactivate, reset password).
 
+## 8. Activity log (administrators)
+
+`GET /audit-log` (permission `audit:view`) lists everything anyone has done,
+newest first, in the usual `Page` envelope. Each entry has a ready-to-show
+`summary`, who did it (`user`, null for the system or a failed sign-in), the
+`action` (`create`, `update`, `delete`, `login`, `login_failed`, `logout`,
+`download`, `assistant`), the `item` it concerns if any, and the `changes`
+(field, before, after). Filters: `user_id`, `action` (repeatable),
+`entity_type`, `item_id`, `date_from`, `date_to`. Entries cannot be changed or
+deleted. Managers and staff get a 403.
+
+## 9. Compulsory details and maintenance records
+
+- **`POST /items` requires** `manufacturer`, `model`, `manufacture_date`,
+  `purchase_date` and `purchase_cost` as well as category, name and department.
+  Missing ones come back as a normal 422, one entry per field
+  (`"Required: enter the purchase price"`). They can be corrected with
+  `PATCH /items/{id}` but not set to null.
+- **`GET /maintenance`** lists calibrations, services and maintenance contracts
+  that are overdue or due within `within_days` (default 90), most urgent first:
+  `item`, `kind` (`calibration`, `service`, `amc`), `due_date`, `days_left`
+  (negative = overdue), `overdue`, `last_done`. Filters: `kind`,
+  `overdue_only`, `department_id` (administrators). `GET /maintenance/summary`
+  gives `{overdue, due_30, due_90}` for a badge.
+- **`POST /items/{id}/maintenance`** with `{kind, done_on, next_due}` records
+  the work and moves the due date on.
+
 ## Checklist before release
 
 - [ ] Tokens in secure storage; refresh is serialised; 401 -> refresh once -> retry.

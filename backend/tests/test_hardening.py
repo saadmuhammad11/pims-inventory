@@ -445,7 +445,16 @@ def test_list_endpoints_page_the_same_way(schema: dict) -> None:
         if method == "GET" and "Page_" in str(operation["responses"]["200"].get("content", {}))
     }
     assert paged == {
-        f"{API}/{name}" for name in ("items", "users", "alerts", "change-requests", "imports")
+        f"{API}/{name}"
+        for name in (
+            "items",
+            "users",
+            "alerts",
+            "change-requests",
+            "imports",
+            "audit-log",
+            "maintenance",
+        )
     }
     for path in paged:
         names = {p["name"] for p in schema["paths"][path]["get"]["parameters"]}

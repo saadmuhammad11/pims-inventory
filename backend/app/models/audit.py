@@ -9,13 +9,16 @@ from app.models.enums import AuditAction, str_enum
 
 
 class AuditLog(CreatedAtMixin, Base):
-    """Written automatically by app.db.audit - never insert rows by hand.
+    """Every change to a record (written automatically by app.db.audit) and
+    every recorded action that changes none - sign-ins, downloads... (written
+    by `app.db.audit.record_event`). Never insert rows any other way.
     A database trigger rejects UPDATE and DELETE on this table."""
 
     __tablename__ = "audit_log"
     __table_args__ = (
         Index("ix_audit_log_entity", "entity_type", "entity_id", "created_at"),
         Index("ix_audit_log_user_id_created_at", "user_id", "created_at"),
+        Index("ix_audit_log_action_created_at", "action", "created_at"),
     )
 
     id: Mapped[intpk]

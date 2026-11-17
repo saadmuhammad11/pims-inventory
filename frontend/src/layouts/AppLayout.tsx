@@ -17,7 +17,8 @@ export function AppLayout() {
         {/* A container, with its padding published as --page-pad, so a page can
             run one block edge to edge (see .page-bleed in index.css). */}
         <main className="@container flex-1 overflow-y-auto p-4 [--page-pad:1rem] sm:p-6 sm:[--page-pad:1.5rem] lg:p-8 lg:[--page-pad:2rem]">
-          <div className="mx-auto max-w-6xl">
+          {/* Room at the bottom so the assistant's button never covers the last row. */}
+          <div className="mx-auto max-w-6xl pb-16">
             <Outlet />
           </div>
         </main>

@@ -101,6 +101,20 @@ export const ReportIcon = () => (
   </Icon>
 )
 
+export const WrenchIcon = () => (
+  <Icon>
+    <path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.5-8.5a4 4 0 0 0-2-2Z" />
+    <path d="M14.5 6.5 17 4l3 3-2.5 2.5" />
+  </Icon>
+)
+
+export const HistoryIcon = () => (
+  <Icon>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5M12 7v5l3 2" />
+  </Icon>
+)
+
 export const DownloadIcon = () => (
   <Icon>
     <path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14" />

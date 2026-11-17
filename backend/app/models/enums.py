@@ -45,9 +45,16 @@ class PhotoKind(StrEnum):
 
 
 class AuditAction(StrEnum):
+    # Changes to records - written automatically for every insert/update/delete.
     CREATE = "create"
     UPDATE = "update"
     DELETE = "delete"
+    # Things people do that change no record - written by app.db.audit.record_event.
+    LOGIN = "login"
+    LOGIN_FAILED = "login_failed"
+    LOGOUT = "logout"
+    DOWNLOAD = "download"  # a report, export or sticker sheet
+    ASSISTANT = "assistant"  # asked ANA a question (the question itself is not kept)
 
 
 class AlertType(StrEnum):

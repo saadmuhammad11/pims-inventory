@@ -68,6 +68,8 @@ CORE_TARGETS: tuple[_Core, ...] = (
     _Core("serial_number", "Serial number", "text", False,
           ("serial no", "serial", "s n", "sn", "machine no", "machine serial no")),
     _Core("condition_rating", "Condition (1-10)", "rating", False, ("condition", "rating")),
+    _Core("manufacture_date", "Manufacture date", "date", False,
+          ("date of manufacture", "manufactured on", "mfg date", "mfd", "year of manufacture")),
     _Core("purchase_date", "Purchase date", "date", False,
           ("date of purchase", "purchased on", "date purchased", "procurement date")),
     _Core("purchase_cost", "Purchase cost", "money", False,
@@ -481,6 +483,15 @@ def validate(db: Session, batch: ImportBatch, mapping: ImportMapping) -> list[Ch
                 )
             except ValidationError as error:
                 row.errors += _pydantic_messages(error, used_field_labels)
+            else:
+                # Compulsory when registering by hand; an old register may not
+                # have them, so here they are a warning, never a block.
+                missing = item_service.missing_required(row.payload.model_dump())
+                if missing:
+                    names = ", ".join(item_service.REQUIRED_LABELS.get(f, f) for f in missing)
+                    row.warnings.append(
+                        RowMessage(column=None, message=f"Missing {names} - add it afterwards")
+                    )
         checked.append(row)
 
     _mark_duplicates(db, checked)
@@ -586,7 +597,7 @@ def commit(
             outcome = "skipped"
         else:
             try:
-                item = item_service.create_item(db, row.payload, user)
+                item = item_service.create_item(db, row.payload, user, complete=False)
             except ValidationFailed as problem:
                 outcome = "failed"
                 messages += [str(error["msg"]) for error in problem.errors]

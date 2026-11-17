@@ -16,6 +16,7 @@ Every member of staff and every manager belongs to one department. They see and 
 | Dashboard | Own department | Own department | Whole hospital |
 | Manage user accounts | No | Own department's staff (My team) | Everyone |
 | Alerts page, Reports, Excel export, Import | No | No | Yes |
+| Activity log (who did what) | No | No | Yes |
 | Categories, fields, departments, locations | No | No | Yes |
 
 Notes:

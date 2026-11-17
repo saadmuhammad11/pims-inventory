@@ -275,6 +275,7 @@ def seed_inventory(db: Session, teams: dict[int, tuple[User, list[User]]], admin
                     model=model,
                     serial_number=f"{maker[:3].upper()}{rng.randint(100000, 999999)}",
                     condition_rating=condition,
+                    manufacture_date=(bought - timedelta(days=rng.randint(30, 300))).replace(day=1),
                     purchase_date=bought,
                     purchase_cost=Decimal(cost),
                     supplier=rng.choice(SUPPLIERS),

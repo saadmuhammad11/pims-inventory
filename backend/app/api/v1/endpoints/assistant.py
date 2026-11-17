@@ -5,14 +5,17 @@ from typing import Annotated
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
 
 from app.ai import get_chat_model
 from app.ai.base import ExtractionTimeout, ProviderError
 from app.ai.chat import ChatModel
 from app.api.deps import DbSession, require
 from app.core.permissions import Permission
+from app.db.audit import record_event
 from app.db.session import get_session_factory
 from app.models import User
+from app.models.enums import AuditAction
 from app.schemas.assistant import AssistantChatRequest, AssistantInfo, AssistantReply
 from app.services import assistant as assistant_service
 from app.services.ai_extraction import SessionFactory
@@ -58,6 +61,12 @@ def _check(body: AssistantChatRequest, chat: ChatModel | None) -> ChatModel:
 FAILED = "The assistant could not answer just now. Please try again."
 
 
+def _note_question(db: Session, user_id: int) -> None:
+    """The activity log shows that someone used the assistant - never what they asked."""
+    record_event(db, AuditAction.ASSISTANT, entity_type="assistant", actor_id=user_id)
+    db.commit()
+
+
 @router.post("/chat", summary="Ask the assistant a question")
 def ask_assistant(
     body: AssistantChatRequest, user: Asker, db: DbSession, chat: Chat
@@ -73,6 +82,7 @@ def ask_assistant(
 
     503 when the assistant is not configured, 502 when the model fails."""
     model = _check(body, chat)
+    _note_question(db, user.id)
     try:
         return assistant_service.answer(db, user, model, body.messages, item_id=body.item_id)
     except (ProviderError, ExtractionTimeout) as exc:
@@ -128,6 +138,7 @@ def stream_assistant(
         # Its own session: the request's one may be closed before the stream ends.
         with session_factory() as db:
             asker = db.get(User, user_id)
+            _note_question(db, user_id)
             try:
                 for event in assistant_service.events(
                     db, asker, model, body.messages, item_id=body.item_id, streaming=True

@@ -33,6 +33,14 @@ UNAUDITED_TABLES = {
     "idempotency_keys",
 }
 REDACTED_COLUMNS = {"password_hash"}
+# Actions that are not a change to a record (see record_event).
+EVENT_ACTIONS = {
+    AuditAction.LOGIN,
+    AuditAction.LOGIN_FAILED,
+    AuditAction.LOGOUT,
+    AuditAction.DOWNLOAD,
+    AuditAction.ASSISTANT,
+}
 REDACTED = "[redacted]"
 
 
@@ -111,3 +119,40 @@ def _write_audit_rows(session: Session, flush_context: UOWTransaction) -> None:
 
     if rows:
         session.connection().execute(insert(AuditLog.__table__), rows)
+
+
+def record_event(
+    session: Session,
+    action: AuditAction,
+    *,
+    entity_type: str,
+    entity_id: int = 0,
+    actor_id: int | None = None,
+    details: dict[str, Any] | None = None,
+) -> None:
+    """Records something a person did that changes no record: signing in or
+    out, a failed sign-in, downloading a report, asking the assistant.
+
+    This is the only place such rows are written. Record changes are never
+    recorded here - they are written automatically above. The row joins the
+    caller's transaction; the caller commits. Never put secrets, passwords or
+    the text of a conversation in `details`.
+
+    `entity_id` is the record the event is about (the user who signed in), or
+    0 when there is none (a hospital-wide report)."""
+    if action not in EVENT_ACTIONS:
+        raise ValueError(f"{action} is a record change; it is written automatically")
+    session.connection().execute(
+        insert(AuditLog.__table__),
+        [
+            {
+                "user_id": actor_id if actor_id is not None else session.info.get("actor_id"),
+                "request_id": session.info.get("request_id"),
+                "action": action,
+                "entity_type": entity_type,
+                "entity_id": entity_id,
+                "before": None,
+                "after": details or None,
+            }
+        ],
+    )

@@ -206,6 +206,15 @@ automatically; each test rolls back), never the dev data.
 - **Frontend:** gate menus and routes with `can('permission')` from `useAuth()`
   / `<RequireAuth permission=...>`, using the permission list from `/auth/me`.
   This is presentation only; the API is the security boundary.
+- **Activity log = `audit_log`, administrators only** (`audit:view`):
+  `GET /audit-log` (`services/audit_log.py` turns rows into one-sentence
+  summaries; filters by person, action, record type, item and day) and the
+  Activity log page. The table is append-only - a trigger rejects UPDATE/DELETE.
+  Actions that change no record (sign-in, failed sign-in, sign-out, a report or
+  sticker download, asking ANA) are written with `db.audit.record_event`, the
+  only place such rows may be written; a new action of that kind needs a new
+  `AuditAction` value, a migration for the CHECK, and a line in `_summary`.
+  Never put a password or the text of an assistant conversation in an entry.
 - **Audit log is automatic.** Every ORM insert/update/delete is written to
   `audit_log` in the same transaction by `app/db/audit.py`. Never write audit
   rows by hand. To keep it working:
@@ -247,6 +256,19 @@ automatically; each test rolls back), never the dev data.
 - **Validation errors** from services use FastAPI's 422 shape
   (`[{loc: ["body", field], msg}]`, built with `field_error`) so clients parse
   one format; the frontend reads it with `errorMessages()`.
+- **Compulsory details:** `ITEM_REQUIRED_FIELDS` (default: make, model,
+  manufacture date, purchase date, purchase price) must be filled in to register
+  an item (`items.create_item`, 422 otherwise) and cannot be cleared afterwards.
+  The bulk import passes `complete=False` and reports missing ones as a warning.
+  The Add Item form mirrors the list in `REQUIRED_DETAILS` (`draft.ts`) - keep
+  the two in step. Tests run with the rule off (`conftest.py`);
+  `tests/test_required_fields.py` covers it.
+- **Maintenance records** (`services/maintenance.py`, `GET /maintenance`,
+  `GET /maintenance/summary`, `POST /items/{id}/maintenance`): calibrations,
+  services and AMCs overdue or coming due, read from the same date fields as the
+  alerts (`due_dates`), department-scoped, for every role. Recording the work
+  rewrites the item's dates through the ORM, so it is audited. Warranty is not
+  maintenance and is not listed.
 - **Duplicate manufacturer + serial is a warning, never an error.** There is
   deliberately no unique constraint. `POST/PATCH /items` return
   `duplicate_warnings`; `GET /items/duplicate-check` serves live form warnings.

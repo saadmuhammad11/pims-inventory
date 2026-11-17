@@ -62,6 +62,18 @@ class Settings(BaseSettings):
     ai_chat_api_key: str = ""
     ai_chat_timeout_seconds: int = Field(default=60, ge=5, le=600)
 
+    # --- Registering items ---
+    # Fields that must be filled in when an item is registered (POST /items),
+    # beyond the always-required category, name and department. A JSON list;
+    # [] switches the rule off. They can be changed later but not cleared.
+    item_required_fields: list[str] = [
+        "manufacturer",
+        "model",
+        "manufacture_date",
+        "purchase_date",
+        "purchase_cost",
+    ]
+
     # --- Item lifecycle ---
     # true: a staff transfer waits for an admin. false: it is applied at once.
     transfer_approval_required: bool = True
@@ -159,6 +171,19 @@ class Settings(BaseSettings):
         except (ZoneInfoNotFoundError, ValueError):
             raise ValueError(f"{name!r} is not a time zone name (e.g. Asia/Karachi)") from None
         return name
+
+    @field_validator("item_required_fields")
+    @classmethod
+    def _known_item_fields(cls, names: list[str]) -> list[str]:
+        allowed = {
+            "manufacturer", "model", "serial_number", "manufacture_date", "purchase_date",
+            "purchase_cost", "supplier", "po_invoice_number", "funding_source",
+            "warranty_expiry", "condition_rating", "location_id",
+        }  # fmt: skip
+        unknown = sorted(set(names) - allowed)
+        if unknown:
+            raise ValueError(f"Unknown item field(s) {unknown}; allowed: {sorted(allowed)}")
+        return names
 
     @field_validator("alert_channels")
     @classmethod

@@ -70,12 +70,15 @@ def rotate_refresh_token(db: Session, token: str, user_agent: str | None = None)
     return issue_tokens(db, user, user_agent)
 
 
-def revoke_refresh_token(db: Session, token: str) -> None:
+def revoke_refresh_token(db: Session, token: str) -> int | None:
+    """Returns the id of the user who signed out, or None if the token was
+    already invalid."""
     try:
         row = _live_refresh_row(db, token)
     except InvalidRefreshToken:
-        return  # logout is idempotent
+        return None  # logout is idempotent
     row.revoked_at = datetime.now(UTC)
+    return row.user_id
 
 
 def revoke_all_refresh_tokens(db: Session, user_id: int) -> None:

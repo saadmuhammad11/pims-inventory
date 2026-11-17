@@ -9,6 +9,7 @@ export const TEXT_FIELDS = [
   'model',
   'serial_number',
   'custodian_name',
+  'manufacture_date',
   'purchase_date',
   'purchase_cost',
   'supplier',
@@ -74,11 +75,29 @@ export function customFieldValues(draft: Draft, category: Category): Record<stri
   return values
 }
 
+/**
+ * Compulsory for every item, as the API enforces (ITEM_REQUIRED_FIELDS on the
+ * server): what it is, when it was made, and what it cost and when.
+ */
+export const REQUIRED_DETAILS: [TextFieldName, string][] = [
+  ['manufacturer', 'Make (manufacturer)'],
+  ['model', 'Model'],
+  ['manufacture_date', 'Date of manufacture'],
+  ['purchase_date', 'Purchase date'],
+  ['purchase_cost', 'Purchase price'],
+]
+
 /** Problems that stop the user leaving the details step. */
 export function detailProblems(draft: Draft, category: Category): string[] {
   const problems: string[] = []
   if (!draft.name.trim()) problems.push('Item name is required.')
   if (!draft.departmentId) problems.push('Department is required.')
+  for (const [field, label] of REQUIRED_DETAILS) {
+    if (!draft[field].trim()) problems.push(`${label} is required.`)
+  }
+  if (draft.purchase_cost.trim() && !(Number(draft.purchase_cost) >= 0)) {
+    problems.push('Purchase price must be a number.')
+  }
   const values = customFieldValues(draft, category)
   for (const field of category.fields) {
     if (field.is_required && values[field.key] === undefined) {
@@ -98,6 +117,7 @@ export function toPayload(draft: Draft, category: Category, aiExtractionId: numb
     model: text('model'),
     serial_number: text('serial_number'),
     condition_rating: draft.condition,
+    manufacture_date: text('manufacture_date'),
     purchase_date: text('purchase_date'),
     purchase_cost: text('purchase_cost'),
     supplier: text('supplier'),

@@ -16,8 +16,9 @@ from app.core.permissions import (
     department_scope,
     has_permission,
 )
+from app.db.audit import record_event
 from app.models import ChangeRequest, Department, Item, User
-from app.models.enums import RequestStatus
+from app.models.enums import AuditAction, RequestStatus
 from app.schemas.common import Page
 from app.schemas.item import (
     ItemCreate,
@@ -275,6 +276,13 @@ def create_qr_sheet(body: QrSheetRequest, user: Viewer, db: DbSession) -> Respon
         for item_id in body.item_ids
     ]
     pdf = qr_service.sticker_sheet_pdf(stickers, body.layout, start_position=body.start_position)
+    record_event(
+        db,
+        AuditAction.DOWNLOAD,
+        entity_type="reports",
+        details={"report": "qr-stickers", "format": "pdf", "items": len(stickers)},
+    )
+    db.commit()
     return Response(
         pdf,
         media_type="application/pdf",

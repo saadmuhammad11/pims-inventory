@@ -72,6 +72,7 @@ class Item(TimestampMixin, SoftDeleteMixin, Base):
     serial_number: Mapped[str | None]
     condition_rating: Mapped[int | None] = mapped_column(SmallInteger)
 
+    manufacture_date: Mapped[date | None]  # as printed on the label; day 1 if only a month
     purchase_date: Mapped[date | None]
     purchase_cost: Mapped[Decimal | None] = mapped_column(Money)
     supplier: Mapped[str | None]

@@ -11,6 +11,8 @@ import os
 os.environ["POSTGRES_DB"] = os.environ.get("POSTGRES_DB", "pims") + "_test"
 os.environ["APP_ENV"] = "test"
 os.environ["LOG_LEVEL"] = "WARNING"
+# Most tests register a bare item; tests/test_required_fields.py switches the rule on.
+os.environ["ITEM_REQUIRED_FIELDS"] = "[]"
 
 from collections.abc import Iterator  # noqa: E402
 from contextlib import contextmanager  # noqa: E402

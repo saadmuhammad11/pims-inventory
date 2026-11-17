@@ -264,12 +264,38 @@ def _claim_photos(
     return sorted(photos, key=lambda photo: photo_ids.index(photo.id))
 
 
-def create_item(db: Session, body: ItemCreate, user: User) -> Item:
-    """Adds the item (and its history row) to the session; the caller commits."""
+REQUIRED_LABELS = {
+    "manufacturer": "the make (manufacturer)",
+    "model": "the model",
+    "manufacture_date": "the date of manufacture",
+    "purchase_date": "the purchase date",
+    "purchase_cost": "the purchase price",
+}
+
+
+def missing_required(values: dict[str, Any]) -> list[str]:
+    """The compulsory registration fields (ITEM_REQUIRED_FIELDS) left empty."""
+    return [
+        field
+        for field in get_settings().item_required_fields
+        if values.get(field) is None or values.get(field) == ""
+    ]
+
+
+def create_item(db: Session, body: ItemCreate, user: User, *, complete: bool = True) -> Item:
+    """Adds the item (and its history row) to the session; the caller commits.
+
+    `complete=False` is for the bulk import only: an old register often has no
+    price or date, and the import reports those as warnings instead."""
     _check_status_allowed(user, body.status)
 
     errors: list[dict[str, Any]] = []
     values = body.model_dump(exclude={"custom_fields", "photo_ids"})
+    if complete:
+        errors += [
+            field_error(field, f"Required: enter {REQUIRED_LABELS.get(field, field)}")
+            for field in missing_required(values)
+        ]
     category = _active_category(db, body.category_id, errors)
     _check_references(db, values, errors)
     if body.custodian_user_id is not None and body.custodian_name is not None:
@@ -324,8 +350,11 @@ def update_item(db: Session, item: Item, body: ItemUpdate, user: User) -> Item:
 
     errors: list[dict[str, Any]] = [
         field_error(field, "Cannot be null")
-        for field in NOT_NULLABLE
-        if field in changes and changes[field] is None
+        for field in (*NOT_NULLABLE, *get_settings().item_required_fields)
+        # A compulsory field can be corrected, but an item that has it cannot lose it.
+        if field in changes
+        and changes[field] is None
+        and (field in NOT_NULLABLE or getattr(item, field) is not None)
     ]
     if errors:
         raise ItemValidationError(errors)

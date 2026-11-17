@@ -77,10 +77,27 @@ test('detailProblems lists missing required fields, including custom ones', () =
   expect(detailProblems(emptyDraft(), category)).toEqual([
     'Item name is required.',
     'Department is required.',
+    'Make (manufacturer) is required.',
+    'Model is required.',
+    'Date of manufacture is required.',
+    'Purchase date is required.',
+    'Purchase price is required.',
     'asset_tag is required.',
   ])
-  const complete = { ...emptyDraft(1), name: 'x', custom: { asset_tag: 'T-1' } }
+  const complete = {
+    ...emptyDraft(1),
+    name: 'x',
+    manufacturer: 'Dell',
+    model: 'OptiPlex',
+    manufacture_date: '2023-04-01',
+    purchase_date: '2023-09-12',
+    purchase_cost: '185000',
+    custom: { asset_tag: 'T-1' },
+  }
   expect(detailProblems(complete, category)).toEqual([])
+  expect(detailProblems({ ...complete, purchase_cost: 'lots' }, category)).toEqual([
+    'Purchase price must be a number.',
+  ])
 })
 
 test('AI suggestions fill empty fields only and never overwrite the user', () => {

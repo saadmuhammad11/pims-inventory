@@ -554,12 +554,33 @@ export function AdminDashboard() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
+              {/* Staff and managers: say plainly which department they belong to. */}
+              {!everyDepartment && (
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-primary-900 py-1 pr-3.5 pl-1.5 text-sm">
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold tracking-wide text-accent-ink uppercase">
+                    {can('users:manage_department') ? 'Manager' : 'Staff'}
+                  </span>
+                  {ownDepartment ? (
+                    <span className="text-primary-100">
+                      You belong to the <strong className="font-semibold text-white">{ownDepartment.name}</strong>{' '}
+                      department
+                    </span>
+                  ) : (
+                    <span className="text-warning-300">
+                      You are not assigned to a department yet. Ask an administrator.
+                    </span>
+                  )}
+                </p>
+              )}
               <h1 className="text-2xl font-semibold tracking-tight">
                 {greeting()}
                 {user ? `, ${firstName(user.full_name)}` : ''}
               </h1>
               <p className="mt-1 text-sm text-primary-200">
-                {LONG_DATE.format(new Date())} · {scopeText}
+                {LONG_DATE.format(new Date())} ·{' '}
+                {everyDepartment
+                  ? scopeText
+                  : `Showing ${ownDepartment?.name ?? 'no'} items only${category ? ` · ${category.name}` : ''}`}
               </p>
             </div>
             <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">

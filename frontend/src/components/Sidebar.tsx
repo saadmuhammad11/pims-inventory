@@ -12,12 +12,15 @@ import {
   PlusIcon,
   ReportIcon,
   UploadIcon,
+  HistoryIcon,
   UsersIcon,
+  WrenchIcon,
 } from '@/components/icons'
 import type { Permission } from '@/features/auth/types'
 import { useAlertSummary } from '@/features/alerts/api'
 import { useAuth } from '@/features/auth/useAuth'
 import { useChangeRequests } from '@/features/lifecycle/api'
+import { useMaintenanceSummary } from '@/features/maintenance/api'
 import { PimsLogo } from '@/components/PimsLogo'
 import { PoweredBy } from '@/components/PoweredBy'
 
@@ -31,7 +34,7 @@ interface NavItem {
   /** Hidden when the user holds this one (a wider version of the page exists). */
   unless?: Permission
   /** Shows a count next to the label. */
-  badge?: 'approvals' | 'alerts'
+  badge?: 'approvals' | 'alerts' | 'maintenance'
 }
 
 interface NavSection {
@@ -51,6 +54,13 @@ const NAV: NavSection[] = [
         permission: 'inventory:view',
       },
       { to: '/inventory/new', label: 'Add item', icon: <PlusIcon />, permission: 'items:create' },
+      {
+        to: '/maintenance',
+        label: 'Maintenance records',
+        icon: <WrenchIcon />,
+        permission: 'inventory:view',
+        badge: 'maintenance',
+      },
     ],
   },
   {
@@ -81,6 +91,12 @@ const NAV: NavSection[] = [
         label: 'Import',
         icon: <UploadIcon />,
         permission: 'items:import',
+      },
+      {
+        to: '/admin/activity',
+        label: 'Activity log',
+        icon: <HistoryIcon />,
+        permission: 'audit:view',
       },
       { to: '/admin/users', label: 'Users', icon: <UsersIcon />, permission: 'users:manage' },
       {
@@ -119,7 +135,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
   // Alerts nobody has acknowledged yet (the same number as the bell).
   const alerts = useAlertSummary(can('alerts:manage')).data?.open ?? 0
-  const badges = { approvals, alerts }
+  // Maintenance already past its deadline, for what this user may see.
+  const maintenance = useMaintenanceSummary(can('inventory:view')).data?.overdue ?? 0
+  const badges = { approvals, alerts, maintenance }
 
   const sections = NAV.map((section) => ({
     ...section,

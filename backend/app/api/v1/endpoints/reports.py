@@ -13,7 +13,9 @@ from app.api.item_filters import ItemFilterDep
 from app.api.v1.endpoints.items import SORTS, Sort
 from app.core import clock
 from app.core.permissions import Permission, department_scope
+from app.db.audit import record_event
 from app.models import Item, User
+from app.models.enums import AuditAction
 from app.schemas.reports import DashboardRead
 from app.services import exports as export_service
 from app.services import pdf_reports
@@ -55,7 +57,17 @@ def get_dashboard(
     )
 
 
-def _file(content: bytes, media_type: str, name: str, user: User, **details: object) -> Response:
+def _file(
+    db: Session, content: bytes, media_type: str, name: str, user: User, **details: object
+) -> Response:
+    # Who took which report out of the system belongs in the activity log.
+    record_event(
+        db,
+        AuditAction.DOWNLOAD,
+        entity_type="reports",
+        details={"report": name, "format": "pdf" if "pdf" in media_type else "xlsx", **details},
+    )
+    db.commit()
     filename = f"pims-{name}-{clock.today().isoformat()}.{'pdf' if 'pdf' in media_type else 'xlsx'}"
     log.info("report_generated", report=name, user_id=user.id, bytes=len(content), **details)
     return Response(
@@ -87,11 +99,11 @@ def export_items(
     content = export_service.items_workbook(
         db, items, generated_by=user, filters=filters.describe(db)
     )
-    return _file(content, export_service.XLSX_MEDIA_TYPE, "inventory", user, items=len(items))
+    return _file(db, content, export_service.XLSX_MEDIA_TYPE, "inventory", user, items=len(items))
 
 
 def _pdf(db: Session, report: pdf_reports.Report, name: str, user: User) -> Response:
-    return _file(pdf_reports.render(report, user), "application/pdf", name, user)
+    return _file(db, pdf_reports.render(report, user), "application/pdf", name, user)
 
 
 @router.get(

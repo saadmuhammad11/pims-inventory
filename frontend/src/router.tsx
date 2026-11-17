@@ -10,6 +10,8 @@ import { CategoryFieldsPage } from '@/pages/admin/CategoryFieldsPage'
 import { DepartmentsPage } from '@/pages/admin/DepartmentsPage'
 import { ImportPage } from '@/pages/admin/ImportPage'
 import { ImportWizardPage } from '@/pages/admin/ImportWizardPage'
+import { ActivityLogPage } from '@/pages/admin/ActivityLogPage'
+import { MaintenancePage } from '@/pages/MaintenancePage'
 import { ReportsPage } from '@/pages/admin/ReportsPage'
 import { UsersPage } from '@/pages/admin/UsersPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -55,6 +57,14 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'account', element: <AccountPage /> },
+      {
+        path: 'maintenance',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <MaintenancePage />
+          </RequireAuth>
+        ),
+      },
       {
         path: 'admin/approvals',
         element: (
@@ -108,6 +118,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="exports:create">
             <ReportsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'admin/activity',
+        element: (
+          <RequireAuth permission="audit:view">
+            <ActivityLogPage />
           </RequireAuth>
         ),
       },

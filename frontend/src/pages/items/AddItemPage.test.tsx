@@ -3,7 +3,7 @@
 // drives it, against a fake API. They prove the steps hang together and the
 // request the page sends is the one the API expects.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -123,6 +123,16 @@ function renderPage() {
 
 const next = () => userEvent.click(screen.getByRole('button', { name: /^(Next|Skip photos)$/ }))
 
+/** The details every item must have, beyond its name. */
+async function fillRequiredDetails({ make = true } = {}) {
+  if (make) await userEvent.type(screen.getByLabelText('Make (manufacturer) *'), 'Philips')
+  const model = screen.getByLabelText(/^Model \*/) as HTMLInputElement
+  if (!model.value) await userEvent.type(model, 'MX450')
+  fireEvent.change(screen.getByLabelText(/^Date of manufacture \*/), { target: { value: '2023-04-01' } })
+  fireEvent.change(screen.getByLabelText('Purchase date *'), { target: { value: '2023-09-12' } })
+  await userEvent.type(screen.getByLabelText('Purchase price (PKR) *'), '1250000')
+}
+
 /** Category -> (photos) -> the details step. */
 async function reachDetails({ withPhoto = false } = {}) {
   const view = renderPage()
@@ -165,7 +175,7 @@ test('a user can register an item from category to saved asset id', async () => 
   expect(await screen.findByText(/AI auto-fill is not set up/)).toBeTruthy()
 
   await userEvent.type(screen.getByLabelText('Item name *'), '  Patient monitor ')
-  await userEvent.type(screen.getByLabelText('Manufacturer'), 'Philips')
+  await fillRequiredDetails()
   await userEvent.type(screen.getByLabelText('Serial number'), 'PM-77')
   // The category's own fields are part of the form, with their help text.
   await userEvent.selectOptions(screen.getByLabelText('Criticality'), 'high')
@@ -193,6 +203,10 @@ test('a user can register an item from category to saved asset id', async () => 
     department_id: 3,
     name: 'Patient monitor', // trimmed
     manufacturer: 'Philips',
+    model: 'MX450',
+    manufacture_date: '2023-04-01',
+    purchase_date: '2023-09-12',
+    purchase_cost: '1250000',
     serial_number: 'PM-77',
     condition_rating: 8,
     status: 'in_use',
@@ -212,6 +226,20 @@ test('required details and the condition rating are asked for before moving on',
   expect(screen.getByText(/Step 3 of 5/)).toBeTruthy() // still here
 
   await userEvent.type(screen.getByLabelText('Item name *'), 'Wheelchair')
+  await next()
+  // Make, model, manufacture date, purchase date and price are compulsory too.
+  for (const message of [
+    'Make (manufacturer) is required.',
+    'Model is required.',
+    'Date of manufacture is required.',
+    'Purchase date is required.',
+    'Purchase price is required.',
+  ]) {
+    expect(await screen.findByText(message)).toBeTruthy()
+  }
+  expect(screen.getByText(/Step 3 of 5/)).toBeTruthy()
+
+  await fillRequiredDetails()
   await next()
   await screen.findByText(/Step 4 of 5/)
   await next()
@@ -237,7 +265,7 @@ test('AI suggestions fill empty fields, are marked, and never overwrite what was
   await reachDetails({ withPhoto: true })
 
   await waitFor(() =>
-    expect((screen.getByLabelText(/^Manufacturer/) as HTMLInputElement).value).toBe('Philips'),
+    expect((screen.getByLabelText(/^Make/) as HTMLInputElement).value).toBe('Philips'),
   )
   expect(api.sent('POST /ai/extractions')[0].body).toEqual({ category_id: 2, photo_ids: [41] })
   expect((screen.getByLabelText(/^Serial number/) as HTMLInputElement).value).toBe('DE1234S678')
@@ -253,6 +281,7 @@ test('AI suggestions fill empty fields, are marked, and never overwrite what was
   expect(screen.queryByTitle(/it is not sure/)).toBeNull()
 
   await userEvent.type(screen.getByLabelText('Item name *'), 'Patient monitor')
+  await fillRequiredDetails({ make: false }) // AI already filled in the make
   await next()
   await userEvent.click(await screen.findByRole('radio', { name: '9' }))
   await next()
@@ -278,6 +307,7 @@ test('a rejected save shows the reasons, and saving again reuses the same key', 
   })
   await reachDetails()
   await userEvent.type(screen.getByLabelText('Item name *'), 'Patient monitor')
+  await fillRequiredDetails()
   await next()
   await userEvent.click(await screen.findByRole('radio', { name: '7' }))
   await next()

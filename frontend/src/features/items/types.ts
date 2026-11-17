@@ -37,6 +37,7 @@ export interface ItemSummary {
 
 export interface ItemDetail extends ItemSummary {
   description: string | null
+  manufacture_date: string | null
   purchase_date: string | null
   purchase_cost: string | null
   supplier: string | null
