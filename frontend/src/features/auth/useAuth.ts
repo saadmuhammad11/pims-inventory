@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useSyncExternalStore } from 'react'
 
 import type { CurrentUser, Permission } from '@/features/auth/types'
+import { releaseDevice } from '@/features/notifications/api'
 import { api, type TokenPair } from '@/lib/api/client'
 import {
   clearTokens,
@@ -39,6 +40,16 @@ export function useAuth() {
   )
 
   const logout = useCallback(async () => {
+    // While the token still works: stop push to this device for this user, so
+    // the next person to use it does not get their notifications. Best effort,
+    // and never allowed to hold the sign-out up.
+    const userId = queryClient.getQueryData<CurrentUser>(ME_KEY)?.id
+    if (userId !== undefined) {
+      await Promise.race([
+        releaseDevice(userId).catch(() => undefined),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ])
+    }
     const refreshToken = getRefreshToken()
     clearTokens()
     queryClient.clear()

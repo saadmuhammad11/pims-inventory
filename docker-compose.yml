@@ -22,6 +22,9 @@ services:
   backend:
     build:
       context: ./backend
+      additional_contexts:
+        # Large packages fetched ahead of the build (see backend/wheelhouse).
+        wheelhouse: ./backend/wheelhouse
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
@@ -58,12 +61,38 @@ services:
   scheduler:
     build:
       context: ./backend
+      additional_contexts:
+        # Large packages fetched ahead of the build (see backend/wheelhouse).
+        wheelhouse: ./backend/wheelhouse
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
     restart: unless-stopped
     env_file: .env
     command: python -m app.scheduler
+    volumes:
+      - ./backend:/app
+      - photos:/data/photos
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Area checks: analyses submitted photos (see app/worker.py). Does not
+  # hot-reload: `docker compose restart worker` after changing analysis code.
+  worker:
+    build:
+      context: ./backend
+      additional_contexts:
+        # Large packages fetched ahead of the build (see backend/wheelhouse).
+        wheelhouse: ./backend/wheelhouse
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    restart: unless-stopped
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: python -m app.worker
     volumes:
       - ./backend:/app
       - photos:/data/photos

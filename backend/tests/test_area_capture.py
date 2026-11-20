@@ -1,0 +1,578 @@
+"""Area checks, stage 2: blurring faces before a photo is kept, refusing the
+same picture twice, and submitting a check."""
+
+import base64
+import io
+import os
+import random
+import sys
+import tempfile
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import (
+    AreaCheckAssignment,
+    AreaCheckPhoto,
+    AreaCheckRound,
+    AreaCheckShift,
+    AreaCheckSubmission,
+    AuditLog,
+    Department,
+    Location,
+    User,
+)
+from app.models.enums import AreaType, AssignmentStatus, AuditAction, Role
+from app.services import area_capture
+from app.storage.local import LocalStorage
+from app.vision import privacy
+from tests.conftest import auth_headers, make_user
+
+API = "/api/v1"
+BASE = f"{API}/area-checks"
+PORTRAIT = Path(__file__).parent / "data" / "astronaut.png"  # NASA, public domain
+FACE_BOX = (170, 40, 300, 200)  # where the face is in that picture
+
+
+def jpeg(image: Image.Image, quality: int = 90) -> bytes:
+    buffer = io.BytesIO()
+    image.convert("RGB").save(buffer, format="JPEG", quality=quality)
+    return buffer.getvalue()
+
+
+def scene(seed: int) -> Image.Image:
+    """A picture with no face in it, different for every seed."""
+    rng = random.Random(seed)
+    image = Image.new("RGB", (800, 600), (rng.randrange(256), rng.randrange(256), 120))
+    draw = ImageDraw.Draw(image)
+    for _ in range(25):
+        x, y = rng.randrange(800), rng.randrange(600)
+        colour = (rng.randrange(256), rng.randrange(256), rng.randrange(256))
+        draw.rectangle((x, y, x + rng.randrange(40, 300), y + rng.randrange(40, 300)), fill=colour)
+    return image
+
+
+def difference(a: Image.Image, b: Image.Image, box: tuple[int, int, int, int]) -> float:
+    """Mean absolute pixel difference inside a box."""
+    left, right = a.crop(box).convert("L"), b.crop(box).convert("L")
+    pairs = zip(left.getdata(), right.getdata(), strict=True)
+    return sum(abs(p - q) for p, q in pairs) / (left.width * left.height)
+
+
+def confident_faces(image: Image.Image) -> list:
+    """Faces an ordinary detector is sure of. (`find_faces` is deliberately
+    jumpy - it also fires on things that are not faces - so it cannot be used
+    to say that a stored picture is clean.)"""
+    import cv2
+    import numpy as np
+
+    return privacy._yunet(cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR), 0.6)
+
+
+@pytest.fixture
+def location(db: Session, department: Department) -> Location:
+    place = Location(
+        department_id=department.id, block="A", floor="1", room="Ward 3", area_type=AreaType.WARD
+    )
+    db.add(place)
+    db.commit()
+    return place
+
+
+def upload(client: TestClient, headers: dict, image: Image.Image | bytes):
+    data = image if isinstance(image, bytes) else jpeg(image)
+    return client.post(
+        f"{BASE}/photos", content=data, headers={**headers, "Content-Type": "image/jpeg"}
+    )
+
+
+def submit(client: TestClient, headers: dict, location: Location, *photo_ids: int):
+    return client.post(
+        f"{BASE}/submissions",
+        json={"location_id": location.id, "photo_ids": list(photo_ids)},
+        headers=headers,
+    )
+
+
+# --- blurring ---------------------------------------------------------------------
+
+
+def test_a_face_is_found_and_blurred_beyond_recognition() -> None:
+    portrait = Image.open(PORTRAIT).convert("RGB")
+    assert privacy.find_faces(portrait), "the detector must find the face in the test picture"
+
+    safe = privacy.anonymise(portrait)
+    assert safe.faces >= 1
+    assert safe.image.size == portrait.size
+    # The face is changed out of recognition; the far corner is left alone.
+    assert difference(portrait, safe.image, FACE_BOX) > 15
+    assert difference(portrait, safe.image, (0, 400, 100, 500)) < 1
+    # ... and no detector finds a face in what is kept.
+    assert privacy.find_faces(safe.image) == []
+    # One person, however many times the passes found them.
+    assert safe.faces == 1
+
+
+def test_small_faces_in_a_wide_shot_are_blurred() -> None:
+    portrait = Image.open(PORTRAIT).convert("RGB")
+    face = portrait.crop((130, 0, 340, 240))
+    room = scene(1).resize((1600, 1200))
+    spots = []
+    for index, width in enumerate((36, 48, 64, 90)):
+        small = face.resize(
+            (width, round(width * face.height / face.width)), Image.Resampling.LANCZOS
+        )
+        spot = (150 + index * 380, 200 + index * 220)
+        room.paste(small, spot)
+        spots.append((*spot, spot[0] + small.width, spot[1] + small.height))
+
+    safe = privacy.anonymise(room)
+    assert safe.faces == len(spots)
+    for box in spots:
+        assert difference(room, safe.image, box) > 8, f"the face at {box} was left as it was"
+
+
+def test_a_face_on_its_side_is_blurred() -> None:
+    """Someone lying in bed: the face detector only knows upright faces, so
+    the picture is also searched turned each way."""
+    portrait = Image.open(PORTRAIT).convert("RGB")
+    for turn in (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_270, Image.Transpose.ROTATE_180):
+        turned = portrait.transpose(turn)
+        safe = privacy.anonymise(turned)
+        blurred = safe.image.transpose(
+            {
+                Image.Transpose.ROTATE_90: Image.Transpose.ROTATE_270,
+                Image.Transpose.ROTATE_270: Image.Transpose.ROTATE_90,
+                Image.Transpose.ROTATE_180: Image.Transpose.ROTATE_180,
+            }[turn]
+        )
+        assert difference(portrait, blurred, FACE_BOX) > 15, f"face left visible when {turn.name}"
+
+
+def test_a_head_is_blurred_even_when_no_face_can_be_found() -> None:
+    """A mask and cap, or a head turned away, leaves the face detector with
+    nothing - the person detector still knows where the head is."""
+    portrait = Image.open(PORTRAIT).convert("RGB")
+    covered = portrait.copy()
+    # Paint the face over (as a mask and visor would), leaving hair and ears.
+    ImageDraw.Draw(covered).ellipse((185, 70, 285, 195), fill=(200, 215, 225))
+    assert privacy._whole_image_faces(_bgr(covered)) == [], "the test needs a face nobody finds"
+    safe = privacy.anonymise(covered)
+    assert safe.faces >= 1
+    # The hair and ears around the painted patch are gone too.
+    assert difference(covered, safe.image, (170, 20, 300, 70)) > 8
+
+
+def test_head_zones_and_rotation_geometry() -> None:
+    import cv2
+
+    # Standing: a strip at the top. Lying: both ends.
+    assert privacy._head_zones((100, 50, 60, 300)) == [(100, 50, 60, 60)]
+    assert privacy._head_zones((0, 0, 300, 80)) == [(0, 0, 90, 80), (210, 0, 90, 80)]
+    # A box found in a rotated copy lands where it was in the original.
+    width, height = 400, 300
+    box = (40, 30, 50, 80)  # in the original
+    canvas = np.zeros((height, width), dtype=np.uint8)
+    canvas[30:110, 40:90] = 255
+    for rotation in privacy.ROTATIONS:
+        ys, xs = np.nonzero(cv2.rotate(canvas, rotation))
+        seen = (int(xs.min()), int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1)
+        assert privacy._unrotated(seen, rotation, width, height) == box
+
+
+def _bgr(image: Image.Image) -> "np.ndarray":
+    import cv2
+
+    return cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
+
+
+def test_a_picture_without_faces_is_left_alone() -> None:
+    room = scene(2)
+    safe = privacy.anonymise(room)
+    assert safe.faces == 0
+    assert difference(room, safe.image, (0, 0, 800, 600)) == 0
+
+
+def test_text_blur_is_optional_and_hides_text() -> None:
+    page = Image.new("RGB", (900, 600), "white")
+    draw = ImageDraw.Draw(page)
+    for line in range(6):
+        draw.text((60, 60 + line * 80), "PATIENT NAME 0123456789", fill="black", font_size=48)
+    assert privacy.anonymise(page).text_regions == 0
+    safe = privacy.anonymise(page, blur_text=True)
+    assert safe.text_regions >= 3
+    assert difference(page, safe.image, (60, 60, 700, 110)) > 5
+
+
+def test_anything_going_wrong_refuses_the_picture(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(*_: object) -> list:
+        raise RuntimeError("detector exploded")
+
+    monkeypatch.setattr(privacy, "_yunet", broken)
+    with pytest.raises(privacy.PrivacyError):
+        privacy.anonymise(scene(3))
+    with pytest.raises(privacy.PrivacyError):
+        privacy.anonymise(Image.new("RGB", (20, 20)))
+
+
+def test_picture_hash_survives_recompression_and_tells_pictures_apart() -> None:
+    first, second = scene(4), scene(5)
+    again = Image.open(io.BytesIO(jpeg(first.resize((640, 480)), quality=60)))
+    assert privacy.hash_distance(privacy.dhash(first), privacy.dhash(again)) <= 2
+    assert privacy.hash_distance(privacy.dhash(first), privacy.dhash(second)) > 2
+
+
+# --- uploading --------------------------------------------------------------------
+
+
+def test_upload_stores_only_the_blurred_photo(
+    client: TestClient, staff_headers: dict, storage: LocalStorage, db: Session
+) -> None:
+    portrait = Image.open(PORTRAIT).convert("RGB")
+    response = upload(client, staff_headers, portrait)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["faces_blurred"] >= 1 and body["purged_at"] is None
+
+    photo = db.get(AreaCheckPhoto, body["id"])
+    for key in (photo.storage_key, photo.thumbnail_key):
+        with storage.open(key) as file:
+            kept = Image.open(io.BytesIO(file.read())).convert("RGB")
+        assert confident_faces(kept) == [], f"a face can still be found in {key}"
+        # ... and it is not the picture that was sent.
+        scale = kept.width / portrait.width
+        box = tuple(round(value * scale) for value in FACE_BOX)
+        assert difference(portrait.resize(kept.size), kept, box) > 15
+    # Nothing else was written: two files, both blurred.
+    files = [p for p in storage._root.rglob("*") if p.is_file()]
+    assert len(files) == 2
+
+    fetched = client.get(f"{BASE}/photos/{photo.id}", headers=staff_headers)
+    assert fetched.status_code == 200 and fetched.headers["content-type"] == "image/jpeg"
+    assert fetched.headers["cache-control"] == "no-store"
+    thumb = client.get(f"{BASE}/photos/{photo.id}/thumbnail", headers=staff_headers)
+    assert thumb.status_code == 200
+
+
+_written: list[str] | None = None  # filled while the test below is watching
+
+
+def _watch_writes(event: str, args: tuple) -> None:
+    """A Python audit hook: every file opened for writing, anywhere."""
+    if _written is None or event != "open":
+        return
+    path, mode, flags = args[0], args[1], args[2]
+    writing = (isinstance(mode, str) and any(c in mode for c in "wax+")) or (
+        isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT)
+    )
+    if writing and isinstance(path, str | bytes | os.PathLike):
+        _written.append(os.fsdecode(path))
+
+
+sys.addaudithook(_watch_writes)
+
+
+def test_the_picture_as_taken_reaches_no_file_and_no_log(
+    client: TestClient,
+    staff_headers: dict,
+    storage: LocalStorage,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Every file opened for writing while a photo is uploaded is one of the
+    two blurred files in storage - no temp file, no spool, nothing else - and
+    no log line holds any of the picture. Covers a stored upload and both
+    refusals (a duplicate; a picture that could not be checked)."""
+    global _written
+    sent = jpeg(Image.open(PORTRAIT).convert("RGB"), quality=92)
+    temp_before = set(os.listdir(tempfile.gettempdir()))
+    caplog.set_level("DEBUG")
+    _written = []
+    try:
+        stored = upload(client, staff_headers, sent)
+        duplicate = upload(client, staff_headers, sent)
+    finally:
+        written, _written = _written, None
+    assert stored.status_code == 201 and duplicate.status_code == 409
+
+    root = str(storage._root.resolve())
+    outside = [path for path in written if not str(Path(path).resolve()).startswith(root)]
+    assert outside == [], f"written outside photo storage: {outside}"
+    assert set(os.listdir(tempfile.gettempdir())) == temp_before
+    files = [p for p in storage._root.rglob("*") if p.is_file()]
+    assert len(files) == 2
+    for file in files:
+        kept = file.read_bytes()
+        assert sent[2000:2064] not in kept  # not the bytes that were sent
+        assert confident_faces(Image.open(io.BytesIO(kept)).convert("RGB")) == []
+
+    output = capsys.readouterr()
+    logged = output.out + output.err + caplog.text
+    # No image bytes in any form a log could carry them.
+    for form in (sent[2000:2032].hex(), repr(sent[2000:2032])[2:-1], "\\xff\\xd8"):
+        assert form not in logged
+    assert base64.b64encode(sent[1800:1890]).decode() not in logged
+
+
+def test_no_database_connection_is_held_while_faces_are_blurred(
+    client: TestClient, staff_headers: dict, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At a shift change hundreds of photos arrive together and each takes
+    seconds to blur. If each kept its database connection meanwhile, the pool
+    would run dry (it did: HTTP 500s in the load test)."""
+    seen: list[bool] = []
+    real = area_capture.prepare_photo
+
+    def watched(*args: object, **kwargs: object) -> area_capture.PreparedPhoto:
+        seen.append(db.in_transaction())
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(area_capture, "prepare_photo", watched)
+    assert upload(client, staff_headers, scene(31)).status_code == 201
+    assert seen == [False], "the upload still held a transaction open while blurring"
+
+
+def test_upload_is_refused_when_faces_cannot_be_checked(
+    client: TestClient, staff_headers: dict, storage: LocalStorage, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_: object) -> list:
+        raise RuntimeError("detector exploded")
+
+    monkeypatch.setattr(privacy, "_yunet", broken)
+    response = upload(client, staff_headers, scene(6))
+    assert response.status_code == 422
+    assert "faces" in response.json()["detail"][0]["msg"]
+    assert [p for p in storage._root.rglob("*") if p.is_file()] == []
+
+
+def test_upload_validation(client: TestClient, staff_headers: dict) -> None:
+    assert upload(client, staff_headers, b"not an image at all").status_code == 422
+    assert upload(client, staff_headers, b"").status_code == 400
+    assert client.post(f"{BASE}/photos", content=jpeg(scene(7))).status_code == 401
+
+
+def test_the_same_picture_with_a_face_in_it_is_still_recognised(
+    client: TestClient, staff_headers: dict
+) -> None:
+    """The blur can fall a little differently each time; the duplicate check
+    must not depend on it."""
+    portrait = Image.open(PORTRAIT).convert("RGB")
+    assert upload(client, staff_headers, portrait.resize((1400, 1400))).status_code == 201
+    again = upload(client, staff_headers, jpeg(portrait.resize((900, 900)), quality=70))
+    assert again.status_code == 409
+
+
+def test_the_same_picture_twice_is_refused(
+    client: TestClient, staff_headers: dict, db: Session, admin: User
+) -> None:
+    picture = scene(8)
+    assert upload(client, staff_headers, picture).status_code == 201
+    again = upload(client, staff_headers, jpeg(picture.resize((640, 480)), quality=70))
+    assert again.status_code == 409 and "same picture" in again.json()["detail"]
+    # A different picture is fine, and so is the same one from someone else.
+    assert upload(client, staff_headers, scene(9)).status_code == 201
+    other = make_user(db, "other-staff", Role.STAFF)
+    assert upload(client, auth_headers(client, other), picture).status_code == 201
+
+
+def test_who_may_see_a_photo(
+    client: TestClient, staff_headers: dict, admin_headers: dict, admin: User, db: Session
+) -> None:
+    photo_id = upload(client, staff_headers, scene(10)).json()["id"]
+    stranger = auth_headers(client, make_user(db, "stranger", Role.STAFF))
+    assert client.get(f"{BASE}/photos/{photo_id}", headers=stranger).status_code == 404
+    assert client.get(f"{BASE}/photos/{photo_id}/thumbnail", headers=stranger).status_code == 404
+    assert client.get(f"{BASE}/photos/999999", headers=staff_headers).status_code == 404
+
+    def views() -> int:
+        return len(
+            db.scalars(
+                select(AuditLog).where(
+                    AuditLog.action == AuditAction.PHOTO_VIEW, AuditLog.entity_id == photo_id
+                )
+            ).all()
+        )
+
+    # The owner looking at their own photo is not logged ...
+    assert client.get(f"{BASE}/photos/{photo_id}", headers=staff_headers).status_code == 200
+    assert views() == 0
+    # ... an administrator opening it is, with who they are.
+    assert client.get(f"{BASE}/photos/{photo_id}", headers=admin_headers).status_code == 200
+    assert views() == 1
+    entry = db.scalar(select(AuditLog).where(AuditLog.action == AuditAction.PHOTO_VIEW))
+    assert entry.user_id == admin.id and entry.entity_type == "area_check_photos"
+
+    log = client.get(f"{API}/audit-log?action=photo_view", headers=admin_headers).json()
+    assert log["items"][0]["summary"] == f"Viewed area-check photo #{photo_id}"
+
+
+# --- submitting -------------------------------------------------------------------
+
+
+def test_submit_a_check(
+    client: TestClient, staff: User, staff_headers: dict, location: Location
+) -> None:
+    ids = [upload(client, staff_headers, scene(seed)).json()["id"] for seed in (11, 12)]
+    response = submit(client, staff_headers, location, *ids)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["analysis_status"] == "queued" and body["outcome"] is None
+    assert body["area_type"] == "ward" and body["round_id"] is None
+    assert body["location"]["id"] == location.id
+    assert body["user"] == {"id": staff.id, "full_name": staff.full_name}
+    assert [p["id"] for p in body["photos"]] == ids
+
+    mine = client.get(f"{BASE}/my/submissions", headers=staff_headers).json()
+    assert mine["total"] == 1 and mine["items"][0]["id"] == body["id"]
+    one = client.get(f"{BASE}/submissions/{body['id']}", headers=staff_headers)
+    assert one.status_code == 200
+
+
+def test_submission_rules(
+    client: TestClient, staff_headers: dict, location: Location, db: Session
+) -> None:
+    first = upload(client, staff_headers, scene(13)).json()["id"]
+    assert submit(client, staff_headers, location, first).status_code == 201
+
+    # A photo counts once.
+    reused = submit(client, staff_headers, location, first)
+    assert reused.status_code == 422 and "already submitted" in reused.json()["detail"][0]["msg"]
+    # Someone else's photo is as good as missing.
+    other = auth_headers(client, make_user(db, "colleague", Role.STAFF))
+    theirs = upload(client, other, scene(14)).json()["id"]
+    assert submit(client, staff_headers, location, theirs).status_code == 422
+    # No more than four, at least one, and a real location.
+    many = [upload(client, staff_headers, scene(seed)).json()["id"] for seed in range(20, 25)]
+    assert submit(client, staff_headers, location, *many).status_code == 422
+    assert submit(client, staff_headers, location).status_code == 422
+    missing = client.post(
+        f"{BASE}/submissions",
+        json={"location_id": 999999, "photo_ids": many[:1]},
+        headers=staff_headers,
+    )
+    assert missing.status_code == 422
+
+    # A photo has to be current: an old one cannot be submitted later.
+    old = db.get(AreaCheckPhoto, many[0])
+    old.created_at = datetime.now(UTC) - timedelta(hours=2)
+    db.commit()
+    stale = submit(client, staff_headers, location, many[0])
+    assert stale.status_code == 422 and "Take it again" in stale.json()["detail"][0]["msg"]
+
+
+def test_a_location_without_an_area_type_is_kept_but_not_analysed(
+    client: TestClient, staff_headers: dict, department: Department, db: Session
+) -> None:
+    bare = Location(department_id=department.id, block="Z", floor="0")
+    db.add(bare)
+    db.commit()
+    photo = upload(client, staff_headers, scene(15)).json()["id"]
+    body = submit(client, staff_headers, bare, photo).json()
+    assert body["analysis_status"] == "failed" and "area type" in body["error"]
+
+
+def test_giving_the_location_an_area_type_puts_its_checks_on_the_queue(
+    client: TestClient,
+    staff_headers: dict,
+    admin_headers: dict,
+    department: Department,
+    db: Session,
+) -> None:
+    bare = Location(department_id=department.id, block="Z", floor="1")
+    db.add(bare)
+    db.commit()
+    photo = upload(client, staff_headers, scene(16)).json()["id"]
+    waiting = submit(client, staff_headers, bare, photo).json()
+    summary = client.get("/api/v1/area-checks/review/summary", headers=admin_headers).json()
+    assert summary["locations_without_area_type"] >= 1
+
+    changed = client.patch(
+        f"/api/v1/locations/{bare.id}", headers=admin_headers, json={"area_type": "ward"}
+    )
+    assert changed.status_code == 200, changed.text
+    after = client.get(
+        f"/api/v1/area-checks/submissions/{waiting['id']}", headers=staff_headers
+    ).json()
+    assert after["analysis_status"] == "queued" and after["area_type"] == "ward"
+    assert after["error"] is None
+
+
+def test_a_submission_answers_the_open_round(
+    client: TestClient, staff: User, staff_headers: dict, location: Location, db: Session
+) -> None:
+    nothing = client.get(f"{BASE}/my/status", headers=staff_headers).json()
+    assert nothing == {"due": None, "status": None, "default_location_id": None, "max_photos": 4}
+
+    now = datetime.now(UTC)
+    shift = AreaCheckShift(name="Morning", start_time=now.time().replace(microsecond=0))
+    db.add(shift)
+    db.flush()
+    current = AreaCheckRound(
+        shift_id=shift.id,
+        shift_name="Morning",
+        opens_at=now - timedelta(minutes=10),
+        reminder_at=now + timedelta(minutes=50),
+        closes_at=now + timedelta(minutes=110),
+    )
+    db.add(current)
+    db.flush()
+    assignment = AreaCheckAssignment(round_id=current.id, user_id=staff.id)
+    db.add(assignment)
+    staff.location_id = location.id
+    db.commit()
+
+    due = client.get(f"{BASE}/my/status", headers=staff_headers).json()
+    assert due["due"]["id"] == current.id and due["due"]["shift_name"] == "Morning"
+    assert due["status"] == "pending" and due["default_location_id"] == location.id
+
+    photo = upload(client, staff_headers, scene(16)).json()["id"]
+    body = submit(client, staff_headers, location, photo).json()
+    assert body["round_id"] == current.id
+    db.refresh(assignment)
+    assert assignment.status == AssignmentStatus.SUBMITTED
+    assert assignment.submission_id == body["id"]
+    assert client.get(f"{BASE}/my/status", headers=staff_headers).json()["status"] == "submitted"
+
+    # A second one in the same round is an extra check, not a second answer.
+    extra = upload(client, staff_headers, scene(17)).json()["id"]
+    assert submit(client, staff_headers, location, extra).json()["round_id"] is None
+
+
+def test_who_may_see_a_submission(
+    client: TestClient, staff_headers: dict, admin_headers: dict, location: Location, db: Session
+) -> None:
+    photo = upload(client, staff_headers, scene(18)).json()["id"]
+    submission_id = submit(client, staff_headers, location, photo).json()["id"]
+    stranger = auth_headers(client, make_user(db, "nosy", Role.STAFF))
+    assert client.get(f"{BASE}/submissions/{submission_id}", headers=stranger).status_code == 404
+    assert client.get(f"{BASE}/my/submissions", headers=stranger).json()["total"] == 0
+    assert (
+        client.get(f"{BASE}/submissions/{submission_id}", headers=admin_headers).status_code == 200
+    )
+    for path in ("my/status", "my/submissions", f"submissions/{submission_id}"):
+        assert client.get(f"{BASE}/{path}").status_code == 401
+
+
+def test_photos_never_submitted_are_removed(
+    client: TestClient, staff_headers: dict, location: Location, storage: LocalStorage, db: Session
+) -> None:
+    kept = upload(client, staff_headers, scene(30)).json()["id"]
+    submit(client, staff_headers, location, kept)
+    dropped = upload(client, staff_headers, scene(31)).json()["id"]
+    for photo_id in (kept, dropped):
+        db.get(AreaCheckPhoto, photo_id).created_at = datetime.now(UTC) - timedelta(days=2)
+    db.commit()
+
+    assert area_capture.prune_unsubmitted(db, storage) == 1
+    db.commit()
+    gone, still = db.get(AreaCheckPhoto, dropped), db.get(AreaCheckPhoto, kept)
+    assert gone.purged_at is not None and not storage.exists(gone.storage_key)
+    assert still.purged_at is None and storage.exists(still.storage_key)
+    assert client.get(f"{BASE}/photos/{dropped}", headers=staff_headers).status_code == 404
+    assert db.scalar(select(AreaCheckSubmission.id)) is not None

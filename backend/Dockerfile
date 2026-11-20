@@ -22,7 +22,31 @@ USER app
 # Dependencies live in /opt/venv (outside /app) so the dev bind mount of
 # ./backend over /app does not hide them.
 COPY --chown=app:app pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-cache
+# Downloads are kept in a build cache (not in the image), so a build that fails
+# half-way on a slow link carries on where it stopped, and a later dependency
+# change fetches only what is new. Few downloads at a time and a long timeout:
+# the hospital's link is slow, and many parallel downloads stall each other.
+#
+# The largest packages are not downloaded here at all when ./run.sh has put
+# them in backend/wheelhouse (scripts/fetch_wheels.py - see the README there):
+# they are left out of `uv sync` and installed from the folder, checked
+# against the hashes in uv.lock. With an empty folder this is a plain
+# `uv sync --frozen`.
+RUN --mount=type=cache,target=/tmp/uv-cache,uid=${UID},gid=${GID} \
+    --mount=type=bind,from=wheelhouse,target=/wheelhouse \
+    export UV_CACHE_DIR=/tmp/uv-cache UV_HTTP_TIMEOUT=300 UV_CONCURRENT_DOWNLOADS=3 \
+    && uv export --frozen --no-emit-project --format requirements-txt -q -o /tmp/locked.txt \
+    && python -c "import re, pathlib; \
+names = sorted({re.sub(r'[-_.]+', '-', p.name.split('-')[0]).lower() for p in pathlib.Path('/wheelhouse').glob('*.whl')}); \
+blocks = re.split(r'\n(?=\S)', pathlib.Path('/tmp/locked.txt').read_text()); \
+pathlib.Path('/tmp/local.txt').write_text('\n'.join(b for b in blocks if b.split('==')[0].strip() in names) + '\n'); \
+pathlib.Path('/tmp/skip').write_text(' '.join('--no-install-package ' + n for n in names))" \
+    && uv sync --frozen $(cat /tmp/skip) \
+    && if [ -s /tmp/skip ]; then \
+         uv pip install --python /opt/venv/bin/python --no-index --no-deps --require-hashes \
+           --find-links /wheelhouse -r /tmp/local.txt; \
+       fi \
+    && rm -f /tmp/locked.txt /tmp/local.txt /tmp/skip
 
 COPY --chown=app:app . .
 

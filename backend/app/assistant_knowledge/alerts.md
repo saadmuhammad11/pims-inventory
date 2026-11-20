@@ -19,4 +19,4 @@ The system checks every day and raises an alert when a date is coming up.
 ## Good to know
 - **Check now** runs the daily check immediately.
 - An alert closes by itself if the date is changed or the item leaves service.
-- Alerts are shown in the app only; they are not sent by email or SMS.
+- Administrators get a notification when the daily check raises new alerts (see the topic "notifications"). Alerts are not sent by email or SMS.

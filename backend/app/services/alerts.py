@@ -14,9 +14,12 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.core.config import get_settings
+from app.core.permissions import Permission
 from app.models import Alert, Category, Item, User
-from app.models.enums import AlertStatus
+from app.models.enums import AlertStatus, NotificationKind
 from app.notifications import AlertMessage, AlertSender, get_alert_senders
+from app.notifications.base import ALERT_TITLES
+from app.services import notifications
 from app.services.due_dates import SOURCE_BY_TYPE, SOURCES, current_due_date, due_dates
 from app.services.errors import Conflict
 
@@ -122,13 +125,21 @@ def _messages(db: Session, alerts: list[Alert], today: date) -> list[AlertMessag
 def run_check(
     db: Session, *, today: date | None = None, senders: list[AlertSender] | None = None
 ) -> CheckResult:
-    """The whole job: check, commit, then hand the new alerts to every extra
-    channel. A channel that fails is logged and does not affect the others -
-    the alerts are already saved and showing in the app."""
+    """The whole job: check, commit, tell the people who look after alerts,
+    then hand the new alerts to every extra channel. A channel that fails is
+    logged and does not affect the others - the alerts are already saved and
+    showing in the app."""
     today = today or clock.today()
     result = check(db, today)
     db.commit()
     log.info("alert_check_done", created=len(result.created), dismissed=result.dismissed)
+
+    if result.created:
+        try:
+            _notify_people(db, result.created)
+        except Exception:
+            db.rollback()
+            log.exception("alert_notification_failed")
 
     senders = get_alert_senders() if senders is None else senders
     if result.created and senders:
@@ -139,6 +150,25 @@ def run_check(
             except Exception:
                 log.exception("alert_channel_failed", channel=sender.name)
     return result
+
+
+def _notify_people(db: Session, created: list[Alert]) -> None:
+    """One notification per check (not one per alert) for everyone who manages
+    alerts: how many of each kind, and a link to the alerts page. No item
+    names - a push message leaves the building."""
+    counts: dict[str, int] = {}
+    for alert in created:
+        title = ALERT_TITLES[alert.alert_type]
+        counts[title] = counts.get(title, 0) + 1
+    total = len(created)
+    notifications.send(
+        db,
+        notifications.users_with(db, Permission.ALERTS_MANAGE),
+        kind=NotificationKind.ALERTS,
+        title="1 new alert" if total == 1 else f"{total} new alerts",
+        body=", ".join(f"{title}: {count}" for title, count in sorted(counts.items())),
+        url="/alerts",
+    )
 
 
 # --- what people do with an alert -----------------------------------------------------

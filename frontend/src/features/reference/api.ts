@@ -40,6 +40,8 @@ export interface Location {
   block: string
   floor: string
   room: string | null
+  /** What kind of place it is (area checks). Null = not set. */
+  area_type: string | null
   is_active: boolean
 }
 

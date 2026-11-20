@@ -2,7 +2,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
-from app.models.enums import FieldType
+from app.models.enums import AreaType, FieldType
 
 
 class LocationRead(BaseModel):
@@ -13,6 +13,8 @@ class LocationRead(BaseModel):
     block: str
     floor: str
     room: str | None
+    # What kind of place it is (decides which area-check items apply). Null = not set.
+    area_type: AreaType | None = None
     is_active: bool
 
 
@@ -168,6 +170,7 @@ class LocationCreate(BaseModel):
     room: Annotated[
         Annotated[str, StringConstraints(max_length=80)] | None, BeforeValidator(_blank_to_none)
     ] = None
+    area_type: AreaType | None = None
 
 
 class LocationUpdate(BaseModel):
@@ -178,4 +181,5 @@ class LocationUpdate(BaseModel):
     room: Annotated[
         Annotated[str, StringConstraints(max_length=80)] | None, BeforeValidator(_blank_to_none)
     ] = None
+    area_type: AreaType | None = None
     is_active: bool | None = None

@@ -17,6 +17,7 @@ from app.core.security import hash_password
 from app.db.session import get_sessionmaker
 from app.models import Category, CategoryField, Department, Location, User
 from app.models.enums import FieldType, Role
+from app.services import area_checks
 
 log = structlog.get_logger(__name__)
 
@@ -214,6 +215,7 @@ def seed(db: Session, settings: Settings) -> None:
     departments = seed_departments(db)
     seed_categories(db)
     seed_users(db, settings, departments)
+    area_checks.ensure_defaults(db)
 
 
 def main() -> None:

@@ -14,15 +14,26 @@ import { ActivityLogPage } from '@/pages/admin/ActivityLogPage'
 import { MaintenancePage } from '@/pages/MaintenancePage'
 import { ReportsPage } from '@/pages/admin/ReportsPage'
 import { UsersPage } from '@/pages/admin/UsersPage'
+import { AreaCheckSettingsPage } from '@/pages/areaChecks/AreaCheckSettingsPage'
+import { CompliancePage } from '@/pages/areaChecks/CompliancePage'
+import { IssueDetailPage } from '@/pages/areaChecks/IssueDetailPage'
+import { IssuesPage, MyIssuesPage } from '@/pages/areaChecks/IssuesPage'
+import { ReviewQueuePage } from '@/pages/areaChecks/ReviewQueuePage'
+import { MyHistoryPage } from '@/pages/areaChecks/MyHistoryPage'
+import { SubmitCheckPage } from '@/pages/areaChecks/SubmitCheckPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { InventoryPage } from '@/pages/InventoryPage'
 import { AddItemPage } from '@/pages/items/AddItemPage'
 import { ItemDetailPage } from '@/pages/items/ItemDetailPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
+import { SetupPage } from '@/pages/SetupPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  // Public: a device has to get the certificate before it can sign in comfortably.
+  { path: '/setup', element: <SetupPage /> },
   {
     // Everything inside the app shell requires a signed-in user.
     element: (
@@ -57,6 +68,7 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'account', element: <AccountPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       {
         path: 'maintenance',
         element: (
@@ -142,6 +154,70 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="items:import">
             <ImportWizardPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/submit',
+        element: (
+          <RequireAuth permission="area_checks:submit">
+            <SubmitCheckPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/history',
+        element: (
+          <RequireAuth permission="area_checks:submit">
+            <MyHistoryPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/my-issues',
+        element: (
+          <RequireAuth permission="area_checks:submit">
+            <MyIssuesPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/review',
+        element: (
+          <RequireAuth permission="area_checks:review">
+            <ReviewQueuePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/issues',
+        element: (
+          <RequireAuth permission="area_checks:review">
+            <IssuesPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/issues/:id',
+        element: (
+          <RequireAuth permission="area_checks:submit">
+            <IssueDetailPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/compliance',
+        element: (
+          <RequireAuth permission="area_checks:review">
+            <CompliancePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'area-checks/settings',
+        element: (
+          <RequireAuth permission="area_checks:manage">
+            <AreaCheckSettingsPage />
           </RequireAuth>
         ),
       },

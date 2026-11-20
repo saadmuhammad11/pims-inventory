@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import ForeignKey, Index, func, text, true
+from sqlalchemy import ForeignKey, Index, false, func, text, true
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, TimestampMixin, intpk
@@ -19,6 +20,16 @@ class User(TimestampMixin, Base):
     role: Mapped[Role] = mapped_column(str_enum(Role, "role"))
     department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True)
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
+
+    # --- area checks ---
+    # Where this person normally works: the place an area check starts from.
+    location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"), index=True)
+    # Not asked for area checks at all ...
+    area_check_exempt: Mapped[bool] = mapped_column(server_default=false(), default=False)
+    # ... or not until this day has passed (leave). The last day off, inclusive.
+    area_check_exempt_until: Mapped[date | None]
+    # The shifts (area_check_shifts.id) this person works. NULL = every shift.
+    area_check_shift_ids: Mapped[list[int] | None] = mapped_column(JSONB(none_as_null=True))
 
     department: Mapped[Department | None] = relationship()
 

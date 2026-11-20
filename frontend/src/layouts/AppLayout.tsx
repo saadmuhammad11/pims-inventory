@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Outlet } from 'react-router'
 
 import { Assistant } from '@/components/Assistant'
+import { NotificationPrompt } from '@/components/NotificationPrompt'
 import { PoweredBy } from '@/components/PoweredBy'
 import { Sidebar } from '@/components/Sidebar'
 import { TopBar } from '@/components/TopBar'
@@ -19,6 +20,7 @@ export function AppLayout() {
         <main className="@container flex-1 overflow-y-auto p-4 [--page-pad:1rem] sm:p-6 sm:[--page-pad:1.5rem] lg:p-8 lg:[--page-pad:2rem]">
           {/* Room at the bottom so the assistant's button never covers the last row. */}
           <div className="mx-auto max-w-6xl pb-16">
+            <NotificationPrompt />
             <Outlet />
           </div>
         </main>
@@ -26,7 +28,6 @@ export function AppLayout() {
         <PoweredBy className="shrink-0 border-t border-neutral-200 bg-white py-1.5 lg:hidden" />
       </div>
       <Assistant />
-      
     </div>
   )
 }

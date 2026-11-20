@@ -1,0 +1,762 @@
+[
+ {
+  "domain": "ipc",
+  "code": "IPC-01",
+  "title": "Visible dirt or dust on surfaces",
+  "cues": "Obvious dirt, dust, stains or grime on floors, walls, counters, bed rails or furniture. Ordinary wear, scratches and shadows are not dirt.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - routine environmental cleaning"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-02",
+  "title": "Blood or body fluid spill",
+  "cues": "A pool, splash or smear of blood or another body fluid on the floor, a surface, a bed or equipment that has not been cleaned up.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "washroom",
+   "corridor"
+  ],
+  "severity": "critical",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - management of blood and body fluid spills"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-03",
+  "title": "Overflowing waste bin",
+  "cues": "A waste bin filled above its rim, with waste spilling out or piled on or beside it.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - health care waste handling"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-04",
+  "title": "Waste in the wrong colour-coded bin",
+  "cues": "Colour-coded waste bins where the contents clearly do not match: for example used gloves, dressings, tubing or syringes in a general-waste bin, or food wrappers and paper in an infectious-waste bin. Only judge when the contents can be seen.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - health care waste segregation"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-05",
+  "title": "Sharps outside a sharps container",
+  "cues": "A needle, syringe with needle, scalpel blade, lancet or broken ampoule lying on a surface, bed, floor, tray or in an ordinary bin instead of a sharps container.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "severity": "critical",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - sharps management; WHO Minimum requirements for IPC programmes (2019), core component 8"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-06",
+  "title": "Sharps container overfilled or left open",
+  "cues": "A sharps container filled past its fill line or about three quarters, with sharps sticking out of the opening, or with its lid missing or wide open.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "severity": "high",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - sharps management"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-07",
+  "title": "Soiled linen left in a patient area",
+  "cues": "Used or stained sheets, gowns or towels lying on the floor, a chair, a trolley or an empty bed rather than in a linen bag or hamper.",
+  "areas": [
+   "ward",
+   "icu",
+   "emergency",
+   "operating_theatre"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - linen management"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-08",
+  "title": "Hand rub dispenser missing or empty",
+  "cues": "A wall bracket or holder for alcohol hand rub with no bottle in it, or a dispenser whose bottle is visibly empty. Only judge when the dispenser point is in view.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor"
+  ],
+  "severity": "high",
+  "old_source": "WHO Minimum requirements for IPC programmes (2019), core component 8 - hand hygiene facilities at the point of care"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-09",
+  "title": "Handwash sink without soap, blocked or dirty",
+  "cues": "A handwashing sink with no soap or an empty soap dispenser, a sink blocked with standing water or used for storing items, or a visibly dirty basin.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "washroom",
+   "kitchen"
+  ],
+  "severity": "high",
+  "old_source": "WHO Minimum requirements for IPC programmes (2019), core component 8 - hand hygiene facilities"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-10",
+  "title": "Clean and dirty items stored together",
+  "cues": "Clean or sterile supplies (packs, linen, instruments) on the same shelf, trolley or surface as used, soiled or waste items.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "laboratory",
+   "store"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - separation of clean and dirty; WHO Minimum requirements for IPC programmes (2019) - decontamination of equipment"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-11",
+  "title": "Waste bags or bins left in a corridor or patient area",
+  "cues": "Tied or loose waste bags, or waste bins awaiting collection, standing in a corridor, a doorway or beside patient beds.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - health care waste handling and transport"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-12",
+  "title": "Waste bin without a lid or liner",
+  "cues": "A waste bin in use with no lid, or with no bag lining it.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "washroom"
+  ],
+  "severity": "low",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - health care waste handling"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-13",
+  "title": "Dirty toilet, basin or washroom floor",
+  "cues": "A visibly soiled toilet, urinal or basin, or a washroom floor with dirt, litter or stains.",
+  "areas": [
+   "washroom"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - cleaning of sanitation areas"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-14",
+  "title": "Dirty cleaning equipment left in a clinical area",
+  "cues": "Used mops, buckets of dirty water or soiled cloths left standing in a patient or treatment area.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "severity": "low",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - care and storage of cleaning equipment"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-15",
+  "title": "Used patient-care equipment left visibly soiled",
+  "cues": "Patient-care equipment (commode, bedpan, suction jar, trolley, basin, instrument tray) that is visibly soiled or still holds used material.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "severity": "high",
+  "old_source": "WHO Minimum requirements for IPC programmes (2019) - decontamination of medical devices and patient-care equipment"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-16",
+  "title": "Standing dirty water on the floor",
+  "cues": "A puddle or pool of dirty or stagnant water on the floor.",
+  "areas": [
+   "washroom",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - routine environmental cleaning"
+ },
+ {
+  "domain": "ipc",
+  "code": "IPC-17",
+  "title": "Loose waste on the floor of the waste store",
+  "cues": "In a waste storage area: waste bags split open, loose waste on the floor, or bags piled outside the bins or containers.",
+  "areas": [
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO Environmental cleaning and IPC in health care facilities: modules and resources (2022) - health care waste storage"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-01",
+  "title": "Exit door blocked or obstructed",
+  "cues": "An exit or emergency exit door with furniture, equipment, boxes, trolleys or anything else in front of it, or chained or tied shut.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "critical",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - exits and evacuation routes"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-02",
+  "title": "Corridor or evacuation route obstructed",
+  "cues": "A corridor, passage or stairway narrowed or blocked by stored items, beds, trolleys, boxes or furniture so that people or a bed could not pass freely.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - exits and evacuation routes"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-03",
+  "title": "Fire extinguisher missing from its marked point",
+  "cues": "A fire extinguisher sign, bracket or stand with no extinguisher on it.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - fire protection system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-04",
+  "title": "Fire extinguisher blocked or out of reach",
+  "cues": "A fire extinguisher hidden behind or hemmed in by furniture, equipment or stored items so it could not be grabbed quickly.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - fire protection system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-05",
+  "title": "Fire extinguisher visibly damaged or discharged",
+  "cues": "A fire extinguisher with a missing pin or hose, a dented or rusted body, or a pressure gauge needle clearly in the red.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - fire protection system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-06",
+  "title": "Exposed or damaged wiring",
+  "cues": "Bare copper, cut or frayed cable, wires hanging loose from a wall, ceiling or fitting, or taped joints in a cable.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "critical",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - electrical system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-07",
+  "title": "Overloaded socket or chained extension leads",
+  "cues": "A wall socket or extension lead with many adaptors stacked in it, or one extension lead plugged into another.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - electrical system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-08",
+  "title": "Open or damaged electrical panel or socket",
+  "cues": "An electrical panel or distribution board with its door or cover open or missing, or a socket or switch that is cracked, burnt or hanging off the wall.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - electrical system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-09",
+  "title": "Gas cylinder standing unsecured",
+  "cues": "A medical gas cylinder standing upright on its own, not held by a chain, strap, bracket, rack or trolley, or cylinders lying loose on the floor.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "store",
+   "corridor"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - medical gases system"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-10",
+  "title": "Wet floor without a warning sign",
+  "cues": "A floor that is visibly wet or freshly mopped with no wet-floor warning sign in view.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - architectural safety (safe movement)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-11",
+  "title": "Trip hazard on a walkway",
+  "cues": "A cable or hose lying across a walkway, torn or lifting flooring, a loose mat, or low objects left where people walk.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - architectural safety (floor coverings, safe movement)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-12",
+  "title": "Damaged ceiling or missing ceiling tiles",
+  "cues": "Missing, broken, sagging or hanging ceiling tiles or panels, or a hole in the ceiling.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - architectural safety (ceilings)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-13",
+  "title": "Water leak or damp stain on a wall or ceiling",
+  "cues": "Water dripping or running, a bucket catching a leak, or brown or dark damp patches, mould or peeling paint from damp on a wall or ceiling.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - architectural safety (damage to walls and ceilings)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-14",
+  "title": "Broken window or glass",
+  "cues": "A cracked, shattered or missing window pane or glass door panel.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - architectural safety (windows and doors)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-15",
+  "title": "Emergency exit sign missing or unlit",
+  "cues": "An exit door with no exit sign above or beside it, or an illuminated exit sign that is dark or broken. Only judge when an exit door is in view.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - exits and evacuation routes (signage)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-16",
+  "title": "Shelving or heavy items unsecured or stacked unsafely",
+  "cues": "Tall shelving or cabinets leaning or not fixed, heavy boxes or items stacked high and unstable, or heavy items on top shelves near the edge.",
+  "areas": [
+   "store",
+   "pharmacy",
+   "laboratory",
+   "kitchen",
+   "office"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - equipment and supplies (anchoring of shelving and contents)"
+ },
+ {
+  "domain": "safety",
+  "code": "SAF-17",
+  "title": "Flammable material beside a heat or electrical source",
+  "cues": "Paper, cardboard, cloth, fuel or chemical containers stored against a heater, stove, electrical panel or socket.",
+  "areas": [
+   "store",
+   "kitchen",
+   "laboratory",
+   "waste_storage"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - fire protection system"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-01",
+  "title": "Visibly damaged or broken medical equipment",
+  "cues": "Medical equipment with a cracked casing, broken screen, missing panel, parts hanging off, or held together with tape.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - medical and laboratory equipment"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-02",
+  "title": "Equipment stored on the floor or stacked",
+  "cues": "Equipment or devices placed directly on the floor, or piled on top of each other, rather than on a shelf, stand or trolley.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "store"
+  ],
+  "severity": "low",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - equipment and supplies (storage)"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-03",
+  "title": "Out-of-service equipment with no tag",
+  "cues": "Equipment that is clearly not usable (dismantled, covered in dust, missing parts, pushed aside) with no out-of-service or repair tag visible on it.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "store"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - medical and laboratory equipment (condition)"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-04",
+  "title": "Damaged bed, trolley, stretcher or wheelchair",
+  "cues": "A bed, trolley, stretcher or wheelchair with a broken rail, missing or broken wheel, torn mattress or seat, or a bent frame.",
+  "areas": [
+   "ward",
+   "icu",
+   "emergency",
+   "corridor"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - medical and laboratory equipment (condition)"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-05",
+  "title": "Damaged furniture",
+  "cues": "A chair, bench, desk, cabinet or locker that is broken, torn, missing a leg or door, or unstable.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "pharmacy",
+   "store",
+   "corridor",
+   "washroom",
+   "office",
+   "kitchen",
+   "waste_storage"
+  ],
+  "severity": "low",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - office and storeroom furnishings and equipment"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-06",
+  "title": "Equipment left in a corridor",
+  "cues": "Medical equipment, beds, trolleys or machines parked or stored in a corridor or waiting area.",
+  "areas": [
+   "corridor"
+  ],
+  "severity": "medium",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - exits and evacuation routes"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-07",
+  "title": "Equipment with a damaged power cable or plug",
+  "cues": "A device whose power cable is cut, frayed, taped or crushed, or whose plug is cracked, burnt or has bare wires pushed into a socket.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "office",
+   "kitchen"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - electrical system"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-08",
+  "title": "Oxygen or medical gas outlet visibly damaged",
+  "cues": "A wall gas outlet, flowmeter or regulator that is broken, hanging loose, missing its cover, or taped up.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - medical gases system"
+ },
+ {
+  "domain": "equipment",
+  "code": "EQP-09",
+  "title": "Emergency equipment blocked",
+  "cues": "A crash cart, defibrillator, oxygen point or electrical panel with equipment, furniture or stored items in front of it.",
+  "areas": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor"
+  ],
+  "severity": "high",
+  "old_source": "WHO/PAHO Hospital Safety Index, 2nd ed. (2015), Module 3 - fire protection system; equipment and supplies (accessibility)"
+ }
+]

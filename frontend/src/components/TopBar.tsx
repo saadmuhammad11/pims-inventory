@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
-import { AlertBell } from '@/components/AlertBell'
+import { NotificationBell } from '@/components/NotificationBell'
 import { MenuIcon } from '@/components/icons'
 import { useAuth } from '@/features/auth/useAuth'
 import { PimsLogo } from '@/components/PimsLogo'
@@ -65,6 +65,14 @@ function UserMenu() {
             <div className="text-xs text-neutral-500 capitalize">{user.role}</div>
           </div>
           <Link
+            to="/notifications"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50"
+          >
+            Notifications
+          </Link>
+          <Link
             to="/account"
             role="menuitem"
             onClick={() => setOpen(false)}
@@ -102,7 +110,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         PIMS Inventory
       </span>
       <div className="ml-auto flex items-center gap-1 sm:gap-3">
-        <AlertBell />
+        <NotificationBell />
         <UserMenu />
       </div>
     </header>

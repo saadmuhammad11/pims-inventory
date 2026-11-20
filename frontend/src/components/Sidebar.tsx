@@ -5,7 +5,9 @@ import {
   ApprovalIcon,
   BellIcon,
   BuildingIcon,
+  CameraIcon,
   CategoryIcon,
+  ChecklistIcon,
   CloseIcon,
   DashboardIcon,
   InventoryIcon,
@@ -18,6 +20,7 @@ import {
 } from '@/components/icons'
 import type { Permission } from '@/features/auth/types'
 import { useAlertSummary } from '@/features/alerts/api'
+import { useMyIssues, useReviewSummary } from '@/features/areaChecks/review'
 import { useAuth } from '@/features/auth/useAuth'
 import { useChangeRequests } from '@/features/lifecycle/api'
 import { useMaintenanceSummary } from '@/features/maintenance/api'
@@ -34,7 +37,7 @@ interface NavItem {
   /** Hidden when the user holds this one (a wider version of the page exists). */
   unless?: Permission
   /** Shows a count next to the label. */
-  badge?: 'approvals' | 'alerts' | 'maintenance'
+  badge?: 'approvals' | 'alerts' | 'maintenance' | 'review' | 'myIssues'
 }
 
 interface NavSection {
@@ -60,6 +63,59 @@ const NAV: NavSection[] = [
         icon: <WrenchIcon />,
         permission: 'inventory:view',
         badge: 'maintenance',
+      },
+    ],
+  },
+  {
+    title: 'Area Checks',
+    items: [
+      // Administrators review checks; they are not asked to send them.
+      {
+        to: '/area-checks/submit',
+        label: 'Submit check',
+        icon: <CameraIcon />,
+        permission: 'area_checks:submit',
+        unless: 'area_checks:review',
+      },
+      {
+        to: '/area-checks/history',
+        label: 'My history',
+        icon: <HistoryIcon />,
+        permission: 'area_checks:submit',
+        unless: 'area_checks:review',
+      },
+      {
+        to: '/area-checks/my-issues',
+        label: 'My issues',
+        icon: <WrenchIcon />,
+        permission: 'area_checks:submit',
+        unless: 'area_checks:review',
+        badge: 'myIssues',
+      },
+      {
+        to: '/area-checks/review',
+        label: 'Review queue',
+        icon: <ApprovalIcon />,
+        permission: 'area_checks:review',
+        badge: 'review',
+      },
+      {
+        to: '/area-checks/issues',
+        label: 'Issues',
+        icon: <WrenchIcon />,
+        permission: 'area_checks:review',
+      },
+      {
+        to: '/area-checks/compliance',
+        label: 'Compliance',
+        icon: <ReportIcon />,
+        permission: 'area_checks:review',
+      },
+      {
+        to: '/area-checks/settings',
+        label: 'Checklist settings',
+        icon: <ChecklistIcon />,
+        permission: 'area_checks:manage',
       },
     ],
   },
@@ -137,12 +193,19 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const alerts = useAlertSummary(can('alerts:manage')).data?.open ?? 0
   // Maintenance already past its deadline, for what this user may see.
   const maintenance = useMaintenanceSummary(can('inventory:view')).data?.overdue ?? 0
-  const badges = { approvals, alerts, maintenance }
+  // Flags waiting for a decision; issues assigned to this person.
+  const review = useReviewSummary(can('area_checks:review')).data?.pending ?? 0
+  const myIssues =
+    useMyIssues(can('area_checks:submit') && !can('area_checks:review')).data?.total ?? 0
+  const badges = { approvals, alerts, maintenance, review, myIssues }
 
   const sections = NAV.map((section) => ({
     ...section,
     // A department manager's section is about their department, not the hospital.
-    title: section.title && !can('inventory:view_all') ? 'My department' : section.title,
+    title:
+      section.title === 'Administration' && !can('inventory:view_all')
+        ? 'My department'
+        : section.title,
     items: section.items.filter(
       (item) => (!item.permission || can(item.permission)) && !(item.unless && can(item.unless)),
     ),

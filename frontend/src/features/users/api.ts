@@ -25,6 +25,10 @@ export type UserUpdate = Partial<{
   role: Role
   department_id: number | null
   is_active: boolean
+  location_id: number | null
+  area_check_exempt: boolean
+  area_check_exempt_until: string | null
+  area_check_shift_ids: number[] | null
 }>
 
 const USERS_KEY = ['users'] as const

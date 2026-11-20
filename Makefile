@@ -6,7 +6,7 @@ export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai
+.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai eval-area wheels
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -44,9 +44,17 @@ lint: ## Lint and format-check the backend
 lock: ## Re-resolve backend/uv.lock after editing pyproject.toml
 	$(COMPOSE) run --rm --no-deps backend uv lock
 
+wheels: ## Fetch the largest Python packages ahead of a build (slow links; see backend/wheelhouse)
+	@mkdir -p backend/wheelhouse
+	docker run --rm -v "$(CURDIR)":/work -e HOST_UID=$$(id -u) -e HOST_GID=$$(id -g) python:3.12-slim python /work/scripts/fetch_wheels.py
+
 eval-ai: ## Score AI auto-fill on test photos: make eval-ai dir=eval_data [args="--model x"]
 	@test -n "$(dir)" || (echo 'usage: make eval-ai dir=<folder inside backend/> [args="..."]' && exit 1)
 	$(COMPOSE) exec -T backend python -m app.scripts.eval_extraction $(dir) $(args)
+
+eval-area: ## Score area-check analysis on labelled photos: make eval-area dir=eval_area [args="--model x"]
+	@test -n "$(dir)" || (echo 'usage: make eval-area dir=<folder inside backend/> [args="..."]' && exit 1)
+	$(COMPOSE) exec -T backend python -m app.scripts.eval_area_checks $(dir) $(args)
 
 logs: ## Follow logs from all services
 	$(COMPOSE) logs -f --tail=100

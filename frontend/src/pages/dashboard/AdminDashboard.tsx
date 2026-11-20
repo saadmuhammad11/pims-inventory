@@ -1,3 +1,4 @@
+import { AreaChecksCard } from '@/pages/dashboard/AreaChecksCard'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
@@ -665,6 +666,8 @@ export function AdminDashboard() {
                 <ConditionCard data={data} inventory={inventory} />
               </div>
             </div>
+
+            {can('area_checks:review') && <AreaChecksCard />}
 
             <div className="grid gap-4 lg:grid-cols-12">
               <div className="lg:col-span-8 lg:grid">

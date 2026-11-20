@@ -13,6 +13,10 @@ os.environ["APP_ENV"] = "test"
 os.environ["LOG_LEVEL"] = "WARNING"
 # Most tests register a bare item; tests/test_required_fields.py switches the rule on.
 os.environ["ITEM_REQUIRED_FIELDS"] = "[]"
+# Tests never talk to a real push service, whatever .env says: no keys = push
+# off. tests/test_notifications.py passes fake channels where it needs them.
+os.environ["VAPID_PUBLIC_KEY"] = ""
+os.environ["VAPID_PRIVATE_KEY"] = ""
 
 from collections.abc import Iterator  # noqa: E402
 from contextlib import contextmanager  # noqa: E402

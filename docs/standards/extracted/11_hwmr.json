@@ -1,0 +1,3139 @@
+[
+ {
+  "ref": "Rule 1(1)",
+  "section": "Short title and commencement",
+  "page": 1,
+  "quote": "These rules may be called the Hospital Waste Management Rules, 2005.",
+  "requirement": "The rules are titled the Hospital Waste Management Rules, 2005.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "S.R.O.1013 (1)/2005, Islamabad, the 3rd August 2005; made under section 31 of the Pakistan Environmental Protection Act, 1997 (XXXIV of 1997)",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 1(2)",
+  "section": "Short title and commencement",
+  "page": 1,
+  "quote": "They shall come into force at once.",
+  "requirement": "The rules are in force from 3 August 2005.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(a)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"Act\" means the Pakistan Environmental Protection Act, 1997",
+  "requirement": "Defines 'Act'.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"Act\" means the Pakistan Environmental Protection Act, 1997 (XXXIV of 1997)",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(b)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"chemical waste\" includes chemicals from diagnostic and experimental work, cleaning processes, housekeeping and disinfecting procedures, mercury waste such as from broken clinical equipment and spillage, and cadmium waste such as from discarded batteries;",
+  "requirement": "Defines chemical waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"chemical waste\" includes chemicals from diagnostic and experimental work, cleaning processes, housekeeping and disinfecting procedures, mercury waste such as from broken clinical equipment and spillage, and cadmium waste such as from discarded batteries",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(c)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"genotoxic waste\" includes cytotoxic drugs and outdated materials, vomitus, faeces or urine from patients treated with cytotoxic drugs or chemicals, and materials such as syringes and vails contaminated from the preparation and administration of such drugs;",
+  "requirement": "Defines genotoxic waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"genotoxic waste\" includes cytotoxic drugs and outdated materials, vomitus, faeces or urine from patients treated with cytotoxic drugs or chemicals, and materials such as syringes and vails [sic] contaminated from the preparation and administration of such drugs",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(d)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "means the Federal Government or a Provincial Government in which the hospital is located;",
+  "requirement": "Defines 'Government'.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(e)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"Health Officer\" means the District Health Officer, Assistant District Health Officer and Medical Officer, by whatever designation called, of the local council in which the hospital is located",
+  "requirement": "Defines 'Health Officer' (the inspecting officer).",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(f)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"hospital\" includes a clinic, laboratory, dispensary, pharmacy, nursing home, health unit, maternity center, blood bank, autopsy centre, mortuary, research institute and veterinary institutions, including any other facility involved in health care and biomedical activities;",
+  "requirement": "Defines 'hospital' - the rules apply to laboratories, pharmacies, blood banks, mortuaries etc. as well.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"hospital\" includes a clinic, laboratory, dispensary, pharmacy, nursing home, health unit, maternity center, blood bank, autopsy centre, mortuary, research institute and veterinary institutions, including any other facility involved in health care and biomedical activities",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(g)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"hospital waste\" includes both risk waste and non-risk waste;",
+  "requirement": "Defines hospital waste as risk waste plus non-risk waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"hospital waste\" includes both risk waste and non-risk waste",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(h)",
+  "section": "Definitions",
+  "page": 1,
+  "quote": "\"infectious waste\" means waste contaminated by any type of pathogens such as bacteria, viruses, parasite or fungi and includes cultures from laboratory work, waste from surgeries and autopsies,",
+  "requirement": "Defines infectious waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"infectious waste\" means waste contaminated by any type of pathogens such as bacteria, viruses, parasite or fungi and includes cultures from laboratory work, waste from surgeries and autopsies, waste from infected patients, discarded or disposable materials and equipment which have been in contact with such patients and infected animals from laboratories (definition runs from page 1 on to page 2)",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(i)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"local council\" means a local council in the geographical limits of which the hospital is located;",
+  "requirement": "Defines 'local council'.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(j)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"Medical Superintendent\" means the Head of the hospital by whatever designation called;",
+  "requirement": "Defines 'Medical Superintendent' as the head of the hospital.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(k)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"non-risk waste\" includes paper and cardboard, packaging, food waste and aerosols and the like;",
+  "requirement": "Defines non-risk waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"non-risk waste\" includes paper and cardboard, packaging, food waste and aerosols and the like. (Aerosols are the only pressurised containers the Rules classify; there is no separate 'pressurised containers' category.)",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(l)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"pathological waste\" includes tissues, organs, body parts, fetuses, blood and body fluids;",
+  "requirement": "Defines pathological waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"pathological waste\" includes tissues, organs, body parts, fetuses, blood and body fluids",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(m)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"Pharmaceutical waste\" includes expired or unused pharmaceutical products, spilled contaminated pharmaceutical products, surplus drugs, vaccines or sera, and discarded items used in handling pharmaceutical such as bottles, boxes, gloves, masks, tubes, or vails;",
+  "requirement": "Defines pharmaceutical waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"Pharmaceutical waste\" includes expired or unused pharmaceutical products, spilled contaminated pharmaceutical products, surplus drugs, vaccines or sera, and discarded items used in handling pharmaceutical such as bottles, boxes, gloves, masks, tubes, or vails [sic]",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(n)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"radioactive waste\" includes liquid, solid and gaseous waste contaminated with radionuclides generated from in-vitro analysis of body tissue and fluid, in-vivo body organ imaging and tumour localization, and investigation and therapeutic procedures;",
+  "requirement": "Defines radioactive waste.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"radioactive waste\" includes liquid, solid and gaseous waste contaminated with radionuclides generated from in-vitro analysis of body tissue and fluid, in-vivo body organ imaging and tumour localization, and investigation and therapeutic procedures",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(o)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"risk waste\" means infectious waste, pathological waste, sharps, pharmaceutical waste, genotoxic waste, chemical waste, and radioactive waste;",
+  "requirement": "Defines risk waste (seven categories).",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"risk waste\" means infectious waste, pathological waste, sharps, pharmaceutical waste, genotoxic waste, chemical waste, and radioactive waste",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(p)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "means a section of the Act;",
+  "requirement": "Defines 'section'.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(q)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"sharp\" includes whether infected or not, needles, syringes, scalpels, infusion sets, saws and knives, blades, broken glass and any other item that could cut or puncture; and",
+  "requirement": "Defines sharps - note that syringes, infusion sets and broken glass are sharps whether infected or not.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "\"sharp\" includes whether infected or not, needles, syringes, scalpels, infusion sets, saws and knives, blades, broken glass and any other item that could cut or puncture",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(1)(r)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "\"waste management\" includes waste segregation, waste collection, waste transportation, waste storage, waste disposal and waste minimization and reuse.",
+  "requirement": "Defines waste management.",
+  "visual": false,
+  "why_not_visual": "definition; used to interpret the other rules",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 2(2)",
+  "section": "Definitions",
+  "page": 2,
+  "quote": "The words and expressions used but not defined in these rules shall have the same meaning as are assigned to them in the Act.",
+  "requirement": "Undefined terms take their meaning from the Act.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 3",
+  "section": "Responsibility for waste management",
+  "page": 2,
+  "quote": "Every hospital shall be responsible for the proper management of the waste generated by it till its final disposal in accordance with the provisions of the Act and the rules 16 to 22.",
+  "requirement": "The hospital is responsible for its waste until final disposal, under rules 16 to 22.",
+  "visual": false,
+  "why_not_visual": "general legal responsibility; not a physical state",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 4(1)",
+  "section": "Waste Management Team",
+  "page": 3,
+  "quote": "The Medical Superintendent shall constitute a Waste Management Team comprising the following by whatever designation called namely:-",
+  "requirement": "A Waste Management Team must be constituted with the listed members.",
+  "visual": false,
+  "why_not_visual": "committee; no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "(a) Medical Superintendent - Chairman; members: (b) Heads of all hospital departments, (c) Infection Control Officer, (d) Chief Pharmacist, (e) Radiology Officer, (f) Senior Matron, (g) Head of Administration, (h) Hospital Engineer, (i) Head of the sanitation staff, (j) other staff the Medical Superintendent may designate, (k) a public representative of the District Administration nominated by the District Coordination Officer, (l) a representative of the Provincial Agency or, in the Islamabad capital territory, the Federal Agency",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 4(2)",
+  "section": "Waste Management Team",
+  "page": 3,
+  "quote": "In a hospital where the posts under sub-rule (1) do not exist, the Medical Superintendent shall designate another staff member",
+  "requirement": "Where a listed post does not exist another staff member is designated to do its duties under rules 8 to 14.",
+  "visual": false,
+  "why_not_visual": "committee; no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 4(3)",
+  "section": "Waste Management Team",
+  "page": 3,
+  "quote": "The members of the Waste Management Team shall be informed in writing of their duties and responsibilities as provided under rules 8 to 14.",
+  "requirement": "Team members are told their duties in writing.",
+  "visual": false,
+  "why_not_visual": "document",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 4(4)",
+  "section": "Waste Management Team",
+  "page": 3,
+  "quote": "One of the members of the Waste Management Team shall be designated by the Medical Superintendent as the Waste Management Officer",
+  "requirement": "One member is designated Waste Management Officer and acts as the Team's Secretary.",
+  "visual": false,
+  "why_not_visual": "appointment; no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 5",
+  "section": "Duties and responsibilities of Waste Management Team",
+  "page": 3,
+  "quote": "Team shall be responsible for the preparation, monitoring, periodic review, revision or updating, if necessary, and implementation of the Waste Management Plan",
+  "requirement": "The Team prepares, monitors, reviews and implements the Waste Management Plan and supervises compliance with the rules.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 6(1)",
+  "section": "Meetings of Waste Management Team",
+  "page": 3,
+  "quote": "Team shall be held at least twice a month.",
+  "requirement": "The Team meets at least twice a month.",
+  "visual": false,
+  "why_not_visual": "meeting records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "at least twice a month",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 6(2)",
+  "section": "Meetings of Waste Management Team",
+  "page": 3,
+  "quote": "One-third of the members of the Waste Management Team shall constitute the quorum for a meeting.",
+  "requirement": "Quorum is one-third of the members.",
+  "visual": false,
+  "why_not_visual": "meeting records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "One-third",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(a)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 3,
+  "quote": "(a) constitute the Waste Management Team;",
+  "requirement": "The Medical Superintendent constitutes the Team.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(b)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 3,
+  "quote": "(b) designate the Waste Management Officer;",
+  "requirement": "The Medical Superintendent designates the Waste Management Officer.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(c)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 4,
+  "quote": "facilitate meetings of the Waste Management Team and ensure implementation of its decisions;",
+  "requirement": "The Medical Superintendent facilitates Team meetings and ensures its decisions are implemented.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(d)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 4,
+  "quote": "supervise implementation, monitoring and review of the Waste Management Plan and ensure that it is kept update;",
+  "requirement": "The Medical Superintendent supervises the Plan and keeps it up to date.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(e)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 4,
+  "quote": "arrange for a waste audit of the hospital by an external agency as may be designated for the purposes by the Government",
+  "requirement": "An external waste audit is arranged (waste stream analysis and assessment of practices).",
+  "visual": false,
+  "why_not_visual": "audit report",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(f)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 4,
+  "quote": "allocate sufficient financial and manpower resources to ensure efficient and effective implementation of the Waste Management Plan; and",
+  "requirement": "Sufficient money and staff are allocated to the Plan.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 7(g)",
+  "section": "Duties and responsibilities of Medical Superintendent",
+  "page": 4,
+  "quote": "ensure adequate training and refresher courses for the concerned hospital staff.",
+  "requirement": "Training and refresher courses are provided.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 8(a)",
+  "section": "Duties and responsibilities of the Heads of Departments",
+  "page": 4,
+  "quote": "aware of, and where required properly trained, in waste management procedures;",
+  "requirement": "Heads of Departments ensure all doctors, nurses and clinical staff know and are trained in waste procedures.",
+  "visual": false,
+  "why_not_visual": "training records / interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 8(b)",
+  "section": "Duties and responsibilities of the Heads of Departments",
+  "page": 4,
+  "quote": "arrange proper supervision of the sanitary staff and sweepers to ensure that they comply with waste management procedures at all times; and",
+  "requirement": "Heads of Departments arrange supervision of sanitary staff and sweepers.",
+  "visual": false,
+  "why_not_visual": "supervision over time",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 8(c)",
+  "section": "Duties and responsibilities of the Heads of Departments",
+  "page": 4,
+  "quote": "liaise with the Waste Management Officer for effective monitoring and reporting of mistakes and errors in implementation of the Waste Management Plan.",
+  "requirement": "Heads of Departments report mistakes and errors to the Waste Management Officer.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 9(a)",
+  "section": "Duties and responsibilities of Infection Control Officer",
+  "page": 4,
+  "quote": "giving advice regarding the control of infection and the standards of the waste disposal system;",
+  "requirement": "The Infection Control Officer advises on infection control and waste disposal standards.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 9(b)",
+  "section": "Duties and responsibilities of Infection Control Officer",
+  "page": 4,
+  "quote": "identifying training requirements for each category of staff; and",
+  "requirement": "Identifies training needs per staff category.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 9(c)",
+  "section": "Duties and responsibilities of Infection Control Officer",
+  "page": 4,
+  "quote": "organization of training and refreshers courses on safe waste management procedures.",
+  "requirement": "Organises training and refresher courses.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 10(a)",
+  "section": "Duties and responsibilities of Chief Pharmacist",
+  "page": 4,
+  "quote": "give advice regarding formulation of appropriate procedures for management of pharmaceutical waste, and coordinate implementation of these procedures; and",
+  "requirement": "The Chief Pharmacist is responsible for sound management of pharmaceutical stores and advises on and coordinates pharmaceutical-waste procedures.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 10(b)",
+  "section": "Duties and responsibilities of Chief Pharmacist",
+  "page": 4,
+  "quote": "ensure that the concerned hospital staff members receive adequate training in pharmaceutical waste management procedures.",
+  "requirement": "Staff are trained in pharmaceutical waste procedures.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 11(a)",
+  "section": "Duties and responsibilities of Radiology Officer",
+  "page": 5,
+  "quote": "give advice regarding formulation of appropriate procedure for management of radioactive waste and coordinate implementation of these procedures; and",
+  "requirement": "The Radiology Officer is responsible for sound management of radioactive waste and advises on and coordinates its procedures.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 11(b)",
+  "section": "Duties and responsibilities of Radiology Officer",
+  "page": 5,
+  "quote": "ensure that the concerned hospital staff members receive adequate training in radioactive waste management procedures.",
+  "requirement": "Staff are trained in radioactive waste procedures.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 12",
+  "section": "Duties and responsibilities of Senior Matron and Head of Administration",
+  "page": 5,
+  "quote": "shall be responsible for ensuring training of nursing staff, laboratory staff, medical assistants and sanitary staff and sweepers in waste management procedures and basic personal hygiene.",
+  "requirement": "Senior Matron and Head of Administration ensure nursing, laboratory, assistant and sanitary staff are trained in waste procedures and basic personal hygiene.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 13",
+  "section": "Duties and responsibilities of Hospital Engineer",
+  "page": 5,
+  "quote": "responsible for installation, maintenance and safe operation of waste storage facilities and waste handling equipment and where installed the hospital incinerator",
+  "requirement": "The Hospital Engineer installs, maintains and safely operates waste storage facilities, waste handling equipment and the incinerator, and ensures staff are trained for it.",
+  "visual": false,
+  "why_not_visual": "maintenance records; the physical state of the store is covered under Rule 19",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(a)(i)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste collection",
+  "page": 5,
+  "quote": "ensure internal collection of waste bags and waste containers and their transport to central storage facility of the hospital on daily basis;",
+  "requirement": "Waste bags and containers are collected and taken to the central storage facility daily.",
+  "visual": false,
+  "why_not_visual": "frequency over time; needs collection records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "on daily basis",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(a)(ii)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste collection",
+  "page": 5,
+  "quote": "waste bags, containers, protective clothing and collection trolleys are available at all time;",
+  "requirement": "An adequate supply of waste bags, containers, protective clothing and collection trolleys is available at all times.",
+  "visual": false,
+  "why_not_visual": "stock records across the hospital",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "waste bags, containers, protective clothing and collection trolleys ... available at all time",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(a)(iii)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste collection",
+  "page": 5,
+  "quote": "ensure that sanitary staff and sweepers immediately replace used bags and containers with the new bags and containers of the same type",
+  "requirement": "A removed bag or container is replaced at once with a new one of the same type, and the container is cleaned before the new bag is fitted.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste bin with no bag fitted",
+  "visual_cues": "A waste bin in use with no liner bag, or lined with a bag of a different colour from the one the bin is meant for.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor",
+   "washroom"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "new bags and containers of the same type; container properly cleaned before a new bag is fitted",
+  "maps_to_existing": "IPC-12"
+ },
+ {
+  "ref": "Rule 14(a)(iv)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste collection",
+  "page": 5,
+  "quote": "directly supervise the hospital sweepers assigned to collect and transport the waste;",
+  "requirement": "The Waste Management Officer directly supervises the sweepers who collect and transport waste.",
+  "visual": false,
+  "why_not_visual": "supervision; not a physical state",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(b)(i)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste storage",
+  "page": 5,
+  "quote": "ensure correct use of the central storage facility and that it is kept secured from unauthorized access; and",
+  "requirement": "The central storage facility is used correctly and kept secured from unauthorized access.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste store open or unlocked",
+  "visual_cues": "The door or gate of the waste storage facility standing open, with no lock, or with no one attending it.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "kept secured from unauthorized access",
+  "maps_to_existing": "IPC-24"
+ },
+ {
+  "ref": "Rule 14(b)(ii)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste storage",
+  "page": 5,
+  "quote": "prevent unsupervised dumping of waste bags and waste containers on the hospital premises, even for a short period of time;",
+  "requirement": "Waste bags and containers are never left dumped unsupervised anywhere on the premises, even briefly.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste bags dumped on the premises",
+  "visual_cues": "Waste bags or waste containers left standing in a corridor, stairwell, doorway, yard or beside a building, away from any waste store and with nobody attending them.",
+  "area_types": [
+   "corridor",
+   "ward",
+   "emergency",
+   "waste_storage",
+   "store"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "even for a short period of time",
+  "maps_to_existing": "IPC-11"
+ },
+ {
+  "ref": "Rule 14(c)(i)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste disposal",
+  "page": 6,
+  "quote": "co-ordinate and monitor all waste disposal operations, and for this purpose meet regularly with the concerned representative of the local council;",
+  "requirement": "Disposal operations are coordinated and monitored with the local council.",
+  "visual": false,
+  "why_not_visual": "management duty; needs records or interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(c)(ii)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste disposal",
+  "page": 6,
+  "quote": "ensure that the correct methods of transportation of waste are used on-site to the central storage facility or incinerator, if installed, and off-site by the local council; and",
+  "requirement": "Correct transport methods are used on-site and off-site.",
+  "visual": false,
+  "why_not_visual": "the visible parts are covered under Rule 18",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(c)(iii)",
+  "section": "Duties and responsibilities of Waste Management Officer - waste disposal",
+  "page": 6,
+  "quote": "ensure that the waste is not stored on the hospital premises for longer than twenty-four hours",
+  "requirement": "Waste is not kept on the hospital premises for longer than twenty-four hours.",
+  "visual": false,
+  "why_not_visual": "duration; needs records or dated labels over time",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "not stored on the hospital premises for longer than twenty-four hours",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(d)(i)",
+  "section": "Duties and responsibilities of Waste Management Officer - staff training and information",
+  "page": 6,
+  "quote": "medical assistants are fully aware of their duties and responsibilities under the Waste Management Plan; and",
+  "requirement": "All doctors, clinical, nursing and laboratory staff and medical assistants know their duties under the Plan.",
+  "visual": false,
+  "why_not_visual": "interviews / training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(d)(ii)",
+  "section": "Duties and responsibilities of Waste Management Officer - staff training and information",
+  "page": 6,
+  "quote": "ensure that sanitary staff and sweepers are not involved in waste segregation and that they only handle waste bags and containers in the correct manner; and",
+  "requirement": "Sanitary staff and sweepers do not segregate (sort) waste; they only handle bags and containers.",
+  "visual": false,
+  "why_not_visual": "behaviour over time",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "sanitary staff and sweepers are not involved in waste segregation",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(e)(i)",
+  "section": "Duties and responsibilities of Waste Management Officer - incident management and control",
+  "page": 6,
+  "quote": "ensure that emergency procedures are available at all times and that all staff members are aware of the action to be taken by them;",
+  "requirement": "Emergency procedures are available at all times and staff know what to do.",
+  "visual": false,
+  "why_not_visual": "documents / interviews",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(e)(ii)",
+  "section": "Duties and responsibilities of Waste Management Officer - incident management and control",
+  "page": 6,
+  "quote": "investigate, record and review all incidents reports regarding hospital waste management; and",
+  "requirement": "Waste incidents are investigated, recorded and reviewed.",
+  "visual": false,
+  "why_not_visual": "records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 14(e)(iii)",
+  "section": "Duties and responsibilities of Waste Management Officer - incident management and control",
+  "page": 6,
+  "quote": "record the quantities of waste generated by each department on a weekly basis.",
+  "requirement": "Waste quantities per department are recorded weekly.",
+  "visual": false,
+  "why_not_visual": "records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "on a weekly basis",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(1)",
+  "section": "Waste Management Plan",
+  "page": 6,
+  "quote": "shall be based on internationally recognized environment management standards such as the International Organization for Standardization 14000 series.",
+  "requirement": "A Waste Management Plan is prepared by the Waste Management Officer, approved by the Team, and based on standards such as ISO 14000.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(a)",
+  "section": "Waste Management Plan",
+  "page": 6,
+  "quote": "a plan of the hospital showing the waste disposal points for every ward and department, indicating whether each point is for risk waste or non-risks waste",
+  "requirement": "The Plan includes a hospital plan showing the waste disposal points of every ward and department (risk or non-risk) and the sites of the two central storage facilities - one for risk waste, one for non-risk waste.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "waste disposal points for every ward and department, each for risk waste or non-risk waste; the central storage facility for risk waste and the central storage facility for non-risk waste",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(b)",
+  "section": "Waste Management Plan",
+  "page": 6,
+  "quote": "details of the types, numbers and estimated costs of containers, waste bags and trolley required annually;",
+  "requirement": "The Plan lists types, numbers and costs of containers, bags and trolleys needed each year.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(c)",
+  "section": "Waste Management Plan",
+  "page": 6,
+  "quote": "timetables including frequency of waste collection from each wards and department;",
+  "requirement": "The Plan has collection timetables and frequencies per ward and department.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(d)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "staff members who shill generate hospital waste and be involved in the management of the waste;",
+  "requirement": "The Plan sets duties for each category of staff that generates or manages waste.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(e)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "an estimate of the number of staff members required for waste collection;",
+  "requirement": "The Plan estimates the staff needed for waste collection.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(f)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "procedures for the management of waste requiring special treatment such as autoclaving before final disposal;",
+  "requirement": "The Plan has procedures for waste needing special treatment such as autoclaving.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(g)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "contingency plans for storage or disposal of risk waste in the event of breakdowns of incinerators, or of maintenance or collection arrangements;",
+  "requirement": "The Plan has contingency plans for incinerator breakdown or failed collection.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(h)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "training courses and programmes on waste management; and",
+  "requirement": "The Plan includes training courses and programmes.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(2)(i)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "(i) emergency procedures.",
+  "requirement": "The Plan includes emergency procedures.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(3)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "shall be consulted in preparing and finalization of the Waste Management Plan.",
+  "requirement": "The local council's representative is consulted on the Plan.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 15(4)",
+  "section": "Waste Management Plan",
+  "page": 7,
+  "quote": "The Waste Management Plan shall be regularly monitored, reviewed, and revised and updated by the Waste Management Team as and when necessary.",
+  "requirement": "The Plan is regularly monitored, reviewed and updated.",
+  "visual": false,
+  "why_not_visual": "content of a written plan",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(1)",
+  "section": "Waste segregation",
+  "page": 7,
+  "quote": "Risk waste shall be separated from non-risk waste at the ward bedside, operation theatre, laboratory, or any other room in the hospital where the waste is generated by a doctor, nurse, or other person generating the waste.",
+  "requirement": "Risk waste is separated from non-risk waste at the place it is generated (bedside, theatre, laboratory, any room), by the person generating it.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Risk and non-risk waste not separated",
+  "visual_cues": "Where care is given: only one bin for everything, no yellow-bagged risk-waste container next to the white-bagged one, or risk waste (dressings, gloves, tubing, syringes) mixed with paper, packaging or food waste in the same bin.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "separated at the ward bedside, operation theatre, laboratory, or any other room where the waste is generated; by a doctor, nurse, or other person generating the waste (not by sweepers - Rule 14(d)(ii))",
+  "maps_to_existing": "IPC-18"
+ },
+ {
+  "ref": "Rule 16(2)",
+  "section": "Waste segregation",
+  "page": 7,
+  "quote": "drips and infusion bags shall be cut or broken and rendered non-reusable at the point of use by the person using the same",
+  "requirement": "All disposable medical equipment and supplies - syringes, needles, plastic bottles, drips, infusion bags - are cut or broken and made non-reusable at the point of use.",
+  "visual": false,
+  "why_not_visual": "an action done at the point of use; whole used syringes in a container may hint at it but a single photo cannot establish the practice",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "syringes, needles, plastic bottles, drips and infusion bags shall be cut or broken and rendered non-reusable at the point of use",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(3)",
+  "section": "Waste segregation - risk waste container",
+  "page": 7,
+  "quote": "shall be placed in a suitable container made of metal or tough plastic, with a pedal type or swing lid, lined with a strong yellow waste bag.",
+  "requirement": "Risk waste (other than sharps, large quantities of pharmaceuticals or chemicals, high mercury/cadmium waste and radioactive waste) goes in a metal or tough plastic container with a pedal-type or swing lid, lined with a strong yellow bag.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Risk waste bin without lid or yellow bag",
+  "visual_cues": "A bin holding clinical waste that is a cardboard box, basket or open bucket, has no pedal or swing lid, has no liner, or is lined with a bag that is not yellow.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "container made of metal or tough plastic; pedal type or swing lid; lined with a strong yellow waste bag. Excluded from this container: sharps, large quantities of pharmaceuticals or chemicals, waste with a high content of mercury or cadmium such as broken thermometers or used batteries, radioactive waste",
+  "maps_to_existing": "IPC-19"
+ },
+ {
+  "ref": "Rule 16(3)",
+  "section": "Waste segregation - fill level and sealing of yellow bags",
+  "page": 7,
+  "quote": "The bags shall be removed when it is not more than three quarters full and sealed, preferably with self locking plastic sealing tags and not by stapling.",
+  "requirement": "Yellow bags are removed when not more than three quarters full and sealed, preferably with self-locking plastic tags, never by stapling.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Yellow bag over three-quarters full or unsealed",
+  "visual_cues": "A yellow waste bag filled above about three quarters or bulging over the bin rim; a removed bag left open, only knotted loosely, or closed with staples instead of a tie or sealing tag.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage",
+   "corridor"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "not more than three quarters full; sealed, preferably with self locking plastic sealing tags and not by stapling",
+  "maps_to_existing": "IPC-22"
+ },
+ {
+  "ref": "Rule 16(3)",
+  "section": "Waste segregation - labelling of yellow bags",
+  "page": 7,
+  "quote": "Each bag shall be labeled, indicating date, point of production, ward and hospital, quantity and description of waste and prominently displaying the biohazard symbol.",
+  "requirement": "Every yellow bag carries a label with date, point of production, ward and hospital, quantity and description of the waste, and prominently shows the biohazard symbol.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Yellow bag unlabelled or without biohazard symbol",
+  "visual_cues": "A filled or removed yellow waste bag with no label or tag on it, or with no biohazard symbol visible on the bag.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage",
+   "corridor"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "label indicating: date, point of production, ward and hospital, quantity and description of waste; prominently displaying the biohazard symbol",
+  "maps_to_existing": "IPC-19"
+ },
+ {
+  "ref": "Rule 16(3)",
+  "section": "Waste segregation - replacing yellow bags",
+  "page": 7,
+  "quote": "The bags removed should be immediately replaced with a new one of the same type.",
+  "requirement": "A removed yellow bag is immediately replaced with a new yellow bag.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Risk waste bin left without a bag",
+  "visual_cues": "A risk-waste container in use with no bag in it, or relined with a bag of a different colour.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "immediately replaced with a new one of the same type",
+  "maps_to_existing": "IPC-12"
+ },
+ {
+  "ref": "Rule 16(4)",
+  "section": "Waste segregation - sharps container construction",
+  "page": 7,
+  "quote": "shall be placed in metal or high density plastic containers resistant to penetration and leakage designed so that items can be dropped in using one hand and no item can be removed.",
+  "requirement": "Sharps, including the cut or broken syringes and needles, go in metal or high-density plastic containers resistant to penetration and leakage, designed for one-handed drop-in with no item removable.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps in an improvised or unsuitable container",
+  "visual_cues": "Needles, syringes or blades kept in a cardboard carton, drinks bottle, bag or open tray; a sharps container with a wide open top from which items could be taken out; sharps lying outside any container.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "metal or high density plastic containers; resistant to penetration and leakage; items can be dropped in using one hand and no item can be removed",
+  "maps_to_existing": "IPC-20"
+ },
+ {
+  "ref": "Rule 16(4)",
+  "section": "Waste segregation - sharps container colour and marking",
+  "page": 7,
+  "quote": "The containers shall be coloured yellow and marked",
+  "requirement": "Sharps containers are coloured yellow and marked \"DANGER! CONTAMINATED SHARPS\".",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container not yellow or not marked",
+  "visual_cues": "A sharps container that is not yellow, or that does not carry the words DANGER! CONTAMINATED SHARPS.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "coloured yellow and marked \"DANGER! CONTAMINATED SHARPS\"",
+  "maps_to_existing": "IPC-20"
+ },
+ {
+  "ref": "Rule 16(4)",
+  "section": "Waste segregation - sharps container fill level",
+  "page": 7,
+  "quote": "The sharp container shall be closed when three-",
+  "requirement": "The sharps container is closed when three-quarters full.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container over three-quarters full",
+  "visual_cues": "A sharps container still open and in use although filled past about three quarters, or with sharps sticking out of the opening.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "closed when three-quarters full",
+  "maps_to_existing": "IPC-06"
+ },
+ {
+  "ref": "Rule 16(4)",
+  "section": "Waste segregation - sharps container for incineration",
+  "page": 7,
+  "quote": "If the sharp container is to be incinerated, it shall be placed in the yellow waste bag with the other risk waste.",
+  "requirement": "A sharps container that is to be incinerated is placed in the yellow waste bag with the other risk waste.",
+  "visual": false,
+  "why_not_visual": "depends on the disposal route chosen; cannot be judged from an area photo",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "placed in the yellow waste bag with the other risk waste (see Rule 20(3) for containers not placed in yellow bags)",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(5)",
+  "section": "Waste segregation - pharmaceutical waste, large quantities",
+  "page": 7,
+  "quote": "Large quantities of pharmaceutical waste shall be returned to the suppliers.",
+  "requirement": "Large quantities of pharmaceutical waste are returned to the suppliers.",
+  "visual": false,
+  "why_not_visual": "records of returns",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(5)",
+  "section": "Waste segregation - pharmaceutical waste, small quantities",
+  "page": 7,
+  "quote": "quantities shall be placed in yellow waste bag preferably after being crushed, where this can be done safely.",
+  "requirement": "Small quantities of pharmaceutical waste go in the yellow waste bag, preferably crushed first where safe.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Discarded medicines not in a yellow bag",
+  "visual_cues": "Expired or discarded medicines, vials or vaccine boxes thrown in a white-bagged general bin, or lying loose, instead of in a yellow bag.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "pharmacy",
+   "store"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "Small quantities: yellow waste bag, preferably after being crushed, where this can be done safely",
+  "maps_to_existing": "IPC-04"
+ },
+ {
+  "ref": "Rule 16(6)",
+  "section": "Waste segregation - chemical, mercury and cadmium waste",
+  "page": 8,
+  "quote": "cadmium shall not be incinerated, but shall be placed in chemical resistant containers and sent to specialized treatment facilities.",
+  "requirement": "Large quantities of chemical waste and waste high in mercury or cadmium are not incinerated; they are placed in chemical-resistant containers and sent to specialized treatment facilities.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Chemical or mercury waste in an unsuitable container",
+  "visual_cues": "Waste chemicals, broken thermometers or used batteries in a yellow or white waste bag, a cardboard box or a corroded or leaking container rather than a closed chemical-resistant container.",
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "waste_storage",
+   "store"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "shall not be incinerated; chemical resistant containers; sent to specialized treatment facilities. No colour is prescribed for chemical waste containers.",
+  "maps_to_existing": "IPC-27"
+ },
+ {
+  "ref": "Rule 16(7)",
+  "section": "Waste segregation - radioactive waste held for decay: container",
+  "page": 8,
+  "quote": "placed in a waste bag, in a large yellow container or drum.",
+  "requirement": "Radioactive waste stored to decay to background level is placed in a waste bag inside a large yellow container or drum.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Radioactive waste not in a yellow drum",
+  "visual_cues": "Waste marked radioactive held in a loose bag or a container that is not a large yellow container or drum.",
+  "area_types": [
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "in a waste bag, in a large yellow container or drum",
+  "maps_to_existing": "SAF-29"
+ },
+ {
+  "ref": "Rule 16(7)",
+  "section": "Waste segregation - radioactive waste held for decay: label and marking",
+  "page": 8,
+  "quote": "The container or drum shall be labeled, showing the radionuclide",
+  "requirement": "The radioactive waste container or drum is labelled with the radionuclide's activity on a given date and the storage period required, and marked \"RADIOACTIVE WASTE\" with the radiation symbol.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Radioactive waste container unmarked",
+  "visual_cues": "A radioactive waste container or drum with no radiation symbol, without the words RADIOACTIVE WASTE, or with no label giving activity, date and storage period.",
+  "area_types": [
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "labeled, showing the radionuclide's activity on a given date, and the period of storage required, and marked \"RADIOACTIVE WASTE\", with the radiation symbol",
+  "maps_to_existing": "SAF-29"
+ },
+ {
+  "ref": "Rule 16(7)",
+  "section": "Waste segregation - decayed non-infectious radioactive waste",
+  "page": 8,
+  "quote": "has decayed to background level, shall be placed in white waste bags.",
+  "requirement": "Non-infectious radioactive waste that has decayed to background level goes in white waste bags.",
+  "visual": false,
+  "why_not_visual": "decay to background level needs measurement",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "Non-infectious radioactive waste which has decayed to background level: white waste bags",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(7)",
+  "section": "Waste segregation - decayed infectious radioactive waste",
+  "page": 8,
+  "quote": "which has decayed to background level, shall be placed in yellow waste bags.",
+  "requirement": "Infectious radioactive waste that has decayed to background level goes in yellow waste bags.",
+  "visual": false,
+  "why_not_visual": "decay to background level needs measurement",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "Infectious radioactive waste which has decayed to background level: yellow waste bags",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(7)",
+  "section": "Waste segregation - high level radionuclides",
+  "page": 8,
+  "quote": "relatively long half-life radionuclides shall be packaged and stored in accordance with instructions of the original supplier under supervision of the Radiology Officer and sent back to the supplier for disposal.",
+  "requirement": "High-level and relatively long half-life radionuclides are packaged and stored per the original supplier's instructions under the Radiology Officer and sent back to the supplier.",
+  "visual": false,
+  "why_not_visual": "supplier instructions and records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(8)",
+  "section": "Waste segregation - non-risk waste container",
+  "page": 8,
+  "quote": "Non-risk waste shall be placed in a suitable container lined with a white waste bag.",
+  "requirement": "Non-risk waste goes in a suitable container lined with a white waste bag.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "General waste bin not lined with a white bag",
+  "visual_cues": "A general (non-risk) waste bin with no liner, or lined with a yellow bag or a bag of any colour other than white.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "suitable container lined with a white waste bag",
+  "maps_to_existing": "IPC-19"
+ },
+ {
+  "ref": "Rule 16(8)",
+  "section": "Waste segregation - number of non-risk waste containers",
+  "page": 8,
+  "quote": "Adequate numbers of non-risk waste containers shall be placed in all areas of the hospital",
+  "requirement": "Adequate numbers of non-risk waste containers are placed in all areas of the hospital.",
+  "visual": false,
+  "why_not_visual": "adequacy across the whole hospital cannot be counted from one photo",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "Adequate numbers ... in all areas of the hospital",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 16(8)",
+  "section": "Waste segregation - notices for visitors",
+  "page": 8,
+  "quote": "notices affixed to encourage visitors to use them.",
+  "requirement": "Notices are affixed to encourage visitors to use the non-risk waste containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No notice at public waste bin",
+  "visual_cues": "A general waste bin in a public or visitor area (corridor, waiting area, ward entrance) with no notice or sign on or above it asking people to use it.",
+  "area_types": [
+   "corridor",
+   "ward",
+   "emergency",
+   "washroom"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "notices affixed to encourage visitors to use them",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 17(1)",
+  "section": "Waste collection",
+  "page": 8,
+  "quote": "Waste shall be collected in accordance with the schedules specified in the Waste Management Plan.",
+  "requirement": "Waste is collected to the schedule in the Plan.",
+  "visual": false,
+  "why_not_visual": "schedule compliance over time",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 17(2)",
+  "section": "Waste collection - protective clothing",
+  "page": 8,
+  "quote": "times including face masks, industrial aprons, leg protectors, industrial boots and disposable or heavy duty gloves, as required.",
+  "requirement": "Sanitary staff and sweepers handling waste wear protective clothing at all times: face masks, industrial aprons, leg protectors, industrial boots and disposable or heavy-duty gloves, as required.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste handler without protective clothing",
+  "visual_cues": "A person lifting, carrying, loading or wheeling waste bags or bins with bare hands, no face mask, no apron, or in sandals or open shoes instead of boots.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor",
+   "waste_storage",
+   "washroom"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "protective clothing at all times including face masks, industrial aprons, leg protectors, industrial boots and disposable or heavy duty gloves, as required",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 17(3)(a)",
+  "section": "Waste collection",
+  "page": 8,
+  "quote": "(a) waste is collected at least once daily;",
+  "requirement": "Waste is collected at least once daily.",
+  "visual": false,
+  "why_not_visual": "frequency over time",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "at least once daily",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 17(3)(b)",
+  "section": "Waste collection - labelling before removal",
+  "page": 8,
+  "quote": "all waste bags are labeled before removal, indicating the point of production, ward, hospital and contents;",
+  "requirement": "All waste bags (yellow and white) are labelled before removal with the point of production, ward, hospital and contents.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Removed waste bag has no label",
+  "visual_cues": "A tied waste bag on a trolley, in a corridor or in the waste store with no label or tag showing where it came from and what it holds.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "all waste bags labeled before removal, indicating the point of production, ward, hospital and contents",
+  "maps_to_existing": "IPC-19"
+ },
+ {
+  "ref": "Rule 17(3)(c)",
+  "section": "Waste collection - replacement",
+  "page": 8,
+  "quote": "the removed waste bags and containers are immediately replaced with new ones of the same type; and",
+  "requirement": "Removed bags and containers are immediately replaced with new ones of the same type.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste bin missing or without a bag",
+  "visual_cues": "A waste bin in use with no bag fitted, or a marked bin position (for example a sharps box bracket) standing empty.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor",
+   "washroom"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "immediately replaced with new ones of the same type",
+  "maps_to_existing": "IPC-12"
+ },
+ {
+  "ref": "Rule 17(3)(d)",
+  "section": "Waste collection - cleaning of containers",
+  "page": 8,
+  "quote": "where a waste bag is removed from a container, the container is properly cleaned before a new bag is fitted therein.",
+  "requirement": "The container is properly cleaned each time a bag is removed, before a new bag is fitted.",
+  "visual": false,
+  "why_not_visual": "a step done at each bag change; a visibly filthy bin would be caught as general dirt, the practice itself needs observation",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(1)",
+  "section": "Waste transportation (on-site) - trolley design",
+  "page": 8,
+  "quote": "shall be free of sharp edges, easy to load, unload and to clean, and preferably a stable three or four-",
+  "requirement": "The on-site waste collection trolley is free of sharp edges, easy to load, unload and clean, and preferably a stable three- or four-wheeled design with high sides.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Unsuitable or damaged waste trolley",
+  "visual_cues": "Waste being moved on a broken, rusted or jagged-edged trolley, a low flat cart with no sides that bags can fall from, a wheelbarrow, or a patient trolley or wheelchair.",
+  "area_types": [
+   "corridor",
+   "waste_storage",
+   "ward"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "free of sharp edges, easy to load, unload and to clean; preferably a stable three or four-wheeled design with high sides",
+  "maps_to_existing": "IPC-23"
+ },
+ {
+  "ref": "Rule 18(1)",
+  "section": "Waste transportation (on-site) - trolley cleaning",
+  "page": 8,
+  "quote": "The trolley shall be cleaned regularly.",
+  "requirement": "The waste trolley is cleaned regularly.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste trolley visibly dirty",
+  "visual_cues": "A waste collection trolley caked with dirt, stains, dried fluid or waste residue.",
+  "area_types": [
+   "corridor",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "cleaned regularly",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(2)",
+  "section": "Waste transportation (on-site) - loading",
+  "page": 8,
+  "quote": "The sealed waste bags shall be carefully loaded by hand onto the trolley to minimize the risks of punctures or tears.",
+  "requirement": "Sealed bags are loaded by hand carefully onto the trolley to avoid punctures or tears.",
+  "visual": false,
+  "why_not_visual": "manner of handling; needs observation (a torn bag itself is visible - see Rule 16(3))",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "sealed waste bags; carefully loaded by hand onto the trolley",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(3)",
+  "section": "Waste transportation (on-site) - separate colour-marked trolleys",
+  "page": 8,
+  "quote": "Yellow-bagged risk waste and white-bagged non-risk waste shall be collected on separate trolleys which shall be painted or marked in the corresponding colours.",
+  "requirement": "Yellow-bagged risk waste and white-bagged non-risk waste are collected on separate trolleys, each painted or marked in the corresponding colour.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Yellow and white bags on the same trolley",
+  "visual_cues": "A waste trolley carrying yellow and white bags together, or yellow bags on a trolley that is not painted or marked yellow (white bags on a trolley not marked white).",
+  "area_types": [
+   "corridor",
+   "waste_storage",
+   "ward"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "separate trolleys; painted or marked in the corresponding colours (yellow for risk waste, white for non-risk waste)",
+  "maps_to_existing": "IPC-23"
+ },
+ {
+  "ref": "Rule 18(4)",
+  "section": "Waste transportation (on-site) - collection route",
+  "page": 8,
+  "quote": "The collection route shall be the most direct one from the final collection point to the central storage facility designated in the Waste Management Plan.",
+  "requirement": "The collection route is the most direct one from the final collection point to the designated central storage facility.",
+  "visual": false,
+  "why_not_visual": "a route cannot be judged from one photo",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "most direct route to the central storage facility designated in the Waste Management Plan",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(4)",
+  "section": "Waste transportation (on-site) - no temporary holding",
+  "page": 8,
+  "quote": "The collected waste shall not be left even temporarily anywhere other than at the designated central storage facility.",
+  "requirement": "Collected waste is never left, even temporarily, anywhere but the designated central storage facility.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Collected waste left outside the waste store",
+  "visual_cues": "Tied waste bags or a loaded waste trolley parked unattended in a corridor, lift lobby, stairwell, sluice doorway or outdoors, away from the waste store.",
+  "area_types": [
+   "corridor",
+   "ward",
+   "emergency",
+   "store",
+   "washroom"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "not be left even temporarily anywhere other than at the designated central storage facility",
+  "maps_to_existing": "IPC-11"
+ },
+ {
+  "ref": "Rule 18(5)(a)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "(a) all yellow-bagged waste is collected at least once daily;",
+  "requirement": "The local council collects all yellow-bagged waste at least once daily.",
+  "visual": false,
+  "why_not_visual": "frequency; records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "at least once daily",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(5)(b)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "all staff members handling yellow-bagged waste wear protective clothing;",
+  "requirement": "All staff handling yellow-bagged waste for off-site transport wear protective clothing.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Collection crew without protective clothing",
+  "visual_cues": "People loading yellow bags onto a vehicle or skip at the waste store with bare hands or no protective clothing.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "all staff members handling yellow-bagged waste wear protective clothing",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(5)(c)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "(c) yellow-bagged waste is transported separately from all other waste;",
+  "requirement": "Yellow-bagged waste is transported separately from all other waste.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Yellow bags loaded with other waste",
+  "visual_cues": "A collection vehicle or skip at the waste store holding yellow bags together with white bags, general refuse or other loads.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "transported separately from all other waste",
+  "maps_to_existing": "IPC-25"
+ },
+ {
+  "ref": "Rule 18(5)(d)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "disinfect, and fully enclosed, preferably with hinged and lockable shutters or",
+  "requirement": "Vehicles or skips are used only for yellow-bagged waste, are free of sharp edges, easy to load and unload by hand, easy to clean and disinfect, and fully enclosed, preferably with hinged and lockable shutters or lids, to prevent spillage.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Risk waste in an open vehicle or skip",
+  "visual_cues": "Yellow bags in an open-topped truck, trailer or skip with no enclosing body, lid or shutters, or bags or waste spilled around it.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "only used for the carriage of yellow-bagged waste; free of sharp edges, easy to load and unload by hand, easy to clean and disinfect; fully enclosed, preferably with hinged and lockable shutters or lids, to prevent any spillage in the hospital premises or on the highway",
+  "maps_to_existing": "IPC-26"
+ },
+ {
+  "ref": "Rule 18(5)(e)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "unloading, transportation and disposal of yellow-bagged waste, and are fully aware of emergency procedures for dealing with accidents and spillages;",
+  "requirement": "Transport staff are trained in handling, loading, unloading, transport and disposal and know the emergency procedures.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(5)(f)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "all vehicles carry adequate supply of empty waste bags, protective clothing, cleaning tools and disinfectants to clean and disinfect any spillage;",
+  "requirement": "Vehicles carry spare waste bags, protective clothing, cleaning tools and disinfectants for spillages.",
+  "visual": false,
+  "why_not_visual": "off-site duty of the local council; outside the hospital's areas",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "empty waste bags, protective clothing, cleaning tools and disinfectants",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(5)(g)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "consignment note from the point of collection to the incinerator or land-fill or other final disposal facility; and",
+  "requirement": "Transport is documented and every vehicle carries a consignment note from collection point to final disposal facility.",
+  "visual": false,
+  "why_not_visual": "document",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "consignment note",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 18(5)(h)",
+  "section": "Waste transportation (off-site, local council)",
+  "page": 9,
+  "quote": "(h) all vehicles are cleaned and disinfected after use.",
+  "requirement": "Vehicles are cleaned and disinfected after use.",
+  "visual": false,
+  "why_not_visual": "off-site duty of the local council; outside the hospital's areas",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 19(1)",
+  "section": "Waste storage - separate facility and sign",
+  "page": 9,
+  "quote": "yellow-bagged waste with a sign prominently displaying the biohazard symbol and clearly mentioning the facility stores risk waste.",
+  "requirement": "A separate central storage facility is provided for yellow-bagged waste, with a sign prominently displaying the biohazard symbol and clearly stating that the facility stores risk waste.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste store has no biohazard sign",
+  "visual_cues": "The door, gate or wall of the risk-waste storage facility with no sign showing the biohazard symbol and no wording that risk waste is stored there.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "separate central storage facility for yellow-bagged waste; sign prominently displaying the biohazard symbol and clearly mentioning the facility stores risk waste",
+  "maps_to_existing": "IPC-24"
+ },
+ {
+  "ref": "Rule 19(2), 1st clause (unlettered in the text)",
+  "section": "Waste storage - location",
+  "page": 9,
+  "quote": "be located within the hospital premises close to the incinerator, if installed, but away from food storage or food preparation areas;",
+  "requirement": "The central storage facility is inside the hospital premises, close to the incinerator if there is one, but away from food storage or food preparation areas.",
+  "visual": false,
+  "why_not_visual": "siting relative to other buildings needs a site plan, not one photo (waste bags seen at a kitchen or food store would be visible)",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "within the hospital premises; close to the incinerator, if installed; away from food storage or food preparation areas",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 19(2), 2nd clause (unlettered in the text)",
+  "section": "Waste storage - capacity",
+  "page": 9,
+  "quote": "be large enough to contain all the risk waste produced by the hospital with spare capacity to cater for collection or incinerator breakdowns;",
+  "requirement": "The store is large enough for all the hospital's risk waste, with spare capacity for collection or incinerator breakdowns.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste store full or overflowing",
+  "visual_cues": "A waste store packed to the door or roof, with yellow bags piled outside it or spilling out of the doorway.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "large enough to contain all the risk waste produced by the hospital with spare capacity",
+  "maps_to_existing": "IPC-17"
+ },
+ {
+  "ref": "Rule 19(2), 3rd clause (unlettered in the text)",
+  "section": "Waste storage - surfaces, water, drainage, lighting, ventilation",
+  "page": 9,
+  "quote": "be easy to clean and disinfect with an impermeable hardstanding base, plentiful water supply and good drainage, lighting and ventilation;",
+  "requirement": "The store is easy to clean and disinfect, with an impermeable hardstanding base, plentiful water supply, good drainage, lighting and ventilation.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste store floor bare, broken or flooded",
+  "visual_cues": "A waste store with a bare-earth, cracked or broken floor, pooled liquid or leachate that is not draining, no water tap or hose in view, or a dark unlit and unventilated room.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "easy to clean and disinfect; impermeable hardstanding base; plentiful water supply; good drainage, lighting and ventilation",
+  "maps_to_existing": "IPC-26"
+ },
+ {
+  "ref": "Rule 19(2), 4th clause (unlettered in the text)",
+  "section": "Waste storage - equipment nearby",
+  "page": 9,
+  "quote": "have adequate cleaning equipment, protective clothing, waste bags and containers located nearby; and",
+  "requirement": "Adequate cleaning equipment, protective clothing, waste bags and containers are kept near the store.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No cleaning gear or protective clothing at waste store",
+  "visual_cues": "A waste store area with no cleaning equipment (hose, brushes, disinfectant), no protective clothing and no spare bags or containers anywhere in view.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "adequate cleaning equipment, protective clothing, waste bags and containers located nearby",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 19(2), 5th clause (unlettered in the text)",
+  "section": "Waste storage - access and security",
+  "page": 9,
+  "quote": "be easily accessible to collection vehicles and authorized staff, but totally enclosed and secure from unauthorized access including inaccessible to animals, insects and",
+  "requirement": "The store is easily reached by collection vehicles and authorized staff, but totally enclosed and secure from unauthorized access, and inaccessible to animals, insects and birds.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste store not enclosed or animals present",
+  "visual_cues": "Risk waste kept in an open yard, an open-sided shed or behind a broken fence or open door; gaps, missing mesh or no roof; a cat, dog, bird, rodents or swarming flies at the waste.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "easily accessible to collection vehicles and authorized staff; totally enclosed and secure from unauthorized access; inaccessible to animals, insects and birds",
+  "maps_to_existing": "IPC-24"
+ },
+ {
+  "ref": "Rule 19(3)",
+  "section": "Waste storage - only yellow-bagged waste",
+  "page": 10,
+  "quote": "No materials other than yellow-bagged waste shall be stored in the central storage facility.",
+  "requirement": "Nothing other than yellow-bagged waste is stored in the (risk waste) central storage facility.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Other materials kept in the risk waste store",
+  "visual_cues": "White general-waste bags, loose unbagged waste, furniture, equipment, supplies, cylinders or other goods kept inside the risk-waste store alongside the yellow bags.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "No materials other than yellow-bagged waste",
+  "maps_to_existing": "IPC-25"
+ },
+ {
+  "ref": "Rule 19(4)",
+  "section": "Waste storage - time limit",
+  "page": 10,
+  "quote": "No waste shall be stored at the central storage facility for more than twenty-four hours:",
+  "requirement": "No waste stays in the central storage facility for more than twenty-four hours.",
+  "visual": false,
+  "why_not_visual": "duration; needs dated labels or records over time",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "not more than twenty-four hours",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 19(4), proviso",
+  "section": "Waste storage - refrigerated emergency storage",
+  "page": 10,
+  "quote": "than twenty-four hours, it shall be refrigerated at a temperature of 30 C to 80 C.",
+  "requirement": "In an emergency, infectious waste that must be stored longer than twenty-four hours is refrigerated.",
+  "visual": false,
+  "why_not_visual": "temperature measurement",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "text as extracted reads 'refrigerated at a temperature of 30 C to 80 C' - the degree signs of the gazette were lost (3 deg C to 8 deg C); confirm against the official gazette before quoting a figure",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 19(5)",
+  "section": "Waste storage - radioactive waste",
+  "page": 10,
+  "quote": "Containers with radioactive waste shall be stored in a specifically marked area in a lead-",
+  "requirement": "Containers of radioactive waste are stored in a specifically marked area in a lead-shielded storage room.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Radioactive waste outside a marked area",
+  "visual_cues": "A container or drum marked radioactive standing among ordinary waste, in a corridor or in an unmarked room, rather than in a marked radioactive storage area.",
+  "area_types": [
+   "waste_storage",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "specifically marked area in a lead-shielded storage room (lead shielding itself cannot be seen in a photo)",
+  "maps_to_existing": "SAF-29"
+ },
+ {
+  "ref": "Rule 19(6)",
+  "section": "Waste storage - chemical waste",
+  "page": 10,
+  "quote": "Containers with chemical waste which are to be specialized treatment facilities shall also be stored in a separate room.",
+  "requirement": "Containers of chemical waste awaiting specialized treatment are stored in a separate room.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Chemical waste stored with other waste",
+  "visual_cues": "Drums or bottles of waste chemicals standing among yellow waste bags in the waste store instead of in a room of their own.",
+  "area_types": [
+   "waste_storage",
+   "laboratory",
+   "pharmacy"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "stored in a separate room (wording in the text: 'which are to be specialized treatment facilities' - words 'sent to' missing in the source)",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 19(7)",
+  "section": "Waste storage - cleaning of the store",
+  "page": 10,
+  "quote": "The central storage facility shall be thoroughly cleaned in accordance with procedures stipulated in the Waste Management Plan.",
+  "requirement": "The central storage facility is thoroughly cleaned as the Plan stipulates.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste store visibly dirty",
+  "visual_cues": "A waste store with loose waste, split bags, dried spills or leachate on the floor or walls.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "thoroughly cleaned in accordance with procedures stipulated in the Waste Management Plan",
+  "maps_to_existing": "IPC-17"
+ },
+ {
+  "ref": "Rule 20(1)",
+  "section": "Waste disposal - treatment before disposal",
+  "page": 10,
+  "quote": "risk waste shall be inactivated or rendered safe before final disposal by a suitable thermal, chemical, irradiation incineration, filtration or other treatment method",
+  "requirement": "Risk waste is inactivated or rendered safe before final disposal by a validated and monitored treatment method.",
+  "visual": false,
+  "why_not_visual": "treatment process and validation records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(1)",
+  "section": "Waste disposal - effluent testing",
+  "page": 10,
+  "quote": "the waste treatment methods shall also be periodically tested to verify that it conforms to the National Environmental Quality Standards before it is discharged into the sewerage system.",
+  "requirement": "Effluent from waste treatment is periodically tested against the National Environmental Quality Standards before discharge to the sewer.",
+  "visual": false,
+  "why_not_visual": "laboratory tests",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(2)",
+  "section": "Waste disposal",
+  "page": 10,
+  "quote": "Yellow-bagged waste shall be disposed off by burning in an incinerator, by burial in a",
+  "requirement": "Yellow-bagged waste is disposed of by incineration, landfill burial or another method approved by the Federal or Provincial Agency.",
+  "visual": false,
+  "why_not_visual": "disposal method; records / approvals",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "burning in an incinerator, burial in a landfill, or any other method of disposal approved by the Federal Agency or a Provincial Agency concerned",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(3)",
+  "section": "Waste disposal",
+  "page": 10,
+  "quote": "Sharps containers which have not been placed in yellow waste bags for incinerator, shall be disposed of by encapsulation",
+  "requirement": "Sharps containers not placed in yellow bags for incineration are disposed of by encapsulation or another approved method.",
+  "visual": false,
+  "why_not_visual": "disposal method; records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "encapsulation or other approved method",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(4)",
+  "section": "Waste disposal",
+  "page": 10,
+  "quote": "shall be operated by a hospital only after approval of its Environmental Impact",
+  "requirement": "A hospital may operate an incinerator, landfill or other disposal method only after approval of its Environmental Impact Assessment under section 12.",
+  "visual": false,
+  "why_not_visual": "approval document",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(4), proviso",
+  "section": "Waste disposal",
+  "page": 10,
+  "quote": "Examination in respect thereof to the Federal Agency or a Provincial Agency concerned within two months from the said date",
+  "requirement": "Existing incinerators and landfills submit an Initial Environmental Examination within two months and may continue pending decision.",
+  "visual": false,
+  "why_not_visual": "document",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "within two months",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(5)",
+  "section": "Waste disposal",
+  "page": 10,
+  "quote": "All risk waste delivered to an incinerator shall be burned within twenty-four hours.",
+  "requirement": "Risk waste delivered to an incinerator is burned within twenty-four hours.",
+  "visual": false,
+  "why_not_visual": "duration; incinerator log",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "within twenty-four hours",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(6)",
+  "section": "Waste disposal - ash and residues",
+  "page": 10,
+  "quote": "combustible containers and sent to the local council",
+  "requirement": "Ash and residues from incineration and other methods are placed in robust, non-combustible containers and sent to the local council's designated risk waste landfill site.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Incinerator ash dumped or in unsuitable containers",
+  "visual_cues": "Ash or burnt residue heaped on the ground, or held in bags, cartons or plastic bins rather than robust metal (non-combustible) containers, at the incinerator or waste store.",
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "robust, non-combustible containers; sent to the local council's designated risk waste landfill site",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(7)",
+  "section": "Waste disposal - landfill",
+  "page": 10,
+  "quote": "in a separate area of the landfill under a layer of earth or non-risk waste of at least one meter depth",
+  "requirement": "Landfills are sited to minimise groundwater and river pollution, access is restricted to authorized personnel, risk waste is buried in a separate area under at least one metre of earth or non-risk waste and compacted, and the local council monitors the site and trains the operators.",
+  "visual": false,
+  "why_not_visual": "off-site landfill run by the local council",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "access restricted to authorized personnel only; separate area; cover of at least one meter depth, then compacted; monitored for groundwater contamination and air pollution",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(8)",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "council immediately to the designated landfill site or incinerator by the most direct route",
+  "requirement": "The local council's vehicles take the daily risk waste collection immediately to the landfill or incinerator by the most direct route, to pre-arranged times.",
+  "visual": false,
+  "why_not_visual": "off-site transport",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(9)",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "Radioactive waste which has decayed to background level shall either be buried in the landfill site or incinerated.",
+  "requirement": "Radioactive waste decayed to background level is buried in the landfill or incinerated.",
+  "visual": false,
+  "why_not_visual": "disposal method; measurement",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(9), Explanation",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "registration with and issue of license by PNRA",
+  "requirement": "An incineration facility for radioactive waste needs EIA approval, registration and a licence from PNRA, and must meet the PNRA Ordinance 2001.",
+  "visual": false,
+  "why_not_visual": "licence document",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(10)",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "All liquid infectious waste shall be discharged into the sewerage system only after being properly treated and disinfected.",
+  "requirement": "Liquid infectious waste goes to the sewer only after proper treatment and disinfection.",
+  "visual": false,
+  "why_not_visual": "treatment process; cannot be seen in a photo",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "discharged into the sewerage system only after being properly treated and disinfected",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(10), Explanation I",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "Liquid radioactive waste shall be discharged into the sewerage system only",
+  "requirement": "Liquid radioactive waste goes to the sewer only after decay to background level and once it is soluble and dispersible in water; otherwise it is filtered.",
+  "visual": false,
+  "why_not_visual": "measurement",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(10), Explanation II",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "Radioactive waste containing Tritium and Carbon-14 isotopes shall be stored separately",
+  "requirement": "Waste containing Tritium and Carbon-14 is stored separately and shipped to the PAEC disposal site (KANUPP, Karachi or PINSTECH, Islamabad).",
+  "visual": false,
+  "why_not_visual": "needs isotope records; containers cannot be told apart in a photo",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "stored separately and shipped to the disposal site of the Pakistan Atomic Energy Commission, KANUPP Karachi or PINSTECH Islamabad",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 20(11)",
+  "section": "Waste disposal",
+  "page": 11,
+  "quote": "portable filter assembles shall be used to extract iodine and xenon. The used filters shall be treated as solid radioactive waste.",
+  "requirement": "For gaseous radioactive waste, portable filter assemblies extract iodine and xenon; used filters are solid radioactive waste.",
+  "visual": false,
+  "why_not_visual": "specialist process",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(1)(a)",
+  "section": "Accidents and spillages",
+  "page": 11,
+  "quote": "the emergency procedures mentioned in the Waste Management Plan shall be implemented immediately;",
+  "requirement": "On an accident or spillage the Plan's emergency procedures are implemented immediately.",
+  "visual": false,
+  "why_not_visual": "response to an event; behaviour",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(1)(b)",
+  "section": "Accidents and spillages",
+  "page": 11,
+  "quote": "(b) the contaminated area shall be immediately evacuated, if required;",
+  "requirement": "The contaminated area is evacuated at once if required.",
+  "visual": false,
+  "why_not_visual": "response to an event; behaviour",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(1)(c)",
+  "section": "Accidents and spillages",
+  "page": 11,
+  "quote": "(c) the contaminated area shall be cleared and, if necessary, disinfected;",
+  "requirement": "The contaminated area is cleared and, if necessary, disinfected.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste spill left uncleared",
+  "visual_cues": "Spilled waste, a burst waste bag or leaked fluid from waste lying on a floor or surface with nobody cleaning it up.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "corridor",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "cleared and, if necessary, disinfected",
+  "maps_to_existing": "IPC-02"
+ },
+ {
+  "ref": "Rule 21(1)(d)",
+  "section": "Accidents and spillages",
+  "page": 11,
+  "quote": "exposure of staff members shall be limited to the extent possible during the clean-up operation, and appropriate immunization may be carried out, as required;",
+  "requirement": "Staff exposure during clean-up is limited; immunization is given as required.",
+  "visual": false,
+  "why_not_visual": "behaviour / health records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(1)(e)",
+  "section": "Accidents and spillages",
+  "page": 11,
+  "quote": "any emergency equipment used shall be immediately replaced in the same location from which it was taken.",
+  "requirement": "Emergency equipment used is immediately put back where it was taken from.",
+  "visual": false,
+  "why_not_visual": "needs to know what should be at the location; behaviour after an event",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(2)",
+  "section": "Accidents and spillages",
+  "page": 12,
+  "quote": "All hospital staff members shall be properly trained and prepared for emergency response including procedures for treatment of injuries",
+  "requirement": "All staff are trained for emergency response: treating injuries, cleaning the contaminated area, and promptly reporting accidents, spillages and near-misses.",
+  "visual": false,
+  "why_not_visual": "training records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(3)",
+  "section": "Accidents and spillages",
+  "page": 12,
+  "quote": "Officer shall immediately investigate, record and review all such incidents to establish causes and shall submit his report to a Waste Management Team.",
+  "requirement": "The Waste Management Officer investigates and records every incident and reports to the Team.",
+  "visual": false,
+  "why_not_visual": "records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 21(4)",
+  "section": "Accidents and spillages",
+  "page": 12,
+  "quote": "The Waste Management Team shall review the report, and where necessary shall amend the Waste Management Plan to prevent recurrence of such incidents",
+  "requirement": "The Team reviews incident reports and amends the Plan where needed.",
+  "visual": false,
+  "why_not_visual": "records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 22(1)(a)",
+  "section": "Waste minimization and reuse",
+  "page": 12,
+  "quote": "purchasing and stock control, involving careful management of the ordering process to avoid overstocking",
+  "requirement": "Purchasing and stock control avoid overstocking (especially date-limited pharmaceuticals) and prefer low-packaging products.",
+  "visual": false,
+  "why_not_visual": "procurement records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 22(1)(b)",
+  "section": "Waste minimization and reuse",
+  "page": 12,
+  "quote": "in quantity to the supplier for reprocessing, return of pressurized gas cylinders to suppliers for refilling and reuse",
+  "requirement": "Recycling programmes: unused or waste chemicals in quantity returned to the supplier, pressurized gas cylinders returned to suppliers for refilling, mercury, cadmium, nickel and lead-acid sold to specialized recyclers, high-level radioactive waste sent to the original supplier.",
+  "visual": false,
+  "why_not_visual": "programme; records of returns",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "return of pressurized gas cylinders to suppliers for refilling and reuse (the only provision in the Rules on pressurised containers apart from 'aerosols' under non-risk waste, Rule 2(1)(k)); sale of materials such as mercury, cadmium, nickel and lead-acid to specialized recyclers",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 22(1)(c)",
+  "section": "Waste minimization and reuse",
+  "page": 12,
+  "quote": "(c) waste reduction practices in all hospital departments.",
+  "requirement": "Waste reduction practices in all departments.",
+  "visual": false,
+  "why_not_visual": "programme",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 22(2)",
+  "section": "Waste minimization and reuse",
+  "page": 12,
+  "quote": "each hospital shall separately collect and sterilize, either thermally or chemically in accordance with approved procedures, surgical equipment and other items which are designed for reuse",
+  "requirement": "Reusable surgical equipment and other items designed for reuse are collected separately and sterilized thermally or chemically by approved procedures.",
+  "visual": false,
+  "why_not_visual": "sterilization process and records",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(1)",
+  "section": "Inspection",
+  "page": 12,
+  "quote": "An Health Officer may inspect any hospital, incinerator or landfill located within the area of his jurisdiction",
+  "requirement": "A Health Officer may inspect any hospital, incinerator or landfill to check compliance with these rules.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(2)",
+  "section": "Inspection",
+  "page": 12,
+  "quote": "The Government shall constitute a Hospital Complaint Scrutiny Committee for each district and for the Islamabad Capital Territory",
+  "requirement": "A Hospital Complaint Scrutiny Committee is constituted per district and for Islamabad Capital Territory (two government Medical Superintendents, one as Chairman, and one private hospital Chief Executive).",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(2), proviso",
+  "section": "Inspection",
+  "page": 12,
+  "quote": "Capital Territory shall comprise of Medical Superintendents of hospitals located outside the said district",
+  "requirement": "Committee members come from hospitals outside the district or territory concerned.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(3)",
+  "section": "Inspection",
+  "page": 12,
+  "quote": "If an Health Officer discovers any contravention of any provision of these rules, he shall report the same to the concerned Hospital Complaint Scrutiny Committee.",
+  "requirement": "A Health Officer reports any contravention to the Committee.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(4)",
+  "section": "Inspection",
+  "page": 12,
+  "quote": "The Hospital Complaint Scrutiny Committee shall review details of the contravention reported by the Health Officer",
+  "requirement": "The Committee reviews the contravention after hearing the hospital's representative and makes a recommendation.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(4)(a)",
+  "section": "Inspection",
+  "page": 13,
+  "quote": "(a) that no further action be taken in the circumstances of the case;",
+  "requirement": "The Committee may recommend no further action.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(4)(b)",
+  "section": "Inspection",
+  "page": 13,
+  "quote": "that another inspection be carried out within a specified period not exceeding one month",
+  "requirement": "The Committee may recommend re-inspection within not more than one month where steps to comply have been taken.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "not exceeding one month",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 23(4)(c)",
+  "section": "Inspection",
+  "page": 13,
+  "quote": "that action be initiated against the person responsible through the District Health Officer or a local council or the Federal agency or the Provincial agency",
+  "requirement": "The Committee may recommend action against the person responsible.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 24(1)",
+  "section": "Hospital Waste Management Advisory Committee",
+  "page": 13,
+  "quote": "Committee for the Islamabad Capital Territory comprising,-",
+  "requirement": "The Federal Government constitutes a Hospital Waste Management Advisory Committee for Islamabad Capital Territory.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "members include (f) Executive Director, Pakistan Institute of Medial [sic] Sciences",
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 24(2)",
+  "section": "Hospital Waste Management Advisory Committee",
+  "page": 13,
+  "quote": "Each Provincial Government shall, by notification in the official Gazette, constitute a",
+  "requirement": "Each Provincial Government constitutes a provincial Advisory Committee.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 24(3)(a)",
+  "section": "Hospital Waste Management Advisory Committee",
+  "page": 14,
+  "quote": "periodically review the implementation of the rules and recommend amendment",
+  "requirement": "The Advisory Committee periodically reviews implementation of the rules and recommends amendments.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 24(3)(b)",
+  "section": "Hospital Waste Management Advisory Committee",
+  "page": 14,
+  "quote": "recommend adoption of such policy measures, plans and projects as it may consider necessary for the effective management of hospital waste",
+  "requirement": "The Advisory Committee recommends policy measures, plans and projects.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 25",
+  "section": "Phased implementation",
+  "page": 14,
+  "quote": "exempt any class of hospitals from all or any of the provisions of these rules.",
+  "requirement": "The Federal Government may exempt any class of hospitals by Gazette notification.",
+  "visual": false,
+  "why_not_visual": "document / legal provision, no physical object",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ },
+ {
+  "ref": "Rule 26",
+  "section": "Applicability of section 14",
+  "page": 14,
+  "quote": "Each hospital generating risk waste shall apply to the Federal Agency for issuance of licence for handling hazardous substances",
+  "requirement": "Every hospital generating risk waste applies to the Federal Agency for a licence for handling hazardous substances under section 14 of the Act.",
+  "visual": false,
+  "why_not_visual": "licence document",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null
+ }
+]

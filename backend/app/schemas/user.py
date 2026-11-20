@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
@@ -46,6 +46,12 @@ class UserRead(BaseModel):
     department: DepartmentRead | None
     is_active: bool
     created_at: datetime
+    # Area checks: where the person normally works, whether they are excused
+    # (always, or until a date - leave), and the shifts they work (null = all).
+    location_id: int | None = None
+    area_check_exempt: bool = False
+    area_check_exempt_until: date | None = None
+    area_check_shift_ids: list[int] | None = None
 
 
 class CurrentUserRead(UserRead):
@@ -70,6 +76,11 @@ class UserUpdate(BaseModel):
     role: Role | None = None
     department_id: int | None = None
     is_active: bool | None = None
+    # Area checks (administrators only): see UserRead.
+    location_id: int | None = None
+    area_check_exempt: bool | None = None
+    area_check_exempt_until: date | None = None
+    area_check_shift_ids: list[int] | None = None
 
 
 class PasswordReset(BaseModel):

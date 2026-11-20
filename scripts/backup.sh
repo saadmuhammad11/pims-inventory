@@ -8,6 +8,7 @@
 # A backup is two things, both under /backups (the ./backups folder on the host):
 #   db/pims-YYYYMMDD-HHMMSS.dump   the whole database (pg_dump custom format)
 #   photos/                        a mirror of the photo store
+#   certs/                         the local certificate authority (mkcert mode)
 # Photos are never changed or removed by the application, so copying the new
 # files each time keeps a complete copy.
 set -eu
@@ -35,7 +36,21 @@ backup_once() {
   fi
 
   if [ -d /data/photos ]; then
-    cp -a -u /data/photos/. /backups/photos/ && log "photos mirrored ($(find /backups/photos -type f | wc -l) files)"
+    # Item photos only. Area-check photos (area-checks/) are deliberately not
+    # backed up: they are deleted on a retention schedule, and a copy here
+    # would outlive that. The records about them are in the database dump.
+    for entry in /data/photos/* /data/photos/.[!.]*; do
+      [ -e "$entry" ] || continue
+      [ "$(basename "$entry")" = "area-checks" ] && continue
+      cp -a -u "$entry" /backups/photos/
+    done
+    rm -rf /backups/photos/area-checks
+    log "photos mirrored ($(find /backups/photos -type f | wc -l) files)"
+  fi
+
+  # The certificate authority the hospital's devices were told to trust.
+  if [ -d /certs/ca ] && [ -n "$(ls -A /certs/ca 2>/dev/null)" ]; then
+    mkdir -p /backups/certs && cp -a -u /certs/ca /backups/certs/ && log "certificate authority copied"
   fi
 
   # Old database dumps go; the newest one is always kept, whatever its age.

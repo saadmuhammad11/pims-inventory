@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Starts the whole PIMS Inventory system on one port (default 5000).
+# Starts the whole PIMS Inventory system on one port (default 5000), over HTTPS.
 #
-#   ./run.sh          build, start, migrate, seed if empty, print the URLs
+#   ./run.sh          prepare the certificate, build, start, migrate, seed if
+#                     empty, print the URLs
+#   ./run.sh certs    refresh the certificate only (after the machine's address
+#                     changed, or a provided certificate was renewed) and
+#                     reload nginx - no rebuild, no downtime
 #   ./run.sh logs     follow the logs (./run.sh logs backend for one service)
 #   ./run.sh status   show the containers
 #   ./run.sh backup   back up the database and photos into ./backups now
@@ -16,8 +20,10 @@ export APP_PORT="$PORT"
 # The backend image runs as the calling user.
 export HOST_UID="${HOST_UID:-$(id -u)}" HOST_GID="${HOST_GID:-$(id -g)}"
 COMPOSE=(docker compose -f docker-compose.prod.yml)
-HEALTH_URL="http://localhost:${PORT}/api/v1/health/ready"
+HEALTH_URL="https://localhost:${PORT}/api/v1/health/ready"
 HEALTH_TIMEOUT=180
+# The certificate tool image (mkcert + openssl): scripts/certs.
+CERT_TOOL=pims-certs
 
 if [ -t 1 ]; then BOLD=$'\033[1m' RED=$'\033[31m' YELLOW=$'\033[33m' GREEN=$'\033[32m' OFF=$'\033[0m'
 else BOLD='' RED='' YELLOW='' GREEN='' OFF=''; fi
@@ -31,6 +37,141 @@ env_value() {
   line="$(grep -E "^$1=" .env 2>/dev/null | tail -n 1)" || true
   line="${line#*=}"; line="${line%\"}"; line="${line#\"}"; line="${line%\'}"; line="${line#\'}"
   printf '%s' "$line"
+}
+
+# Sets KEY in .env, in place if it is there (even empty), else at the end.
+set_env_value() {
+  if grep -qE "^$1=" .env; then
+    (umask 077
+     awk -v key="$1" -v value="$2" 'index($0, key "=") == 1 { print key "=" value; next } { print }' .env >.env.tmp &&
+       cat .env.tmp >.env && rm -f .env.tmp)
+  else
+    printf '%s=%s\n' "$1" "$2" >>.env
+  fi
+}
+
+# The address other devices reach this machine by: the source address of the
+# default route (never 127.0.0.1 or a docker bridge).
+lan_ip() {
+  local ip=""
+  if command -v ip >/dev/null 2>&1; then
+    ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}')"
+  fi
+  if [ -z "$ip" ] && command -v route >/dev/null 2>&1 && command -v ipconfig >/dev/null 2>&1; then  # macOS
+    ip="$(ipconfig getifaddr "$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')" 2>/dev/null || true)"
+  fi
+  if [ -z "$ip" ] && command -v hostname >/dev/null 2>&1; then
+    ip="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -Ev '^(127\.|172\.(1[6-9]|2[0-9]|3[01])\.|$)' | grep -v ':' | head -n 1)"
+  fi
+  printf '%s' "$ip"
+}
+
+# Every IPv4 address of this machine's real network interfaces, the main one
+# first. Docker's own bridges and loopback are left out.
+lan_ips() {
+  {
+    lan_ip; echo
+    if command -v ip >/dev/null 2>&1; then
+      ip -4 -o addr show scope global 2>/dev/null |
+        awk '$2 !~ /^(docker|br-|veth|virbr|cni|flannel|podman)/ { split($4, a, "/"); print a[1] }'
+    fi
+  } | awk 'NF && !seen[$0]++'
+}
+
+# --- HTTPS ----------------------------------------------------------------------------
+# CERT_MODE=mkcert (default): a certificate authority private to this machine
+#   signs a certificate for its addresses; every device trusts that CA once
+#   (the /setup page). CERT_MODE=provided: the certificate and key named by
+#   TLS_CERT_FILE / TLS_KEY_FILE (a real domain, issued by PIMS IT).
+# Either way nginx serves ./certs/live/cert.pem + key.pem.
+tls_settings() {
+  CERT_MODE="$(env_value CERT_MODE)"
+  CERT_MODE="${CERT_MODE:-mkcert}"
+  case "$CERT_MODE" in
+    mkcert|provided) ;;
+    *) die "CERT_MODE in .env is '${CERT_MODE}'. Use mkcert or provided." ;;
+  esac
+  # HSTS makes a certificate problem impossible to click past. That is right
+  # for a real domain and wrong for a private CA a new phone does not trust yet.
+  NGINX_HSTS=""
+  if [ "$(env_value HSTS_ENABLED)" = "true" ] && [ "$CERT_MODE" = "provided" ]; then
+    NGINX_HSTS="max-age=31536000"
+  fi
+  export NGINX_HSTS
+  if [ "$CERT_MODE" = "mkcert" ]; then CURL_TLS=(--cacert certs/ca/rootCA.pem); else CURL_TLS=(--insecure); fi
+}
+
+cert_names() {
+  local host
+  host="$(hostname 2>/dev/null || true)"
+  {
+    echo localhost; echo 127.0.0.1
+    lan_ips
+    # The name alone, and as phones find it on the local network (mDNS).
+    if [ -n "$host" ]; then echo "$host"; [[ "$host" == *.* ]] || echo "${host}.local"; fi
+    env_value TLS_EXTRA_NAMES | tr ', ' '\n\n'
+  } | awk 'NF && !seen[$0]++'
+}
+
+# Built once, and again only when scripts/certs changes - so refreshing a
+# certificate later needs neither a rebuild nor internet access.
+build_cert_tool() {
+  local want have
+  want="$(cat scripts/certs/Dockerfile scripts/certs/certs.sh | cksum | tr -d ' ')"
+  have="$(docker image inspect -f '{{ index .Config.Labels "pims.source" }}' "$CERT_TOOL" 2>/dev/null || true)"
+  [ "$want" = "$have" ] && return
+  docker build -q --label "pims.source=${want}" -t "$CERT_TOOL" scripts/certs >/dev/null ||
+    die "Could not build the certificate tool (scripts/certs). It needs internet access the first time."
+}
+
+prepare_certificate() {
+  # Created here, as this user: docker would otherwise create them as root.
+  mkdir -p certs/live certs/public
+  build_cert_tool
+  if [ "$CERT_MODE" = "mkcert" ]; then
+    local names=() name
+    while IFS= read -r name; do names+=("$name"); done < <(cert_names)
+    docker run --rm --hostname pims-inventory -u "${HOST_UID}:${HOST_GID}" -v "$PWD/certs:/certs" "$CERT_TOOL" mkcert "${names[@]}" ||
+      die "Could not create the HTTPS certificate."
+  else
+    local cert key
+    cert="$(env_value TLS_CERT_FILE)"; key="$(env_value TLS_KEY_FILE)"
+    [ -n "$cert" ] && [ -n "$key" ] || die "CERT_MODE=provided needs TLS_CERT_FILE and TLS_KEY_FILE in .env."
+    [ -f "$cert" ] || die "TLS_CERT_FILE: no such file: $cert"
+    [ -f "$key" ] || die "TLS_KEY_FILE: no such file: $key"
+    [ -r "$key" ] || die "TLS_KEY_FILE ($key) is not readable by $USER. Copy it somewhere this user can read (chmod 600), e.g. ./certs/provided/."
+    docker run --rm -u "${HOST_UID}:${HOST_GID}" -v "$PWD/certs:/certs" \
+      -v "$(realpath "$cert"):/in/cert.pem:ro" -v "$(realpath "$key"):/in/key.pem:ro" "$CERT_TOOL" provided ||
+      die "The provided certificate cannot be used (see above). Nothing was changed."
+  fi
+}
+
+# Web push (VAPID) keys: made once, kept in .env. New keys would silently cut
+# off every device that has notifications switched on, so they are never replaced.
+ensure_push_keys() {
+  local public private keys
+  if [ "$(env_value WEB_PUSH_ENABLED)" = "false" ]; then
+    echo "Push notifications are switched off (WEB_PUSH_ENABLED=false). Notifications appear in the app only."
+    return
+  fi
+  public="$(env_value VAPID_PUBLIC_KEY)"; private="$(env_value VAPID_PRIVATE_KEY)"
+  if [ -n "$public" ] && [ -n "$private" ]; then
+    echo "Push notification keys found in .env"
+    return
+  fi
+  [ -z "$public" ] && [ -z "$private" ] ||
+    die "Only one of VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY is set in .env. Set both, or clear both to have new ones made."
+  build_cert_tool
+  keys="$(docker run --rm "$CERT_TOOL" vapid)" || die "Could not generate the push notification keys."
+  set_env_value VAPID_PUBLIC_KEY "$(printf '%s\n' "$keys" | sed -n 's/^VAPID_PUBLIC_KEY=//p')"
+  set_env_value VAPID_PRIVATE_KEY "$(printf '%s\n' "$keys" | sed -n 's/^VAPID_PRIVATE_KEY=//p')"
+  echo "Generated push notification keys and saved them in .env (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)."
+  echo "Keep .env: with different keys, every device has to turn notifications on again."
+}
+
+reload_web() {
+  [ -n "$("${COMPOSE[@]}" ps -q web 2>/dev/null)" ] || return 0
+  "${COMPOSE[@]}" exec -T web nginx -s reload >/dev/null 2>&1 || true
 }
 
 check_docker() {
@@ -102,7 +243,7 @@ $(ls -1t backups/db/pims-*.dump 2>/dev/null | head -n 10 | sed 's/^/         /' 
   backup_now
 
   step "Stopping the application (the database stays up)"
-  "${COMPOSE[@]}" stop web backend scheduler
+  "${COMPOSE[@]}" stop web backend scheduler worker
 
   step "Restoring $file"
   "${COMPOSE[@]}" exec -T db sh -c '
@@ -133,9 +274,11 @@ case "${1:-start}" in
   status)  check_docker; exec "${COMPOSE[@]}" ps ;;
   backup)  check_docker; step "Backing up the database and photos into ./backups"; backup_now
            echo "Copy ./backups to another disk or machine as well: a backup on the same disk does not survive that disk."; exit 0 ;;
-  restore) check_docker; shift; restore "$@"; exit 0 ;;
+  restore) check_docker; tls_settings; shift; restore "$@"; exit 0 ;;
+  certs)   check_docker; tls_settings; step "Refreshing the HTTPS certificate (${CERT_MODE})"
+           prepare_certificate; reload_web; echo "nginx reloaded"; exit 0 ;;
   start)   ;;
-  *)       die "Unknown command '$1'. Use: ./run.sh [logs [service] | status | backup | restore <file>]" ;;
+  *)       die "Unknown command '$1'. Use: ./run.sh [certs | logs [service] | status | backup | restore <file>]" ;;
 esac
 
 step "Checking Docker"
@@ -163,6 +306,18 @@ if [[ "$(env_value JWT_SECRET)" == change-me* ]]; then
   warn "JWT_SECRET in .env is the placeholder. Generate one with: openssl rand -hex 32"
 fi
 
+tls_settings
+if [ "$(env_value HSTS_ENABLED)" = "true" ] && [ "$CERT_MODE" != "provided" ]; then
+  warn "HSTS_ENABLED=true is meant for CERT_MODE=provided (a real domain). With the local"
+  warn "certificate authority a device that does not trust it yet could not reach /setup."
+fi
+
+step "Preparing the HTTPS certificate (CERT_MODE=${CERT_MODE})"
+prepare_certificate
+
+step "Checking push notification keys"
+ensure_push_keys
+
 step "Checking port ${PORT}"
 port_users() {
   if command -v ss >/dev/null 2>&1; then ss -H -ltnp "sport = :${PORT}" 2>/dev/null
@@ -186,8 +341,25 @@ else
   echo "Port ${PORT} is free"
 fi
 
+step "Fetching large Python packages"
+# The link here gives each connection only a few kB/s: the image build, which
+# uses one connection per package, would need over an hour for the image
+# libraries. This fetches them in many pieces at once into backend/wheelhouse
+# (resumable, checked against uv.lock); the build then installs from there.
+# Not fatal: without them the build downloads everything itself, slowly.
+mkdir -p backend/wheelhouse
+if docker run --rm -v "$PWD":/work -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+  python:3.12-slim python /work/scripts/fetch_wheels.py; then
+  echo "Large packages are ready"
+else
+  echo "Some packages could not be fetched ahead: the build will download them itself"
+fi
+
 step "Building and starting containers (the first run takes a few minutes)"
 "${COMPOSE[@]}" up -d --build --remove-orphans
+# A web container that was already running keeps serving the certificate it
+# loaded at start: make it read the current one.
+reload_web
 
 step "Waiting for the database and the backend"
 wait_for_backend
@@ -216,48 +388,56 @@ else
   echo "The database already has ${USERS} user(s): seed skipped"
   SEEDED=0
 fi
+# The area-check checklist, shifts and settings: filled only where empty, so
+# an existing installation gets them and an administrator's changes are kept.
+"${COMPOSE[@]}" exec -T backend python -m app.scripts.area_check_defaults 2>&1 |
+  grep -E 'seeded|ERROR|Error' || true
 
 step "Waiting for the application on port ${PORT}"
 deadline=$((SECONDS + HEALTH_TIMEOUT))
-until curl -fsS --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; do
+until curl -fsS "${CURL_TLS[@]}" --max-time 3 "$HEALTH_URL" >/dev/null 2>&1; do
   if [ $SECONDS -ge $deadline ]; then
     show_failure
     die "No healthy answer from ${HEALTH_URL} within ${HEALTH_TIMEOUT}s. See the logs above (or ./run.sh logs)."
   fi
   sleep 2
 done
-curl -fsS --max-time 3 "http://localhost:${PORT}/" | grep -q '<div id="root"' ||
+curl -fsS "${CURL_TLS[@]}" --max-time 3 "https://localhost:${PORT}/" | grep -q '<div id="root"' ||
   { show_failure; die "The API answers but the web app is not being served on port ${PORT}."; }
-echo "Healthy: $(curl -fsS --max-time 3 "$HEALTH_URL")"
+echo "Healthy over HTTPS: $(curl -fsS "${CURL_TLS[@]}" --max-time 3 "$HEALTH_URL")"
+PLAIN="$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://localhost:${PORT}/" || true)"
+if [ "$PLAIN" = "308" ]; then
+  echo "Plain HTTP: not served (http:// is redirected to https://)"
+else
+  warn "Expected http://localhost:${PORT}/ to redirect to HTTPS, got status ${PLAIN:-none}."
+fi
 
-# The address other devices reach this machine by: the source address of the
-# default route (never 127.0.0.1 or a docker bridge).
-lan_ip() {
-  local ip=""
-  if command -v ip >/dev/null 2>&1; then
-    ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i + 1); exit}}')"
-  fi
-  if [ -z "$ip" ] && command -v route >/dev/null 2>&1 && command -v ipconfig >/dev/null 2>&1; then  # macOS
-    ip="$(ipconfig getifaddr "$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')" 2>/dev/null || true)"
-  fi
-  if [ -z "$ip" ] && command -v hostname >/dev/null 2>&1; then
-    ip="$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -Ev '^(127\.|172\.(1[6-9]|2[0-9]|3[01])\.|$)' | grep -v ':' | head -n 1)"
-  fi
-  printf '%s' "$ip"
-}
 LAN_IP="$(lan_ip)"
 
 printf '\n%s%s  PIMS Inventory is running%s\n\n' "$BOLD" "$GREEN" "$OFF"
-printf '  Local URL:    %shttp://localhost:%s%s\n' "$BOLD" "$PORT" "$OFF"
+printf '  Local URL:    %shttps://localhost:%s%s\n' "$BOLD" "$PORT" "$OFF"
 if [ -n "$LAN_IP" ]; then
-  printf '  Network URL:  %shttp://%s:%s%s   (open this on phones/laptops on the same network)\n' "$BOLD" "$LAN_IP" "$PORT" "$OFF"
+  printf '  Network URL:  %shttps://%s:%s%s   (open this on phones/laptops on the same network)\n' "$BOLD" "$LAN_IP" "$PORT" "$OFF"
+  OTHERS="$(lan_ips | grep -vx "$LAN_IP" | sed "s|.*|https://&:${PORT}|" | paste -sd' ' -)"
+  [ -z "$OTHERS" ] || printf '                also: %s\n' "$OTHERS"
 else
-  warn "Could not detect this machine's network address (no default route?). Other devices need its IP: http://<this-machine-ip>:${PORT}"
+  warn "Could not detect this machine's network address (no default route?). Other devices need its IP: https://<this-machine-ip>:${PORT}"
 fi
 if [ "$(env_value API_DOCS_ENABLED)" = "false" ]; then
-  printf '  API docs:     switched off (API_DOCS_ENABLED=false). OpenAPI: http://%s:%s/api/v1/openapi.json\n' "${LAN_IP:-localhost}" "$PORT"
+  printf '  API docs:     switched off (API_DOCS_ENABLED=false). OpenAPI: https://%s:%s/api/v1/openapi.json\n' "${LAN_IP:-localhost}" "$PORT"
 else
-  printf '  API docs:     http://%s:%s/api/v1/docs   (the page needs internet access to load)\n' "${LAN_IP:-localhost}" "$PORT"
+  printf '  API docs:     https://%s:%s/api/v1/docs   (the page needs internet access to load)\n' "${LAN_IP:-localhost}" "$PORT"
+fi
+
+if [ "$CERT_MODE" = "mkcert" ]; then
+  printf '\n  %sHTTPS certificate: local authority (mkcert)%s\n' "$BOLD" "$OFF"
+  printf '    Every phone and PC must trust it ONCE, or the browser shows a warning and\n'
+  printf '    notifications cannot be switched on. On each device open:\n'
+  printf '        %shttps://%s:%s/setup%s\n' "$BOLD" "${LAN_IP:-localhost}" "$PORT" "$OFF"
+  printf '    Root CA file:  %s/certs/ca/rootCA.pem\n' "$PWD"
+  printf '                   (rootCA-key.pem beside it is the secret half: never copy or share it)\n'
+else
+  printf '\n  HTTPS certificate: provided (TLS_CERT_FILE). After renewing it: ./run.sh certs\n'
 fi
 printf '\n  Admin login:  %s / %s\n' "$(env_value SEED_ADMIN_USERNAME)" "$(env_value SEED_ADMIN_PASSWORD)"
 if [ "$SEEDED" = "0" ]; then

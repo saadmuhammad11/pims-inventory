@@ -2,6 +2,7 @@ from sqlalchemy import ForeignKey, UniqueConstraint, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, intpk
+from app.models.enums import AreaType, str_enum
 
 
 class Department(TimestampMixin, Base):
@@ -36,6 +37,8 @@ class Location(TimestampMixin, Base):
     block: Mapped[str]
     floor: Mapped[str]
     room: Mapped[str | None]
+    # What kind of place this is; decides which area-check items apply here.
+    area_type: Mapped[AreaType | None] = mapped_column(str_enum(AreaType, "area_type"))
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
 
     department: Mapped[Department] = relationship(back_populates="locations")

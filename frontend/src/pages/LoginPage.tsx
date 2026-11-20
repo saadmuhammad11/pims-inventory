@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 
 import { PoweredBy } from '@/components/PoweredBy'
 import { Button, ErrorNote, TextField } from '@/components/ui'
@@ -74,6 +74,12 @@ export function LoginPage() {
 
         <p className="mt-4 text-center text-xs text-neutral-500">
           Forgot your password? Ask an administrator to reset it.
+        </p>
+        <p className="mt-2 text-center text-xs text-neutral-500">
+          Browser warning about the connection, or no notifications?{' '}
+          <Link to="/setup" className="font-medium text-primary-600 hover:underline">
+            Set up this device
+          </Link>
         </p>
         <PoweredBy className="mt-8" />
       </div>

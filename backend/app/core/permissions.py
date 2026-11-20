@@ -36,6 +36,11 @@ class Permission(StrEnum):
     ALERTS_MANAGE = "alerts:manage"  # see, acknowledge and resolve alerts
     AUDIT_VIEW = "audit:view"
     ASSISTANT_USE = "assistant:use"  # ask ANA; she only ever shows what the user may see
+    # Send a test notification to another user (everyone may send one to themselves).
+    NOTIFICATIONS_TEST = "notifications:test"
+    AREA_CHECKS_SUBMIT = "area_checks:submit"  # photograph one's surroundings at each shift
+    AREA_CHECKS_REVIEW = "area_checks:review"  # review what the model flagged; run issues
+    AREA_CHECKS_MANAGE = "area_checks:manage"  # checklist, shifts and settings
 
 
 STAFF_PERMISSIONS = frozenset(
@@ -49,6 +54,7 @@ STAFF_PERMISSIONS = frozenset(
         Permission.STATUS_REQUEST,
         Permission.ASSISTANT_USE,
         Permission.DASHBOARD_VIEW,
+        Permission.AREA_CHECKS_SUBMIT,
     }
 )
 

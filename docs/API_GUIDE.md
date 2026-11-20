@@ -4,8 +4,8 @@ Everything the web app does, it does through this API; the mobile app uses the
 same endpoints. This guide walks through the flows. The exact fields of every
 request and response are in the OpenAPI document, which is the contract:
 
-- OpenAPI JSON: `http://<host>:5000/api/v1/openapi.json` (generate your client from this)
-- Interactive docs: `http://<host>:5000/api/v1/docs` (needs internet access to load; may be switched off in production)
+- OpenAPI JSON: `https://<host>:5000/api/v1/openapi.json` (generate your client from this)
+- Interactive docs: `https://<host>:5000/api/v1/docs` (needs internet access to load; may be switched off in production)
 
 `<host>` is the server's address on the hospital network. `./run.sh` prints it.
 
@@ -13,7 +13,7 @@ request and response are in the OpenAPI document, which is the contract:
 
 | | |
 |---|---|
-| Base URL | `http://<host>:5000/api/v1` |
+| Base URL | `https://<host>:5000/api/v1` (HTTPS only - see "Things to know" for the certificate) |
 | Auth | `Authorization: Bearer <access_token>` on every request except health, login, refresh, logout. No cookies. |
 | Bodies | JSON (`Content-Type: application/json`), except photo and import uploads, which are `multipart/form-data` |
 | Dates | `YYYY-MM-DD`. Timestamps are ISO 8601 with a time zone. |
@@ -410,6 +410,103 @@ deleted. Managers and staff get a 403.
 - **`POST /items/{id}/maintenance`** with `{kind, done_on, next_due}` records
   the work and moves the due date on.
 
+## 10. Notifications
+
+Every user has an inbox. Anything the system wants to tell a person is a
+notification there first; push is a nudge on top.
+
+| | |
+|---|---|
+| `GET /notifications?unread=&limit=&offset=` | My notifications, newest first (paged) |
+| `GET /notifications/summary` | `{unread}` for a badge. Poll it (the web app does every minute) |
+| `POST /notifications/{id}/read`, `POST /notifications/read-all` | Mark as read |
+| `POST /notifications/test` | `{}` sends one to yourself; `{"user_id": 12}` to someone else (needs `notifications:test`, administrators). Answers with what was pushed: `devices`, `delivered`, `failed`, `removed` |
+
+A notification is `{id, kind, title, body, url, read_at, created_at}`. `url` is
+a **path in the web app** (`/alerts`, `/notifications`, later an item or a
+check): map the paths you support to your own screens and fall back to the
+inbox for the rest. `kind` (`test`, `alerts`, more to come) - treat unknown
+values as a plain notification.
+
+**Push today is web push** (browsers and the installed web app):
+`GET /push/config` gives the VAPID public key, the browser's
+`PushSubscription.toJSON()` is posted to `POST /push/subscriptions`, the
+user's devices are listed with `GET /push/subscriptions` and removed with
+`DELETE /push/subscriptions/{id}`. A device belongs to whoever registered it
+last; register after sign-in and delete at sign-out.
+
+**For the native app** there is no push channel yet. Until there is, poll
+`GET /notifications/summary`. The design leaves room for it: a subscription
+has a `channel` (only `webpush` today); FCM / APNs will be new channel values
+on the same `POST /push/subscriptions`, with the device token as `endpoint` -
+no change to the inbox endpoints or to how notifications are created. Tell us
+when you need it.
+
+## 11. Area checks
+
+Three times a day managers and staff photograph where they are working; a
+model on the server checks the photo against a checklist; administrators
+review what it flags. Everything is under `/area-checks` (tag `area-checks`).
+
+**Is a check due?** `GET /area-checks/my/status` returns `due` (the round,
+with `closes_at` to count down to) and `status` (`pending`, `submitted`,
+`missed`), plus `default_location_id`. A notification of kind `area_check`
+with url `/area-checks/submit` arrives when a round opens, and once more as a
+reminder.
+
+**Sending one** - photos first, then the check, like items:
+
+1. `POST /area-checks/photos` with the image as the **raw request body**
+   (`Content-Type: image/jpeg`; not multipart), once per photo. Take it with
+   the camera at that moment - do not offer the gallery. The server blurs
+   every face it finds before the photo is kept and answers `201` with
+   `{id, faces_blurred, ...}`. `409` = the same picture as one this person
+   sent recently; `422` = not a usable image. Blurring takes 2-4 seconds, and
+   when a whole shift sends at once a photo waits its turn: allow up to five
+   minutes before treating the request as failed, and show "Sending…".
+2. `POST /area-checks/submissions` with `{location_id, photo_ids}` (1 to 4
+   photos, taken in the last 30 minutes). `201` comes back at once with
+   `analysis_status: "queued"`; do not wait for the analysis. Tell the user
+   "Received, being analysed". If it comes back `failed` at once, the location
+   has no area type yet (`error` says so): the check is recorded and will be
+   analysed when an administrator sets one - say "Received", not "being
+   analysed". `due.is_test` in `/my/status` marks a test started by an
+   administrator; treat it like any other round.
+
+**History:** `GET /area-checks/my/submissions` (paged). Show `Being analysed`
+while `analysis_status` is `queued` or `running`; then `issues_raised > 0` =
+issue raised, `flags_pending > 0` = being reviewed, otherwise no issues.
+Photos: `GET /area-checks/photos/{id}` and `/thumbnail` (JPEG, bearer token;
+`404` once `purged_at` is set - photos are deleted on a retention schedule).
+
+**Issues assigned to the user:** `GET /area-checks/my/issues`, then
+`GET /area-checks/issues/{id}` (photos with the flagged `box` as fractions of
+the picture, history, comments). `POST .../status {"status": "in_progress"}`
+to start work, `POST .../comments`, and to resolve: upload an "after" photo
+(step 1 above) and `POST /area-checks/issues/{id}/resolve {photo_ids}`.
+
+**Reference lists** for forms: `GET /area-checks/area-types`,
+`GET /area-checks/checklist`, `GET /area-checks/shifts`, and `GET /locations`
+(each has `area_type`).
+
+**Administrators** (`area_checks:review`, `area_checks:manage`): the review
+queue (`GET /area-checks/flags`, `POST /area-checks/flags/{id}/confirm|reject`),
+issues (`GET /area-checks/issues`, `PATCH /area-checks/issues/{id}`),
+`GET /area-checks/compliance`, `/area-health`, `/dashboard`, `/accuracy`, and
+the settings endpoints. See the OpenAPI document for the shapes.
+Every flag and issue carries `checklist_item.source_reference` (the standard
+the item comes from): show it beside the flag. An issue cannot be closed while
+its "after" photo is still being analysed (`409`); `after_result` says when it
+is done. `GET /area-checks/review/summary` includes
+`locations_without_area_type`.
+
+**Trying the flow** (`area_checks:manage`): `POST /area-checks/test-rounds
+{user_ids, window_minutes, reminder_minutes}` asks the chosen people right now
+- notification at once, reminder and "missed" at the times given - and returns
+who was asked and who was `skipped` (inactive, excused, or a role that does not
+send checks). `GET /area-checks/test-rounds` shows the latest ten and how each
+person fared. Test rounds are left out of the compliance figures.
+
 ## Checklist before release
 
 - [ ] Tokens in secure storage; refresh is serialised; 401 -> refresh once -> retry.
@@ -423,10 +520,19 @@ deleted. Managers and staff get a 403.
 
 ## Things to know
 
-- **No HTTPS yet.** The server speaks plain HTTP on the hospital network. On
-  iOS this needs an App Transport Security exception for the host; on Android,
-  `usesCleartextTraffic` (or a network security config) for it. Plan for this
-  to become HTTPS.
+- **HTTPS only, for now with a private certificate authority.** The server's
+  certificate is issued by a CA that belongs to that server (`mkcert`), not a
+  public one, so a device - and your app - must trust that CA or every request
+  fails the TLS check. The CA certificate is public and can be fetched from
+  `https://<host>:5000/ca/pims-root-ca.crt` (PEM; `/ca/info.json` has its
+  SHA-256 fingerprint). Options: install it on the device (the `/setup` page
+  walks a user through it; Android apps then also need a network security
+  config that trusts user-installed CAs), or bundle it in the app as a trust
+  anchor (Android network security config `<certificates src="@raw/...">`,
+  iOS custom trust evaluation). **Never disable certificate checking.**
+  When PIMS IT provides a domain and a public certificate this goes away:
+  make the server address a setting, not a constant. Plain `http://` is not
+  served (it answers with a redirect to `https://`).
 - Status changes and transfers answer **200**, not 201, although they create a
   request record.
 - Server time zone for "today" (alerts, due dates) is Asia/Karachi.

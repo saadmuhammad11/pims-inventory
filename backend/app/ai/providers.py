@@ -59,7 +59,13 @@ class OpenAICompatibleVision(_HttpProvider):
         self._json_mode = json_mode
 
     def generate(
-        self, system: str, parts: list[Part], *, json_schema: dict[str, Any], timeout: float
+        self,
+        system: str,
+        parts: list[Part],
+        *,
+        json_schema: dict[str, Any],
+        timeout: float,
+        max_output_tokens: int | None = None,
     ) -> str:
         content: list[dict[str, Any]] = []
         for part in parts:
@@ -75,7 +81,7 @@ class OpenAICompatibleVision(_HttpProvider):
                 {"role": "user", "content": content},
             ],
             "temperature": 0,
-            "max_tokens": MAX_OUTPUT_TOKENS,
+            "max_tokens": max_output_tokens or MAX_OUTPUT_TOKENS,
         }
         if self._json_mode == "json_schema":
             payload["response_format"] = {
@@ -105,7 +111,13 @@ class OllamaVision(_HttpProvider):
         self._json_mode = json_mode
 
     def generate(
-        self, system: str, parts: list[Part], *, json_schema: dict[str, Any], timeout: float
+        self,
+        system: str,
+        parts: list[Part],
+        *,
+        json_schema: dict[str, Any],
+        timeout: float,
+        max_output_tokens: int | None = None,
     ) -> str:
         # Ollama takes one text block plus a list of images, in order.
         text = "\n\n".join(part.text for part in parts if isinstance(part, TextPart))
@@ -117,7 +129,7 @@ class OllamaVision(_HttpProvider):
                 {"role": "user", "content": text, "images": images},
             ],
             "stream": False,
-            "options": {"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS},
+            "options": {"temperature": 0, "num_predict": max_output_tokens or MAX_OUTPUT_TOKENS},
         }
         if self._json_mode == "json_schema":
             payload["format"] = json_schema

@@ -726,7 +726,9 @@ def test_scheduler_runs_the_check_daily_at_the_configured_time(
     monkeypatch.setattr(get_settings(), "alert_check_time", "06:45")
     scheduler = build_scheduler()
     jobs = {job.id: job for job in scheduler.get_jobs()}
-    assert set(jobs) == {"alert_check", "alert_check_now", "housekeeping"}
+    assert set(jobs) == {"alert_check", "alert_check_now", "housekeeping", "area_check_tick"}
+    # Area-check rounds are driven by rows in the database; the job only looks often.
+    assert jobs["area_check_tick"].trigger.interval.total_seconds() == 60
     trigger = jobs["alert_check"].trigger
     fields = {field.name: str(field) for field in trigger.fields}
     assert (fields["hour"], fields["minute"], fields["day"]) == ("6", "45", "*")

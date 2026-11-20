@@ -2,8 +2,11 @@ name: pims
 
 # The whole system behind ONE port. Started by ./run.sh.
 #
-#   browser / phone  -->  web (nginx, port 5000)  -->  /        the built web app
-#                                                 -->  /api/*   backend
+#   browser / phone  -->  web (nginx, HTTPS on port 5000)  -->  /        the built web app
+#                                                          -->  /api/*   backend
+#
+# HTTPS only. ./run.sh puts the certificate in ./certs/live before starting
+# (CERT_MODE in .env: a local mkcert authority, or a certificate you provide).
 #
 # Only `web` is published. Postgres, the backend and the scheduler are
 # reachable from inside the docker network only.
@@ -30,6 +33,9 @@ services:
   backend:
     build:
       context: ./backend
+      additional_contexts:
+        # Large packages fetched ahead of the build (see backend/wheelhouse).
+        wheelhouse: ./backend/wheelhouse
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
@@ -65,6 +71,9 @@ services:
   scheduler:
     build:
       context: ./backend
+      additional_contexts:
+        # Large packages fetched ahead of the build (see backend/wheelhouse).
+        wheelhouse: ./backend/wheelhouse
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
@@ -73,6 +82,31 @@ services:
     command: python -m app.scheduler
     volumes:
       # Housekeeping removes photos that were uploaded but never attached.
+      - photos:/data/photos
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Area checks: sends submitted photos to the local vision model, off the
+  # request path. AREA_CHECK_WORKER_CONCURRENCY (.env) photos at a time.
+  worker:
+    build:
+      context: ./backend
+      additional_contexts:
+        # Large packages fetched ahead of the build (see backend/wheelhouse).
+        wheelhouse: ./backend/wheelhouse
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    restart: unless-stopped
+    env_file: .env
+    extra_hosts:
+      # The vision model server runs on the host (AI_VLM_BASE_URL).
+      - "host.docker.internal:host-gateway"
+    command: python -m app.worker
+    # Let a photo that is being analysed finish before the container stops.
+    stop_grace_period: 2m
+    volumes:
       - photos:/data/photos
     depends_on:
       backend:
@@ -97,6 +131,9 @@ services:
       - ./scripts/backup.sh:/scripts/backup.sh:ro
       - ./backups:/backups
       - photos:/data/photos:ro
+      # The local certificate authority: losing it means every phone and PC
+      # has to install a new root certificate.
+      - ./certs:/certs:ro
     depends_on:
       db:
         condition: service_healthy
@@ -106,14 +143,22 @@ services:
       context: ./frontend
       dockerfile: Dockerfile.prod
     restart: unless-stopped
+    environment:
+      # Strict-Transport-Security value; empty = header not sent (see run.sh).
+      NGINX_HSTS: ${NGINX_HSTS:-}
     ports:
       # The only published port. 0.0.0.0 = reachable from the local network.
-      - "0.0.0.0:${APP_PORT:-5000}:80"
+      - "0.0.0.0:${APP_PORT:-5000}:443"
+    volumes:
+      # Folders, not single files: a renewed certificate is picked up by
+      # `./run.sh certs` (which reloads nginx) without recreating the container.
+      - ./certs/live:/etc/nginx/tls:ro
+      - ./certs/public:/etc/nginx/ca:ro
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 10s
       timeout: 3s
       retries: 5

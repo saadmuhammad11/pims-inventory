@@ -41,6 +41,7 @@ REPORT_NAMES = {
     "condemned-disposed-register": "the condemned and disposed register",
     "repair-history": "the repair history",
     "qr-stickers": "a sheet of QR stickers",
+    "area-check-compliance": "the area check compliance report",
 }
 
 
@@ -112,6 +113,8 @@ def _summary(row: AuditLog, item: Item | None, users: dict[int, User]) -> str:
         return f"Downloaded {REPORT_NAMES.get(report, report)}{count}"
     if row.action == AuditAction.ASSISTANT:
         return "Asked ANA a question"
+    if row.action == AuditAction.PHOTO_VIEW:
+        return f"Viewed area-check photo #{row.entity_id}"
 
     label = LABELS.get(row.entity_type, row.entity_type.replace("_", " "))
     about = f" {item.asset_id} ({item.name})" if item is not None else ""

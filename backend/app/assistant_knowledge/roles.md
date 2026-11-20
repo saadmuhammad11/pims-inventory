@@ -18,6 +18,9 @@ Every member of staff and every manager belongs to one department. They see and 
 | Alerts page, Reports, Excel export, Import | No | No | Yes |
 | Activity log (who did what) | No | No | Yes |
 | Categories, fields, departments, locations | No | No | Yes |
+| Send an area check at each shift | Yes | Yes | Not asked |
+| Review area checks, issues, compliance, checklist settings | No | No | Yes |
+| Work on an area-check issue | When assigned to them | When assigned to them | Any |
 
 Notes:
 - Each department has one manager.

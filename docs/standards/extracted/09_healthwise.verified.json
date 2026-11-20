@@ -1,0 +1,5539 @@
+[
+ {
+  "ref": "Module 1, checkpoint 1.1",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 38,
+  "quote": "1.1 Identify and assess workplace hazards",
+  "requirement": "Regularly identify and assess workplace hazards (physical, chemical, biological, ergonomic, psychosocial).",
+  "visual": false,
+  "why_not_visual": "A management procedure (surveys, records, risk assessment forms), not a physical state.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 38,
+  "quote": "1.2 Put in place measures to control hazards and",
+  "requirement": "Put in place measures to control hazards and improve safety (the concrete measures are recorded as separate entries).",
+  "visual": false,
+  "why_not_visual": "Umbrella checkpoint; its concrete visible measures are recorded individually.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.3",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 38,
+  "quote": "1.3 Promote a \u2018no blame\u2019 culture which supports",
+  "requirement": "Promote a 'no blame' culture that supports reporting of incidents and disclosure of illness.",
+  "visual": false,
+  "why_not_visual": "Organisational culture and reporting practice; nothing physical to photograph.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.4",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 38,
+  "quote": "1.4 Develop a system for workplace safety and",
+  "requirement": "Develop an occupational safety and health management system (policy, committee, hierarchy of controls, occupational health services).",
+  "visual": false,
+  "why_not_visual": "Management system, policy and committee; needs documents and interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 41,
+  "quote": "yy install or improve ventilation, provide fans;",
+  "requirement": "In hot work areas (kitchens, boiler rooms, laundries) install or improve ventilation and provide fans.",
+  "visual": false,
+  "why_not_visual": "Whether heat is controlled needs temperature measurement; a fan's absence in one photo proves nothing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "kitchen"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 41,
+  "quote": "yy have cool drinking water available;",
+  "requirement": "Have cool drinking water available for staff working in hot areas.",
+  "visual": false,
+  "why_not_visual": "Availability somewhere in the work area cannot be judged from one photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "kitchen"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 41,
+  "quote": "replacement of internal contaminated air with fresh",
+  "requirement": "Improve ventilation: replace contaminated internal air with fresh outside air; encourage natural cross-ventilation from open windows.",
+  "visual": false,
+  "why_not_visual": "Air exchange cannot be seen; needs measurement of air changes.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 41,
+  "quote": "Ensure adequate lighting: studies on",
+  "requirement": "Ensure adequate lighting in work areas (use daylight, keep windows clean, light-coloured matte paint).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Work area poorly lit",
+  "visual_cues": "A work area, corridor or stairway that is dim or dark, with failed or missing lamps, or windows so dirty or blocked that daylight cannot enter.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 41,
+  "quote": "Reduce noise levels: apart from causing stress",
+  "requirement": "Reduce noise levels (move or insulate noise sources, mend equipment, provide ear protectors).",
+  "visual": false,
+  "why_not_visual": "Noise cannot be seen in a photo; needs measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "Eliminate uneven floors and clear obstructed",
+  "requirement": "Clear obstructed passageways.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Passageway obstructed",
+  "visual_cues": "A corridor or passage narrowed or blocked by stored items, beds, trolleys, boxes or furniture.",
+  "area_types": [
+   "corridor",
+   "ward",
+   "emergency",
+   "store"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "push equipment need to be smooth and even but",
+  "requirement": "Surfaces where people walk or push equipment must be smooth, even and non-slippery (eliminate uneven floors).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Uneven or broken floor surface",
+  "visual_cues": "Cracked, broken, lifting, holed or uneven flooring on a walkway where people walk or push trolleys.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "medium",
+  "specifics": "smooth and even but non-slippery",
+  "maps_to_existing": "SAF-11",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "non-slippery. Make sure that spills are cleaned",
+  "requirement": "Spills on floors are cleaned up quickly.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Spill left on the floor",
+  "visual_cues": "A puddle, splash or pool of liquid lying on a floor where people walk.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-16",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "up quickly and wet surfaces dried, or roped off if",
+  "requirement": "Wet floor surfaces are dried, or roped off if necessary.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Wet floor not dried or cordoned",
+  "visual_cues": "A visibly wet or freshly mopped floor with no barrier, rope or wet-floor warning around it.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "dried, or roped off if necessary",
+  "maps_to_existing": "SAF-10",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "necessary. Stairways must be safe, with railings to",
+  "requirement": "Stairways must be safe, with railings to hold on to and prevent falls.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Stairway without a handrail",
+  "visual_cues": "A stairway or steps with no handrail, or with a handrail that is broken, loose or missing in part.",
+  "area_types": [
+   "corridor"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "high",
+  "specifics": "railings to hold on to and prevent falls",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "or elevators as alternatives for wheelchairs and",
+  "requirement": "Provide slopes (ramps) or elevators as alternatives to stairs for wheelchairs and trolleys, with a gradient that is not too steep.",
+  "visual": false,
+  "why_not_visual": "Whether an alternative route exists, and its gradient, cannot be told from one photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "corridor"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "manage safely. Remove trip hazards in a cluttered",
+  "requirement": "Remove trip hazards in cluttered corridors.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Trip hazard in a cluttered corridor",
+  "visual_cues": "Boxes, cables, loose items or low objects left on the floor of a corridor where people walk.",
+  "area_types": [
+   "corridor"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "SAF-11",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "yy All equipment should be earthed and circuits",
+  "requirement": "All electrical equipment is earthed and circuits are insulated and protected with circuit breakers or fuses.",
+  "visual": false,
+  "why_not_visual": "Earthing and circuit protection need electrical testing/inspection.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "electrical",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "yy Do not overload plug points.",
+  "requirement": "Do not overload plug points (sockets).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Overloaded plug point",
+  "visual_cues": "A wall socket or extension lead with many plugs or adaptors stacked in it, or extension leads chained together.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "electrical",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-07",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "yy Include regular checks in your maintenance plan",
+  "requirement": "Include regular electrical checks in the maintenance plan; repair only with the power off.",
+  "visual": false,
+  "why_not_visual": "Maintenance records and practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "electrical",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "yy Be certain that electrical power can be shut off",
+  "requirement": "Electrical power can be shut off immediately in an emergency.",
+  "visual": false,
+  "why_not_visual": "Needs knowledge of the installation and a functional test.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "electrical",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "yy Eliminate trailing wires that could be tripped over",
+  "requirement": "Eliminate trailing wires that could be tripped over and easily damaged.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Trailing wire across a walkway",
+  "visual_cues": "An electrical cable or extension lead lying loose across a floor or walkway where people or trolleys pass.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "electrical",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "SAF-11",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "yy Make sure you have a back-up plan and",
+  "requirement": "Have a back-up plan and equipment for power cuts.",
+  "visual": false,
+  "why_not_visual": "Plan and standby equipment; cannot be judged from an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "electrical",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "Nominate first aiders /attendants in the workplace",
+  "requirement": "Nominate first aiders who can help a person suffering an electric shock, and give basic information to all staff.",
+  "visual": false,
+  "why_not_visual": "Staff nomination and training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "mark rooms housing radiation sources, allow only",
+  "requirement": "Clearly mark rooms housing radiation sources, allow only authorised personnel in, and keep doors closed while equipment is in use.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Radiation room not marked",
+  "visual_cues": "The door or entrance of an X-ray, CT or other radiation room with no radiation warning sign or symbol on or beside it.",
+  "area_types": [
+   "emergency",
+   "operating_theatre",
+   "corridor"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "Clearly mark rooms housing radiation sources; keep doors closed during use of equipment",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 42,
+  "quote": "leaded aprons, gloves, and goggles, should be",
+  "requirement": "Workers in the field of radiation wear PPE such as leaded aprons, gloves and goggles; exposure is limited and monitored.",
+  "visual": false,
+  "why_not_visual": "Depends on behaviour during a procedure and on dose monitoring records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "leaded aprons, gloves, and goggles",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "a well-stocked and clearly marked first-aid box,",
+  "requirement": "Every unit has a well-stocked and clearly marked first-aid box, including an instruction leaflet.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "First-aid box unmarked, empty or missing",
+  "visual_cues": "A first-aid box or cabinet that is unmarked, open and visibly empty or depleted. Only judge when a first-aid point is in view.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "well-stocked and clearly marked first-aid box, including an instruction leaflet",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "first-aiders must be displayed on a notice board.",
+  "requirement": "Names and location (with telephone numbers) of first-aiders are displayed on a notice board.",
+  "visual": false,
+  "why_not_visual": "Needs reading and verifying the content of notices; a notice board is rarely in the photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "dispose of oily used rags in airtight containers",
+  "requirement": "Dispose of oily used rags in airtight containers (fire prevention).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Oily rags left in the open",
+  "visual_cues": "Oil- or fuel-soaked rags or cloths lying on a surface, floor or in an open bin rather than in a closed container.",
+  "area_types": [
+   "store",
+   "kitchen",
+   "waste_storage"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "medium",
+  "specifics": "airtight containers",
+  "maps_to_existing": "SAF-17",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "and make sure that burnable rubbish is cleared",
+  "requirement": "Burnable rubbish is cleared away and safely disposed of.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Burnable rubbish accumulated",
+  "visual_cues": "Piles of cardboard, paper, packaging or other combustible rubbish left to build up in a room, corridor, store or stairwell.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-17",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "every floor has clearly marked emergency exits",
+  "requirement": "Every floor has clearly marked emergency exits.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Emergency exit not marked",
+  "visual_cues": "An exit door with no exit sign above or beside it. Only judge when an exit door is in view.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-15",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "and that these are always unobstructed and",
+  "requirement": "Emergency exits are always unobstructed and unlocked.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Emergency exit obstructed or locked",
+  "visual_cues": "An exit door with furniture, equipment, boxes or trolleys in front of it, or chained, padlocked or tied shut.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "critical",
+  "specifics": "always unobstructed and unlocked",
+  "maps_to_existing": "SAF-01",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "unlocked. Provide appropriate fire extinguishers",
+  "requirement": "Provide appropriate fire extinguishers and fire-fighting equipment at strategic places or as determined by law.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Fire extinguisher missing from its point",
+  "visual_cues": "A fire extinguisher sign, bracket or stand with no extinguisher on it.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-03",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "for fire fighting and make sure that all staff are",
+  "requirement": "Assign responsibilities for fire fighting and train all staff to act correctly in case of fire.",
+  "visual": false,
+  "why_not_visual": "Training and assigned duties.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.1 Physical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "yy Disaster preparedness: develop a plan before a",
+  "requirement": "Develop a disaster preparedness plan, make it known to staff and hold regular practice drills.",
+  "visual": false,
+  "why_not_visual": "Plans and drills.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.2 Chemical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "yy pouring them rather than using sprays or",
+  "requirement": "Minimise chemical handling risk: reduce concentration, pour rather than spray, reduce handling time.",
+  "visual": false,
+  "why_not_visual": "Working practice over time.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.2 Chemical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "yy ensuring that staff wear appropriate protective",
+  "requirement": "Staff handling chemicals wear appropriate protective clothing.",
+  "visual": false,
+  "why_not_visual": "Depends on what a person is doing at that moment; behaviour, not the state of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.2 Chemical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "yy ensuring that hazardous products are clearly",
+  "requirement": "Hazardous products are clearly labelled.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hazardous product not labelled",
+  "visual_cues": "Bottles, jerrycans or containers of chemicals with no label, a hand-scrawled or torn label, or chemicals decanted into drink bottles.",
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "store",
+   "waste_storage",
+   "washroom"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "clearly labelled",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.2 Chemical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "labelled and stored in lockable cupboards.",
+  "requirement": "Hazardous products are stored in lockable cupboards.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hazardous chemicals stored in the open",
+  "visual_cues": "Chemical containers standing on the floor, an open shelf or a worktop in an accessible area instead of inside a closed, lockable cupboard.",
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "store",
+   "washroom",
+   "ward"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "lockable cupboards",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.2 Chemical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "antidotes in stock and easily available.",
+  "requirement": "Where chemicals in use need special antidotes, keep the antidotes in stock and easily available.",
+  "visual": false,
+  "why_not_visual": "Stock check of specific products.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.2 Chemical hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 43,
+  "quote": "improved through adequate ventilation, and gloves",
+  "requirement": "When mixing hazardous drugs or chemical agents: adequate ventilation, gloves and gowns worn.",
+  "visual": false,
+  "why_not_visual": "Ventilation performance and behaviour during a task.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "pharmacy"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.3 Biological hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 44,
+  "quote": "provision of sufficient basins, clean water, liquid",
+  "requirement": "A hand-washing protocol with provision of sufficient basins, clean water and liquid soap.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Handwash basin without water or soap",
+  "visual_cues": "A handwashing basin with no soap or an empty soap dispenser, a missing or broken tap, or a basin used for storage.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "sufficient basins, clean water, liquid soap, paper towels",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.3 Biological hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 44,
+  "quote": "soap, paper towels; provide adequate toilets",
+  "requirement": "Paper towels are provided at hand-washing basins; adequate toilets are provided.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No paper towels at the basin",
+  "visual_cues": "A handwashing basin with an empty or missing paper-towel dispenser, or a shared cloth towel hanging beside it.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "medium",
+  "specifics": "paper towels",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.3 Biological hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 44,
+  "quote": "(check legal requirements) and shower facilities",
+  "requirement": "Provide adequate toilets (per legal requirements) and shower facilities for staff dealing with highly contagious diseases.",
+  "visual": false,
+  "why_not_visual": "Numbers of toilets/showers across the facility versus legal ratios.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 1, checkpoint 1.2, section 1.2.3 Biological hazards",
+  "section": "Module 1: Controlling occupational hazards and improving workplace safety",
+  "page": 44,
+  "quote": "yy Implement standard (universal) precautions.",
+  "requirement": "Implement standard (universal) precautions; immunise staff against hepatitis B and influenza; provide PPE; strengthen safe sharps management.",
+  "visual": false,
+  "why_not_visual": "Programme-level measures (practice, vaccination records); the visible parts are recorded under Module 3.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.1",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 53,
+  "quote": "Identify, assess and prevent",
+  "requirement": "Identify, assess and prevent ergonomic hazards.",
+  "visual": false,
+  "why_not_visual": "Assessment procedure and working postures; not a state of the place.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.2",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 52,
+  "quote": "2.2 Adjust work to reduce heavy lifting, pushing",
+  "requirement": "Adjust work (equipment and practices) to reduce heavy lifting, pushing and pulling.",
+  "visual": false,
+  "why_not_visual": "Concerns handling practice and availability of aids across the unit; concrete visible items recorded separately.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 52,
+  "quote": "2.3 Adjust work to reduce strain, repetitive",
+  "requirement": "Design work spaces and work to reduce strain, repetitive movements and poor posture.",
+  "visual": false,
+  "why_not_visual": "Umbrella checkpoint about posture and movement; concrete visible items recorded separately.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.4",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 52,
+  "quote": "2.4 Raise awareness of staff about ergonomics",
+  "requirement": "Raise staff awareness of ergonomics and train them in good practice.",
+  "visual": false,
+  "why_not_visual": "Training and awareness.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.1",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 54,
+  "quote": "limit musculoskeletal risks and apply ergonomic",
+  "requirement": "Improve the working environment by applying ergonomic principles (neutral postures, easy reach, proper heights, clearance).",
+  "visual": false,
+  "why_not_visual": "Posture and reach are judged by observing people working, not from a photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.2",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 55,
+  "quote": "Use mechanical devices for lifting patients and",
+  "requirement": "Use mechanical devices for lifting patients and transferring other heavy objects; otherwise two workers lift.",
+  "visual": false,
+  "why_not_visual": "Whether aids are used is behaviour over time; their absence from one photo proves nothing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.2",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 55,
+  "quote": "use lifting aids and their maximum safe working",
+  "requirement": "Clear instructions are set out in relevant places, including how to use lifting aids and their maximum safe working load.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Lifting aid without load marking",
+  "visual_cues": "A patient hoist or other lifting aid with no visible instructions or maximum safe working load marked on or beside it. Only judge when a hoist is in view.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "maximum safe working load",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.2",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 55,
+  "quote": "for patients and trolleys with equipment can be used to",
+  "requirement": "Use height-adjustable beds and trolleys to eliminate unnecessary lifting, carrying and bending.",
+  "visual": false,
+  "why_not_visual": "Adjustability of beds/trolleys cannot be reliably seen.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.2",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 55,
+  "quote": "hoists are used, it is essential that they should be readily",
+  "requirement": "Where hoists are used they must be readily available, or staff will lift manually.",
+  "visual": false,
+  "why_not_visual": "Availability at the time of need across the unit.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "ward",
+   "icu"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.2",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 56,
+  "quote": "Small aids offer an excellent cost-benefit ratio and",
+  "requirement": "Provide small handling aids (sliding mats, sliding boards, transfer belts, anti-slip mats).",
+  "visual": false,
+  "why_not_visual": "Stock/availability of small aids.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "ward",
+   "icu"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "Reserve free space in the work area to prevent",
+  "requirement": "Reserve free space in the work area to prevent overcrowding.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Work area overcrowded",
+  "visual_cues": "A work area so full of equipment, furniture, stored goods or beds that staff have no clear space to move or work.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "Allocate sufficient passageways and make sure they",
+  "requirement": "Allocate sufficient passageways and make sure they are kept clear.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Passageway not kept clear",
+  "visual_cues": "A passage between beds, benches or shelving, or a corridor, with items stored or parked in it so the way through is narrowed.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "Define passageways with clear marking and install",
+  "requirement": "Define passageways with clear marking.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Passageway not marked",
+  "visual_cues": "In a store, kitchen, service or loading area: no floor lines or other marking showing where the passageway runs, with goods spread over the walking route.",
+  "area_types": [
+   "store",
+   "kitchen",
+   "waste_storage",
+   "corridor"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "clear marking",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "protective barriers in dangerous areas. Never allow",
+  "requirement": "Install protective barriers in dangerous areas.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Dangerous area without a barrier",
+  "visual_cues": "An open drop, pit, floor opening, hot or moving machinery or similar danger with no rail, guard or barrier keeping people away.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "anyone to put anything on the floor except where it",
+  "requirement": "Never allow anything to be put on the floor except where it belongs.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Items left on the floor",
+  "visual_cues": "Boxes, supplies, equipment, bags or linen placed directly on the floor of a work or walking area.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "EQP-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "Provide adequate and evenly distributed lighting",
+  "requirement": "Provide adequate and evenly distributed lighting throughout the service delivery area.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Lighting inadequate or uneven",
+  "visual_cues": "Dark patches, failed tubes or bulbs, or a service area lit only in part.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "2. Provide enough work space at the patient\u2019s bedside",
+  "requirement": "Provide enough work space at the patient's bedside for treatment and care.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No working space at the bedside",
+  "visual_cues": "Beds pushed together, or furniture, equipment and belongings packed around a bed so that staff cannot stand and work beside the patient.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 57,
+  "quote": "Keep materials, equipment and controls within easy",
+  "requirement": "Keep materials, equipment and controls within easy reach of staff.",
+  "visual": false,
+  "why_not_visual": "Reach is judged against the worker and task; needs observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 58,
+  "quote": "40 cm (6 and 16 inches) from the side of the patient\u2019s",
+  "requirement": "Frequently used objects are located between 15 and 40 cm from the side of the bed or front of the work surface.",
+  "visual": false,
+  "why_not_visual": "A distance measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "between 15 and 40 cm (6 and 16 inches)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 58,
+  "quote": "provide a stable level work surface where work",
+  "requirement": "Provide a stable, level work surface where work items or equipment can be firmly placed.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment on an unstable surface",
+  "visual_cues": "Equipment or work items balanced on a tilted, wobbly, improvised or overhanging surface.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 58,
+  "quote": "use stable platforms or step ladders to reach objects",
+  "requirement": "Use stable platforms or step ladders to reach objects on higher levels.",
+  "visual": false,
+  "why_not_visual": "Depends on how someone reaches at that moment; absence of a ladder in the photo proves nothing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "store"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 58,
+  "quote": "provide chairs of correct seat height (or height",
+  "requirement": "Provide chairs of correct (or adjustable) seat height with a sturdy backrest for people working at a desk.",
+  "visual": false,
+  "why_not_visual": "Correct height depends on the user; needs measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "office"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 58,
+  "quote": "provide enough leg space to allow easy leg",
+  "requirement": "Provide enough leg space at workstations.",
+  "visual": false,
+  "why_not_visual": "Needs a seated person or measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "office"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 58,
+  "quote": "provide enough head space so that taller workers,",
+  "requirement": "Provide enough head space so that taller workers, patients or visitors do not knock their heads.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Low obstruction at head height",
+  "visual_cues": "A pipe, beam, shelf, cabinet corner or hanging fitting at head height over a place where people walk or stand.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.3",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 59,
+  "quote": "an appropriate distance (about 50 \u2013 70 cm or 20 \u2013 28",
+  "requirement": "Monitor displays are placed about 50-70 cm from the worker's eye and 10-30 degrees below eye level.",
+  "visual": false,
+  "why_not_visual": "Distances and angles relative to a worker.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "office"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": "about 50 \u2013 70 cm or 20 \u2013 28 inches from the worker\u2019s eye; 10 \u2013 30\u00b0 downward from the eye level",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.4",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 60,
+  "quote": "\u2018hazard alert\u2019 or a similar phrase, should not only",
+  "requirement": "Labels indicating 'hazard alert' are placed on poisonous chemicals and selected medication, and in areas where staff handle heavy loads or make repetitive movements.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hazard warning label missing",
+  "visual_cues": "Poisonous chemicals or a hazardous storage point with no hazard or warning label or sign on the container, cupboard or door.",
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "store"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "Labels indicating \u2018hazard alert\u2019 or a similar phrase",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.4",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 60,
+  "quote": "placed together with the necessary instructions on",
+  "requirement": "Equipment is placed together with the necessary instructions on safe and efficient handling.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment without handling instructions",
+  "visual_cues": "A lifting aid or other handling equipment with no instruction sheet, label or notice on or beside it. Only judge when the equipment is in clear view.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 2, checkpoint 2.4",
+  "section": "Module 2: Musculoskeletal hazards and ergonomic solutions",
+  "page": 60,
+  "quote": "2. Specialized training should also be provided to",
+  "requirement": "Provide specialised training (back care, patient assessment, handling techniques) to staff doing high-risk tasks.",
+  "visual": false,
+  "why_not_visual": "Training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.1",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 30,
+  "quote": "Is there a routine to identify and assess biological hazards at the workplace?",
+  "requirement": "Identify and assess biological hazards at the workplace as a routine.",
+  "visual": false,
+  "why_not_visual": "An assessment routine and records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 64,
+  "quote": "3.2 Implement measures to prevent and control",
+  "requirement": "Implement measures to prevent and control blood-borne hazards such as HIV and hepatitis (concrete items recorded separately).",
+  "visual": false,
+  "why_not_visual": "Umbrella checkpoint; its concrete visible measures are recorded individually.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 64,
+  "quote": "3.3 Implement measures to prevent and control",
+  "requirement": "Implement measures to prevent and control airborne hazards such as TB (concrete items recorded separately).",
+  "visual": false,
+  "why_not_visual": "Umbrella checkpoint; mostly administrative controls, ventilation rates and respirator use.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.4",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 64,
+  "quote": "3.4 Implement a comprehensive workplace HIV",
+  "requirement": "Implement a comprehensive workplace HIV and TB prevention and care programme for health workers (testing, treatment, PEP).",
+  "visual": false,
+  "why_not_visual": "A staff health programme; nothing physical to photograph.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.1",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 66,
+  "quote": "Provide infection control training and keep records",
+  "requirement": "Provide infection control training, record exposure incidents, communicate information on infectious hazards.",
+  "visual": false,
+  "why_not_visual": "Training and records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Check to ensure that there are puncture-resistant",
+  "requirement": "There are puncture-resistant sharps boxes at the site where sharp items are being used (e.g. at the bedside or on a trolley).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No sharps box at point of use",
+  "visual_cues": "An injection, dressing or procedure trolley, or a bedside where needles and syringes are in use, with no sharps container on or beside it.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "puncture-resistant sharps boxes at the site where sharp items are being used (e.g. at the bedside or on a trolley)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Check that work surfaces are cleaned and",
+  "requirement": "Work surfaces are cleaned and disinfected regularly.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Work surface visibly dirty",
+  "visual_cues": "Obvious dirt, stains, dried residue or grime on a worktop, trolley top, bench or counter.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "IPC-01",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "disinfected regularly, and spills are cleaned",
+  "requirement": "Spills are cleaned immediately.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Blood or body fluid spill left",
+  "visual_cues": "A pool, splash or smear of blood or other body fluid on a floor, surface, bed or equipment that has not been cleaned up.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "critical",
+  "specifics": "cleaned immediately",
+  "maps_to_existing": "IPC-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Record the Hepatitis B immunization coverage",
+  "requirement": "Record hepatitis B immunisation coverage of staff (all three doses), including waste handlers and cleaners.",
+  "visual": false,
+  "why_not_visual": "Vaccination records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Make sure that all occupational exposures",
+  "requirement": "All occupational exposures are recorded, with time, circumstances and time to PEP follow-up.",
+  "visual": false,
+  "why_not_visual": "Incident records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Verify that standard (universal) precautions are",
+  "requirement": "Verify that standard (universal) precautions are implemented.",
+  "visual": false,
+  "why_not_visual": "Practice observed over time.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Ensure that there is a system for the safe",
+  "requirement": "There is a system for the safe management of sharps and other wastes, and it is implemented.",
+  "visual": false,
+  "why_not_visual": "A system; needs records and observation over time (visible parts recorded separately).",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2, Table 3.3 Example of items for spillage cleaning",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 68,
+  "quote": "Containing the spillage Use absorbent material (towels, gauze pads)",
+  "requirement": "Have items for spillage cleaning: protective equipment, absorbent material, disinfectant, forceps/dustpan, plastic bag, sharps container.",
+  "visual": false,
+  "why_not_visual": "A procedure and a kit that is normally stored out of view.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Dealing with spillages)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "A contaminated spillage area should be cleaned",
+  "requirement": "A contaminated spillage area is cleaned immediately.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Contaminated spill not cleaned up",
+  "visual_cues": "A spill of blood, body fluid, specimen or other contaminated liquid left on a floor or surface.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "critical",
+  "specifics": "cleaned immediately",
+  "maps_to_existing": "IPC-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (hierarchy of controls: engineering controls)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "yy provide safe sharp disposal containers that are",
+  "requirement": "Provide safe sharps disposal containers that are puncture resistant.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps in a non-puncture-resistant container",
+  "visual_cues": "Used needles or blades collected in a thin cardboard box, plastic bag, cup, open tray or other container that a needle could pierce.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "puncture resistant",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (hierarchy of controls: engineering controls)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "puncture resistant \u2013place them at eye-level and",
+  "requirement": "Sharps disposal containers are placed at eye level and within arm's reach.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container badly placed",
+  "visual_cues": "A sharps container on the floor, on a high shelf above eye level, or across the room from where injections are given.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "place them at eye-level and within arm\u2019s reach",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (hierarchy of controls)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "yy use needleless intravenous (IV) systems and",
+  "requirement": "Eliminate the hazard: needleless IV systems, jet injectors, no unnecessary injections; use single-use/retractable devices.",
+  "visual": false,
+  "why_not_visual": "Device type and practice; not readable from a photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (hierarchy of controls: PPE)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "hazard; for example, gloves, gowns, eye goggles or",
+  "requirement": "Provide personal protective equipment: gloves, gowns, eye goggles or face shields.",
+  "visual": false,
+  "why_not_visual": "Provision/stock and use during tasks.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "1. Hand-washing before and after a procedure.",
+  "requirement": "Hand-washing before and after a procedure.",
+  "visual": false,
+  "why_not_visual": "Behaviour over time.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "2. Use of protective barriers (gloves, gowns, masks)",
+  "requirement": "Use protective barriers (gloves, gowns, masks) for direct contact with blood and body fluids; cover broken skin.",
+  "visual": false,
+  "why_not_visual": "Behaviour during care.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "3. Disinfection of instruments and other contaminated",
+  "requirement": "Disinfect instruments and other contaminated equipment following the required time, temperature, methods and procedures.",
+  "visual": false,
+  "why_not_visual": "Process parameters; needs records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "4. Careful handling and disposal of sharps (needles",
+  "requirement": "Careful handling and disposal of sharps (needles or other sharp objects).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps not disposed of safely",
+  "visual_cues": "A needle, syringe with needle, blade, lancet or broken ampoule lying on a surface, bed, tray, floor or in an ordinary bin.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": "IPC-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "5. Safe disposal of waste contaminated with body",
+  "requirement": "Safe disposal of waste contaminated with body fluids or blood.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Blood-contaminated waste in general bin",
+  "visual_cues": "Blood-stained dressings, gloves, tubing or swabs in a general-waste bin, on the floor or on a surface instead of in the infectious-waste container.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "6. Proper disinfection of instruments and other",
+  "requirement": "Proper disinfection of instruments and other contaminated equipment.",
+  "visual": false,
+  "why_not_visual": "A process; needs records/observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "7. Minimal handling of soiled linens and use of gloves",
+  "requirement": "Minimal handling of soiled linen, with gloves and leak-proof bags.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Soiled linen not bagged",
+  "visual_cues": "Used or stained sheets, gowns or towels lying loose on the floor, a chair, trolley or bed instead of in a closed leak-proof linen bag.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "operating_theatre"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": "leak-proof bags",
+  "maps_to_existing": "IPC-07",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing exposure to biological hazards - standard precautions)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 69,
+  "quote": "8. Provision of prevention of blood borne pathogen",
+  "requirement": "Provide blood-borne pathogen training and the full series of hepatitis B vaccinations.",
+  "visual": false,
+  "why_not_visual": "Training and vaccination records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing and responding to sharps injuries)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 70,
+  "quote": "3. Avoid recapping of needles.",
+  "requirement": "Avoid recapping of needles.",
+  "visual": false,
+  "why_not_visual": "Behaviour during a procedure.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing and responding to sharps injuries)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 70,
+  "quote": "4. Never hand used sharps from one person to",
+  "requirement": "Never hand used sharps from person to person; use a neutral zone.",
+  "visual": false,
+  "why_not_visual": "Behaviour during a procedure.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing and responding to sharps injuries)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 70,
+  "quote": "6. Promptly dispose of sharps in puncture-resistant",
+  "requirement": "Promptly dispose of sharps in puncture-resistant and liquid-proof containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Used sharps left out",
+  "visual_cues": "Used needles, syringes or blades left on a trolley, tray, bed or worktop rather than dropped into a sharps container.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "puncture-resistant and liquid-proof containers",
+  "maps_to_existing": "IPC-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing and responding to sharps injuries)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 70,
+  "quote": "and liquid-proof containers that are closed, and can",
+  "requirement": "Sharps containers are closed and can be sealed.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container open or unsealable",
+  "visual_cues": "A sharps container with its lid missing or wide open, or an open-topped box or bottle used for sharps.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "containers that are closed, and can be sealed",
+  "maps_to_existing": "IPC-06",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing and responding to sharps injuries)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 70,
+  "quote": "be sealed and destroyed when they are 2/3 full. Do",
+  "requirement": "Sharps containers are sealed and destroyed when they are 2/3 full - do not wait until they are full.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container more than 2/3 full",
+  "visual_cues": "A sharps container filled above about two thirds or past its fill line, or with sharps sticking out of the opening.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "sealed and destroyed when they are 2/3 full. Do not wait until they are full.",
+  "maps_to_existing": "IPC-06",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.2 (Reminder: Preventing and responding to sharps injuries)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 70,
+  "quote": "7. Report any needle stick and other sharps-related",
+  "requirement": "Report needle-stick and sharps injuries promptly; provide post-exposure evaluation and prophylaxis within 2 hours.",
+  "visual": false,
+  "why_not_visual": "Incident reporting and clinical follow-up.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "prophylaxis within 2 hours of exposure",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Assessment checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 71,
+  "quote": ";; Do patients and staff cover their nose and mouth",
+  "requirement": "Patients and staff cover their nose and mouth when sneezing or coughing.",
+  "visual": false,
+  "why_not_visual": "Behaviour over time.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Assessment checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 71,
+  "quote": ";; Is a ventilation system in place?",
+  "requirement": "A ventilation system (natural or mechanical) is in place.",
+  "visual": false,
+  "why_not_visual": "Whether ventilation is adequate needs air-change measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": "Natural / Mechanical / None",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Assessment checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 71,
+  "quote": ";; Are upper room or shielded ultraviolet germicidal",
+  "requirement": "Upper-room or shielded UVGI devices are in place where needed.",
+  "visual": false,
+  "why_not_visual": "Need for and adequacy of UVGI is a technical assessment.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Assessment checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 71,
+  "quote": ";; Are respirators used (N95/FFP3 or other),",
+  "requirement": "Respirators (N95/FFP3 or other) are used, particularly for high-risk cough-inducing procedures.",
+  "visual": false,
+  "why_not_visual": "Behaviour during specific procedures.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "N95/FFP3",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Administrative controls)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Reduce the time a person stays in a health facility",
+  "requirement": "Administrative controls: cough etiquette, short stays, early identification and separation of people with TB symptoms, staff training.",
+  "visual": false,
+  "why_not_visual": "Patient-flow management and training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Environmental controls)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Monitor daily natural ventilation (open windows),",
+  "requirement": "Monitor natural ventilation daily (open windows); maximise window openings to create air flow.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Windows shut in a crowded patient area",
+  "visual_cues": "A crowded waiting area, TB or medical ward relying on natural ventilation with every window visibly closed or blocked.",
+  "area_types": [
+   "ward",
+   "emergency",
+   "corridor"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "medium",
+  "specifics": "open windows; windows on opposite walls",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Environmental controls)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Use ultraviolet germicidal irradiation (UVGI) fixtures,",
+  "requirement": "Control the direction of infectious air; use mechanical ventilation; use UVGI fixtures when adequate ventilation cannot be achieved.",
+  "visual": false,
+  "why_not_visual": "Engineering design and performance.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (box: Cough etiquette and respiratory hygiene)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Provide tissues and non-touch waste containers to dispose of used tissues.",
+  "requirement": "In waiting areas, treatment rooms and visitor/staff areas provide tissues and non-touch waste containers for used tissues.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No waste bin for used tissues",
+  "visual_cues": "A waiting area or treatment room with no waste bin in view, or only an open bin without a lid or pedal.",
+  "area_types": [
+   "emergency",
+   "ward",
+   "corridor"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "non-touch waste containers",
+  "maps_to_existing": "IPC-12",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (box: Cough etiquette and respiratory hygiene)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Provide surgical masks to TB-suspected patients and visitors.",
+  "requirement": "Provide surgical masks to TB-suspected patients and visitors.",
+  "visual": false,
+  "why_not_visual": "Depends on who is a TB suspect; not knowable from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (box: Cough etiquette and respiratory hygiene)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Promote cough etiquette and hand washing by using posters in high-traffic and high exposure risk areas.",
+  "requirement": "Use posters to promote cough etiquette and hand washing in high-traffic and high exposure risk areas.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No cough-etiquette or handwashing poster",
+  "visual_cues": "A waiting area, entrance or handwash point with no cough-etiquette or hand-washing poster anywhere in view.",
+  "area_types": [
+   "emergency",
+   "corridor",
+   "ward",
+   "washroom"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "posters in high-traffic and high exposure risk areas",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (box: Cough etiquette and respiratory hygiene)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Provide respirators for staff.",
+  "requirement": "Provide respirators for staff.",
+  "visual": false,
+  "why_not_visual": "Stock and issue of PPE.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (box: Cough etiquette and respiratory hygiene)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Provide dispensers of alcohol-based hand-rub and/or antiseptic wipes.",
+  "requirement": "Provide dispensers of alcohol-based hand rub and/or antiseptic wipes in waiting areas, treatment rooms and visitor/staff areas.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hand-rub dispenser missing or empty",
+  "visual_cues": "A wall bracket or holder for alcohol hand rub with no bottle, or a visibly empty dispenser. Only judge when a dispenser point is in view.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-08",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (box: Cough etiquette and respiratory hygiene)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 72,
+  "quote": "Provide clean water, soap, and disposable towels for hand washing.",
+  "requirement": "Provide clean water, soap and disposable towels for hand washing.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Handwash point lacks soap or towels",
+  "visual_cues": "A handwashing basin with no soap, no disposable towels, or no working tap.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "clean water, soap, and disposable towels",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 73,
+  "quote": "rate of at least 12 ACH (80 litre/second/patient for a",
+  "requirement": "A ventilation rate of at least 12 air changes per hour is recommended to dilute airborne pathogens.",
+  "visual": false,
+  "why_not_visual": "A measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": "at least 12 ACH (80 litre/second/patient for a room size of 24m3)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Use of UVGI fixtures)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 74,
+  "quote": "there is a high ceiling so workers will not be staring into",
+  "requirement": "UVGI is installed only where there is a high ceiling, with fans to mix upper-room air.",
+  "visual": false,
+  "why_not_visual": "Specialist installation assessment.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Personal Protective Equipment)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 74,
+  "quote": "correctly \u2013it should cover the nose, mouth, and",
+  "requirement": "Surgical masks are worn correctly (covering nose, mouth and chin) and replaced when damp, damaged or soiled.",
+  "visual": false,
+  "why_not_visual": "Behaviour of individuals.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, checkpoint 3.3 (Personal Protective Equipment)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 75,
+  "quote": "must be available at all times. Note that a surgical",
+  "requirement": "Staff and patients are trained in PPE use, and PPE is available at all times; staff use fit-tested respirators for aerosol-generating procedures and MDR/XDR-TB care.",
+  "visual": false,
+  "why_not_visual": "Stock continuity, training and fit testing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Does the provider recap the needle?",
+  "requirement": "Providers do not recap needles.",
+  "visual": false,
+  "why_not_visual": "Behaviour during a procedure.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Are sharps\u2019 containers located within arm\u2019s reach?",
+  "requirement": "Sharps containers are located within arm's reach of where sharps are used.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container out of reach",
+  "visual_cues": "Injections or blood draws being prepared or given with the nearest sharps container far away, across the room, or not in view.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "within arm\u2019s reach",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Are sharps\u2019 containers located at or below eye-level?",
+  "requirement": "Sharps containers are located at or below eye level.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container above eye level",
+  "visual_cues": "A sharps container mounted or placed higher than eye level, on top of a cupboard or high shelf.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "at or below eye-level",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Are sharps\u2019 containers filled below 2/3 capacity?",
+  "requirement": "Sharps containers are filled below 2/3 capacity.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container over two-thirds full",
+  "visual_cues": "A sharps container whose contents reach above about two thirds of its height or its fill line.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "below 2/3 capacity",
+  "maps_to_existing": "IPC-06",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Are the sharps\u2019 containers manufactured for this",
+  "requirement": "Record whether sharps containers are purpose-made or adapted from another use.",
+  "visual": false,
+  "why_not_visual": "An information question, not a defect: the manual itself accepts adapted puncture-proof containers.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "After use, are sharps placed in a sharps container?",
+  "requirement": "After use, sharps are always placed in a sharps container.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Used sharps outside a sharps container",
+  "visual_cues": "A used needle, syringe with needle, butterfly, cannula stylet or blade lying on a tray, trolley, bed, floor or in an ordinary bin.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": "IPC-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Do providers use gloves?",
+  "requirement": "Providers use gloves and eye protection; devices with safety features are used.",
+  "visual": false,
+  "why_not_visual": "Behaviour and device type.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.2 Sample HIV risk assessment checklist",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 83,
+  "quote": "Are any syringes or needles re-sterilized for use?",
+  "requirement": "Syringes and needles are never re-sterilised for re-use.",
+  "visual": false,
+  "why_not_visual": "Practice; needs interview/observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.3 First-aid on exposure to blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 84,
+  "quote": "In all cases, the incident should be recorded and",
+  "requirement": "First aid after exposure to blood/body fluids (washing, irrigation) and recording and reporting of every incident.",
+  "visual": false,
+  "why_not_visual": "First-aid procedure and records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.4 WHO Aide-m\u00e9moire on hepatitis B vaccination",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 85,
+  "quote": ";; Monitor immunization coverage regularly",
+  "requirement": "Run a hepatitis B immunisation programme for all health workers at risk and monitor coverage.",
+  "visual": false,
+  "why_not_visual": "Vaccination programme and records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "Use and availability of puncture- and liquid-proof",
+  "requirement": "Puncture- and liquid-proof sharps safety boxes are available and used at the site of use.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No sharps safety box at site of use",
+  "visual_cues": "A place where injections or sharps procedures are done (trolley, bedside, treatment table) with no sharps safety box there.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "puncture- and liquid-proof sharps safety boxes at site of use",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "located at arm\u2019s reach",
+  "requirement": "Sharps safety boxes are located at arm's reach.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps safety box not within reach",
+  "visual_cues": "The sharps box standing well away from the injection or procedure point, so a used needle must be carried to it.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "located at arm\u2019s reach",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "emptied at 2/3 capacity",
+  "requirement": "Sharps safety boxes are emptied (replaced) at 2/3 capacity.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps box past two-thirds full",
+  "visual_cues": "A sharps box filled above two thirds or its fill line and still in use.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "2/3 capacity",
+  "maps_to_existing": "IPC-06",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "Ensure hand hygiene products availability (e.g. clean water,",
+  "requirement": "Ensure availability of hand hygiene products: clean water, soap, single-use clean towels, alcohol-based hand rub.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hand hygiene products missing",
+  "visual_cues": "A handwash point with no soap, no single-use towels or no water, or a hand-rub holder that is empty.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "clean water, soap, single-use clean towels, alcohol-based hand rub",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "Clean spills of blood promptly and carefully",
+  "requirement": "Clean spills of blood promptly and carefully.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Blood spill not cleaned",
+  "visual_cues": "Blood pooled, splashed or smeared on a floor, surface, bed or equipment.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": "IPC-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "Use gloves for contact with blood, non-intact skin, and",
+  "requirement": "Use gloves and other PPE appropriate to the exposure; cover cuts and abrasions with a waterproof dressing; no recapping.",
+  "visual": false,
+  "why_not_visual": "Behaviour of individuals.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.5 Prevention of occupational transmission of blood-borne pathogens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 86,
+  "quote": "Implement guidelines to include first aid, reporting",
+  "requirement": "Ensure access to post-exposure management: guidelines, blame-free reporting, PEP, exposure records.",
+  "visual": false,
+  "why_not_visual": "Guidelines, services and records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.6 WHO Aide-M\u00e9moire on Standard precautions in health care (checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 87,
+  "quote": ";; Promote a safety climate.",
+  "requirement": "Promote a safety climate and develop policies that facilitate infection control.",
+  "visual": false,
+  "why_not_visual": "Policy.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.6 WHO Aide-M\u00e9moire on Standard precautions in health care (checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 87,
+  "quote": ";; Ensure availability of hand-washing facilities with",
+  "requirement": "Ensure availability of hand-washing facilities with clean running water.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Handwashing facility not usable",
+  "visual_cues": "A handwashing basin with a missing or broken tap, no running water (bucket and jug substituting), blocked, or filled with stored items.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "clean running water",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.6 WHO Aide-M\u00e9moire on Standard precautions in health care (checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 87,
+  "quote": "hand rub). Alcohol-based hand rubs should ideally",
+  "requirement": "Alcohol-based hand rubs should ideally be available at the point of care.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No hand rub at point of care",
+  "visual_cues": "A bedside, treatment trolley or care point with no alcohol hand-rub bottle or dispenser in view, or an empty one.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "operating_theatre"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "at the point of care",
+  "maps_to_existing": "IPC-08",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.6 WHO Aide-M\u00e9moire on Standard precautions in health care (checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 87,
+  "quote": ";; Select PPE based on the assessment of risk:",
+  "requirement": "Assess exposure risk before any care activity and select PPE accordingly (clean non-sterile gloves, fluid-resistant gown, mask and eye protection or face shield).",
+  "visual": false,
+  "why_not_visual": "Decision-making and behaviour per task.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.6 WHO Aide-M\u00e9moire on Standard precautions in health care (checklist)",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 87,
+  "quote": "Spatial separation of persons with acute febrile",
+  "requirement": "Respiratory hygiene: education, covering mouth and nose, hand hygiene, spatial separation of people with acute febrile respiratory symptoms.",
+  "visual": false,
+  "why_not_visual": "Needs knowing who is symptomatic; behaviour.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 1 Hand hygiene",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Hand washing (40\u201360 sec): wet hands and apply soap;",
+  "requirement": "Hand hygiene technique and indications (hand washing 40-60 sec, hand rubbing 20-30 sec, before and after patient contact).",
+  "visual": false,
+  "why_not_visual": "Behaviour and timing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "low",
+  "specifics": "Hand washing (40\u201360 sec); Hand rubbing (20\u201330 sec)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, items 2-4 Gloves, facial protection, gown",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Wear when touching blood, body fluids, secretions,",
+  "requirement": "Wear gloves, facial protection and gowns when exposure to blood or body fluids is likely; remove after use.",
+  "visual": false,
+  "why_not_visual": "Behaviour during care.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 6 Respiratory hygiene and cough etiquette",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "at least 1 metre (3 feet) away from others in common",
+  "requirement": "Place patients with acute febrile respiratory symptoms at least 1 metre away from others in common waiting areas.",
+  "visual": false,
+  "why_not_visual": "Needs knowing which patients are symptomatic.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "emergency"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "at least 1 metre (3 feet)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 6 Respiratory hygiene and cough etiquette",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Post visual alerts at the entrance to health care facili-",
+  "requirement": "Post visual alerts at the entrance instructing people with respiratory symptoms to practise respiratory hygiene/cough etiquette.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No respiratory-hygiene notice at entrance",
+  "visual_cues": "The entrance or reception of a facility or department with no sign or poster about covering coughs / respiratory hygiene.",
+  "area_types": [
+   "emergency",
+   "corridor"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 6 Respiratory hygiene and cough etiquette",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Consider making hand hygiene resources, tissues and",
+  "requirement": "Make hand hygiene resources, tissues and masks available in common areas and areas used to evaluate patients with respiratory illness.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No hand hygiene point in common area",
+  "visual_cues": "A waiting or common area with no hand-rub dispenser or handwash point in view, or an empty dispenser.",
+  "area_types": [
+   "emergency",
+   "corridor",
+   "ward"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "IPC-08",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 7 Environmental cleaning",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Use adequate procedures for the routine cleaning",
+  "requirement": "Use adequate procedures for routine cleaning and disinfection of environmental and frequently touched surfaces.",
+  "visual": false,
+  "why_not_visual": "Cleaning procedures and schedules (visible dirt is covered by other entries).",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 8 Linens",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Handle, transport, and process used linen in a manner",
+  "requirement": "Handle, transport and process used linen so as to prevent exposure and transfer of pathogens.",
+  "visual": false,
+  "why_not_visual": "Handling practice over the whole linen route.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 9 Waste disposal",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Treat waste contaminated with blood, body fluids,",
+  "requirement": "Treat waste contaminated with blood, body fluids, secretions and excretions as clinical waste.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Clinical waste in the general bin",
+  "visual_cues": "Blood- or fluid-stained dressings, gloves, tubing, swabs or specimen containers visible in a general-waste bin.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 9 Waste disposal",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Discard single use items properly.",
+  "requirement": "Discard single-use items properly.",
+  "visual": false,
+  "why_not_visual": "Practice; not specific enough to judge from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 10 Patient care equipment",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Handle equipment soiled with blood, body fluids,",
+  "requirement": "Equipment soiled with blood, body fluids, secretions and excretions is handled so as to prevent exposure and transfer of pathogens.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Soiled patient-care equipment left out",
+  "visual_cues": "Patient-care equipment (bedpan, suction jar, basin, instrument tray, commode) visibly soiled or still holding used material and left in a care area.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-15",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.7 Health care facility recommendations for standard precautions, item 10 Patient care equipment",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 88,
+  "quote": "Clean, disinfect, and reprocess reusable equipment",
+  "requirement": "Clean, disinfect and reprocess reusable equipment before use with another patient.",
+  "visual": false,
+  "why_not_visual": "A process between patients; needs observation/records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.8 Personal protective equipment for blood-borne hazards protection",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 89,
+  "quote": "rubbish bags marked with the \u2018Biological hazard\u2019",
+  "requirement": "Contaminated gloves are disposed of in special rubbish bags marked with the 'Biological hazard' warning, fastened and placed in a designated location.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Infectious waste bag without biohazard marking",
+  "visual_cues": "A bag or bin holding used gloves and other contaminated waste that carries no biohazard symbol or marking, or such a bag left unfastened.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "special rubbish bags marked with the \u2018Biological hazard\u2019 warning. Fasten the bag and place it in a designated location",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.8 Personal protective equipment for blood-borne hazards protection",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 89,
+  "quote": "regularly and replace if out of shape, cracked, scratched,",
+  "requirement": "Clean goggles/face shields regularly, store them in a cabinet, and replace if out of shape, cracked, scratched or loosened.",
+  "visual": false,
+  "why_not_visual": "Condition of small PPE items needs close inspection.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "soaked in 1:49 diluted liquid bleach if contaminated by blood",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.9 Personal Protective Equipment for airborne hazards protection",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 90,
+  "quote": "gloves and masks/respirators should be made available",
+  "requirement": "Adequate supplies of single-use gloves and masks/respirators are available wherever care is delivered.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No gloves or masks at the care point",
+  "visual_cues": "A care or treatment area where the glove-box holder or mask dispenser is empty or missing. Only judge when a dispenser point is in view.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.9 Personal Protective Equipment for airborne hazards protection",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 90,
+  "quote": "Storage of respirators must be only in dry and",
+  "requirement": "Respirators are stored only in dry, clean places (not in plastic bags); staff are fit-tested; a respirator programme exists.",
+  "visual": false,
+  "why_not_visual": "Storage of personal items and fit-test records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "N95, FFP2, or FFP3",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.9 Personal Protective Equipment for airborne hazards protection",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 91,
+  "quote": "Gloves must be available in all clinical areas.",
+  "requirement": "Gloves must be available in all clinical areas.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No gloves available in clinical area",
+  "visual_cues": "An empty glove box or empty glove dispenser bracket in a clinical area.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Fact sheet 3.9 Personal Protective Equipment for airborne hazards protection",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 91,
+  "quote": "Plastic aprons/gowns should be worn as single-use items,",
+  "requirement": "Gloves, aprons/gowns and eye protection are worn for the indicated tasks, as single-use items, and discarded as clinical waste.",
+  "visual": false,
+  "why_not_visual": "Behaviour during care.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.10 Hand hygiene",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 92,
+  "quote": "Liquid soap/skin disinfectant.",
+  "requirement": "Hand washing is performed using liquid soap/skin disinfectant.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No liquid soap at the handwash basin",
+  "visual_cues": "A handwashing basin with no liquid soap dispenser, an empty dispenser, or only a bar of soap.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "Liquid soap",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.10 Hand hygiene",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 92,
+  "quote": "Thorough drying with disposable paper towels.",
+  "requirement": "Hands are dried thoroughly with disposable paper towels.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No disposable towels at the basin",
+  "visual_cues": "A handwashing basin with an empty or missing paper-towel dispenser, or a reusable cloth towel in its place.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "medium",
+  "specifics": "disposable paper towels",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.10 Hand hygiene",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 92,
+  "quote": "rub should be made easily available to patients in all",
+  "requirement": "Alcohol-based hand rub is made easily available to patients in all health care facilities.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hand rub not available",
+  "visual_cues": "A hand-rub bracket or stand with no bottle, or an empty dispenser, in a patient area.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-08",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.10 Hand hygiene",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 92,
+  "quote": "Fingernails should be kept short, clean, and free from",
+  "requirement": "Hand hygiene practice: when to wash/rub, short clean nails, covered cuts, regular audit and training.",
+  "visual": false,
+  "why_not_visual": "Behaviour, audit and training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.12 TB infection risk map at health facilities",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 94,
+  "quote": "Lack of proper ventilation increase the risk of infection in all areas.",
+  "requirement": "Proper ventilation in all areas.",
+  "visual": false,
+  "why_not_visual": "Ventilation adequacy needs measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.12 TB infection risk map at health facilities",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 94,
+  "quote": "Overcrowding and poor spacing of appointment schedules leads to longer waiting times and crowded waiting",
+  "requirement": "Avoid overcrowded waiting spaces.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waiting area overcrowded",
+  "visual_cues": "A waiting area packed with people sitting and standing shoulder to shoulder, spilling into the corridor.",
+  "area_types": [
+   "emergency",
+   "corridor"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.12 TB infection risk map at health facilities",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 94,
+  "quote": "Inadequate bed spacing may contribute to cross-infection between",
+  "requirement": "Adequate spacing between beds.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Beds too close together",
+  "visual_cues": "Patient beds touching or with barely room for a person to stand between them, or extra beds/mattresses squeezed between beds or on the floor.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.12 TB infection risk map at health facilities",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 94,
+  "quote": "cases, should not be located in areas that others may have to pass",
+  "requirement": "Rooms hosting infectious (especially drug-resistant TB) patients are not located where others must pass through; patient groups are separated.",
+  "visual": false,
+  "why_not_visual": "Layout and patient allocation; needs clinical information.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "ward"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 3, Factsheet 3.12 TB infection risk map at health facilities",
+  "section": "Module 3: Biological hazards and infection control",
+  "page": 94,
+  "quote": "Inadequate hand-washing facilities and practices.",
+  "requirement": "Adequate hand-washing facilities on the ward.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Inadequate handwashing facility",
+  "visual_cues": "A ward handwash basin that is broken, blocked, without soap or water, or used for storage.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.1",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 98,
+  "quote": "4.1 Take action to protect staff from violence",
+  "requirement": "Take action to protect staff from violence.",
+  "visual": false,
+  "why_not_visual": "Risk assessment, policy and procedures.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.2",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 98,
+  "quote": "4.2 Take specific measures to tackle stigma and",
+  "requirement": "Take specific measures to tackle stigma and discrimination.",
+  "visual": false,
+  "why_not_visual": "Policy and behaviour.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.3",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 98,
+  "quote": "4.3 Raise awareness and provide training about",
+  "requirement": "Raise awareness and provide training about workplace violence.",
+  "visual": false,
+  "why_not_visual": "Training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.4",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 98,
+  "quote": "4.4 Create institutional commitment to a fair",
+  "requirement": "Create institutional commitment to a fair and respectful workplace.",
+  "visual": false,
+  "why_not_visual": "Institutional policy.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.1 (Environmental measures)",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 100,
+  "quote": "physical environment safe, such as good lighting",
+  "requirement": "Make the physical environment safe: good lighting at entrances and in hallways.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Entrance or hallway poorly lit",
+  "visual_cues": "An entrance, hallway or corridor that is dim or dark, with lamps out or missing.",
+  "area_types": [
+   "corridor",
+   "emergency"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "medium",
+  "specifics": "good lighting at entrances and in hallways",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.1 (Environmental measures)",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 100,
+  "quote": "such as cameras, alarms, metal detectors,",
+  "requirement": "Provide security devices such as cameras, alarms, metal detectors and emergency signalling.",
+  "visual": false,
+  "why_not_visual": "Presence and working order of security systems across the site.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.1 (Environmental measures)",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 100,
+  "quote": "and emergency signalling; clearly marked",
+  "requirement": "Emergency exits are clearly marked.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Emergency exit not clearly marked",
+  "visual_cues": "An exit door with no exit sign above or beside it, or a sign that is hidden or unlit.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "high",
+  "specifics": "clearly marked emergency exits",
+  "maps_to_existing": "SAF-15",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.1 (Environmental measures)",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 100,
+  "quote": "yy Lock away drugs and medicines.",
+  "requirement": "Lock away drugs and medicines.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Medicines left out or cupboard open",
+  "visual_cues": "Medicine boxes, vials or blister packs left unattended on a counter or open trolley, or a medicine cupboard standing open or with the key in the lock.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "pharmacy",
+   "operating_theatre"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 4, checkpoint 4.1 (Environmental measures)",
+  "section": "Module 4: Tackling discrimination, harassment and violence at the workplace",
+  "page": 100,
+  "quote": "yy Arrange furniture and other objects to minimize",
+  "requirement": "Design public and waiting areas to minimise the risk of assault; arrange furniture so it cannot be used as a weapon.",
+  "visual": false,
+  "why_not_visual": "A design judgement, not a visible defect.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 114,
+  "quote": "5.1 Identify, assess and reduce environmental",
+  "requirement": "Identify, assess and reduce environmental health hazards (concrete items recorded separately).",
+  "visual": false,
+  "why_not_visual": "Umbrella checkpoint; assessment process.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.2",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 114,
+  "quote": "5.2 Put in place measures to conserve water",
+  "requirement": "Put in place measures to conserve water.",
+  "visual": false,
+  "why_not_visual": "Audit and consumption figures (visible leaks recorded separately).",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 114,
+  "quote": "5.3 Reduce waste and improve waste",
+  "requirement": "Reduce waste and improve waste management (concrete items recorded separately).",
+  "visual": false,
+  "why_not_visual": "Umbrella checkpoint; programme level.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.4",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 114,
+  "quote": "5.4 Assess energy efficiency and put in place",
+  "requirement": "Assess energy efficiency and put in place measures to improve it.",
+  "visual": false,
+  "why_not_visual": "Energy audit and consumption.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.5",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 114,
+  "quote": "5.5 Establish a green strategy at all",
+  "requirement": "Establish a green strategy at all organisational levels (policy, green procurement, coordinator).",
+  "visual": false,
+  "why_not_visual": "Strategy and policy.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "1. Carefully monitor the use of chemical",
+  "requirement": "Monitor the use of chemical products (disinfectants, sterilants, PVC/DEHP products) and seek safer alternatives.",
+  "visual": false,
+  "why_not_visual": "Product inventory and purchasing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "that all chemicals are stored in labelled containers.",
+  "requirement": "All chemicals are stored in labelled containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Chemical in an unlabelled container",
+  "visual_cues": "A bottle, jar, jerrycan or spray bottle of liquid or powder chemical with no label, or a re-used drink bottle holding a chemical.",
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "store",
+   "washroom",
+   "waste_storage",
+   "kitchen"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "labelled containers",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "pouring them onto surfaces for cleaning instead",
+  "requirement": "Avoid aerosolising cleaning chemicals (pour, do not spray); eliminate hazardous drug handling practices.",
+  "visual": false,
+  "why_not_visual": "Working practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "cosmetics, and eating where hazardous drugs are",
+  "requirement": "Prohibit smoking, drinking, applying cosmetics and eating where hazardous drugs are prepared, stored or used.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Food or drink where hazardous drugs are handled",
+  "visual_cues": "Cups, drink bottles, food, lunch boxes or cigarettes on a bench or shelf in a pharmacy preparation area, laboratory or drug store.",
+  "area_types": [
+   "pharmacy",
+   "laboratory",
+   "store"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "(PPE), such as gowns, latex or nitrile gloves, and",
+  "requirement": "Use appropriate PPE (gowns, latex or nitrile gloves, chemical splash goggles) when handling hazardous drugs or chemicals.",
+  "visual": false,
+  "why_not_visual": "Behaviour during a task.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "5. Store safely, label clearly, and lock away",
+  "requirement": "Store safely, label clearly and lock away hazardous drugs or chemicals.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hazardous drugs or chemicals not locked away",
+  "visual_cues": "Hazardous drugs or chemical containers on open shelves, worktops or the floor in an accessible area, or their cupboard standing open.",
+  "area_types": [
+   "pharmacy",
+   "laboratory",
+   "store",
+   "ward"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "Store safely, label clearly, and lock away",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 115,
+  "quote": "recommended biological safety cabinets when",
+  "requirement": "Use recommended biological safety cabinets when available.",
+  "visual": false,
+  "why_not_visual": "Whether work is done inside the cabinet is behaviour; cabinet performance needs testing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory",
+   "pharmacy"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1 (Floor care products)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 116,
+  "quote": "Ensure that all floor-care products are free of",
+  "requirement": "Floor-care products are free of zinc, heavy metals, phthalates, glycol ethers and ammonia; floor strippers have VOC below 0.1 per cent.",
+  "visual": false,
+  "why_not_visual": "Product composition; needs data sheets.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "low",
+  "specifics": "VOC (volatile organic compound) limit of less than 0.1 per cent",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1 (Floor care products)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 116,
+  "quote": "Clearly label all cleaning products that contain",
+  "requirement": "Clearly label all cleaning products that contain hazardous chemicals (some soaps, disinfectants, pesticides).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Cleaning product not labelled",
+  "visual_cues": "Cleaning liquids, disinfectant or pesticide in unlabelled bottles, buckets or re-used drink bottles on a cleaning trolley or in a cleaner's store.",
+  "area_types": [
+   "store",
+   "washroom",
+   "ward",
+   "kitchen",
+   "corridor"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1 (Floor care products)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 116,
+  "quote": "for staff handling dishwashing detergents and",
+  "requirement": "Provide appropriate PPE for staff handling dishwashing detergents and cleaning chemicals.",
+  "visual": false,
+  "why_not_visual": "Provision and use of PPE.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1 (Mercury)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 117,
+  "quote": "Free Health-Care Initiative by substituting all mercury",
+  "requirement": "Substitute all mercury thermometers and blood pressure devices with safe alternatives (digital thermometers, aneroid monitors).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Mercury device still in use",
+  "visual_cues": "A mercury-column blood pressure device (glass tube with silver liquid) or mercury-in-glass thermometers on a trolley, wall or desk.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "office"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": "mercury thermometers and blood pressure devices",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.1 (Mercury)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 117,
+  "quote": "CAUTION: Never use a vacuum cleaner to clean up",
+  "requirement": "Follow the mercury spill procedure (ventilation off, evacuate, gloves, collect beads, label and discard; never vacuum).",
+  "visual": false,
+  "why_not_visual": "An emergency procedure.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.2",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 118,
+  "quote": "1. Make sure that your health facility provides clean",
+  "requirement": "The facility provides clean water for patients and health workers, conserves water and manages water safely.",
+  "visual": false,
+  "why_not_visual": "Water quality needs testing; conservation needs consumption data.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.2",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 118,
+  "quote": "2. Measure where and how water is used, then",
+  "requirement": "Audit water use and act on savings (recycled water, full machine loads, water-efficient appliances, awareness signs).",
+  "visual": false,
+  "why_not_visual": "Audit and consumption data.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.2",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 118,
+  "quote": "yy Locate and correct drips, leaks, and unnecessary",
+  "requirement": "Locate and correct drips, leaks and unnecessary flows in bathrooms, laundry facilities, kitchen, labs.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Dripping or leaking tap or pipe",
+  "visual_cues": "A tap running or dripping with nobody using it, water leaking from a pipe, joint or cistern, or a bucket set to catch a drip.",
+  "area_types": [
+   "washroom",
+   "kitchen",
+   "laboratory",
+   "ward"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": "bathrooms, laundry facilities, kitchen, labs",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.2",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 118,
+  "quote": "yy Repair/adjust flush mechanisms on toilets so that",
+  "requirement": "Repair/adjust toilet flush mechanisms so they work as designed.",
+  "visual": false,
+  "why_not_visual": "Needs a functional test.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "washroom"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 119,
+  "quote": "waste management training for all staff;",
+  "requirement": "Waste reduction programme: training for all staff; waste handlers have specific training, vaccinations and PPE; composting/recycling; phasing out incineration.",
+  "visual": false,
+  "why_not_visual": "Programme, training and records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 119,
+  "quote": "careful segregation and separate collection of waste;",
+  "requirement": "Careful segregation and separate collection of waste.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste not segregated",
+  "visual_cues": "One bin holding mixed general and clinical waste, or a waste point with a single unlabelled bin for everything.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 119,
+  "quote": "3. Segregate waste at source and initiate",
+  "requirement": "Segregate waste at source.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste mixed at the point of generation",
+  "visual_cues": "Colour-coded bins whose visible contents do not match (clinical items in the general bin, wrappers and paper in the infectious bin).",
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Infectious waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 120,
+  "quote": "Infectious waste should go into yellow leak-proof",
+  "requirement": "Infectious waste goes into yellow leak-proof plastic bags or containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Infectious waste not in a yellow bag",
+  "visual_cues": "Used dressings, gloves, tubing or other infectious waste in a bag or bin that is not yellow, or in a torn or leaking bag.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "yellow leak-proof plastic bags or containers",
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Infectious waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 120,
+  "quote": "packaging is recommended; e.g. a plastic bag",
+  "requirement": "For hazardous and highly hazardous waste, double packaging is recommended, e.g. a plastic bag inside a container.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Hazardous waste bin without a liner bag",
+  "visual_cues": "A hazardous/infectious waste bin in use with no bag lining it, or a loose bag of such waste standing with no rigid container.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "double packaging; e.g. a plastic bag inside a container",
+  "maps_to_existing": "IPC-12",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Infectious waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 120,
+  "quote": "marked with the international infectious substance",
+  "requirement": "Bags and containers for infectious waste are marked with the international infectious substance symbol.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Infectious waste container lacks the biohazard symbol",
+  "visual_cues": "A yellow or infectious-waste bag or bin with no biohazard / infectious substance symbol on it.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "international infectious substance symbol",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Infectious waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 120,
+  "quote": "Stools of cholera patients should be collected",
+  "requirement": "Stools of cholera patients are collected in buckets and disposed of only after disinfection.",
+  "visual": false,
+  "why_not_visual": "Needs clinical information and observing the process.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "ward"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Chemical waste and pharmaceutical waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 120,
+  "quote": "Large quantities of chemical waste should be",
+  "requirement": "Large quantities of chemical waste are packed in chemical-resistant containers; different hazardous chemical wastes are never mixed.",
+  "visual": false,
+  "why_not_visual": "Container material and contents cannot be verified from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Chemical waste and pharmaceutical waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 120,
+  "quote": "The identity of the chemicals should be clearly",
+  "requirement": "The identity of the chemicals is clearly marked on chemical waste containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Chemical waste container unmarked",
+  "visual_cues": "A drum, jerrycan or bottle of waste chemical with no label saying what it contains.",
+  "area_types": [
+   "laboratory",
+   "pharmacy",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Radioactive waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 121,
+  "quote": "clearly labelled with the international radioactive symbol",
+  "requirement": "Low-level radioactive waste is collected in containers clearly labelled with the international radioactive symbol and the words 'radioactive waste'.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Radioactive waste container unlabelled",
+  "visual_cues": "A container used for radioactive waste with no radiation trefoil symbol or 'radioactive waste' wording. Only judge where radioactive waste is plainly being handled.",
+  "area_types": [
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "international radioactive symbol and the words \u201cradioactive waste.\u201d",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Radioactive waste management)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 121,
+  "quote": "radiation, and stored behind lead shielding.",
+  "requirement": "Radioactive waste is stored in containers that prevent dispersion of radiation, behind lead shielding.",
+  "visual": false,
+  "why_not_visual": "Shielding adequacy needs specialist verification.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "stored behind lead shielding",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Anaesthesia gases waste)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 121,
+  "quote": "provide appropriate ventilation in the surgical suite;",
+  "requirement": "Control waste anaesthetic gases: ventilation in the surgical suite, vaporizers off when not in use, daily equipment checks, prompt clean-up of spills.",
+  "visual": false,
+  "why_not_visual": "Gas leakage and ventilation need measurement; checks are records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "operating_theatre"
+  ],
+  "topic": "medical_gases",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (WHO recommended waste segregation scheme)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "Yellow, marked Strong, leak-",
+  "requirement": "Highly infectious waste: yellow container marked 'HIGHLY INFECTIOUS' with biohazard symbol; strong, leak-proof plastic bag or container capable of being autoclaved.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Highly infectious waste container not as specified",
+  "visual_cues": "Laboratory cultures or other highly infectious waste in a container that is not yellow, not marked 'HIGHLY INFECTIOUS' with a biohazard symbol, or a thin or leaking bag.",
+  "area_types": [
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "Yellow, marked \u201cHIGHLY INFECTIOUS\u201d, with biohazard symbol; strong, leak-proof plastic bag, or container capable of being autoclaved",
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (WHO recommended waste segregation scheme)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "waste, pathological Yellow with",
+  "requirement": "Other infectious, pathological and anatomical waste: yellow with biohazard symbol; leak-proof plastic bag or container.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Infectious waste in wrong colour container",
+  "visual_cues": "Infectious, pathological or anatomical waste in a bag or bin that is not yellow or has no biohazard symbol.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "Yellow with biohazard symbol; leak-proof plastic bag or container",
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (WHO recommended waste segregation scheme)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "Sharps \u201cSHARPS\u201d, with container",
+  "requirement": "Sharps: yellow puncture-proof container marked 'SHARPS' with biohazard symbol.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container not yellow or not marked",
+  "visual_cues": "A container in use for sharps that is not yellow, not marked 'SHARPS', or has no biohazard symbol.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "Yellow, marked \u201cSHARPS\u201d, with biohazard symbol; puncture-proof container",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (WHO recommended waste segregation scheme)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "Chemical and Brown, labelled Plastic bag or",
+  "requirement": "Chemical and pharmaceutical waste: brown container labelled with the appropriate hazard symbol; plastic bag or rigid container.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Chemical or pharmaceutical waste container wrong",
+  "visual_cues": "Expired medicines or chemical waste discarded in a general or infectious bin, or in a container that is not brown or carries no hazard symbol.",
+  "area_types": [
+   "pharmacy",
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "Brown, labelled with appropriate hazard symbol; plastic bag or rigid container",
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (WHO recommended waste segregation scheme)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "Radioactive waste Lead box",
+  "requirement": "Radioactive waste: lead box labelled with the radiation symbol.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Radioactive waste not in labelled lead box",
+  "visual_cues": "Radioactive waste held in an ordinary bin or bag, or a container without the radiation symbol.",
+  "area_types": [
+   "laboratory",
+   "waste_storage"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "Labelled with radiation symbol; lead box",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (WHO recommended waste segregation scheme)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "General health- Black Plastic bag care waste",
+  "requirement": "General health-care waste: black plastic bag.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "General waste not in a black bag",
+  "visual_cues": "General waste (paper, wrappers, food) collected in a yellow or other clinical-colour bag, or general bins lined with a colour other than black.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "Black; plastic bag",
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (three-bin system)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "\u2013three bins are required for effective segregation of",
+  "requirement": "In any area that produces hazardous waste (wards, treatment rooms, operating theatres, laboratories) three bins are required: potentially infectious waste, used sharps, general non-hazardous waste.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Three-bin set incomplete",
+  "visual_cues": "A waste point in a ward, treatment room, theatre or laboratory that lacks one of the three: an infectious-waste bin, a sharps container, a general-waste bin.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "one bin for potentially infectious waste, a separate one for used sharps, and one for general non-hazardous waste",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (three-bin system)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "containers for hazardous waste should be disinfected, for",
+  "requirement": "Reusable plastic or metal containers for hazardous waste are disinfected (e.g. sodium hypochlorite) before reuse.",
+  "visual": false,
+  "why_not_visual": "A process step; needs observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Waste re-use)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "should be used for injections and disposed immediately",
+  "requirement": "Only single-use needles and syringes are used for injections, and they are disposed of immediately after use into a sharps container.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Used syringe not put in sharps container",
+  "visual_cues": "A used syringe or needle lying on a tray, trolley, bed, worktop or in an ordinary bin.",
+  "area_types": [
+   "ward",
+   "icu",
+   "operating_theatre",
+   "emergency",
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": "IPC-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.3 (Waste recycling)",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 122,
+  "quote": "Check if there are national waste recycling regulations.",
+  "requirement": "Recycle non-hazardous waste (paper, glass, metal) according to local programmes.",
+  "visual": false,
+  "why_not_visual": "Programme; no defect visible in a clinical area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 5, checkpoint 5.4",
+  "section": "Module 5: Towards a green and healthy workplace",
+  "page": 123,
+  "quote": "yy install energy-efficient lighting, use low energy/",
+  "requirement": "Energy-saving programme: efficient lighting, switching off lights and standby equipment, natural light and air flow, insulation, renewable sources, defrosting freezers.",
+  "visual": false,
+  "why_not_visual": "Energy consumption and equipment specification; not a hazard visible in a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.1",
+  "section": "Module 6: The key role of staff",
+  "page": 131,
+  "quote": "6.1 Plan staffing needs for the longer term, with",
+  "requirement": "Plan staffing needs for the longer term, with clear job descriptions.",
+  "visual": false,
+  "why_not_visual": "Staffing plan and documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 131,
+  "quote": "6.2 Provide necessary facilities for staff in terms",
+  "requirement": "Provide necessary facilities for staff for washing, changing clothes, resting and eating (concrete items recorded separately).",
+  "visual": false,
+  "why_not_visual": "Existence of staff facilities across the facility; not judged from a photo of one work area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.3",
+  "section": "Module 6: The key role of staff",
+  "page": 131,
+  "quote": "6.3 Provide non-monetary benefits and",
+  "requirement": "Provide non-monetary benefits and in-service training.",
+  "visual": false,
+  "why_not_visual": "HR practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.4",
+  "section": "Module 6: The key role of staff",
+  "page": 131,
+  "quote": "6.4 Promote communication, teamwork and",
+  "requirement": "Promote communication, teamwork and supportive supervision.",
+  "visual": false,
+  "why_not_visual": "Management practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.5",
+  "section": "Module 6: The key role of staff",
+  "page": 131,
+  "quote": "6.5 Have in place contract practices, grievance",
+  "requirement": "Have transparent and fairly applied contract practices, grievance procedures and disciplinary measures.",
+  "visual": false,
+  "why_not_visual": "HR procedures.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 134,
+  "quote": "not toilets) by providing water containers, taps,",
+  "requirement": "Make clean drinking water available at central or accessible places (not toilets) by water containers, taps or drinking fountains.",
+  "visual": false,
+  "why_not_visual": "Availability across the unit and water safety cannot be judged from one photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 134,
+  "quote": "or drinking fountains. \u2018Safe Drinking Water\u2019 signs",
+  "requirement": "'Safe Drinking Water' signs are put up at drinking water points.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Drinking water point without a sign",
+  "visual_cues": "A water dispenser, cooler, container or drinking tap with no 'safe drinking water' sign on or beside it. Only judge when a drinking water point is in view.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "water",
+  "severity_hint": "low",
+  "specifics": "\u2018Safe Drinking Water\u2019 signs",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "workplace. These should be kept clean and well",
+  "requirement": "Sanitary facilities are kept clean and well maintained.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Toilet or washroom dirty or broken",
+  "visual_cues": "A visibly soiled toilet, urinal or basin, a dirty or littered washroom floor, or broken seats, cisterns, taps or doors.",
+  "area_types": [
+   "washroom"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-13",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "infection control, and basins should be available in all",
+  "requirement": "Hand-washing basins are available in all units.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No usable handwash basin in the unit",
+  "visual_cues": "A unit's handwash basin that is missing, broken, blocked or filled with stored items.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "basins should be available in all units",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "units. Provide soap to ensure proper washing \u2013liquid",
+  "requirement": "Provide soap at basins - liquid soap in a dispenser is better than cake soap.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No soap at the basin",
+  "visual_cues": "A basin with no soap, an empty soap dispenser, or only a wet bar of soap.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "liquid soap in a dispenser is better than cake soap",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "could be a source of bacteria. Provide paper towels",
+  "requirement": "Provide paper towels and waste bins at hand-washing basins.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No paper towels or bin at basin",
+  "visual_cues": "A basin with no paper towels (empty or missing dispenser) or no waste bin beside it for used towels.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "medium",
+  "specifics": "paper towels and waste bins",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "and waste bins. Separate toilets should be available",
+  "requirement": "Separate toilets for staff and patients, and for women and men, in sufficient number.",
+  "visual": false,
+  "why_not_visual": "Counting across the facility against national law.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "washroom"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "clothes such as overalls, or suitable footwear for",
+  "requirement": "Provide work clothing/uniforms, protective clothing and footwear where needed; changing rooms and lockers available.",
+  "visual": false,
+  "why_not_visual": "Provision to staff and existence of rooms elsewhere.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "situated away from the work stations and should be",
+  "requirement": "The staff eating area is situated away from the work stations.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Food or drink at a clinical work station",
+  "visual_cues": "Meals, lunch boxes, cups or drink bottles on a nurses' station, laboratory bench, treatment trolley or other clinical work surface.",
+  "area_types": [
+   "ward",
+   "icu",
+   "laboratory",
+   "pharmacy",
+   "emergency",
+   "operating_theatre"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": "situated away from the work stations",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 6, checkpoint 6.2",
+  "section": "Module 6: The key role of staff",
+  "page": 135,
+  "quote": "5. A good rest area reduces fatigue and stress.",
+  "requirement": "Provide a rest area, lockers and changing rooms, and transport facilities for staff.",
+  "visual": false,
+  "why_not_visual": "Existence of facilities elsewhere in the building.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 7, checkpoint 7.1",
+  "section": "Module 7: Working time and family-friendly measures",
+  "page": 144,
+  "quote": "7.1 Organize working time to reduce long hours",
+  "requirement": "Organise working time to reduce long hours and minimise irregular schedules.",
+  "visual": false,
+  "why_not_visual": "Rosters.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 7, checkpoint 7.2",
+  "section": "Module 7: Working time and family-friendly measures",
+  "page": 144,
+  "quote": "7.2 Make sure that all staff get enough rest time",
+  "requirement": "All staff get enough rest time and overtime is kept to a minimum.",
+  "visual": false,
+  "why_not_visual": "Rosters and overtime records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 7, checkpoint 7.3",
+  "section": "Module 7: Working time and family-friendly measures",
+  "page": 144,
+  "quote": "7.3 Use flexible working time and leave",
+  "requirement": "Use flexible working time and leave arrangements.",
+  "visual": false,
+  "why_not_visual": "HR arrangements.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 7, checkpoint 7.4",
+  "section": "Module 7: Working time and family-friendly measures",
+  "page": 144,
+  "quote": "7.4 Plan working time to take into account the",
+  "requirement": "Plan working time to take account of staff's family, home and social responsibilities.",
+  "visual": false,
+  "why_not_visual": "Scheduling practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 7, checkpoint 7.5",
+  "section": "Module 7: Working time and family-friendly measures",
+  "page": 144,
+  "quote": "7.5 Provide maternity protection and parental",
+  "requirement": "Provide maternity protection and parental leave, including arrangements for breast-feeding.",
+  "visual": false,
+  "why_not_visual": "HR policy and leave arrangements.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.1",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 162,
+  "quote": "8.1 Plan for the needs of all units in relation to",
+  "requirement": "Plan for the needs of all units in relation to equipment and supplies.",
+  "visual": false,
+  "why_not_visual": "Written plans and stock reporting.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.2",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 162,
+  "quote": "8.2 Select the safest and most appropriate",
+  "requirement": "Select the safest and most appropriate equipment available and affordable.",
+  "visual": false,
+  "why_not_visual": "Procurement decisions.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 162,
+  "quote": "8.3 Provide secure, safe and clearly-labelled",
+  "requirement": "Provide secure, safe and clearly-labelled storage space for all items used.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Storage disorganised or unlabelled",
+  "visual_cues": "Supplies heaped or mixed on shelves, the floor or worktops with no labelled places, or storage cupboards with no labels on shelves, boxes or doors.",
+  "area_types": [
+   "store",
+   "pharmacy",
+   "ward",
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": "secure, safe and clearly-labelled",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.4",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 162,
+  "quote": "8.4 Have in place a system for stock-taking and",
+  "requirement": "Have a system for stock-taking and maintenance, including hazard control.",
+  "visual": false,
+  "why_not_visual": "Records and schedules.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 162,
+  "quote": "8.5 Provide staff training on the safe use and",
+  "requirement": "Train staff in the safe use and maintenance of equipment, especially new products or models.",
+  "visual": false,
+  "why_not_visual": "Training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.2",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 165,
+  "quote": "Emergency care equipment should be checked daily",
+  "requirement": "Emergency care equipment (infusion and syringe pumps, alarms, monitors, ventilators) is checked daily and signed off on a register.",
+  "visual": false,
+  "why_not_visual": "A register and functional checks.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "icu",
+   "emergency",
+   "ward"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.2",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 165,
+  "quote": "sure you have a manual for the equipment with",
+  "requirement": "Have a manual with operating instructions in the staff's language; use equipment only for its intended purpose; agreed maintenance plan.",
+  "visual": false,
+  "why_not_visual": "Documents and practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.2",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 165,
+  "quote": "Checkpoint 8.4). If faulty functions are detected, take",
+  "requirement": "If faulty functions are detected, take immediate action to repair or replace.",
+  "visual": false,
+  "why_not_visual": "Faults are found by functional checks; follow-up is a record.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "1. Storage is organized so that specific space is",
+  "requirement": "Storage is organised so that specific space is allocated to each type of item, in appropriate containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Stored items mixed with no set places",
+  "visual_cues": "Different kinds of supplies jumbled together on shelves, in boxes or on the floor, with no separate place for each type.",
+  "area_types": [
+   "store",
+   "pharmacy",
+   "ward",
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "containers (closed or locked where necessary for",
+  "requirement": "Storage containers are closed or locked where necessary for safety.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Storage that should be locked left open",
+  "visual_cues": "A medicine, chemical or sharps cupboard or container standing open or unlocked and unattended.",
+  "area_types": [
+   "pharmacy",
+   "ward",
+   "store",
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "closed or locked where necessary for safety",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "safety). Use multi-shelf units, with heavier items at",
+  "requirement": "Use multi-shelf units, with heavier items at the bottom.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Heavy items stored on top shelves",
+  "visual_cues": "Heavy boxes, containers or equipment on the top shelves of a rack while lighter items sit lower, or stacks that look unstable.",
+  "area_types": [
+   "store",
+   "pharmacy",
+   "laboratory",
+   "kitchen"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "heavier items at the bottom",
+  "maps_to_existing": "SAF-16",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "the bottom and safe means to reach items at the top.",
+  "requirement": "Provide safe means to reach items at the top of shelving.",
+  "visual": false,
+  "why_not_visual": "Absence of a step ladder from the photo proves nothing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "store"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "Separate potentially harmful products (e.g. keep",
+  "requirement": "Separate potentially harmful products, e.g. keep cleaning products away from pharmaceutical supplies.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Cleaning products stored with medical supplies",
+  "visual_cues": "Bottles of cleaning chemicals, disinfectant or pesticide on the same shelf or in the same cupboard as medicines or sterile/medical supplies.",
+  "area_types": [
+   "store",
+   "pharmacy",
+   "ward"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "keep cleaning products away from pharmaceutical supplies",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "requirements, if any. Arrange items by expiry date so",
+  "requirement": "Arrange items by expiry date so that older supplies are used first ('first in, first out').",
+  "visual": false,
+  "why_not_visual": "Needs reading expiry dates on stock.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "store",
+   "pharmacy"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "for the daily monitoring of temperature levels.",
+  "requirement": "Arrange daily monitoring of the medical refrigerator's temperature.",
+  "visual": false,
+  "why_not_visual": "A temperature record.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "pharmacy",
+   "ward",
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "not be allowed to hold any food or drinks. Arrange",
+  "requirement": "The medical refrigerator must not hold any food or drinks.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Food or drink in the medicine refrigerator",
+  "visual_cues": "A refrigerator holding medicines, vaccines or blood products with food containers, drinks or bottles of water visible inside. Only judge when the inside is in view.",
+  "area_types": [
+   "pharmacy",
+   "ward",
+   "laboratory",
+   "icu"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 166,
+  "quote": "3. Label supplies, especially medication and chemicals,",
+  "requirement": "Label supplies, especially medication and chemicals, so they can be seen easily and identified quickly.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Medication or chemicals not labelled",
+  "visual_cues": "Shelves, drawers, bins or bottles of medication or chemicals with no labels, or with labels missing, hand-scrawled or peeled off.",
+  "area_types": [
+   "pharmacy",
+   "store",
+   "ward",
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "4. Mobile storage. Easy access to items saves time, and",
+  "requirement": "Use mobile storage (trolleys, containers) so items needed most often or in an emergency (e.g. defibrillator) are at or close to the work station.",
+  "visual": false,
+  "why_not_visual": "An efficiency arrangement; absence is not a defect visible in one photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "used linen without putting it on the floor or carrying",
+  "requirement": "Used linen is dealt with without putting it on the floor (holder/bag attached to the trolley).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Used linen on the floor",
+  "visual_cues": "Used sheets, gowns or towels dropped on the floor or piled on a chair or bed instead of in a linen bag or holder.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "operating_theatre"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "IPC-07",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "important to ensure that the clean and dirty linen do",
+  "requirement": "Clean and dirty linen do not get mixed on the trolley.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Clean and dirty linen mixed",
+  "visual_cues": "Used or stained linen on the same shelf, trolley or surface as folded clean linen.",
+  "area_types": [
+   "ward",
+   "icu",
+   "store",
+   "operating_theatre"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "IPC-10",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "5. Clear passages. Make sure that the passageways",
+  "requirement": "Passageways where people, trolleys or push carts pass are kept free of obstacles.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Passageway blocked by obstacles",
+  "visual_cues": "A corridor or passage with stored items, equipment, beds, boxes or furniture in the way of people and trolleys.",
+  "area_types": [
+   "corridor",
+   "ward",
+   "store",
+   "emergency"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3 (Figure 8.4 Mobile storage)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "Trolleys with lockable cabinet for medication rounds: eases the",
+  "requirement": "Medication-round trolleys have a lockable cabinet to keep drugs safe.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Medication trolley left open and unattended",
+  "visual_cues": "A medication trolley with drawers or cabinet open and medicines exposed, with no staff member at it.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": "lockable cabinet",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3 (Figure 8.4 Mobile storage)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "Trolleys with gas cylinders: make it possible to move heavy weights",
+  "requirement": "Gas cylinders are kept on trolleys, so heavy weights are moved without strain and the cylinder is stored accessibly for rapid use.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Gas cylinder not on a trolley or stand",
+  "visual_cues": "A gas cylinder standing loose on the floor, leaning on a wall or lying down, not held in a trolley, stand or bracket.",
+  "area_types": [
+   "ward",
+   "icu",
+   "emergency",
+   "operating_theatre",
+   "store",
+   "corridor"
+  ],
+  "topic": "medical_gases",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "SAF-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.3",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 167,
+  "quote": "needs too! Provide storage at the bedside for patients\u2019",
+  "requirement": "Provide storage at the bedside for patients' belongings.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Patient belongings with no bedside storage",
+  "visual_cues": "Patients' bags, clothes, dishes and food piled on the floor, under the bed or on the bed, with no locker, basket or shelf at the bedside.",
+  "area_types": [
+   "ward"
+  ],
+  "topic": "ipc_general",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.4",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 168,
+  "quote": "any unnecessary or out of date items.",
+  "requirement": "Check that all supplies and equipment are in use and not expired; dispose of unnecessary or out-of-date items.",
+  "visual": false,
+  "why_not_visual": "Expiry needs reading dates; 'in use' needs stock records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "store",
+   "pharmacy"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.4",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 168,
+  "quote": "4. Assess the minimum and maximum numbers of",
+  "requirement": "Operate stock control with minimum and maximum stock levels and timely re-ordering.",
+  "visual": false,
+  "why_not_visual": "Stock records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "store",
+   "pharmacy"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.4",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 168,
+  "quote": "5. Have in place a maintenance and emergency plan",
+  "requirement": "Have a maintenance and emergency plan covering all tools and equipment, with regular inspections.",
+  "visual": false,
+  "why_not_visual": "Plan and inspection records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.4",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 168,
+  "quote": "sharp corners at ankle height or wheels without a",
+  "requirement": "Identify and eliminate hazards linked to equipment, e.g. sharp corners at ankle height or wheels without a guard.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment with sharp edges or unguarded wheels",
+  "visual_cues": "A trolley, bed, cabinet or machine with a sharp or broken metal corner or edge sticking out at leg height, or exposed castor/wheel mechanisms where feet pass.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": "sharp corners at ankle height or wheels without a guard",
+  "maps_to_existing": "EQP-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5 (Reminder for storage and maintenance)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "Create a storage space for each item, link to stock",
+  "requirement": "Create a storage space for each item, link it to the stock control system and label it clearly.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Items without a labelled storage place",
+  "visual_cues": "Shelving or cupboards with no labels showing what belongs where, and items placed anywhere.",
+  "area_types": [
+   "store",
+   "pharmacy",
+   "ward",
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": "label clearly",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5 (Reminder for storage and maintenance)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "Remove unnecessary items",
+  "requirement": "Remove unnecessary items from work and storage areas.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Unneeded items cluttering the area",
+  "visual_cues": "Broken, disused or surplus equipment, furniture, empty boxes or old stock taking up space in a work or storage area.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "EQP-03",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5 (Reminder for storage and maintenance)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "Separate potentially harmful products (explosives,",
+  "requirement": "Separate potentially harmful products (explosives, flammables, etc.) in storage.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Flammables stored with other goods",
+  "visual_cues": "Containers of flammable liquid, fuel, alcohol, solvents or gas cylinders kept among ordinary supplies, paper and cardboard, or beside heat or electrical sources.",
+  "area_types": [
+   "store",
+   "laboratory",
+   "pharmacy",
+   "waste_storage",
+   "kitchen"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "high",
+  "specifics": "explosives, flammables, etc.",
+  "maps_to_existing": "SAF-17",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5 (Reminder for storage and maintenance)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "Keep frequently-used equipment nearby, use",
+  "requirement": "Keep frequently used equipment nearby; purchase the safest equipment; check regularly for functioning and safety; assess and manage all hazards.",
+  "visual": false,
+  "why_not_visual": "Purchasing, checks and assessments.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5 (Reminder for storage and maintenance)",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "Use protective guards on sensitive and",
+  "requirement": "Use protective guards on sensitive and emergency equipment.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Guard or cover missing from equipment",
+  "visual_cues": "Equipment whose protective cover, guard or casing panel is missing, leaving controls, moving or internal parts exposed.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "EQP-01",
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "Training should cover handling, maintenance,",
+  "requirement": "Have a training plan for new, existing and returning staff covering handling, maintenance, cleaning and inspection of equipment.",
+  "visual": false,
+  "why_not_visual": "Training.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "placed together with the instructions necessary for",
+  "requirement": "Equipment is placed together with the instructions necessary for safe and efficient handling.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment without instructions beside it",
+  "visual_cues": "A specialised machine or device with no instruction sheet, card or label on or beside it. Only judge when the equipment is in clear view.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Module 8, checkpoint 8.5",
+  "section": "Module 8: Selecting, storing and managing equipment and supplies",
+  "page": 169,
+  "quote": "equipment, work areas, and storage spaces clean",
+  "requirement": "Equipment, work areas and storage spaces are kept clean and hygienic.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment, work area or store visibly dirty",
+  "visual_cues": "Obvious dirt, dust, stains or grime on equipment, worktops, shelves or the floor of a work or storage area.",
+  "area_types": [
+   "all"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "IPC-01",
+  "quote_ok": true
+ }
+]

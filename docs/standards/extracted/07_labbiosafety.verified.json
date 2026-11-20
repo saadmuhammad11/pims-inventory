@@ -1,0 +1,4600 @@
+[
+ {
+  "ref": "Section 2 Risk assessment (2.1-2.5)",
+  "section": "Risk assessment",
+  "page": 29,
+  "quote": "Those conducting a risk assessment must collect and consider a wide range of information in order to accurately evaluate the risks",
+  "requirement": "A documented biological risk assessment must be carried out and reviewed, and control measures chosen from it (summary entry for the whole section).",
+  "visual": false,
+  "why_not_visual": "Process and documents; no physical object.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Never store food or drink, or personal items such as coats and bags in the laboratory.",
+  "requirement": "Food, drink and personal items such as coats and bags must never be stored in the laboratory.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Food, drink or personal belongings in the laboratory",
+  "visual_cues": "Cups, water bottles, lunch boxes, snacks, or coats, handbags and backpacks on benches, shelves, chairs or in a laboratory refrigerator among specimens and reagents.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": "food or drink; personal items such as coats and bags",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Activities such as eating, drinking, smoking, and applying cosmetics are only to be performed outside the laboratory.",
+  "requirement": "Eating, drinking, smoking and applying cosmetics are only allowed outside the laboratory.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Eating, drinking or smoking in the laboratory",
+  "visual_cues": "A person eating, drinking, smoking or applying cosmetics inside the laboratory, or signs of it such as a used tea cup, food plate or ashtray on a work bench.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Never put materials, such as pens, pencils or gum, in the mouth while inside the laboratory, regardless of whether gloves are worn or not.",
+  "requirement": "Nothing (pens, pencils, gum) may be put in the mouth inside the laboratory.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Wash hands thoroughly, preferably with warm running water and soap, after handling biological material and/or animals, before leaving the laboratory",
+  "requirement": "Hands must be washed after handling biological material, before leaving the laboratory and when contaminated.",
+  "visual": false,
+  "why_not_visual": "Behaviour over time; needs observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Ensure open flames or heat sources are never placed near flammable supplies and are never left unattended.",
+  "requirement": "Open flames and heat sources must never be near flammable supplies and never left unattended.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Flame or heater beside flammable supplies",
+  "visual_cues": "A lit burner, spirit lamp, hot plate or heater standing next to solvent or alcohol bottles, paper, cardboard or cotton, or a flame burning with nobody at the bench.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": "SAF-17",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Ensure that cuts or broken skin are covered before entering the laboratory.",
+  "requirement": "Cuts and broken skin must be covered before entering the laboratory.",
+  "visual": false,
+  "why_not_visual": "Too fine a detail of a person to judge from an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Before entering the laboratory, ensure that there are adequate supplies of laboratory equipment and consumables, including reagents, PPE and disinfectants,",
+  "requirement": "Adequate supplies of equipment, consumables, reagents, PPE and disinfectants must be on hand before work.",
+  "visual": false,
+  "why_not_visual": "Adequacy of stock needs counting and knowledge of the planned work.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Ensure that supplies are stored safely and according to storage instructions to reduce accidents and incidents such as spills, trips and falls.",
+  "requirement": "Supplies must be stored safely so they cannot cause spills, trips or falls.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Supplies stored unsafely",
+  "visual_cues": "Boxes, bottles or consumables stacked high and unstable, balanced at shelf edges, or left on the floor where people walk.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "SAF-16",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Ensure proper labelling of all biological agents and chemical and radioactive material.",
+  "requirement": "All biological agents, chemicals and radioactive material must be properly labelled.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Unlabelled bottles, tubes or containers",
+  "visual_cues": "Bottles, flasks, tubes, culture plates or reagent containers holding liquid or material with no label, a handwritten scrap that is illegible, or a label that has peeled off.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Protect written documents from contamination using barriers (such as plastic coverings), particularly those that may need to be removed from the laboratory.",
+  "requirement": "Written documents in the laboratory must be protected from contamination with barriers such as plastic coverings.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Paperwork unprotected on the work bench",
+  "visual_cues": "Request forms, registers or loose papers lying bare on a bench where specimens are handled, touching tubes, racks or wet surfaces, with no plastic cover.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": "barriers (such as plastic coverings)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 48,
+  "quote": "Ensure that the work is performed with care and without hurrying. Avoid working when fatigued.",
+  "requirement": "Work must be done carefully, without hurry and not when fatigued.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 49,
+  "quote": "Keep the work area tidy, clean and free of non-essential objects and materials.",
+  "requirement": "The work area must be tidy, clean and free of non-essential objects and materials.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Cluttered or dirty laboratory bench",
+  "visual_cues": "A work bench crowded with items not needed for the work (old boxes, empty packaging, unused equipment, piles of paper), or visibly dirty and stained.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "IPC-01",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 49,
+  "quote": "Prohibit the use of earphones, which can distract personnel and prevent equipment or facility alarms from being heard.",
+  "requirement": "Earphones must not be used in the laboratory.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Staff wearing earphones in the laboratory",
+  "visual_cues": "A person working in the laboratory with earphones or headphones in or over the ears.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 49,
+  "quote": "Cover or remove any jewellery that could tear gloves, easily become contaminated or become fomites.",
+  "requirement": "Jewellery that could tear gloves or become contaminated must be covered or removed.",
+  "visual": false,
+  "why_not_visual": "Too fine a detail of a person to judge reliably from an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 49,
+  "quote": "Refrain from using portable electronic devices (for example, mobile telephones, tablets, laptops, flash drives, memory sticks, cameras, or other portable devices,",
+  "requirement": "Portable electronic devices must not be used in the laboratory unless the procedure needs them.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Mobile phone in use at the bench",
+  "visual_cues": "A person at a laboratory bench using a mobile phone or tablet, especially with gloved hands.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "mobile telephones, tablets, laptops, flash drives, memory sticks, cameras",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.1 Best practice",
+  "section": "Good microbiological practice and procedure - best practice",
+  "page": 49,
+  "quote": "Keep portable electronic devices in areas where they cannot easily become contaminated or act as fomites that transmit infection.",
+  "requirement": "Portable electronic devices must be kept where they cannot become contaminated, or be protected by a barrier.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Phone or laptop lying among specimens",
+  "visual_cues": "A mobile phone, tablet or laptop lying uncovered on a work bench next to specimen tubes, culture plates, racks or waste.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "protected by a physical barrier or decontaminated before leaving the laboratory",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding inhalation of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 49,
+  "quote": "Use good techniques to minimize the formation of aerosols and droplets when manipulating specimens.",
+  "requirement": "Specimens must be manipulated with techniques that minimise aerosols and droplets.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding inhalation of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 49,
+  "quote": "Avoid introducing loops or similar instruments directly into an open heat source (flame) as this can cause spatter of infectious material.",
+  "requirement": "Loops should not be put directly into an open flame; disposable loops or an enclosed microincinerator are preferred.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": "disposable transfer loops; enclosed electric microincinerator",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Wear disposable gloves at all times when handling specimens known or reasonably expected to contain biological agents.",
+  "requirement": "Disposable gloves must be worn whenever specimens are handled.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimens handled without gloves",
+  "visual_cues": "A person holding, opening or processing specimen tubes, swabs, culture plates or blood samples with bare hands.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Disposable gloves must not be reused.",
+  "requirement": "Disposable gloves must not be reused.",
+  "visual": false,
+  "why_not_visual": "Reuse cannot be seen in a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Avoid contact of gloved hands with the face.",
+  "requirement": "Gloved hands must not touch the face.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Gloved hand touching the face",
+  "visual_cues": "A person wearing laboratory gloves touching their face, mouth, eyes, mask or spectacles.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Remove gloves aseptically after use and wash hands as outlined in Monograph: personal protective equipment (20).",
+  "requirement": "Gloves must be removed aseptically and hands washed afterwards.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Shield or otherwise protect the mouth, eyes and face during any operation where splashes may occur, such as during the mixing of disinfectant solutions.",
+  "requirement": "The mouth, eyes and face must be shielded during any operation where splashes may occur.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No face or eye protection during splash work",
+  "visual_cues": "A person pouring, mixing or decanting liquids (specimens, disinfectant, chemicals) with no goggles, face shield or mask.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Secure hair to prevent contamination.",
+  "requirement": "Hair must be secured to prevent contamination.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Long hair loose over the work bench",
+  "visual_cues": "A person working at the bench with long loose hair or a loose scarf end hanging over or near specimens, flames or equipment.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Cover any broken skin with a suitable dressing.",
+  "requirement": "Broken skin must be covered with a suitable dressing.",
+  "visual": false,
+  "why_not_visual": "Too fine a detail of a person to judge from an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding ingestion of biological agents and contact with skin and eyes",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Prohibit pipetting by mouth.",
+  "requirement": "Mouth pipetting is prohibited.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Pipetting by mouth",
+  "visual_cues": "A person with a pipette or tube held to the mouth to draw up liquid.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Wherever possible, replace any glassware with plastic-ware.",
+  "requirement": "Glassware should be replaced with plastic-ware wherever possible.",
+  "visual": false,
+  "why_not_visual": "A preference; whether replacement is possible cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "If required, use scissors with blunt or rounded ends rather than pointed ends.",
+  "requirement": "Scissors with blunt or rounded ends should be used rather than pointed ones.",
+  "visual": false,
+  "why_not_visual": "Too fine a detail and conditional on need.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "If glassware must be used, check it on a regular basis for integrity and discard it if anything is broken, cracked or chipped.",
+  "requirement": "Glassware must be checked regularly and discarded if broken, cracked or chipped.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Broken or cracked glassware still in use",
+  "visual_cues": "Beakers, flasks, cylinders, slides or tubes that are cracked, chipped or broken standing on a bench, in a rack or on a shelf, or broken glass left on a surface.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "broken, cracked or chipped",
+  "maps_to_existing": "IPC-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Use ampoule openers for safe handling of ampoules.",
+  "requirement": "Ampoule openers must be used to open ampoules.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Minimize the risk associated with the use of syringes or needles by using blunt syringe needles, alternative devices or engineered sharp safety devices where possible.",
+  "requirement": "Blunt needles, alternative devices or engineered safety sharps should be used where possible.",
+  "visual": false,
+  "why_not_visual": "Type of device cannot be told from an area photo; procurement choice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Never use syringes with needles as an alternative to pipetting devices.",
+  "requirement": "Syringes with needles must never be used in place of pipetting devices.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Never re-cap, clip or remove needles from disposable syringes.",
+  "requirement": "Needles must never be re-capped, clipped or removed from disposable syringes.",
+  "visual": false,
+  "why_not_visual": "An act; a re-capped needle cannot be told apart from an unused one in a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Dispose of any sharps materials (for example, needles, needles combined with syringes, blades, broken glass) in puncture-proof or puncture-resistant containers fitted with sealed covers.",
+  "requirement": "All sharps (needles, syringes with needles, blades, broken glass) must go into puncture-proof containers with sealed covers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps outside a sharps container",
+  "visual_cues": "A needle, syringe with needle, blade, lancet, glass slide or broken glass lying on a bench, tray, floor or in an ordinary bin or bag instead of a rigid sharps container with a cover.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "puncture-proof or puncture-resistant containers fitted with sealed covers",
+  "maps_to_existing": "IPC-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Avoiding injection of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 50,
+  "quote": "Disposal containers must be puncture-proof/-resistant, must not be filled to capacity (three-quarters full at most), must be never reused",
+  "requirement": "Sharps containers must be puncture-proof, at most three-quarters full, and never reused.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container over three-quarters full",
+  "visual_cues": "A sharps container filled above about three quarters, with sharps at or sticking out of the opening, or a makeshift container (cardboard box, plastic bottle) used for sharps.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "three-quarters full at most; never reused; not discarded in landfills",
+  "maps_to_existing": "IPC-06",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "Discard specimens and cultures for disposal in leak-proof containers with tops appropriately secured before disposal in dedicated waste containers.",
+  "requirement": "Specimens and cultures for disposal must be put in leak-proof containers with secured tops, then into dedicated waste containers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Discarded specimens or cultures left open",
+  "visual_cues": "Used specimen tubes, culture plates or bottles awaiting disposal standing open or uncapped, or thrown loose into an open bin, bag or cardboard box that is leaking or could leak.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "leak-proof containers with tops appropriately secured",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "Place waste containers, preferably unbreakable (such as plastic, metal), at every workstation.",
+  "requirement": "A waste container, preferably unbreakable (plastic or metal), must be at every workstation.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No waste container at the workstation",
+  "visual_cues": "A bench where specimens are being processed with no waste container within reach, and used tips, swabs, gloves or tubes piling up on the bench instead.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "preferably unbreakable (such as plastic, metal); at every workstation",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "Regularly empty waste containers and securely dispose of waste.",
+  "requirement": "Waste containers must be emptied regularly and the waste disposed of securely.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Overflowing laboratory waste container",
+  "visual_cues": "A bench-top or floor waste container filled above its rim, with waste piled on top or spilling beside it.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-03",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "Ensure all waste is properly labelled.",
+  "requirement": "All waste must be properly labelled.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory waste container or bag unlabelled",
+  "visual_cues": "Waste bins, bags or boxes in the laboratory with no label, marking or symbol showing what kind of waste they hold.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "Consider opening tubes with disinfectant-soaked pad/gauze.",
+  "requirement": "Tubes may be opened with a disinfectant-soaked pad or gauze.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "Decontaminate work surfaces with a suitable disinfectant at the end of the work procedures and if any material is spilled.",
+  "requirement": "Work surfaces must be decontaminated at the end of work and whenever material is spilled.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Spilled specimen or stains left on bench",
+  "visual_cues": "Drops, smears or dried stains of blood, culture or other specimen material left on a work surface, rack or equipment.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.1.2 Technical procedures - Preventing dispersal of biological agents",
+  "section": "Good microbiological practice and procedure - technical procedures",
+  "page": 51,
+  "quote": "When disinfectants are used, ensure the disinfectant is active against the agents being handled and is left in contact with waste materials for the appropriate time,",
+  "requirement": "The disinfectant must be active against the agents handled and left in contact for the appropriate time.",
+  "visual": false,
+  "why_not_visual": "Needs product knowledge and timing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.2 Personnel competence and training (Table 3.1)",
+  "section": "Personnel competence and training",
+  "page": 51,
+  "quote": "Table 3.1 outlines the training that must be implemented for laboratory personnel.",
+  "requirement": "Laboratory personnel must receive familiarisation, job-specific and safety/security training (summary entry for the section).",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 51,
+  "quote": "Ample space must be provided for the safe conduct of laboratory work and for cleaning and maintenance.",
+  "requirement": "There must be ample space for safe work, cleaning and maintenance.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory overcrowded, no room to work safely",
+  "visual_cues": "Benches, equipment and people packed so tightly that staff cannot move or work without squeezing past each other or equipment, with no clear floor space for cleaning.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 52,
+  "quote": "Designated hand-washing basins operated by a hands-free mechanism must be provided in each laboratory room, preferably close to the exit door.",
+  "requirement": "Each laboratory room must have a designated hand-washing basin with a hands-free mechanism, preferably near the exit door.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Handwash basin unusable or not hands-free",
+  "visual_cues": "A laboratory hand-washing basin that is blocked, filled with glassware or stored items, used for washing equipment or dumping specimens, or fitted only with an ordinary hand-turned tap. Only judge when a basin is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "hand_hygiene",
+  "severity_hint": "high",
+  "specifics": "hands-free mechanism; in each laboratory room; preferably close to the exit door",
+  "maps_to_existing": "IPC-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 52,
+  "quote": "The laboratory must be a restricted-access area.",
+  "requirement": "Access to the laboratory must be restricted.",
+  "visual": false,
+  "why_not_visual": "Access control needs observation over time.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 52,
+  "quote": "Laboratory entrance doors should have vision panels (to avoid accidents during opening), appropriate fire ratings and preferably be self-closing.",
+  "requirement": "Laboratory entrance doors should have vision panels, an appropriate fire rating and preferably be self-closing.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory door propped open or without vision panel",
+  "visual_cues": "A laboratory entrance door wedged or tied open, or a solid door with no window panel to see through. Fire rating cannot be judged from a photo.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": "vision panels; appropriate fire ratings; preferably self-closing",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 52,
+  "quote": "Doors must be appropriately labelled with the international biohazard warning symbols wherever biohazardous materials are handled and stored.",
+  "requirement": "Doors of rooms where biohazardous materials are handled or stored must carry the international biohazard warning symbol.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No biohazard sign on the laboratory door",
+  "visual_cues": "A laboratory or specimen-store door with no biohazard warning symbol on it, or a sign that is torn, faded or covered. Only judge when the door is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": "international biohazard warning symbols",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Laboratory walls, floors and furniture must be smooth, easy to clean, impermeable to liquids and resistant to the chemicals and disinfectants normally used",
+  "requirement": "Walls, floors and furniture must be smooth, easy to clean, impermeable to liquids and resistant to laboratory chemicals and disinfectants.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Damaged or porous walls, floor or furniture",
+  "visual_cues": "Cracked or missing floor tiles, bare concrete, carpet, peeling paint, crumbling plaster, or furniture of bare or swollen wood or torn fabric that could not be wiped clean.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "medium",
+  "specifics": "smooth, easy to clean, impermeable to liquids",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Laboratory bench tops must be impervious to water and resistant to disinfectants, acids, alkalis, organic solvents and moderate heat.",
+  "requirement": "Bench tops must be impervious to water and resistant to disinfectants, acids, alkalis, organic solvents and moderate heat.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Bench top damaged or not impervious",
+  "visual_cues": "A work bench surface that is bare wood, chipped or lifting laminate, cracked, corroded, burnt or covered with paper or cloth instead of a sealed wipeable top.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "medium",
+  "specifics": "impervious to water; resistant to disinfectants, acids, alkalis, organic solvents and moderate heat",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Laboratory furniture must be fit for purpose.",
+  "requirement": "Laboratory furniture must be fit for purpose.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Broken or unsuitable laboratory furniture",
+  "visual_cues": "A broken, unstable or makeshift bench, stool, chair, shelf or cabinet in the laboratory, or fabric-covered seating at the bench.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": "EQP-05",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Open spaces between and under benches, cabinets and equipment must be accessible for cleaning.",
+  "requirement": "Spaces between and under benches, cabinets and equipment must be accessible for cleaning.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Space under benches blocked with stored items",
+  "visual_cues": "Boxes, old equipment, bags or waste pushed under and between benches, cabinets and equipment so the floor there cannot be reached for cleaning.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Laboratory lighting (illumination) must be adequate for all activities.",
+  "requirement": "Lighting must be adequate for all laboratory activities, without undesirable reflections and glare.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory poorly lit",
+  "visual_cues": "A work area that is clearly dim, with failed or missing tubes or bulbs over benches where work is being done.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Emergency lighting must be sufficient to permit safe stopping of work as well as safe exit from the laboratory.",
+  "requirement": "Emergency lighting must allow work to be stopped safely and the laboratory to be left safely.",
+  "visual": false,
+  "why_not_visual": "Only shown by a test during a power failure.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "exits_evacuation",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "should ensure airflows do not compromise safe working. Consideration must be given to resultant airflow speeds and directions, and turbulent airflows should be avoided",
+  "requirement": "Ventilation, fans and split air-conditioning units must not create airflows that compromise safe working.",
+  "visual": false,
+  "why_not_visual": "Airflow speed and direction need measurement.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "medium",
+  "specifics": "fans/local cooling split-system air conditioning units",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Laboratory storage space must be adequate to hold supplies for immediate use to prevent clutter on bench tops and in aisles.",
+  "requirement": "Storage space must be adequate so that supplies do not clutter bench tops and aisles.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Supplies cluttering benches and aisles",
+  "visual_cues": "Cartons, consumable boxes and reagent stock piled on bench tops or standing in the aisles between benches, narrowing the walkway.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "SAF-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Space and facilities must be provided for the safe handling and storage of chemicals and solvents, radioactive materials, and compressed and liquefied gases if used.",
+  "requirement": "Chemicals, solvents, radioactive materials and compressed or liquefied gases must have proper space and facilities for safe handling and storage.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Chemicals or gas cylinders stored unsafely",
+  "visual_cues": "Solvent or acid bottles crowded on open benches, on the floor or on high shelves instead of a cabinet; gas cylinders standing free without a chain, strap or stand, or lying on the floor.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "chemicals and solvents, radioactive materials, and compressed and liquefied gases",
+  "maps_to_existing": "SAF-09",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Facilities for storing food and drink, personal items, jackets and outerwear must be provided outside the laboratory.",
+  "requirement": "Storage for food, drink, personal items and outerwear must be provided outside the laboratory.",
+  "visual": false,
+  "why_not_visual": "Concerns a facility outside the photographed laboratory; the visible consequence is covered by Section 3.1.1.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Facilities for eating and drinking must be provided outside the laboratory.",
+  "requirement": "A place to eat and drink must be provided outside the laboratory.",
+  "visual": false,
+  "why_not_visual": "Concerns a facility outside the photographed laboratory.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "First-aid facilities must be readily accessible and suitably equipped/stocked.",
+  "requirement": "First-aid facilities must be readily accessible and suitably stocked.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "First-aid box missing, blocked or empty",
+  "visual_cues": "A first-aid box or marked first-aid point that is empty, has no box on it, is locked away behind stored items or cannot be reached. Only judge when the first-aid point is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Appropriate methods for decontamination of waste, for example, disinfectants and autoclaves, must be available in proximity to the laboratory.",
+  "requirement": "Means of decontaminating waste (disinfectants, autoclaves) must be available near the laboratory.",
+  "visual": false,
+  "why_not_visual": "Availability and proximity across the facility; not judged from one photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Safety systems must cover fire, electrical emergencies and emergency/incident response facilities based on risk assessment.",
+  "requirement": "Waste management and safety systems for fire, electrical emergencies and incident response must be part of the design.",
+  "visual": false,
+  "why_not_visual": "Design and systems question; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "There must be a reliable and adequate electricity supply and lighting to permit safe exit.",
+  "requirement": "There must be a reliable and adequate electricity supply, and lighting to permit safe exit.",
+  "visual": false,
+  "why_not_visual": "Reliability of supply cannot be seen in a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "electrical",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 53,
+  "quote": "Emergency situations must be considered in the design as indicated in the local risk assessment",
+  "requirement": "Emergency situations must be considered in the laboratory's design.",
+  "visual": false,
+  "why_not_visual": "Design and risk-assessment question.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.3 Facility design",
+  "section": "Facility design",
+  "page": 54,
+  "quote": "Fire security and flood risk must be considered.",
+  "requirement": "Fire security and flood risk must be considered in the design.",
+  "visual": false,
+  "why_not_visual": "Design question; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.1 Receiving specimens",
+  "section": "Specimen receipt and storage",
+  "page": 54,
+  "quote": "A specimen received by the laboratory must be accompanied by sufficient information to identify what it is, when and where it was taken or prepared,",
+  "requirement": "Each specimen received must come with enough information to identify it and the tests required.",
+  "visual": false,
+  "why_not_visual": "Content of paperwork.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.1 Receiving specimens",
+  "section": "Specimen receipt and storage",
+  "page": 54,
+  "quote": "Personnel unpacking and receiving specimens must be adequately trained in:",
+  "requirement": "Staff who unpack and receive specimens must be trained in the hazards, precautions, leaking containers and spills.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.1 Receiving specimens",
+  "section": "Specimen receipt and storage",
+  "page": 54,
+  "quote": "Specimens must be observed on receipt to make sure they have been packaged correctly according to shipping requirements and that they are intact.",
+  "requirement": "Specimens must be checked on receipt for correct packaging and that they are intact.",
+  "visual": false,
+  "why_not_visual": "A check performed at receipt; needs observation of the process.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.1 Receiving specimens",
+  "section": "Specimen receipt and storage",
+  "page": 54,
+  "quote": "Where breaches of packaging are observed, the package should be placed in an appropriate sealable container.",
+  "requirement": "A specimen package found damaged or leaking must be placed in a sealable container and opened in an appropriate place such as a BSC.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Leaking or damaged specimen package left open",
+  "visual_cues": "A specimen tube, bag or transport box that is visibly leaking, cracked or soaked, standing open on the reception counter or bench rather than inside a sealed container.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": "appropriate sealable container; BSC before opening",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.1 Receiving specimens",
+  "section": "Specimen receipt and storage",
+  "page": 54,
+  "quote": "Specimen request or specification forms must be placed separately, preferably in waterproof envelopes, away from potential damage or contamination.",
+  "requirement": "Request forms must be kept separate from the specimens, preferably in waterproof envelopes.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Request forms in contact with specimens",
+  "visual_cues": "Paper request forms wrapped around specimen tubes, tucked in the same bag or rack as the containers, or lying stained and wet beside them.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "preferably in waterproof envelopes",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.1 Receiving specimens",
+  "section": "Specimen receipt and storage",
+  "page": 54,
+  "quote": "Laboratories that receive large numbers of specimens should consider designating a room or area specifically for receiving specimens.",
+  "requirement": "Laboratories receiving many specimens should consider a dedicated receiving room or area.",
+  "visual": false,
+  "why_not_visual": "A layout decision that depends on workload.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "made of adequate strength, integrity and volume to contain the specimen,",
+  "requirement": "Specimen containers must be strong, intact and large enough to contain the specimen.",
+  "visual": false,
+  "why_not_visual": "Strength and suitability of a container cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "leak-proof when the cap or stopper is correctly applied,",
+  "requirement": "Specimen containers must be leak-proof with the cap or stopper correctly applied.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimen containers uncapped or leaking",
+  "visual_cues": "Stored specimen tubes or pots standing without caps, with caps loose or with cotton or foil in place of a stopper, or with liquid leaked into the rack, tray or shelf.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "made of plastic (whenever possible),",
+  "requirement": "Specimen containers should be plastic whenever possible.",
+  "visual": false,
+  "why_not_visual": "A preference; material cannot be told reliably from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "free of any biological material on the outside of the packaging,",
+  "requirement": "The outside of specimen containers must be free of biological material.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimen containers soiled on the outside",
+  "visual_cues": "Specimen tubes, pots or bags with blood, stool, sputum or other material smeared or dried on the outside or on the label.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "correctly labelled, marked and recorded to facilitate identification, and",
+  "requirement": "Specimen containers must be correctly labelled, marked and recorded.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Stored specimens without labels",
+  "visual_cues": "Specimen tubes, pots or boxes in a rack, refrigerator or freezer with no label or with handwriting that has smudged away.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "made of an appropriate material for the type of storage required.",
+  "requirement": "Specimen containers must be of a material suited to the type of storage.",
+  "visual": false,
+  "why_not_visual": "Needs knowledge of container specification.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "Only tubes specifically noted by the manufacturer as being suitable for liquid nitrogen cryogenic storage should be used",
+  "requirement": "Only tubes the manufacturer states are suitable may be used for liquid nitrogen storage.",
+  "visual": false,
+  "why_not_visual": "Needs the tube specification.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.2 Storing specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "Thermal protective gloves and apron should be worn when accessing liquid nitrogen storage and a visor should be worn for splash protection.",
+  "requirement": "Thermal protective gloves, an apron and a visor should be worn when accessing liquid nitrogen storage.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Liquid nitrogen handled without protective gear",
+  "visual_cues": "A person opening or reaching into a liquid nitrogen vessel (vapour visible) with bare hands or thin disposable gloves only, and no visor or apron.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "thermal protective gloves and apron; visor",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.4.3 Inactivating specimens",
+  "section": "Specimen receipt and storage",
+  "page": 55,
+  "quote": "Inactivation methods must be appropriately validated whenever an inactivation step is used upon receipt of specimens",
+  "requirement": "Any specimen inactivation method must be validated.",
+  "visual": false,
+  "why_not_visual": "Needs validation records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5 Decontamination and waste management",
+  "section": "Decontamination and waste management",
+  "page": 55,
+  "quote": "require that processes for the identification and segregation of contaminated materials be adopted before decontamination and/or disposal.",
+  "requirement": "Contaminated materials must be identified and segregated before decontamination or disposal.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Contaminated and general waste mixed",
+  "visual_cues": "Used specimen tubes, culture plates, swabs, gloves or pipette tips in a general-waste bin, or paper and packaging mixed into the infectious-waste container. Only judge when the contents can be seen.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "IPC-04",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5 Decontamination and waste management",
+  "section": "Decontamination and waste management",
+  "page": 55,
+  "quote": "contaminated waste must be packaged in an approved (that is leak-proof) manner for transfer to another facility with decontamination capacity.",
+  "requirement": "Contaminated waste leaving the laboratory for treatment elsewhere must be packed leak-proof.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Contaminated waste in leaking or open packaging",
+  "visual_cues": "Bags or boxes of laboratory waste awaiting removal that are torn, open, untied or leaking liquid onto the floor.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "leak-proof",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5, Table 3.2 Categories of segregated laboratory waste materials and their recommended treatment",
+  "section": "Decontamination and waste management",
+  "page": 56,
+  "quote": "Contaminated sharps (hypodermic needles, Must be collected in puncture-proof",
+  "requirement": "Contaminated sharps (hypodermic needles, scalpels, knives, broken glass) must be collected in puncture-proof containers fitted with covers and treated as infectious.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Sharps container without cover or not puncture-proof",
+  "visual_cues": "Needles, scalpels or broken glass collected in a container with no cover, or in a bag, carton or thin plastic bottle rather than a rigid puncture-proof sharps container.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "critical",
+  "specifics": "puncture-proof containers fitted with covers",
+  "maps_to_existing": "IPC-06",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5, Table 3.2 Categories of segregated laboratory waste materials and their recommended treatment",
+  "section": "Decontamination and waste management",
+  "page": 56,
+  "quote": "Contaminated material for reuse or recycling Must be first decontaminated (chemically",
+  "requirement": "Contaminated material for reuse must be decontaminated first and then washed.",
+  "visual": false,
+  "why_not_visual": "Whether an item was decontaminated before washing cannot be seen.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5, Table 3.2 Categories of segregated laboratory waste materials and their recommended treatment",
+  "section": "Decontamination and waste management",
+  "page": 56,
+  "quote": "Contaminated material for disposal Must be decontaminated onsite OR stored",
+  "requirement": "Contaminated material for disposal must be decontaminated on site or stored safely before transport to another site.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Contaminated waste not stored safely",
+  "visual_cues": "Bags or containers of contaminated laboratory waste left piled on the floor, in a walkway or beside benches instead of in a closed, designated container or store.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "decontaminated onsite OR stored safely before transportation",
+  "maps_to_existing": "IPC-11",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5, Table 3.2 Categories of segregated laboratory waste materials and their recommended treatment",
+  "section": "Decontamination and waste management",
+  "page": 56,
+  "quote": "Contaminated material for incineration Must be incinerated onsite OR stored safely",
+  "requirement": "Contaminated material for incineration must be incinerated on site or stored safely until transported for incineration.",
+  "visual": false,
+  "why_not_visual": "Treatment route; needs records. Safe storage is covered by the entry above.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5, Table 3.2 Categories of segregated laboratory waste materials and their recommended treatment",
+  "section": "Decontamination and waste management",
+  "page": 56,
+  "quote": "Liquid waste (including potentially Should be decontaminated before disposal",
+  "requirement": "Liquid waste should be decontaminated before disposal in the sanitary sewer.",
+  "visual": false,
+  "why_not_visual": "Whether liquid was decontaminated before pouring away cannot be seen.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5, Table 3.2 Categories of segregated laboratory waste materials and their recommended treatment",
+  "section": "Decontamination and waste management",
+  "page": 56,
+  "quote": "the method must have been validated for the specific biological agents used and must be compatible with the materials and equipment being treated",
+  "requirement": "Decontamination methods must be validated for the agents used and compatible with the materials treated.",
+  "visual": false,
+  "why_not_visual": "Needs validation records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.1 Chemical disinfection",
+  "section": "Decontamination and waste management",
+  "page": 57,
+  "quote": "Disinfectants should be used after a spill, or where contamination is known or suspected to have occurred.",
+  "requirement": "Disinfectant must be used after a spill or where contamination is known or suspected.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Spill not cleaned up",
+  "visual_cues": "A pool, splash or smear of blood, specimen or culture fluid on a bench, floor or equipment that has been left.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "critical",
+  "specifics": null,
+  "maps_to_existing": "IPC-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.1 Chemical disinfection",
+  "section": "Decontamination and waste management",
+  "page": 57,
+  "quote": "Disinfection of surfaces (and materials where applicable) should also be performed after work has been completed on the bench and periodically as part of a cleaning regime.",
+  "requirement": "Surfaces should be disinfected after bench work and periodically as part of a cleaning regime.",
+  "visual": false,
+  "why_not_visual": "Frequency of cleaning needs records or observation; visible soiling is covered by Section 3.1.2.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.1 Chemical disinfection",
+  "section": "Decontamination and waste management",
+  "page": 57,
+  "quote": "formulations must be carefully selected for the specific needs of the laboratory based on the effectiveness of decontamination and compatibility",
+  "requirement": "Disinfectants must be selected for effectiveness and compatibility with equipment and materials.",
+  "visual": false,
+  "why_not_visual": "Product selection; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "environmental_cleaning",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.1 Chemical disinfection",
+  "section": "Decontamination and waste management",
+  "page": 57,
+  "quote": "Particular care is needed in the use and storage of such chemicals in tropical regions where their shelf life may be reduced because of high ambient temperatures and exposure to sunlight.",
+  "requirement": "Chemical disinfectants must be stored with care, away from high temperatures and sunlight.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Disinfectant stored in direct sunlight or heat",
+  "visual_cues": "Bottles or drums of disinfectant or bleach standing on a sunny window sill, in direct sun or against a heater or hot equipment.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "high ambient temperatures and exposure to sunlight",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.1 Chemical disinfection",
+  "section": "Decontamination and waste management",
+  "page": 57,
+  "quote": "PPE should be used to reduce the likelihood of exposure of personnel to both the chemical hazard and any biological agents present.",
+  "requirement": "PPE should be used when handling chemical disinfectants.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Disinfectant handled without PPE",
+  "visual_cues": "A person pouring, diluting or wiping with disinfectant or bleach with bare hands and no eye or face protection.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 58,
+  "quote": "Autoclaves must therefore be equipped with systems to check these parameters.",
+  "requirement": "Autoclaves must have systems to check holding time, temperature and pressure.",
+  "visual": false,
+  "why_not_visual": "Function of gauges and controls cannot be confirmed from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": "holding time, temperature and pressure",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 58,
+  "quote": "A written log should be maintained to record, for each cycle performed, the time, date, operator name, and type and approximate amount of waste that was treated.",
+  "requirement": "A written log should be kept of every autoclave cycle.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 59,
+  "quote": "biological indicators should also be used periodically to prove inactivation.",
+  "requirement": "Inactivation of autoclaved waste must be checked regularly, with biological indicators used periodically.",
+  "visual": false,
+  "why_not_visual": "Needs test records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "A simple chemical indicator or autoclave tape can be used as a visual control to avoid confusion between treated and untreated material.",
+  "requirement": "A chemical indicator or autoclave tape can mark treated material so it is not confused with untreated material.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Autoclaved and untreated material not distinguishable",
+  "visual_cues": "Bags or containers near the autoclave with no indicator tape or marking, treated and untreated loads standing mixed together.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": "chemical indicator or autoclave tape",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "Operation and maintenance of autoclaves must be assigned to trained, competent individuals.",
+  "requirement": "Autoclaves must be operated and maintained only by trained, competent people.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "Operating instructions for the autoclave must be available.",
+  "requirement": "Operating instructions and defined sterilisation programmes must be available for the autoclave.",
+  "visual": false,
+  "why_not_visual": "A document; may be kept in a file rather than displayed.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "A loading plan (with information on the contents, number, volume and mass of the sterilized product) should also be available.",
+  "requirement": "A loading plan should be available for the autoclave.",
+  "visual": false,
+  "why_not_visual": "A document.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "A preventive maintenance programme must be developed, including regular visual inspection of the chamber, door seals, gauges and controls.",
+  "requirement": "Autoclaves need a preventive maintenance programme including regular inspection of chamber, door seals, gauges and controls.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "A reliable steam source must be used to provide appropriately saturated steam,",
+  "requirement": "The autoclave must have a reliable source of appropriately saturated, uncontaminated steam.",
+  "visual": false,
+  "why_not_visual": "Engineering property.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "Waste or materials placed in the autoclave must be in containers that readily allow removal of air and permit good heat penetration.",
+  "requirement": "Material for autoclaving must be in containers that let air out and heat in.",
+  "visual": false,
+  "why_not_visual": "Suitability of containers needs technical knowledge of the load.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "The chamber of the autoclave must be loosely packed so that steam can penetrate evenly.",
+  "requirement": "The autoclave chamber must be loosely packed.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Autoclave chamber packed tight",
+  "visual_cues": "An open autoclave with bags or containers crammed in to the walls and top with no gaps between them. Only judge when the open chamber is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "Hazardous chemical waste (for example, bleach), mercury or radioactive waste must not be treated in an autoclave.",
+  "requirement": "Hazardous chemical waste, mercury and radioactive waste must not be autoclaved.",
+  "visual": false,
+  "why_not_visual": "Contents of a load cannot be identified from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 60,
+  "quote": "Operators must wear suitable thermally protective gloves, protective clothing and eye protection when opening the autoclave,",
+  "requirement": "Operators must wear thermally protective gloves, protective clothing and eye protection when opening the autoclave.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Autoclave opened without heat protection",
+  "visual_cues": "A person opening or unloading an autoclave with bare hands or thin disposable gloves, with no heat-resistant gloves, coat or apron, or eye protection.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "thermally protective gloves, protective clothing and eye protection",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 61,
+  "quote": "Care should be taken to ensure that the relief valves and drains of autoclaves do not become blocked by paper, plastic or other materials",
+  "requirement": "Autoclave relief valves and drains must not become blocked by paper, plastic or other material.",
+  "visual": false,
+  "why_not_visual": "Inside the chamber and pipework; not visible in an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.2 Autoclaving",
+  "section": "Decontamination and waste management",
+  "page": 61,
+  "quote": "the air relief of the autoclave must be equipped with an appropriate filter.",
+  "requirement": "For volatile hazardous material the autoclave air relief must have an appropriate filter.",
+  "visual": false,
+  "why_not_visual": "Internal engineering feature.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.3 Incineration",
+  "section": "Decontamination and waste management",
+  "page": 61,
+  "quote": "Use of incineration must meet with the approval of local public health and air pollution authorities.",
+  "requirement": "Incineration must be approved by the local public health and air pollution authorities and use a suitable incinerator.",
+  "visual": false,
+  "why_not_visual": "Approval documents; the incinerator is not in the laboratory.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.5.3 Incineration",
+  "section": "Decontamination and waste management",
+  "page": 61,
+  "quote": "A complete burn must be achieved, that is complete to ash.",
+  "requirement": "Incineration must burn waste completely to ash.",
+  "visual": false,
+  "why_not_visual": "Concerns the incinerator or burn pit, which is outside the laboratory area being photographed.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "complete to ash",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6 Personal protective equipment",
+  "section": "Personal protective equipment",
+  "page": 61,
+  "quote": "Any PPE used in the laboratory must be correctly fitted, and personnel must be given adequate training in order to ensure it is used properly and effectively.",
+  "requirement": "PPE must be correctly fitted and staff trained to use it.",
+  "visual": false,
+  "why_not_visual": "Fit and training need records or a fit check.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Laboratory coats must be used in laboratories to prevent personal clothing from getting splashed or contaminated by biological agents.",
+  "requirement": "Laboratory coats must be worn in the laboratory.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Staff working without a laboratory coat",
+  "visual_cues": "A person working at a laboratory bench or handling specimens in ordinary clothes with no laboratory coat or gown.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Laboratory coats must have long sleeves, preferably with fitted cuffs, and must be worn closed.",
+  "requirement": "Laboratory coats must have long sleeves and be worn closed.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory coat worn open or short-sleeved",
+  "visual_cues": "A person at the bench whose laboratory coat is hanging open and unfastened, or who is wearing a short-sleeved coat.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "long sleeves, preferably with fitted cuffs; worn closed",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Sleeves should never be rolled up.",
+  "requirement": "Laboratory coat sleeves must never be rolled up.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory coat sleeves rolled up",
+  "visual_cues": "A person working with the sleeves of the laboratory coat rolled or pushed up, leaving the forearms bare.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Coats must be long enough to cover the knees, but not trail on the floor.",
+  "requirement": "Laboratory coats must cover the knees but not trail on the floor.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory coat too short or trailing",
+  "visual_cues": "A person whose laboratory coat ends well above the knee (jacket length) or drags on the floor.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "long enough to cover the knees",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Laundering must be done regularly, and consideration should be given to autoclaving any visibly contaminated coats before laundering.",
+  "requirement": "Reusable coats must be laundered regularly by the laboratory or a specialist contractor.",
+  "visual": false,
+  "why_not_visual": "Laundering arrangements need records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Laboratory coats must only be worn in designated areas.",
+  "requirement": "Laboratory coats must be worn only in designated areas.",
+  "visual": false,
+  "why_not_visual": "Wearing coats outside the laboratory cannot be seen in a photo of the laboratory.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "they should not be hung on top of other laboratory coats, or in lockers or hooks with personal items.",
+  "requirement": "Coats not in use must be stored properly, not hung on top of each other or with personal items.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory coats hung together with personal items",
+  "visual_cues": "Laboratory coats piled several to a hook, or hanging on the same hook or in the same locker as jackets, bags or other personal clothing, or thrown over chairs and benches.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.1 Laboratory coats",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Laboratory coats should not be taken home by personnel.",
+  "requirement": "Laboratory coats should not be taken home.",
+  "visual": false,
+  "why_not_visual": "Needs interview or observation outside the laboratory.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.2 Footwear",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Footwear should cover the top of the foot, and should be well-fitting and comfortable",
+  "requirement": "Footwear must be worn in the laboratory, cover the top of the foot and minimise slips and trips.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Open sandals or bare feet in the laboratory",
+  "visual_cues": "A person in the laboratory wearing open-toed sandals, slippers or flip-flops that leave the top of the foot bare, or with no footwear.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": "cover the top of the foot",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.3 Gloves",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Appropriate disposable gloves must be worn for all procedures that may involve planned or inadvertent contact with blood, body fluids and other potentially infectious materials.",
+  "requirement": "Disposable gloves must be worn for all procedures that may involve contact with blood, body fluids or other potentially infectious material.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No gloves for work with blood or fluids",
+  "visual_cues": "A person handling blood tubes, body-fluid samples, culture plates or contaminated waste with bare hands.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.3 Gloves",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "They must not be disinfected or reused as exposure to disinfectants and prolonged wear will reduce the integrity of the glove",
+  "requirement": "Gloves must not be disinfected or reused, and should be inspected before use.",
+  "visual": false,
+  "why_not_visual": "Reuse cannot be seen in a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.3 Gloves",
+  "section": "Personal protective equipment",
+  "page": 62,
+  "quote": "Various sizes should be available to ensure that gloves properly fit the user",
+  "requirement": "Gloves should be available in various sizes.",
+  "visual": false,
+  "why_not_visual": "Stock range needs checking the supplies.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.4 Eye protection",
+  "section": "Personal protective equipment",
+  "page": 63,
+  "quote": "Safety glasses, safety goggles, face shields (visors) or other protective devices must be worn whenever it is necessary to protect the eyes and face from splashes,",
+  "requirement": "Safety glasses, goggles or face shields must be worn whenever the eyes and face need protection from splashes, impacts or UV.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No eye protection during splash-risk work",
+  "visual_cues": "A person pouring, pipetting large volumes, opening pressurised or frozen containers or working at a UV source with no safety glasses, goggles or face shield.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "splashes, impacting objects and artificial ultraviolet radiation",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.4 Eye protection",
+  "section": "Personal protective equipment",
+  "page": 63,
+  "quote": "Eye protection must be cleaned after every use. If splashed, it must be decontaminated with an appropriate disinfectant.",
+  "requirement": "Eye protection must be cleaned after every use and decontaminated if splashed.",
+  "visual": false,
+  "why_not_visual": "Cleaning after use needs observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.4 Eye protection",
+  "section": "Personal protective equipment",
+  "page": 63,
+  "quote": "Personal prescription glasses (spectacles) must not be used as a form of eye protection",
+  "requirement": "Ordinary prescription spectacles must not be used as eye protection.",
+  "visual": false,
+  "why_not_visual": "Spectacles and safety glasses cannot be told apart reliably in an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.6.5 Respiratory protection",
+  "section": "Personal protective equipment",
+  "page": 63,
+  "quote": "Respiratory protection is generally not required for protection against biological agents as a part of the core requirements.",
+  "requirement": "Respiratory protection is not a core requirement; it is used only where a risk assessment calls for it.",
+  "visual": false,
+  "why_not_visual": "Not a requirement at core level; depends on risk assessment.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 63,
+  "quote": "laboratory management must make sure sufficient space is provided for its use.",
+  "requirement": "Sufficient space must be provided for the use of each piece of equipment.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment crammed with no working space",
+  "visual_cues": "Laboratory equipment pushed tightly together or stacked on one another so doors and lids cannot open fully or there is no clear bench space to use it.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": "EQP-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 63,
+  "quote": "Records must be kept detailing equipment use, any maintenance performed, and any validation/calibration procedures undertaken and their results.",
+  "requirement": "Records of equipment use, maintenance and validation/calibration must be kept.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "Equipment must be constructed of materials that are impermeable to liquids (including chemicals used for decontamination), resistant to corrosion",
+  "requirement": "Equipment must be of materials impermeable to liquids and resistant to corrosion.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Corroded or rusted laboratory equipment",
+  "visual_cues": "Laboratory equipment with rusted or corroded panels, trays, racks or interiors, flaking paint or surfaces that could not be wiped clean.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "EQP-01",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "It should be built free of sharp edges and unguarded moving parts to prevent occupational hazards to personnel.",
+  "requirement": "Equipment should have no sharp edges or unguarded moving parts.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Equipment with missing guard or sharp edges",
+  "visual_cues": "Equipment running with a cover, lid or guard missing so that belts, rotors or blades are exposed, or with broken panels leaving sharp metal edges.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": "EQP-01",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "Large laboratory equipment must be placed so that the workflow of laboratory personnel, specimens and waste is unobstructed.",
+  "requirement": "Large equipment must be placed so that it does not obstruct the movement of staff, specimens and waste.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Large equipment blocking the walkway",
+  "visual_cues": "A refrigerator, freezer, centrifuge, autoclave or other large equipment standing in an aisle or in front of a door so that people cannot pass freely.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "SAF-02",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "autoclaves must be located in a well-ventilated area because of their inherent heat production.",
+  "requirement": "Autoclaves must be located in a well-ventilated area.",
+  "visual": false,
+  "why_not_visual": "Ventilation cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "must be located ergonomically for laboratory personnel so it is easily accessible to avoid over-reaching and/or to allow work to proceed without overcrowding,",
+  "requirement": "Frequently used equipment (incubators, refrigerators, freezers, centrifuges) must be easy to reach without over-reaching or overcrowding.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Frequently used equipment hard to reach",
+  "visual_cues": "A centrifuge, incubator or similar equipment in regular use placed on a high shelf, on the floor or behind other items so that staff must stretch, crouch or climb to use it.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": "incubators, refrigerators, freezers and centrifuges",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "Equipment must be judged fit for purpose before use",
+  "requirement": "Equipment must be judged fit for purpose before use and the manufacturer's instructions followed.",
+  "visual": false,
+  "why_not_visual": "A judgement and procedure; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "All equipment must be checked regularly for integrity and to identify potential faults.",
+  "requirement": "All equipment must be checked regularly for integrity and faults.",
+  "visual": false,
+  "why_not_visual": "Needs inspection records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "Any faults must be reported immediately and corrective actions taken to rectify them before the equipment is used again.",
+  "requirement": "Faulty equipment must be reported and put right before it is used again.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Faulty equipment still in place, untagged",
+  "visual_cues": "Laboratory equipment that is visibly broken (cracked lid, missing door, parts taped on, error state) still on the bench among working equipment with no out-of-service or fault tag.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": "EQP-03",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7 Laboratory equipment",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "Performance verification must be done at regular intervals, in between scheduled preventive maintenance and servicing,",
+  "requirement": "Equipment performance must be verified at regular intervals.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Pipettes",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "pipettes must not be used to blow air or forcibly expel liquids/solutions that contain biological agents.",
+  "requirement": "Pipettes must not be used to blow air or forcibly expel liquids containing biological agents.",
+  "visual": false,
+  "why_not_visual": "Momentary behaviour or technique; cannot be judged from one photo of the area.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Pipettes",
+  "section": "Laboratory equipment",
+  "page": 64,
+  "quote": "All pipettes and/or the pipette tips should have cotton plugs to reduce contamination of pipetting devices.",
+  "requirement": "Pipettes or tips should have cotton plugs.",
+  "visual": false,
+  "why_not_visual": "Too fine a detail for an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Pipettes",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "an absorbent material may be placed on the working surface and disposed of as infectious waste after use.",
+  "requirement": "Absorbent material may be placed on the work surface to catch drips.",
+  "visual": false,
+  "why_not_visual": "Optional practice.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Pipettes",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Contaminated pipettes or tips can be completely submerged in a suitable disinfectant in an unbreakable container.",
+  "requirement": "Used pipettes and tips can be fully submerged in disinfectant in an unbreakable container.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Used pipettes or tips left loose on bench",
+  "visual_cues": "Used pipettes or pipette tips scattered on the bench or lying in an open tray or glass jar, not in a discard container.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "completely submerged; unbreakable container",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Centrifuges",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Where safety buckets are available for a centrifuge, these must be used.",
+  "requirement": "Centrifuges must be operated and serviced to the manufacturer's instructions and safety buckets used where available.",
+  "visual": false,
+  "why_not_visual": "Inside the closed centrifuge; needs observation of use and service records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Centrifuges",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Sealing rings for buckets must be checked regularly for integrity and replaced if cracks appear.",
+  "requirement": "Centrifuge bucket sealing rings must be checked regularly and replaced if cracked.",
+  "visual": false,
+  "why_not_visual": "Too fine a detail; needs inspection.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Centrifuges",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "the contents of centrifuge tubes must be filled to the same level and placed in the centrifuge at opposite locations",
+  "requirement": "Centrifuge tubes must be filled to the same level and placed opposite each other so the rotor is balanced.",
+  "visual": false,
+  "why_not_visual": "Inside the centrifuge during use; not visible in an area photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Centrifuges",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Centrifuges must be cleaned and disinfected regularly, or immediately decontaminated after a spill, with an appropriate disinfectant.",
+  "requirement": "Centrifuges must be cleaned and disinfected regularly and decontaminated at once after a spill.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Centrifuge visibly soiled or with spilled material",
+  "visual_cues": "A centrifuge with dried blood or liquid stains, broken tube fragments or spilled material on the lid, bowl, rotor or casing.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Refrigerators and freezers",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Refrigerators and freezers must be spark-proof if they are to store flammable solutions. Notices to this effect must be placed on the outside of the doors.",
+  "requirement": "Refrigerators and freezers storing flammable solutions must be spark-proof and carry a notice on the door.",
+  "visual": false,
+  "why_not_visual": "Whether the unit is spark-proof and whether it holds flammables cannot be told from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "medium",
+  "specifics": "notices on the outside of the doors",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Refrigerators and freezers",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Appropriate PPE must be worn when handling specimens from cryogenic storage, for example, thermal protective apron and gloves, as well as face and eye protection",
+  "requirement": "Thermal apron and gloves and face and eye protection must be worn when handling specimens from cryogenic storage.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Cryogenic storage handled without protective gear",
+  "visual_cues": "A person lifting racks or tubes out of a liquid nitrogen vessel or ultra-low freezer with bare hands or thin gloves and no face or eye protection.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "thermal protective apron and gloves; face and eye protection",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Refrigerators and freezers",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "All containers stored inside refrigerators and freezers must be clearly labelled so that they can be easily identified.",
+  "requirement": "Every container inside refrigerators and freezers must be clearly labelled.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Unlabelled containers in the laboratory refrigerator",
+  "visual_cues": "An open laboratory refrigerator or freezer showing bottles, tubes, boxes or bags with no label. Only judge when the inside is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Refrigerators and freezers",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "An inventory of their contents must be maintained and controlled periodically.",
+  "requirement": "An inventory of refrigerator and freezer contents must be kept and checked periodically.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.7.1 Specialized laboratory equipment - Refrigerators and freezers",
+  "section": "Laboratory equipment",
+  "page": 65,
+  "quote": "Unlabelled materials must be assumed to be infectious and must be decontaminated and discarded using appropriate waste channels.",
+  "requirement": "Unlabelled materials must be treated as infectious, decontaminated and discarded, and reported as a near miss.",
+  "visual": false,
+  "why_not_visual": "An action taken on discovery; needs records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8 Emergency/incident response",
+  "section": "Emergency/incident response",
+  "page": 65,
+  "quote": "a contingency plan must be developed that provides specific SOPs to be followed in possible emergency scenarios",
+  "requirement": "A contingency plan with SOPs for emergencies must exist and staff must be trained in it.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8 Emergency/incident response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "biological risk control measures are also in place (for example, fire alarms, extinguishers, chemical showers).",
+  "requirement": "Controls for non-biological hazards must be in place, for example fire alarms, extinguishers and chemical showers.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Fire extinguisher missing or blocked in laboratory",
+  "visual_cues": "A laboratory extinguisher point with no extinguisher on it, or an extinguisher, fire alarm call point or emergency shower hidden behind or hemmed in by equipment and stored items.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "fire_safety",
+  "severity_hint": "high",
+  "specifics": "fire alarms, extinguishers, chemical showers",
+  "maps_to_existing": "SAF-03",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8 Emergency/incident response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "First-aid kits, including medical supplies such as bottled eye washes and bandages, must be available and easily accessible to personnel.",
+  "requirement": "First-aid kits including bottled eye wash and bandages must be available and easily accessible.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "First-aid kit or eye wash missing or blocked",
+  "visual_cues": "A first-aid or eye-wash point in the laboratory with the kit or eye-wash bottle missing, or blocked by stored items so it could not be reached quickly. Only judge when the point is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "high",
+  "specifics": "bottled eye washes and bandages",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8 Emergency/incident response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "These must be checked routinely to make sure products are within their use-by dates and are in sufficient supply.",
+  "requirement": "First-aid supplies must be checked routinely for use-by dates and quantity.",
+  "visual": false,
+  "why_not_visual": "Needs opening the kit and reading dates.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8 Emergency/incident response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "If eyewash stations with piped water are to be used, these should also be checked regularly for correct functioning.",
+  "requirement": "Plumbed eyewash stations should be checked regularly to confirm they work.",
+  "visual": false,
+  "why_not_visual": "A function test; needs records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8 Emergency/incident response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "A written record of accidents and incidents must be maintained, in line with national regulations where applicable.",
+  "requirement": "All incidents must be reported, recorded and investigated.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8.1 Biological spill response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "Spill kits, including disinfectant, must be easily accessible to personnel.",
+  "requirement": "Spill kits including disinfectant must be easily accessible.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Spill kit missing or out of reach",
+  "visual_cues": "A marked spill-kit point in the laboratory that is empty, or a spill kit buried under or behind other items. Only judge when the spill-kit point is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": "including disinfectant",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8.1 Biological spill response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "Written procedures for cleaning and decontaminating spills must be developed for the laboratory and followed by suitably trained personnel.",
+  "requirement": "Written spill clean-up procedures must exist and be followed by trained staff.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8.1 Biological spill response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "Personnel must immediately vacate the affected area.",
+  "requirement": "After a high-risk spill staff must leave the area, exposed persons be referred, and the room left for aerosols to settle before clean-up.",
+  "visual": false,
+  "why_not_visual": "Incident procedure; needs observation of an actual event.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.8.1 Biological spill response",
+  "section": "Emergency/incident response",
+  "page": 66,
+  "quote": "Signs must be posted indicating entry is forbidden.",
+  "requirement": "After a high-risk spill, signs forbidding entry must be posted.",
+  "visual": false,
+  "why_not_visual": "Applies only during an actual spill incident; the photo cannot show whether one is in progress.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 3.9 Occupational health",
+  "section": "Occupational health",
+  "page": 67,
+  "quote": "ensuring that the health of laboratory personnel is adequately checked and reported.",
+  "requirement": "The health of laboratory staff must be checked and reported (vaccination, monitoring) - summary entry for the section.",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.1 Operational working practices and procedures (heightened control measures)",
+  "section": "Heightened control measures - operational practices",
+  "page": 69,
+  "quote": "Associated protocols developed to restrict access to only trained individuals and/or specified personnel in that area.",
+  "requirement": "Access may be restricted to trained or specified personnel (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Access protocol; needs documents and observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.1 Operational working practices and procedures (heightened control measures)",
+  "section": "Heightened control measures - operational practices",
+  "page": 69,
+  "quote": "Special entry conditions can be applied for some personnel which are a prerequisite for entering the laboratory, for example, specific immunizations.",
+  "requirement": "Special entry conditions such as specific immunisations may apply (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.1 Operational working practices and procedures (heightened control measures)",
+  "section": "Heightened control measures - operational practices",
+  "page": 69,
+  "quote": "Open manipulations of biological agents may need to be conducted using a primary containment device such a BSC, and/or respiratory protection may need to be used.",
+  "requirement": "Open manipulations of biological agents may need to be done in a biological safety cabinet and/or with respiratory protection (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Open specimen work outside the safety cabinet",
+  "visual_cues": "In a laboratory that has a biological safety cabinet: open culture plates, uncapped specimen tubes or cultures being worked on at the open bench while the cabinet stands unused or is used as storage. Low confidence - the need depends on the agent.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "primary containment device such a BSC, and/or respiratory protection",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.2 Personnel competence and training (heightened control measures)",
+  "section": "Heightened control measures - training",
+  "page": 70,
+  "quote": "Additional training will be required for any procedures, biological agents, systems or equipment that require heightened control measures.",
+  "requirement": "Additional training, mentorship and competence assessment are required for heightened control measures (summary entry).",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.3 Facility design (heightened control measures)",
+  "section": "Heightened control measures - facility design",
+  "page": 70,
+  "quote": "Physically separating the laboratory room/spaces from areas open to unrestricted traffic flow within the building,",
+  "requirement": "The laboratory may need to be physically separated from areas of unrestricted traffic (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Building layout; cannot be judged from a photo inside the laboratory.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.3 Facility design (heightened control measures)",
+  "section": "Heightened control measures - facility design",
+  "page": 70,
+  "quote": "achieved by use of an anteroom or by siting the laboratory at the end of a corridor.",
+  "requirement": "Separation can be by an anteroom or by siting the laboratory at the end of a corridor (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Building layout.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": "anteroom; end of a corridor; separate building",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.3 Facility design (heightened control measures)",
+  "section": "Heightened control measures - facility design",
+  "page": 70,
+  "quote": "Closing and sealing windows.",
+  "requirement": "Windows may need to be closed and sealed (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory window open",
+  "visual_cues": "A window standing open in a laboratory room where specimens or cultures are handled. Low confidence - required only where heightened control measures apply.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.3 Facility design (heightened control measures)",
+  "section": "Heightened control measures - facility design",
+  "page": 70,
+  "quote": "This is achieved by sealing all surfaces and/or laboratory penetrations to prevent the escape of hazardous gases.",
+  "requirement": "Where gaseous disinfection is used the room must be made airtight by sealing surfaces and penetrations (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Airtightness needs testing.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.3 Facility design (heightened control measures)",
+  "section": "Heightened control measures - facility design",
+  "page": 70,
+  "quote": "Configuring laboratory exhaust airstream to discharge in a way that reduces the likelihood of exposure of any people, animals and/or the outside environment",
+  "requirement": "Exhaust air should discharge away from people and air intakes, or be filtered (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Ventilation engineering.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.3 Facility design (heightened control measures)",
+  "section": "Heightened control measures - facility design",
+  "page": 70,
+  "quote": "dedicated secure storage for laboratory waste until it can be transported off-site",
+  "requirement": "There should be space for on-site treatment of laboratory waste, or dedicated secure storage until it is taken off-site (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Laboratory waste not kept in a secure store",
+  "visual_cues": "Filled bags or bins of laboratory waste left in the work area, doorway or corridor rather than in a dedicated, closed waste store.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": "dedicated secure storage",
+  "maps_to_existing": "IPC-11",
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.4 Specimen receipt and storage (heightened control measures)",
+  "section": "Heightened control measures - specimen receipt and storage",
+  "page": 71,
+  "quote": "Opening specimens (from their transfer or transport containers) within a primary containment device and/or while wearing additional PPE.",
+  "requirement": "Specimens may need to be opened inside a primary containment device and/or with additional PPE (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.4 Specimen receipt and storage (heightened control measures)",
+  "section": "Heightened control measures - specimen receipt and storage",
+  "page": 71,
+  "quote": "Applying more stringent restricted-access protocols to storage areas.",
+  "requirement": "Specimen storage areas may need stricter access restriction (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Access protocol; needs documents and observation.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.4 Specimen receipt and storage (heightened control measures)",
+  "section": "Heightened control measures - specimen receipt and storage",
+  "page": 71,
+  "quote": "Developing additional internal transfer and transport mechanisms.",
+  "requirement": "Additional internal transfer and transport mechanisms may be needed (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Procedure; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.5 Decontamination and waste management (heightened control measures)",
+  "section": "Heightened control measures - decontamination and waste management",
+  "page": 71,
+  "quote": "should preferably be decontaminated onsite, or close to the laboratory, to minimize the risk of exposure or release during waste transportation.",
+  "requirement": "Waste from heightened-control work should preferably be decontaminated on site or close to the laboratory.",
+  "visual": false,
+  "why_not_visual": "Treatment route; needs records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.5 Decontamination and waste management (heightened control measures)",
+  "section": "Heightened control measures - decontamination and waste management",
+  "page": 71,
+  "quote": "solid waste must be appropriately packaged, stored (if required) and transferred as soon as possible to another facility with decontamination capabilities.",
+  "requirement": "Where on-site decontamination is not possible, solid waste must be properly packaged, stored and transferred as soon as possible.",
+  "visual": false,
+  "why_not_visual": "Timeliness of transfer needs records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.5 Decontamination and waste management (heightened control measures)",
+  "section": "Heightened control measures - decontamination and waste management",
+  "page": 71,
+  "quote": "Consideration should be given to transporting waste in sealed and leak-proof containers.",
+  "requirement": "Waste should be transported in sealed, leak-proof containers (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Waste moved in open or leaking containers",
+  "visual_cues": "Laboratory waste being carried or wheeled in open bins, untied bags or containers that are leaking.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "high",
+  "specifics": "sealed and leak-proof containers",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.1 Laboratory coats/clothing (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "Laboratory coats that overlap at the front can be worn to provide extra protection against splashes and spills.",
+  "requirement": "Front-overlapping laboratory coats can be worn for extra protection (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.1 Laboratory coats/clothing (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "Alternative protective clothing such as gowns, scrubs and coveralls can be used.",
+  "requirement": "Gowns, scrubs or coveralls can be used as alternative protective clothing (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.1 Laboratory coats/clothing (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "An additional fluid-resistant apron, laboratory coat and/or disposable sleeves can be worn for procedures where the possibility of large splashes cannot be discounted.",
+  "requirement": "A fluid-resistant apron, extra coat or disposable sleeves can be worn where large splashes are possible (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.1 Laboratory coats/clothing (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "Reusable items can undergo an appropriate decontamination procedure (such as autoclaving) before laundering.",
+  "requirement": "Reusable protective clothing can be decontaminated (for example autoclaved) before laundering (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Process; needs records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.1 Laboratory coats/clothing (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "Scrubs or other dedicated laboratory protective clothing can be worn to prevent contamination of personal clothing.",
+  "requirement": "Scrubs or other dedicated laboratory clothing can be worn (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.2 Footwear (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "Footwear may need to be changed and/or covered before entry into the laboratory if there is a requirement to prevent cross contamination.",
+  "requirement": "Footwear may need to be changed or covered before entering the laboratory (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.3 Gloves (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "Additional gloves (for example, double gloving, insulated gloves for handling very hot or very cold items,",
+  "requirement": "Additional gloves (double gloving, insulated, bite-resistant, chemical-resistant) may be required for some activities (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Heightened control measure whose need depends on the local risk assessment; cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.3 Gloves (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "An appropriate range of sizes must be available to ensure proper fitting of the multiple layers.",
+  "requirement": "A range of glove sizes must be available so multiple layers fit properly.",
+  "visual": false,
+  "why_not_visual": "Stock range needs checking the supplies.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.4 Eye protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 72,
+  "quote": "However, these items need to be compatible with respiratory protection, if worn.",
+  "requirement": "Eye protection must be compatible with any respiratory protection worn.",
+  "visual": false,
+  "why_not_visual": "Compatibility of PPE needs a fit check.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 73,
+  "quote": "It is important that the respiratory protective equipment is selected carefully according to the results of a risk assessment.",
+  "requirement": "Respiratory protective equipment must be selected by risk assessment, give adequate protection, and be used only by trained staff.",
+  "visual": false,
+  "why_not_visual": "Selection and training; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 73,
+  "quote": "It must be worn correctly and according to the manufacturer",
+  "requirement": "Respiratory protective equipment must be worn correctly, according to the manufacturer's instructions.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Respirator worn incorrectly",
+  "visual_cues": "A person in the laboratory wearing a respirator below the nose, under the chin, with straps hanging loose or over a beard or scarf.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 73,
+  "quote": "It must fit and be suitable for the person wearing it,",
+  "requirement": "Respiratory protective equipment must fit the wearer; fit testing must be done whenever possible.",
+  "visual": false,
+  "why_not_visual": "Needs a fit test.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 73,
+  "quote": "When reusable respiratory protective equipment is used, it must be appropriately decontaminated after use, and properly stored and maintained.",
+  "requirement": "Reusable respiratory protective equipment must be decontaminated after use and properly stored and maintained.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Reusable respirators left lying on benches",
+  "visual_cues": "Reusable respirators or masks left on work benches, hanging from equipment or hooks among other items, or lying with used gloves and waste, rather than in clean storage.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 73,
+  "quote": "It must complement any other PPE being worn. This is especially important in the use of eye protection.",
+  "requirement": "Respiratory protection must work together with other PPE worn, especially eye protection.",
+  "visual": false,
+  "why_not_visual": "Compatibility of PPE needs a fit check.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 74,
+  "quote": "Respirators must be checked over time to ensure that multiple use has not impaired the fitting to the face because of loss of shape and/or clogging of the filters.",
+  "requirement": "Respirators must be checked over time for loss of shape and clogged filters.",
+  "visual": false,
+  "why_not_visual": "Needs inspection of each respirator.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.6.5 Respiratory protection (heightened control measures)",
+  "section": "Heightened control measures - personal protective equipment",
+  "page": 74,
+  "quote": "As such, surgical masks are not classified as respiratory protective equipment.",
+  "requirement": "Surgical masks are not respiratory protective equipment; proper respirators should be considered where the risk assessment requires.",
+  "visual": false,
+  "why_not_visual": "Whether a respirator is required depends on the risk assessment.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.7 Laboratory equipment (heightened control measures)",
+  "section": "Heightened control measures - laboratory equipment",
+  "page": 74,
+  "quote": "applying additional containment accessories to current equipment, for example, safety buckets or containment rotors in centrifuges,",
+  "requirement": "Containment accessories such as safety buckets or containment rotors may be added to equipment (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Inside the equipment; depends on the risk assessment.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.7 Laboratory equipment (heightened control measures)",
+  "section": "Heightened control measures - laboratory equipment",
+  "page": 75,
+  "quote": "dedicating current equipment for use only for the higher-risk tasks to avoid cross contamination, and",
+  "requirement": "Equipment may be dedicated to higher-risk tasks only (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Use of equipment needs observation or records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.7 Laboratory equipment (heightened control measures)",
+  "section": "Heightened control measures - laboratory equipment",
+  "page": 75,
+  "quote": "The most commonly used equipment for controlling any higher aerosol risks is a primary containment device, such as a BSC.",
+  "requirement": "A primary containment device such as a biological safety cabinet is used to control higher aerosol risks (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Whether a cabinet is needed depends on the risk assessment, and whether it works needs testing. The manual gives no photo-checkable condition here.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.7, Table 4.1 Types and features of primary containment devices",
+  "section": "Heightened control measures - laboratory equipment",
+  "page": 76,
+  "quote": "performance can easily be affected by factors such as cabinet positioning, room ventilation rates and pressure",
+  "requirement": "Class II safety cabinet performance is affected by cabinet positioning, room ventilation rates and pressure differences.",
+  "visual": false,
+  "why_not_visual": "Airflow performance needs testing; the manual gives no specific positioning rule to check.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.8 Emergency/incident response (heightened control measures)",
+  "section": "Heightened control measures - emergency/incident response",
+  "page": 75,
+  "quote": "Planning for and sourcing of post-exposure prophylaxis and therapeutics that may be necessary.",
+  "requirement": "Post-exposure prophylaxis and therapeutics should be planned for and sourced (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.8 Emergency/incident response (heightened control measures)",
+  "section": "Heightened control measures - emergency/incident response",
+  "page": 75,
+  "quote": "An emergency shower. Although this is primarily to deal with exposure to chemical hazards,",
+  "requirement": "An emergency shower may need to be provided (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Emergency shower blocked or used for storage",
+  "visual_cues": "An emergency shower in or beside the laboratory with boxes, equipment or bins stored under or in front of it. Only judge when a shower is in view; its absence cannot be judged.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.8 Emergency/incident response (heightened control measures)",
+  "section": "Heightened control measures - emergency/incident response",
+  "page": 75,
+  "quote": "Supervision of laboratory work outside of normal working hours.",
+  "requirement": "Laboratory work outside normal hours may need supervision, a buddy system or a lone-worker alarm (heightened control measure - applies only where the risk assessment requires it).",
+  "visual": false,
+  "why_not_visual": "Working arrangement; needs observation over time.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 4.9 Occupational health (heightened control measures)",
+  "section": "Heightened control measures - occupational health",
+  "page": 76,
+  "quote": "Medical examination of all laboratory personnel who work with heightened control measures",
+  "requirement": "Staff working with heightened control measures need a recorded medical examination and a medical contact card (summary entry).",
+  "visual": false,
+  "why_not_visual": "Needs records, documents or interviews.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5 Maximum containment measures (introduction)",
+  "section": "Maximum containment measures",
+  "page": 79,
+  "quote": "Such a facility will only be required where biological agents with the very highest consequences are used in work that has a high likelihood of exposure.",
+  "requirement": "Maximum containment measures are required only for work with the highest-consequence agents (scope note for the section).",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.1 Operational working practices and procedures (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "A complete change of clothing and shoes is required before entering and on leaving the laboratory.",
+  "requirement": "A complete change of clothing and shoes is required on entering and leaving.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.1 Operational working practices and procedures (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "Personnel must be trained in emergency extraction procedures in the event of personnel injury or illness.",
+  "requirement": "Staff must be trained in emergency extraction procedures.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.1 Operational working practices and procedures (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "Working alone is not permitted.",
+  "requirement": "Working alone is not permitted.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.1 Operational working practices and procedures (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "A method of communication for routine and emergency contacts must be established",
+  "requirement": "There must be a means of communication between staff inside and support staff outside.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.1 Operational working practices and procedures (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "A method to visually monitor and record the activities of personnel working inside the laboratory must be implemented.",
+  "requirement": "Activities of staff inside must be visually monitored and recorded.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.2 Personnel competence and training (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "only highly trained, specialist laboratory personnel should be allowed to work with maximum containment measures.",
+  "requirement": "Only highly trained specialist staff may work with maximum containment measures (summary entry).",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3 Facility design (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 80,
+  "quote": "located in a separate building or, as a minimum, in a clearly delineated zone within a secure building.",
+  "requirement": "The laboratory should be in a separate building or a clearly delineated zone in a secure building.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.1 Features of primary containment arrangements",
+  "section": "Maximum containment measures",
+  "page": 81,
+  "quote": "The laboratory must be capable of undertaking gaseous decontamination (for example, fumigation)",
+  "requirement": "Primary containment is a Class III cabinet line/isolator or positive-pressure suits, and the laboratory must be capable of gaseous decontamination.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.2 Entry and access features",
+  "section": "Maximum containment measures",
+  "page": 81,
+  "quote": "Entry and exit of personnel and supplies must be through an airlock or pass-through system.",
+  "requirement": "Entry and exit of people and supplies must be through an airlock or pass-through system, with dunk tanks, pass boxes or fumigation chambers for materials.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "building_fabric",
+  "severity_hint": "low",
+  "specifics": "airlock or pass-through system; dunk tanks; pass boxes with interlocked doors; fumigation chambers",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.2 Entry and access features",
+  "section": "Maximum containment measures",
+  "page": 81,
+  "quote": "Personnel should shower before putting their own clothes back on and leaving.",
+  "requirement": "Staff must change into dedicated clothing on entry and should shower before leaving.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.3 Heating, ventilation and air conditioning arrangements",
+  "section": "Maximum containment measures",
+  "page": 82,
+  "quote": "Appropriate controls must be used to",
+  "requirement": "Dedicated supply and exhaust air systems must keep the facility under monitored negative pressure.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.3 Heating, ventilation and air conditioning arrangements",
+  "section": "Maximum containment measures",
+  "page": 82,
+  "quote": "two independent HEPA filters in series.",
+  "requirement": "Exhaust air must pass through two independent HEPA filters in series before release outdoors.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": "two independent HEPA filters in series",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.3 Heating, ventilation and air conditioning arrangements",
+  "section": "Maximum containment measures",
+  "page": 82,
+  "quote": "All HEPA filters must be tested and certified at least annually.",
+  "requirement": "All HEPA filters must be tested and certified at least annually.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": "at least annually",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.3 Heating, ventilation and air conditioning arrangements",
+  "section": "Maximum containment measures",
+  "page": 82,
+  "quote": "Emergency power and dedicated power supply line(s) must be provided for all critical",
+  "requirement": "Emergency power and dedicated supply lines must serve all critical safety equipment.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "electrical",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.3, Table 5.3 Heating, ventilation and air conditioning arrangements",
+  "section": "Maximum containment measures",
+  "page": 82,
+  "quote": "Laboratory personnel should be informed by appropriate alarms in case of ventilation",
+  "requirement": "Alarms must warn staff of ventilation failures.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "energy_environment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.4 Specimen receipt and storage (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 83,
+  "quote": "stored securely in dedicated refrigerators, freezers and liquid nitrogen storage, which can only be accessed by authorized personnel.",
+  "requirement": "Specimens must be stored securely in dedicated refrigerators, freezers and liquid nitrogen storage with authorised access and a strict inventory.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.5 Decontamination and waste management (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 83,
+  "quote": "All waste leaving the laboratory must be treated so that it is thoroughly decontaminated and presents no infectious threat.",
+  "requirement": "All waste leaving the laboratory must be thoroughly decontaminated by validated methods.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "health_care_waste",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.5 Decontamination and waste management (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 83,
+  "quote": "must be decontaminated before final discharge using either heat or chemical treatment.",
+  "requirement": "All effluents must be decontaminated by heat or chemical treatment before discharge.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.5 Decontamination and waste management (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 83,
+  "quote": "A double-door, pass-through autoclave must be available in the laboratory area.",
+  "requirement": "A double-door pass-through autoclave must be available in the laboratory area.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.5 Decontamination and waste management (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 83,
+  "quote": "Containment drain(s) should only be installed if shown to be required by the risk assessment,",
+  "requirement": "Containment drains are installed only if the risk assessment requires them.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "sanitation",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.6 Personal protective equipment (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 83,
+  "quote": "Before using the suit, visual checks and pressure tests of the integrity of the suit must be carried out.",
+  "requirement": "Positive-pressure suits must be maintained and checked visually and by pressure test before each use.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.7 Laboratory equipment (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 84,
+  "quote": "Only dedicated laboratory equipment should be used for the high-risk tasks requiring maximum containment measures.",
+  "requirement": "Only dedicated equipment, able to withstand fumigation, should be used.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "equipment",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.7 Laboratory equipment (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 84,
+  "quote": "The use of sharps must be avoided wherever possible.",
+  "requirement": "Sharps must be avoided wherever possible, with detailed SOPs and training where unavoidable.",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.8 Emergency/incident response (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 84,
+  "quote": "a separate detailed work manual should be developed and tested in training exercises.",
+  "requirement": "A separate detailed work manual and emergency programme must be developed and tested (summary entry).",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 5.9 Occupational health (maximum containment measures)",
+  "section": "Maximum containment measures",
+  "page": 84,
+  "quote": "a system must be in place to provide 24-hour help in case of an emergency.",
+  "requirement": "A system for 24-hour help in an emergency must be in place (summary entry).",
+  "visual": false,
+  "why_not_visual": "Maximum containment (formerly BSL4) facility feature; does not apply to a general hospital laboratory and cannot be judged from a photo.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "worker_safety",
+  "severity_hint": "low",
+  "specifics": "24-hour help",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.1 Transfer within the laboratory",
+  "section": "Transfer and transportation",
+  "page": 85,
+  "quote": "Use sealed containers, such as screw-capped tubes. Snap-cap lids should be avoided as they are less secure.",
+  "requirement": "Infectious substances moved within the laboratory should be in sealed containers such as screw-capped tubes.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Open specimen containers being carried",
+  "visual_cues": "A person carrying specimen tubes, plates or bottles across the laboratory uncapped or open.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "screw-capped tubes; snap-cap lids should be avoided",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.1 Transfer within the laboratory",
+  "section": "Transfer and transportation",
+  "page": 85,
+  "quote": "Use deep-sided and leak-proof trays or boxes made of smooth impervious material (for example, plastic or metal), which can be effectively cleaned and disinfected.",
+  "requirement": "Deep-sided, leak-proof trays or boxes of smooth impervious material should be used to move infectious substances.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimens carried loose, not in a tray",
+  "visual_cues": "Specimen tubes or containers carried loose in the hands, pockets, a cardboard box or a flat open tray instead of a deep-sided plastic or metal tray, box or rack.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "deep-sided and leak-proof trays or boxes; smooth impervious material (plastic or metal)",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.1 Transfer within the laboratory",
+  "section": "Transfer and transportation",
+  "page": 86,
+  "quote": "If using trolleys, ensure they are loaded so that substances cannot fall off, for example, by securing the load or using some form of guard rail or raised sides.",
+  "requirement": "Trolleys used for specimens must be loaded so nothing can fall off, with the load secured or guard rails/raised sides.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimen trolley overloaded or without raised sides",
+  "visual_cues": "A trolley carrying specimen racks, bottles or boxes stacked high or near the edge, on a flat top with no rail or raised sides.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "guard rail or raised sides",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.1 Transfer within the laboratory",
+  "section": "Transfer and transportation",
+  "page": 86,
+  "quote": "Make sure spill kits are readily available for use in the event of a spillage during transfer, and available personnel are trained in their use.",
+  "requirement": "Spill kits must be readily available during transfers and staff trained to use them.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Spill kit missing or out of reach",
+  "visual_cues": "A marked spill-kit point with no kit, or the kit buried behind other items. Only judge when the spill-kit point is in view.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "high",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.2 Transfer within a building",
+  "section": "Transfer and transportation",
+  "page": 86,
+  "quote": "Transfer containers must be suitably labelled to identify their contents, and surfaces decontaminated before leaving the laboratory.",
+  "requirement": "Containers used to transfer infectious substances within the building must be labelled with their contents and decontaminated on the outside.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimen transfer container unlabelled",
+  "visual_cues": "A box, cool box or carrier used to move specimens between rooms with no label saying what it holds, or visibly soiled on the outside.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.2 Transfer within a building",
+  "section": "Transfer and transportation",
+  "page": 86,
+  "quote": "Biohazard symbols (31) should be used on containers as a heightened control measure,",
+  "requirement": "Biohazard symbols should be used on transfer containers where the agent carries a higher likelihood of infection (heightened control measure).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "No biohazard symbol on specimen transfer container",
+  "visual_cues": "A specimen transport box or carrier with no biohazard symbol on it. Low confidence - a heightened control measure, not required for every container.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": "biohazard symbols",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.3 Transfer between buildings on the same site",
+  "section": "Transfer and transportation",
+  "page": 87,
+  "quote": "Absorbent materials should be used between layers of packaging to absorb all infectious substances, if there were leakage.",
+  "requirement": "Absorbent material should be placed between layers of packaging.",
+  "visual": false,
+  "why_not_visual": "Inside closed packaging.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.3 Transfer between buildings on the same site",
+  "section": "Transfer and transportation",
+  "page": 87,
+  "quote": "The outermost transport container should be rigid.",
+  "requirement": "The outermost container for transfers between buildings should be rigid (for example a plastic box or small ice chest).",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimens sent out in soft packaging",
+  "visual_cues": "Specimens packed for transfer to another building in a carrier bag, envelope or open rack rather than a closed rigid box.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "rigid; plastic box or small plastic ice chest",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.3 Transfer between buildings on the same site",
+  "section": "Transfer and transportation",
+  "page": 87,
+  "quote": "Packaging should be labelled in a way that the sender, recipient and contents of the package are clearly identifiable.",
+  "requirement": "Packaging must be labelled with sender, recipient and contents, with biohazard symbols where appropriate.",
+  "visual": true,
+  "why_not_visual": null,
+  "problem_title": "Specimen package without sender/recipient label",
+  "visual_cues": "A packed specimen box ready for transfer with no label showing sender, recipient and contents.",
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": "sender, recipient and contents; biohazard symbols where appropriate",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.3 Transfer between buildings on the same site",
+  "section": "Transfer and transportation",
+  "page": 87,
+  "quote": "Spill kits must be readily available and appropriate personnel trained in their use.",
+  "requirement": "Spill kits must be readily available for transfers between buildings and staff trained in their use.",
+  "visual": false,
+  "why_not_visual": "Availability along a route between buildings and training cannot be judged from one photo; the laboratory spill kit is covered by Sections 3.8.1 and 6.1.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "medium",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 6.4 Off-site transport of infectious substances (6.4.1-6.4.3)",
+  "section": "Transfer and transportation",
+  "page": 88,
+  "quote": "regulate packaging, labelling, marking and documentation of infectious substances",
+  "requirement": "Off-site transport of infectious substances must follow national and international regulations on classification, triple packaging, labelling, marking and documentation (summary entry).",
+  "visual": false,
+  "why_not_visual": "Regulatory classification and paperwork; needs documents.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": "triple packaging",
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 7 Biosafety programme management (7.1-7.7)",
+  "section": "Biosafety programme management",
+  "page": 98,
+  "quote": "An institutional biosafety policy is a document that describes the scope, purpose and objectives of the biosafety programme.",
+  "requirement": "The institution must run a biosafety programme: policy, roles, biosafety manual, risk assessments, supporting plans, incident reports, audits (summary entry).",
+  "visual": false,
+  "why_not_visual": "Programme management; no physical object.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ },
+ {
+  "ref": "Section 8 Laboratory biosecurity (8.1-8.9)",
+  "section": "Laboratory biosecurity",
+  "page": 106,
+  "quote": "Physical security countermeasures are used to prevent unauthorized access of outside adversaries",
+  "requirement": "Biosecurity risk assessment, inventory, information, personnel, physical security and transport controls must be in place (summary entry).",
+  "visual": false,
+  "why_not_visual": "Security programme; needs documents, access-control checks and inventory records.",
+  "problem_title": null,
+  "visual_cues": null,
+  "area_types": [
+   "laboratory"
+  ],
+  "topic": "laboratory_biosafety",
+  "severity_hint": "low",
+  "specifics": null,
+  "maps_to_existing": null,
+  "quote_ok": true
+ }
+]

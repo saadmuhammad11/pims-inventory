@@ -11,7 +11,7 @@ work and are NOT audited - change audited rows through ORM objects. JSONB values
 must be reassigned, not mutated in place, for the change to be detected.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -31,6 +31,13 @@ UNAUDITED_TABLES = {
     "import_batches",  # holds whole spreadsheets; the items it creates are audited
     "login_attempts",
     "idempotency_keys",
+    "notifications",  # each person's inbox; what caused one is audited where it happened
+    "push_subscriptions",  # device addresses and keys: secrets, and not records
+    # Area checks: who was asked when (one row per person per shift) and the
+    # model's raw output. Submissions, flags, decisions and issues are audited.
+    "area_check_rounds",
+    "area_check_assignments",
+    "area_check_photos",
 }
 REDACTED_COLUMNS = {"password_hash"}
 # Actions that are not a change to a record (see record_event).
@@ -40,6 +47,7 @@ EVENT_ACTIONS = {
     AuditAction.LOGOUT,
     AuditAction.DOWNLOAD,
     AuditAction.ASSISTANT,
+    AuditAction.PHOTO_VIEW,
 }
 REDACTED = "[redacted]"
 
@@ -49,7 +57,7 @@ def _jsonable(key: str, value: Any) -> Any:
         return REDACTED
     if isinstance(value, Enum):
         return value.value
-    if isinstance(value, datetime | date):
+    if isinstance(value, datetime | date | time):
         return value.isoformat()
     if isinstance(value, Decimal):
         return str(value)

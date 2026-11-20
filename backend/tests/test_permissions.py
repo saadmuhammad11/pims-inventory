@@ -47,6 +47,7 @@ def test_staff_permissions_are_exactly_the_agreed_set() -> None:
         Permission.STATUS_REQUEST,
         Permission.ASSISTANT_USE,
         Permission.DASHBOARD_VIEW,
+        Permission.AREA_CHECKS_SUBMIT,
     }
 
 
@@ -73,6 +74,9 @@ def test_every_role_is_in_the_matrix() -> None:
         Permission.REPORTS_VIEW,
         Permission.ALERTS_MANAGE,
         Permission.AUDIT_VIEW,
+        Permission.NOTIFICATIONS_TEST,
+        Permission.AREA_CHECKS_REVIEW,
+        Permission.AREA_CHECKS_MANAGE,
     ],
 )
 def test_staff_lack_admin_permissions(permission: Permission) -> None:

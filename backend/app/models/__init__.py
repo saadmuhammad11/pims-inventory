@@ -5,6 +5,20 @@ Base.metadata - Alembic autogenerate depends on it.
 """
 
 from app.models.ai import AiExtraction
+from app.models.area_checks import (
+    AreaCheckAssignment,
+    AreaCheckFlag,
+    AreaCheckPhoto,
+    AreaCheckRound,
+    AreaCheckSettings,
+    AreaCheckShift,
+    AreaCheckSubmission,
+    AreaIssue,
+    AreaIssueEvent,
+    AreaIssueEvidence,
+    ChecklistItem,
+    ChecklistItemAreaType,
+)
 from app.models.audit import AuditLog
 from app.models.category import Category, CategoryField
 from app.models.imports import ImportBatch, ImportTemplate
@@ -18,6 +32,7 @@ from app.models.item import (
     StatusHistory,
     Transfer,
 )
+from app.models.notifications import Notification, PushSubscription
 from app.models.ops import IdempotencyKey, LoginAttempt
 from app.models.org import Department, Location
 from app.models.user import RefreshToken, User
@@ -25,11 +40,23 @@ from app.models.user import RefreshToken, User
 __all__ = [
     "AiExtraction",
     "Alert",
+    "AreaCheckAssignment",
+    "AreaCheckFlag",
+    "AreaCheckPhoto",
+    "AreaCheckRound",
+    "AreaCheckSettings",
+    "AreaCheckShift",
+    "AreaCheckSubmission",
+    "AreaIssue",
+    "AreaIssueEvent",
+    "AreaIssueEvidence",
     "AssetCounter",
     "AuditLog",
     "Category",
     "CategoryField",
     "ChangeRequest",
+    "ChecklistItem",
+    "ChecklistItemAreaType",
     "Department",
     "IdempotencyKey",
     "ImportBatch",
@@ -38,6 +65,8 @@ __all__ = [
     "ItemPhoto",
     "Location",
     "LoginAttempt",
+    "Notification",
+    "PushSubscription",
     "RefreshToken",
     "RepairLog",
     "StatusHistory",

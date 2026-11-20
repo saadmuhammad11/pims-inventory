@@ -22,6 +22,13 @@ dependencies = [
     "openpyxl>=3.1",
     "apscheduler>=3.10,<4",
     "tzdata>=2024.1",
+    # Web push: payload encryption (RFC 8291) and the ES256 signature PyJWT
+    # needs for VAPID. Has linux/arm64 wheels.
+    "cryptography>=43",
+    # Area checks: face (and optional text) blurring before a photo is stored.
+    # Both have linux/arm64 wheels; the detector models are in app/vision_models.
+    "opencv-python-headless>=4.10",
+    "numpy>=2.0",
 ]
 
 [dependency-groups]

@@ -126,3 +126,19 @@ export const UploadIcon = () => (
     <path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 20h14" />
   </Icon>
 )
+
+export const CameraIcon = () => (
+  <Icon>
+    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </Icon>
+)
+
+export const ChecklistIcon = () => (
+  <Icon>
+    <path d="M4 6l1.5 1.5L8 5" />
+    <path d="M4 12l1.5 1.5L8 11" />
+    <path d="M4 18l1.5 1.5L8 17" />
+    <path d="M11 6h9M11 12h9M11 18h9" />
+  </Icon>
+)

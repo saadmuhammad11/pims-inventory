@@ -454,6 +454,11 @@ def test_list_endpoints_page_the_same_way(schema: dict) -> None:
             "imports",
             "audit-log",
             "maintenance",
+            "notifications",
+            "area-checks/my/submissions",
+            "area-checks/my/issues",
+            "area-checks/flags",
+            "area-checks/issues",
         )
     }
     for path in paged:

@@ -29,6 +29,7 @@ from app.schemas.reference import (
     LocationUpdate,
 )
 from app.schemas.user import DepartmentRead
+from app.services import area_analysis
 from app.services import reference as reference_service
 from app.services.custom_fields import field_error
 
@@ -253,10 +254,13 @@ def update_location(
     location = _get(db, Location, location_id, "Location")
     changes = body.model_dump(exclude_unset=True)
     for field, value in changes.items():
-        if value is None and field != "room":
+        if value is None and field not in ("room", "area_type"):
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, detail=[field_error(field, "Cannot be null")]
             )
         setattr(location, field, value)
+    if changes.get("area_type") is not None:
+        # Checks sent from here before it had an area type can be analysed now.
+        area_analysis.requeue_for_location(db, location)
     run_service(lambda: reference_service.commit_or_conflict(db, DUPLICATE_LOCATION))
     return location

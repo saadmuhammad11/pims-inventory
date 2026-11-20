@@ -38,7 +38,10 @@ def configure_logging(*, level: str = "INFO", json_logs: bool = False) -> None:
             structlog.processors.JSONRenderer(),
         ]
     else:
-        final = [structlog.dev.ConsoleRenderer()]
+        # Plain tracebacks, said explicitly: the "rich" formatter structlog picks
+        # when that package is installed prints local variables, and a local
+        # may be a photo that has not been blurred yet.
+        final = [structlog.dev.ConsoleRenderer(exception_formatter=structlog.dev.plain_traceback)]
 
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(

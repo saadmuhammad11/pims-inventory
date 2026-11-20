@@ -1,18 +1,24 @@
-"""Alert delivery channels.
+"""Delivery beyond the screen someone is looking at.
 
-Every alert is a row in `alerts`, which is what the web and mobile apps show
-(notification panel, alerts page) - that needs no sender. A sender is an
-*additional* channel: email, SMS, mobile push.
+Two different things live here:
 
-Adding one:
+**Notifications to people** - `services/notifications.py` is the one way to
+tell a user something. Every notification is a row in `notifications` (the
+in-app inbox: bell, Notifications page) and, for users who switched it on, a
+push message to each of their devices through a channel in `push.py`
+(`webpush.py` today; FCM / APNs for the mobile app later).
+
+**Alert senders** (below) - operator-level sinks that are handed every batch
+of new alerts, whoever is or is not signed in. Only `log` exists. Adding one:
   1. a class with `name` and `send(messages)` (see base.AlertSender, log.LogSender);
   2. one line in SENDERS below;
   3. its name in ALERT_CHANNELS in .env.
 
-Mind hard rule 2 (no hospital data leaves the machine): an SMS gateway or a
-push service is an outbound request to the internet. Adding such a channel is
-the hospital's decision to make, not a default - and it should send the least
-it can (AlertMessage is already limited to asset id, name, department, date).
+Mind hard rule 2 (no hospital data leaves the machine). Web push was allowed
+by the owner on 2026-11-19: messages are encrypted for the receiving browser
+and go only to the push services in PUSH_ALLOWED_HOSTS. Any further channel
+that leaves the building (email, SMS) is again the hospital's decision, and
+should send the least it can.
 """
 
 from collections.abc import Callable

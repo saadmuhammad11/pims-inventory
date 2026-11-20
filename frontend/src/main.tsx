@@ -6,7 +6,13 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 
 import { queryClient } from '@/lib/queryClient'
+import { pushSupport, registerServiceWorker } from '@/lib/push/device'
 import { router } from '@/router'
+
+// The service worker makes the app installable and receives notifications.
+// Failing to register (old browser, certificate not trusted yet) must never
+// stop the app: the Notifications and set-up pages explain what to do.
+if (pushSupport() === 'supported') void registerServiceWorker().catch(() => undefined)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

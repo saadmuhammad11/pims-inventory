@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, run_service
 from app.core import security
 from app.core.permissions import Permission, has_permission
 from app.models.enums import Role
@@ -13,6 +13,7 @@ from app.models.org import Department
 from app.models.user import User
 from app.schemas.common import Page
 from app.schemas.user import PasswordReset, UserCreate, UserRead, UserUpdate
+from app.services import area_checks as area_checks_service
 from app.services import auth as auth_service
 from app.services.items import like_pattern
 
@@ -61,6 +62,14 @@ def _get_user_or_404(db: Session, user_id: int, actor: User) -> User:
     if user is None or outside:
         raise NOT_FOUND
     return user
+
+
+AREA_CHECK_FIELDS = (
+    "location_id",
+    "area_check_exempt",
+    "area_check_exempt_until",
+    "area_check_shift_ids",
+)
 
 
 def _check_department(db: Session, department_id: int | None) -> None:
@@ -172,7 +181,7 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
     user = _get_user_or_404(db, user_id, actor)
     changes = body.model_dump(exclude_unset=True)
 
-    for required in ("full_name", "role", "is_active"):
+    for required in ("full_name", "role", "is_active", "area_check_exempt"):
         if required in changes and changes[required] is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"{required} cannot be null")
 
@@ -198,6 +207,14 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
         )
     if "department_id" in changes:
         _check_department(db, changes["department_id"])
+    area_changes = {field for field in AREA_CHECK_FIELDS if field in changes}
+    if area_changes:
+        if _team_of(actor) is not None:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="Only an administrator can change a person's area check settings",
+            )
+        run_service(lambda: area_checks_service.check_user_settings(db, changes))
     _check_manager_seat(
         db,
         changes.get("role", user.role),

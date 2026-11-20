@@ -45,10 +45,18 @@ class VisionExtractor(Protocol):
     model: str
 
     def generate(
-        self, system: str, parts: list[Part], *, json_schema: dict[str, Any], timeout: float
+        self,
+        system: str,
+        parts: list[Part],
+        *,
+        json_schema: dict[str, Any],
+        timeout: float,
+        max_output_tokens: int | None = None,
     ) -> str:
         """Returns the model's raw text reply (expected to be JSON; the caller
-        validates it). Raises ProviderError or ExtractionTimeout."""
+        validates it). Raises ProviderError or ExtractionTimeout.
+        `max_output_tokens` raises the provider's default limit for callers
+        that expect a long answer (a whole checklist)."""
         ...
 
 

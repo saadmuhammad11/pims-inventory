@@ -30,6 +30,14 @@ export type Permission =
   | 'alerts:manage'
   | 'audit:view'
   | 'assistant:use'
+  /** Send a test notification to another user. */
+  | 'notifications:test'
+  /** Photograph one's surroundings at each shift. */
+  | 'area_checks:submit'
+  /** Review what the model flagged and run the issues. */
+  | 'area_checks:review'
+  /** Checklist, shifts and settings. */
+  | 'area_checks:manage'
 
 export interface Department {
   id: number
@@ -47,6 +55,13 @@ export interface User {
   department: Department | null
   is_active: boolean
   created_at: string
+  /** Area checks: where the person normally works. */
+  location_id: number | null
+  area_check_exempt: boolean
+  /** Excused until this day has passed (leave), as YYYY-MM-DD. */
+  area_check_exempt_until: string | null
+  /** The shifts the person works; null = every shift. */
+  area_check_shift_ids: number[] | null
 }
 
 export interface CurrentUser extends User {

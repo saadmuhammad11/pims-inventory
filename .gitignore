@@ -11,5 +11,12 @@ dist/
 /data/
 # AI evaluation photos (real hospital assets - never commit)
 backend/eval_data/
+backend/eval_area/
 # Database dumps and the photo mirror (./run.sh backup)
 /backups/
+# TLS: the local certificate authority (its private key!) and certificates (./run.sh)
+/certs/
+
+# Python packages fetched ahead of the image build (scripts/fetch_wheels.py)
+/backend/wheelhouse/*
+!/backend/wheelhouse/README.md

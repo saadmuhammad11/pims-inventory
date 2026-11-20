@@ -209,10 +209,24 @@ export const api = {
 }
 
 /**
+ * A small public JSON file served beside the app (not part of the API, no
+ * token sent) - e.g. /ca/info.json on the set-up page. null if it is not there.
+ */
+export async function staticJson<T>(path: string): Promise<T | null> {
+  try {
+    const response = await fetch(path, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    const isJson = response.headers.get('content-type')?.includes('application/json')
+    return response.ok && isJson ? ((await response.json()) as T) : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * A unique value for one user action, sent as the `Idempotency-Key` header so
  * that a retried or double-tapped save is carried out once. Not
- * `crypto.randomUUID()`: that only exists on HTTPS pages, and this app is
- * also used over plain http on the hospital network.
+ * `crypto.randomUUID()`: that only exists on HTTPS pages and localhost, and
+ * the development server may be opened over plain http from another machine.
  */
 export function newRequestKey(): string {
   const bytes = new Uint8Array(16)

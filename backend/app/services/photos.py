@@ -58,8 +58,9 @@ def sniff(data: bytes) -> str | None:
     return None
 
 
-def process_image(data: bytes) -> ProcessedImage:
-    settings = get_settings()
+def load_image(data: bytes) -> Image.Image:
+    """Checks that the bytes really are an acceptable image and returns it
+    decoded, upright and in RGB. Raises InvalidImage otherwise."""
     kind = sniff(data)
     if kind == "HEIC":
         raise InvalidImage(
@@ -92,7 +93,12 @@ def process_image(data: bytes) -> ProcessedImage:
         image = flattened
     elif image.mode != "RGB":
         image = image.convert("RGB")
+    return image
 
+
+def process_image(data: bytes) -> ProcessedImage:
+    settings = get_settings()
+    image = load_image(data)
     return ProcessedImage(
         main=_to_jpeg(image, settings.photo_max_dimension, quality=85),
         thumbnail=_to_jpeg(image, settings.photo_thumbnail_dimension, quality=80),

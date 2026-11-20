@@ -55,6 +55,7 @@ class AuditAction(StrEnum):
     LOGOUT = "logout"
     DOWNLOAD = "download"  # a report, export or sticker sheet
     ASSISTANT = "assistant"  # asked ANA a question (the question itself is not kept)
+    PHOTO_VIEW = "photo_view"  # opened someone else's area-check photo at full size
 
 
 class AlertType(StrEnum):
@@ -69,6 +70,22 @@ class AlertStatus(StrEnum):
     ACKNOWLEDGED = "acknowledged"
     RESOLVED = "resolved"
     DISMISSED = "dismissed"
+
+
+class NotificationKind(StrEnum):
+    """What a notification is about. A new kind needs a migration for the CHECK."""
+
+    TEST = "test"  # "does this device receive notifications?"
+    ALERTS = "alerts"  # the daily check raised new alerts
+    AREA_CHECK = "area_check"  # an area check is due (or a reminder of one)
+    AREA_ISSUE = "area_issue"  # something flagged, assigned or overdue in area checks
+
+
+class PushChannelName(StrEnum):
+    """How a device is reached (see app.notifications.push). Mobile channels
+    (fcm, apns) are added here, with a migration for the CHECK."""
+
+    WEBPUSH = "webpush"  # a browser or installed web app (W3C Push API)
 
 
 class RequestType(StrEnum):
@@ -95,3 +112,97 @@ class ExtractionStatus(StrEnum):
 class ImportStatus(StrEnum):
     UPLOADED = "uploaded"  # being mapped / dry-run; nothing in the inventory yet
     IMPORTED = "imported"
+
+
+# --- area checks ------------------------------------------------------------------
+
+
+class AreaType(StrEnum):
+    """What kind of place a location is: decides which checklist items apply."""
+
+    WARD = "ward"
+    ICU = "icu"
+    OPERATING_THEATRE = "operating_theatre"
+    EMERGENCY = "emergency"
+    LABORATORY = "laboratory"
+    PHARMACY = "pharmacy"
+    STORE = "store"
+    CORRIDOR = "corridor"  # corridors and waiting areas
+    WASHROOM = "washroom"
+    OFFICE = "office"
+    KITCHEN = "kitchen"
+    WASTE_STORAGE = "waste_storage"
+
+
+class ChecklistDomain(StrEnum):
+    IPC = "ipc"  # infection prevention and control
+    SAFETY = "safety"
+    EQUIPMENT = "equipment"
+
+
+class Severity(StrEnum):
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class AssignmentStatus(StrEnum):
+    """One person's check in one round."""
+
+    PENDING = "pending"  # asked, window still open
+    SUBMITTED = "submitted"
+    MISSED = "missed"  # the window closed without a submission
+
+
+class SubmissionPurpose(StrEnum):
+    CHECK = "check"  # a routine check of an area
+    AFTER = "after"  # the "after" photo that resolves an issue
+
+
+class AnalysisStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"  # the model failed twice; an administrator can re-run it
+
+
+class SubmissionOutcome(StrEnum):
+    NO_ISSUES = "no_issues"
+    FLAGGED = "flagged"  # the model flagged something; an administrator decides
+
+
+class FlagDecision(StrEnum):
+    """What an administrator made of something the model flagged."""
+
+    PENDING = "pending"
+    CONFIRMED = "confirmed"  # a real problem: an issue was raised
+    ATTACHED = "attached"  # a real problem already being tracked: added as evidence
+    REJECTED = "rejected"  # a false positive
+
+
+class IssueStatus(StrEnum):
+    OPEN = "open"
+    ASSIGNED = "assigned"
+    IN_PROGRESS = "in_progress"
+    RESOLVED = "resolved"  # an "after" photo was sent; waiting for an administrator
+    CLOSED = "closed"
+
+
+class EvidenceKind(StrEnum):
+    BEFORE = "before"  # a photo in which the problem was flagged
+    AFTER = "after"  # a photo sent to show it has been dealt with
+
+
+class IssueEventKind(StrEnum):
+    """An entry in an issue's history. Append-only."""
+
+    OPENED = "opened"
+    EVIDENCE_ADDED = "evidence_added"
+    ASSIGNED = "assigned"
+    STATUS_CHANGED = "status_changed"
+    SEVERITY_CHANGED = "severity_changed"
+    DUE_CHANGED = "due_changed"
+    ITEM_LINKED = "item_linked"
+    AFTER_PHOTO = "after_photo"
+    COMMENT = "comment"
