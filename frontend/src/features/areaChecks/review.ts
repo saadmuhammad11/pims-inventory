@@ -234,6 +234,12 @@ export const useRejectFlag = () =>
     api.post<Flag>(`/area-checks/flags/${id}/reject`, { note }),
   )
 
+/** Says where a check was really taken; a different kind of area is analysed again. */
+export const useCorrectLocation = () =>
+  useReviewMutation(({ id, location_id }: { id: number; location_id: number }) =>
+    api.patch<Submission>(`/area-checks/submissions/${id}`, { location_id }),
+  )
+
 export const useReanalyse = () =>
   useReviewMutation((id: number) =>
     api.post<Submission>(`/area-checks/submissions/${id}/reanalyse`),

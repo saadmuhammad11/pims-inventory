@@ -418,7 +418,7 @@ def test_who_may_see_a_photo(
 def test_submit_a_check(
     client: TestClient, staff: User, staff_headers: dict, location: Location
 ) -> None:
-    ids = [upload(client, staff_headers, scene(seed)).json()["id"] for seed in (11, 12)]
+    ids = [upload(client, staff_headers, scene(11)).json()["id"]]
     response = submit(client, staff_headers, location, *ids)
     assert response.status_code == 201, response.text
     body = response.json()
@@ -447,9 +447,10 @@ def test_submission_rules(
     other = auth_headers(client, make_user(db, "colleague", Role.STAFF))
     theirs = upload(client, other, scene(14)).json()["id"]
     assert submit(client, staff_headers, location, theirs).status_code == 422
-    # No more than four, at least one, and a real location.
-    many = [upload(client, staff_headers, scene(seed)).json()["id"] for seed in range(20, 25)]
-    assert submit(client, staff_headers, location, *many).status_code == 422
+    # Exactly one photo, and a real location.
+    many = [upload(client, staff_headers, scene(seed)).json()["id"] for seed in range(20, 22)]
+    two = submit(client, staff_headers, location, *many)
+    assert two.status_code == 422 and "exactly one photo" in two.json()["detail"][0]["msg"]
     assert submit(client, staff_headers, location).status_code == 422
     missing = client.post(
         f"{BASE}/submissions",
@@ -507,7 +508,7 @@ def test_a_submission_answers_the_open_round(
     client: TestClient, staff: User, staff_headers: dict, location: Location, db: Session
 ) -> None:
     nothing = client.get(f"{BASE}/my/status", headers=staff_headers).json()
-    assert nothing == {"due": None, "status": None, "default_location_id": None, "max_photos": 4}
+    assert nothing == {"due": None, "status": None, "default_location_id": None, "max_photos": 1}
 
     now = datetime.now(UTC)
     shift = AreaCheckShift(name="Morning", start_time=now.time().replace(microsecond=0))
@@ -576,3 +577,117 @@ def test_photos_never_submitted_are_removed(
     assert still.purged_at is None and storage.exists(still.storage_key)
     assert client.get(f"{BASE}/photos/{dropped}", headers=staff_headers).status_code == 404
     assert db.scalar(select(AreaCheckSubmission.id)) is not None
+
+
+def test_a_check_goes_to_the_assigned_location_without_being_told(
+    client: TestClient,
+    staff: User,
+    staff_headers: dict,
+    location: Location,
+    department: Department,
+    db: Session,
+) -> None:
+    usual = Location(
+        department_id=department.id, block="A", floor="2", room="Ward 9", area_type=AreaType.WARD
+    )
+    db.add(usual)
+    db.commit()
+
+    def send(seed: int) -> dict:
+        photo = upload(client, staff_headers, scene(seed)).json()["id"]
+        reply = client.post(
+            f"{BASE}/submissions", json={"photo_ids": [photo]}, headers=staff_headers
+        )
+        assert reply.status_code == 201, reply.text
+        return reply.json()
+
+    # Nobody has set this person's location yet: the first place of their
+    # department, rather than turning them away.
+    assert send(41)["location"]["id"] == location.id
+    staff.location_id = usual.id
+    db.commit()
+    assert send(42)["location"]["id"] == usual.id
+
+
+def test_an_administrator_corrects_where_a_check_was_taken(
+    client: TestClient,
+    staff_headers: dict,
+    admin_headers: dict,
+    location: Location,
+    department: Department,
+    db: Session,
+) -> None:
+    from app.models import AreaCheckFlag, ChecklistItem
+    from app.models.enums import AnalysisStatus, FlagDecision, Severity
+    from app.services import area_checks
+
+    area_checks.ensure_defaults(db)
+    same_kind = Location(
+        department_id=department.id, block="B", floor="1", room="Ward 4", area_type=AreaType.WARD
+    )
+    other_kind = Location(
+        department_id=department.id, block="B", floor="1", room="Lab", area_type=AreaType.LABORATORY
+    )
+    db.add_all([same_kind, other_kind])
+    db.commit()
+    photo = upload(client, staff_headers, scene(51)).json()["id"]
+    check = submit(client, staff_headers, location, photo).json()
+    submission = db.get(AreaCheckSubmission, check["id"])
+    submission.analysis_status = AnalysisStatus.COMPLETED
+    item = db.scalar(select(ChecklistItem).where(ChecklistItem.code == "SAF-06"))
+    flag = AreaCheckFlag(
+        submission_id=submission.id,
+        photo_id=photo,
+        checklist_item_id=item.id,
+        location_id=location.id,
+        department_id=department.id,
+        severity=Severity.CRITICAL,
+        confidence=0.9,
+        description="Bare wires.",
+        box={"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2},
+    )
+    db.add(flag)
+    db.commit()
+    url = f"{BASE}/submissions/{submission.id}"
+
+    assert (
+        client.patch(url, json={"location_id": same_kind.id}, headers=staff_headers).status_code
+        == 403
+    )
+    assert client.patch(url, json={"location_id": 999999}, headers=admin_headers).status_code == 422
+
+    # The same kind of area: the check and its flag simply move.
+    moved = client.patch(url, json={"location_id": same_kind.id}, headers=admin_headers)
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["location"]["id"] == same_kind.id
+    assert moved.json()["analysis_status"] == "completed"
+    db.refresh(flag)
+    assert flag.location_id == same_kind.id
+
+    # Another kind of area has another checklist: analysed again, old flag gone.
+    again = client.patch(url, json={"location_id": other_kind.id}, headers=admin_headers).json()
+    assert again["analysis_status"] == "queued" and again["area_type"] == "laboratory"
+    assert (
+        db.scalars(select(AreaCheckFlag).where(AreaCheckFlag.submission_id == submission.id)).all()
+        == []
+    )
+
+    # Once a flag has been decided, the location is settled.
+    submission.analysis_status = AnalysisStatus.COMPLETED
+    db.add(
+        AreaCheckFlag(
+            submission_id=submission.id,
+            photo_id=photo,
+            checklist_item_id=item.id,
+            location_id=other_kind.id,
+            department_id=department.id,
+            severity=Severity.CRITICAL,
+            confidence=0.9,
+            description="Bare wires.",
+            box={"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2},
+            decision=FlagDecision.REJECTED,
+        )
+    )
+    db.commit()
+    late = client.patch(url, json={"location_id": location.id}, headers=admin_headers)
+    assert late.status_code == 409

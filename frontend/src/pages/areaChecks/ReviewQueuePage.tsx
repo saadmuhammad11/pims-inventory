@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal, SelectField, TextAreaField, TextField } from '@/components/ui'
-import { DOMAINS, SEVERITIES, type Severity } from '@/features/areaChecks/api'
+import { DOMAINS, SEVERITIES, type Severity, useAllLocations } from '@/features/areaChecks/api'
 import { PhotoWithBoxes } from '@/features/areaChecks/PhotoWithBoxes'
 import {
   type Flag,
@@ -12,6 +12,7 @@ import {
   groupFlags,
   percent,
   useConfirmFlag,
+  useCorrectLocation,
   useFailedSubmissions,
   useFlags,
   useReanalyse,
@@ -266,7 +267,61 @@ function RejectDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
   )
 }
 
-type Dialog = { kind: 'confirm' | 'reject'; flag: Flag }
+type Dialog = { kind: 'confirm' | 'reject' | 'move'; flag: Flag }
+
+/** The person was somewhere else: record the check for the right place. */
+function MoveDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
+  const move = useCorrectLocation()
+  const { data: locations = [] } = useAllLocations()
+  const { data: departments = [] } = useDepartments()
+  const [locationId, setLocationId] = useState('')
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    move.mutate(
+      { id: flag.submission_id, location_id: Number(locationId) },
+      { onSuccess: onClose },
+    )
+  }
+
+  return (
+    <Modal title="Change location" onClose={onClose}>
+      <form onSubmit={onSubmit} className="space-y-4">
+        <p className="text-sm text-neutral-700">
+          This check from {flag.submitted_by.full_name} is recorded for{' '}
+          <strong>{locationLabel(flag.location)}</strong>. Choose where it was really taken. If
+          that is a different kind of area, the photo is analysed again against that area’s
+          checklist and these flags are replaced.
+        </p>
+        <SelectField
+          label="Taken at *"
+          required
+          value={locationId}
+          onChange={(e) => setLocationId(e.target.value)}
+        >
+          <option value="">Choose a location</option>
+          {departments.map((department) => {
+            const rows = locations.filter(
+              (l) => l.department_id === department.id && l.id !== flag.location.id,
+            )
+            if (rows.length === 0) return null
+            return (
+              <optgroup key={department.id} label={department.name}>
+                {rows.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {locationLabel(location)}
+                  </option>
+                ))}
+              </optgroup>
+            )
+          })}
+        </SelectField>
+        <ErrorNote>{move.isError && errorMessage(move.error)}</ErrorNote>
+        <FormActions onCancel={onClose} submitLabel="Change location" pending={move.isPending} />
+      </form>
+    </Modal>
+  )
+}
 
 function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => void }) {
   const [active, setActive] = useState<number | null>(null)
@@ -301,6 +356,16 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
                 }))}
               />
               <ul className="space-y-3">
+                <li className="text-xs text-neutral-500">
+                  From {own[0].submitted_by.full_name}.{' '}
+                  <button
+                    type="button"
+                    className={LINK}
+                    onClick={() => onAct({ kind: 'move', flag: own[0] })}
+                  >
+                    Wrong place? Change location
+                  </button>
+                </li>
                 {own.map((flag) => (
                   <li
                     key={flag.id}
@@ -443,6 +508,7 @@ export function ReviewQueuePage() {
       {dialog?.kind === 'confirm' && (
         <ConfirmDialog flag={dialog.flag} onClose={() => setDialog(null)} />
       )}
+      {dialog?.kind === 'move' && <MoveDialog flag={dialog.flag} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'reject' && (
         <RejectDialog flag={dialog.flag} onClose={() => setDialog(null)} />
       )}

@@ -11,6 +11,13 @@ Administrators review area checks; they are not asked to send them. Everything i
 5. If the same problem is already an open issue at that location, the button says **Add to issue**: the photo is added to that issue instead of opening a second one.
 6. If the model was wrong, tap **False positive**, say what it got wrong if you can, and tap **Reject**.
 
+## Correct where a check was taken
+A check is recorded for the person's usual location. If they were somewhere else:
+1. Open **Review queue** and find the photo.
+2. Tap **Wrong place? Change location** beside it.
+3. Under **Taken at**, choose the right location and tap **Change location**.
+4. If that is a different kind of area, the photo is analysed again and its flags are replaced. This cannot be done once one of its flags has been confirmed or rejected.
+
 ## Manage an issue
 1. Open **Issues** and tap an issue.
 2. Tap **Assign / edit** to choose who deals with it, change the **Severity** or the **Due date**, or link an **Inventory item** by its asset id (for equipment; you can also log a repair for it).

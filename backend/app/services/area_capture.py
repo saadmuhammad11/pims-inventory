@@ -18,13 +18,14 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.models import (
     AreaCheckAssignment,
+    AreaCheckFlag,
     AreaCheckPhoto,
     AreaCheckRound,
     AreaCheckSubmission,
     Location,
     User,
 )
-from app.models.enums import AnalysisStatus, AssignmentStatus, SubmissionPurpose
+from app.models.enums import AnalysisStatus, AssignmentStatus, FlagDecision, SubmissionPurpose
 from app.services import area_checks, photos
 from app.services.custom_fields import field_error
 from app.services.errors import Conflict, ValidationFailed
@@ -195,25 +196,105 @@ def open_assignment(db: Session, user_id: int) -> AreaCheckAssignment | None:
 # --- submissions ------------------------------------------------------------------
 
 
+def assigned_location(db: Session, user: User) -> Location | None:
+    """Where a person's check is recorded when they do not say: their assigned
+    location. Someone with none yet is not turned away - the check goes to the
+    first location of their department, and an administrator can correct it
+    from the review screen (`correct_location`)."""
+    if user.location_id is not None:
+        location = db.get(Location, user.location_id)
+        if location is not None and location.is_active:
+            return location
+    query = select(Location).where(Location.is_active).order_by(Location.id).limit(1)
+    if user.department_id is not None:
+        own = db.scalar(query.where(Location.department_id == user.department_id))
+        if own is not None:
+            return own
+    return db.scalar(query)
+
+
+def correct_location(
+    db: Session, submission: AreaCheckSubmission, location_id: int
+) -> AreaCheckSubmission:
+    """An administrator says where a check was really taken. Allowed until
+    one of its flags has been decided (an issue then already rests on it).
+    The flags move with it; if the new place is a different kind of area the
+    checklist is different, so what the model flagged is discarded and the
+    photo is analysed again."""
+    location = db.get(Location, location_id)
+    if location is None or not location.is_active:
+        raise ValidationFailed([field_error("location_id", "Location not found")])
+    if submission.purpose != SubmissionPurpose.CHECK:
+        raise Conflict('An "after" photo belongs to its issue\'s location')
+    if location.id == submission.location_id:
+        return submission
+    if submission.analysis_status == AnalysisStatus.RUNNING:
+        raise Conflict("This check is being analysed right now. Try again in a moment.")
+    flags = list(
+        db.scalars(select(AreaCheckFlag).where(AreaCheckFlag.submission_id == submission.id))
+    )
+    if any(flag.decision != FlagDecision.PENDING for flag in flags):
+        raise Conflict("A flag from this check has already been decided; its location is settled")
+    same_kind = location.area_type is not None and location.area_type == submission.area_type
+    submission.location_id = location.id
+    if same_kind and submission.analysis_status == AnalysisStatus.COMPLETED:
+        for flag in flags:
+            flag.location_id = location.id
+            flag.department_id = location.department_id
+    else:
+        for flag in flags:
+            db.delete(flag)
+        for photo in submission.photos:
+            photo.results = None
+        submission.area_type = location.area_type
+        submission.outcome = None
+        submission.analysed_at = None
+        submission.attempts = 0
+        submission.locked_at = None
+        if location.area_type is None:
+            submission.analysis_status = AnalysisStatus.FAILED
+            submission.error = NO_AREA_TYPE
+        else:
+            submission.analysis_status = AnalysisStatus.QUEUED
+            submission.error = None
+    db.flush()
+    log.info(
+        "area_check_location_corrected",
+        submission_id=submission.id,
+        location_id=location.id,
+        reanalysed=not same_kind,
+    )
+    return submission
+
+
 def create_submission(
     db: Session,
     user: User,
     *,
-    location_id: int,
+    location_id: int | None,
     photo_ids: list[int],
     purpose: SubmissionPurpose = SubmissionPurpose.CHECK,
 ) -> AreaCheckSubmission:
     settings = get_settings()
     errors = []
-    location = db.get(Location, location_id)
+    location = (
+        db.get(Location, location_id) if location_id is not None else assigned_location(db, user)
+    )
     if location is None or not location.is_active:
-        errors.append(field_error("location_id", "Location not found"))
+        errors.append(
+            field_error(
+                "location_id",
+                "Location not found"
+                if location_id is not None
+                else "No location is set up yet. Ask an administrator.",
+            )
+        )
 
     unique_ids = list(dict.fromkeys(photo_ids))
-    if not 1 <= len(unique_ids) <= settings.area_check_max_photos:
-        errors.append(
-            field_error("photo_ids", f"Send between 1 and {settings.area_check_max_photos} photos")
-        )
+    limit = settings.area_check_max_photos
+    if not 1 <= len(unique_ids) <= limit:
+        wanted = "exactly one photo" if limit == 1 else f"between 1 and {limit} photos"
+        errors.append(field_error("photo_ids", f"Send {wanted}"))
     found = {
         photo.id: photo
         for photo in db.scalars(

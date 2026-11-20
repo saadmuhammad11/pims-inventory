@@ -53,6 +53,7 @@ describe('live camera only', () => {
   // open the camera, and must never offer a file or gallery picker.
   const sources = [
     'src/features/areaChecks/CameraCapture.tsx',
+    'src/features/areaChecks/FullScreenCamera.tsx',
     'src/pages/areaChecks/SubmitCheckPage.tsx',
     'src/pages/areaChecks/IssueDetailPage.tsx',
   ].map((path) => readFileSync(path, 'utf8'))

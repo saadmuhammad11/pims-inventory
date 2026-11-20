@@ -46,7 +46,10 @@ class Settings(BaseSettings):
     area_check_duplicate_days: int = Field(default=7, ge=1)
     # A photo must be submitted within this long of being taken.
     area_check_photo_fresh_minutes: int = Field(default=30, ge=1)
-    area_check_max_photos: int = Field(default=4, ge=1, le=10)
+    # Photos in one check. One: a check is a single photo, sent as it is taken.
+    # The tables can hold more (a submission has many photos); raising this is
+    # all it takes to accept more again.
+    area_check_max_photos: int = Field(default=1, ge=1, le=10)
     # Photos whose faces are being blurred at once, in each API process; the
     # rest of a burst waits its turn. Measured on the DGX Spark (20 cores):
     # about 10 at once in all is the most the processor gives (1.1 photos a

@@ -187,9 +187,21 @@ class MyAreaCheckStatus(BaseModel):
 
 
 class SubmissionCreate(BaseModel):
-    location_id: int
-    # Ids returned by `POST /area-checks/photos`, taken in the last few minutes.
+    # Leave out: the check is recorded for the person's assigned location
+    # (their `location_id`, set by an administrator). Send it only to record
+    # the check somewhere else.
+    location_id: int | None = None
+    # The id returned by `POST /area-checks/photos`, taken in the last few
+    # minutes. Exactly one photo per check (a list, so that more could be
+    # allowed again without changing the shape).
     photo_ids: list[int] = Field(min_length=1, max_length=10)
+
+
+class SubmissionLocationUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Where the photo was really taken.
+    location_id: int
 
 
 class SubmissionRead(BaseModel):

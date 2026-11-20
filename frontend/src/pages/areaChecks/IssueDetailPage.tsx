@@ -135,7 +135,7 @@ function ResolvePanel({ issue }: { issue: IssueDetail }) {
       )}
       <ErrorNote>{upload.isError && errorMessage(upload.error)}</ErrorNote>
       <ErrorNote>{resolve.isError && errorMessage(resolve.error)}</ErrorNote>
-      {photos.length < 2 && (
+      {photos.length < 1 && (
         <CameraCapture
           busy={upload.isPending}
           onCapture={(image) =>

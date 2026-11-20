@@ -32,10 +32,11 @@ from app.schemas.area_checks import (
     ItemLink,
     QueueRead,
     ReviewSummaryRead,
+    SubmissionLocationUpdate,
     SubmissionRead,
 )
 from app.schemas.common import Page
-from app.services import area_analysis, area_issues, area_review, notifications
+from app.services import area_analysis, area_capture, area_issues, area_review, notifications
 
 router = APIRouter(prefix="/area-checks", tags=["area-checks"])
 
@@ -68,6 +69,25 @@ def reanalyse_area_check_submission(
     if submission is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Area check not found")
     run_service(lambda: area_analysis.requeue(db, submission))
+    db.commit()
+    db.refresh(submission)
+    return submission
+
+
+@router.patch("/submissions/{submission_id}", summary="Correct where an area check was taken")
+def correct_area_check_location(
+    submission_id: int, body: SubmissionLocationUpdate, _: Reviewer, db: DbSession
+) -> SubmissionRead:
+    """A check is recorded for the person's assigned location; use this when
+    they were somewhere else. Its flags move with it. If the new location is
+    a different kind of area, the photo is analysed again against that
+    area's checklist (`analysis_status` goes back to `queued`) and the old
+    flags are discarded. Refused with 409 once any of its flags has been
+    decided."""
+    submission = db.get(AreaCheckSubmission, submission_id)
+    if submission is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Area check not found")
+    run_service(lambda: area_capture.correct_location(db, submission, body.location_id))
     db.commit()
     db.refresh(submission)
     return submission

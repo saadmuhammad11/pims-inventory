@@ -26,13 +26,23 @@ interface CameraCaptureProps {
   /** Greys out the shutter (e.g. while a picture is being sent). */
   busy?: boolean
   disabled?: boolean
+  /** Open the camera as soon as this is shown (the tap that showed it was the ask). */
+  autoStart?: boolean
+  /** Called when the camera is closed or could not be opened. */
+  onClose?: () => void
 }
 
 /**
  * The live camera, and a shutter button. There is deliberately no way to pick
  * a file: an area check has to show the place as it is now.
  */
-export function CameraCapture({ onCapture, busy, disabled }: CameraCaptureProps) {
+export function CameraCapture({
+  onCapture,
+  busy,
+  disabled,
+  autoStart,
+  onClose,
+}: CameraCaptureProps) {
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const [state, setState] = useState<'off' | 'starting' | 'on'>('off')
@@ -71,6 +81,13 @@ export function CameraCapture({ onCapture, busy, disabled }: CameraCaptureProps)
     }
   }
 
+  // Opened by the tap that brought this on screen: no second button to find.
+  useEffect(() => {
+    if (autoStart) void start()
+    // Only when first shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   function shoot() {
     const element = video.current
     if (!element || !element.videoWidth) return
@@ -102,7 +119,13 @@ export function CameraCapture({ onCapture, busy, disabled }: CameraCaptureProps)
             <CameraIcon />
             {busy ? 'Sending…' : 'Take photo'}
           </Button>
-          <Button variant="secondary" onClick={stop}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              stop()
+              onClose?.()
+            }}
+          >
             Close camera
           </Button>
         </div>

@@ -331,8 +331,17 @@ service module; keep them apart.
   OpenCV 5 has no Haar cascades - do not reach for `CascadeClassifier`. No detector is perfect - do not
   describe it as a guarantee. `tests/test_area_capture.py` checks that what is
   stored contains no detectable face.
-- **Capture:** photos first, then `POST /area-checks/submissions` claims 1-4 of
-  them (fresh, own, unused) - the same order as item photos. Live camera only
+- **Capture:** the photo first, then `POST /area-checks/submissions` claims it
+  (fresh, own, unused) - the same order as item photos. **One photo per check**
+  (`AREA_CHECK_MAX_PHOTOS=1`; the tables hold more, the API and web app accept
+  one). **No location step for staff:** `location_id` is optional and defaults
+  to the person's assigned location (`area_capture.assigned_location`; with
+  none set, the first location of their department rather than a refusal). A
+  reviewer corrects it with `PATCH /area-checks/submissions/{id}`
+  (`correct_location`: flags move with it; another kind of area means another
+  checklist, so pending flags are discarded and the photo is analysed again;
+  refused once a flag has been decided). The staff screen is two buttons and a
+  full-screen camera (`pages/areaChecks/SubmitCheckPage`, `FullScreenCamera`). Live camera only
   is a rule of the web app (`CameraCapture`: `getUserMedia`, no file input);
   the API cannot enforce it, the duplicate check (`dhash`, per person, recent
   days) is the server-side guard. A submission while the person's round is open

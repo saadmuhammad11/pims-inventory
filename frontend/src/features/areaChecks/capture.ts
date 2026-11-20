@@ -78,7 +78,7 @@ export function useUploadAreaPhoto() {
 export function useSubmitCheck() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { location_id: number; photo_ids: number[] }) =>
+    mutationFn: (body: { location_id?: number; photo_ids: number[] }) =>
       api.post<Submission>('/area-checks/submissions', body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [KEY] }),
   })

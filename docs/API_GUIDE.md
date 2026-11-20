@@ -464,8 +464,10 @@ reminder.
    sent recently; `422` = not a usable image. Blurring takes 2-4 seconds, and
    when a whole shift sends at once a photo waits its turn: allow up to five
    minutes before treating the request as failed, and show "Sending…".
-2. `POST /area-checks/submissions` with `{location_id, photo_ids}` (1 to 4
-   photos, taken in the last 30 minutes). `201` comes back at once with
+2. `POST /area-checks/submissions` with `{photo_ids: [id]}` - exactly one
+   photo, taken in the last 30 minutes. Leave `location_id` out: the check is
+   recorded for the person's assigned location (an administrator can correct
+   it later with `PATCH /area-checks/submissions/{id} {location_id}`). `201` comes back at once with
    `analysis_status: "queued"`; do not wait for the analysis. Tell the user
    "Received, being analysed". If it comes back `failed` at once, the location
    has no area type yet (`error` says so): the check is recorded and will be
