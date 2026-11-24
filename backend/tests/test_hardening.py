@@ -501,6 +501,7 @@ def test_list_endpoints_page_the_same_way(schema: dict) -> None:
             "imports",
             "audit-log",
             "maintenance",
+            "pm/due",
             "notifications",
             "area-checks/my/submissions",
             "area-checks/my/issues",

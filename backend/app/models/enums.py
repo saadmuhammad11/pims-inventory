@@ -82,6 +82,7 @@ class NotificationKind(StrEnum):
     AREA_ISSUE = "area_issue"  # something flagged, assigned or overdue in area checks
     BACKUP = "backup"  # the nightly backup failed, or none has completed for a day
     PROBLEM_REPORT = "problem_report"  # someone reported a problem with an item (Scan)
+    MAINTENANCE = "maintenance"  # planned maintenance became due soon or overdue
 
 
 class PushChannelName(StrEnum):

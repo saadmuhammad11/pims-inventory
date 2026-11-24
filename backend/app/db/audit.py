@@ -34,6 +34,7 @@ UNAUDITED_TABLES = {
     "backup_notices",
     "notifications",  # each person's inbox; what caused one is audited where it happened
     "push_subscriptions",  # device addresses and keys: secrets, and not records
+    "pm_due_notices",  # which due dates were notified (operational, like alerts sent)
     # Area checks: who was asked when (one row per person per shift) and the
     # model's raw output. Submissions, flags, decisions and issues are audited.
     "area_check_rounds",

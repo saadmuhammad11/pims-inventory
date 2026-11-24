@@ -5,6 +5,8 @@ department owns; a manager also decides that department's requests and looks
 after its staff accounts."""
 # ruff: noqa: F811 (pytest fixtures imported from another test module)
 
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -314,13 +316,18 @@ def test_every_item_route_answers_404_for_another_departments_item(
     routes = _item_routes(client)
     assert len(routes) >= 15  # the route table was read
     for method, path, body in routes:
-        url = path.replace("{item_id}", str(theirs["id"]))
+        # Any other id in the path (a task, ...) is a number that exists nowhere:
+        # the item's scope must already answer.
+        url = re.sub(r"\{\w+\}", "999999", path.replace("{item_id}", str(theirs["id"])))
         response = client.request(method, url, json=body, headers=headers)
         if response.status_code == 403:
             # Allowed only when the role may not do this to any item (deleting,
             # locking): the same answer for their own item reveals nothing.
             own = client.request(
-                method, path.replace("{item_id}", str(ours["id"])), json=body, headers=headers
+                method,
+                re.sub(r"\{\w+\}", "999999", path.replace("{item_id}", str(ours["id"]))),
+                json=body,
+                headers=headers,
             )
             assert own.status_code == 403, f"{method} {path}: 403 for another department's item"
             continue

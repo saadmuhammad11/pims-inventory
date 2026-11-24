@@ -18,6 +18,7 @@ from app.api.v1.endpoints import (
     maintenance,
     notifications,
     photos,
+    pm,
     reference,
     reports,
     scan,
@@ -41,6 +42,7 @@ api_router.include_router(imports.router)
 api_router.include_router(assistant.router)
 api_router.include_router(audit.router)
 api_router.include_router(maintenance.router)
+api_router.include_router(pm.router)
 api_router.include_router(notifications.router)
 api_router.include_router(area_checks.router)
 api_router.include_router(area_capture.router)

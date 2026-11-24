@@ -35,6 +35,7 @@ from app.services import (
     idempotency,
     login_throttle,
     notifications,
+    pm,
 )
 from app.services import photos as photo_service
 from app.storage import get_storage
@@ -49,6 +50,12 @@ def alert_check() -> None:
             alerts.run_check(db)
     except Exception:
         log.exception("alert_check_failed")
+    # Planned maintenance falling due: the same daily moment, its own session.
+    try:
+        with get_sessionmaker()() as db:
+            pm.notify_due(db)
+    except Exception:
+        log.exception("pm_check_failed")
 
 
 def housekeeping() -> None:

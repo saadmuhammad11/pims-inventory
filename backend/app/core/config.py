@@ -149,6 +149,10 @@ class Settings(BaseSettings):
     # estimated at the purchase price raised by this much a year (per cent).
     # The plan's screen can try another rate.
     budget_inflation_percent: float = Field(default=12.0, ge=0, le=100)
+    # Planned maintenance: a task is "due soon" this many days ahead, and one
+    # done up to this many days after its due date still counts as on time.
+    pm_due_soon_days: int = Field(default=30, ge=1, le=365)
+    pm_grace_days: int = Field(default=7, ge=0, le=90)
 
     # --- Reports and alerts ---
     # Printed at the top of every PDF report.
