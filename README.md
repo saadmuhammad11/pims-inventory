@@ -140,8 +140,8 @@ certs/
   public/              what /setup offers for download (the root certificate only)
 ```
 
-`certs/` is git-ignored; the daily backup copies `certs/ca` into
-`backups/certs`.
+`certs/` is git-ignored. The CA is deliberately **not** in the daily backup:
+keep one separate copy with `./run.sh ca-export <folder>` (docs/OPERATIONS.md).
 
 **Every device must trust the root certificate once.** On the phone or PC,
 open `https://<this-machine-ip>:5000/setup` (tap through the browser warning

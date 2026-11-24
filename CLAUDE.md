@@ -237,7 +237,10 @@ Backend tests use a `pims_test` database on the isolated test server
 - **`certs/ca/rootCA-key.pem` is a secret** (it can sign for any site on every
   device that trusts the CA). Only `certs/public` is mounted into nginx
   (`/ca/pims-root-ca.crt`, `/ca/info.json`). Never serve, log or commit anything else
-  from `certs/`.
+  from `certs/`. It lives only in `certs/ca` (700 / key 600, re-applied by
+  `run.sh secure_ca`) and is **not** backed up (the owner, 2026-11-24): the
+  operator keeps one separate copy with `./run.sh ca-export <folder>`. Do not
+  mount `certs/` into the backup container again.
 - **`/setup` is a public page of the web app** (no API route, so the public
   route list in hard rule 6 is unchanged): CA download, fingerprint, a live
   "does this device trust it" check, and install steps per platform
@@ -923,7 +926,7 @@ service module; keep them apart.
   than `EXPORT_EXCEL_MAX_ROWS` / `EXPORT_PDF_MAX_ROWS` with a 422; recording
   maintenance re-checks that item's alerts only (`alerts.check_item`).
 - **Backups:** the `backup` service runs `scripts/backup.sh` (pg_dump + photo
-  mirror into `./backups`, git-ignored; also `certs/ca`). `./run.sh restore` is
+  mirror into `./backups`, git-ignored; never `certs/ca`). `./run.sh restore` is
   the tested path back. New persistent data outside Postgres and the photos
   volume must be added to that script, or it is not backed up. `.env` (with the
   VAPID keys) is deliberately not copied - the operator keeps it.

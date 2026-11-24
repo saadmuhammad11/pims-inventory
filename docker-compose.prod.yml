@@ -226,10 +226,8 @@ services:
       - ./scripts/backup.sh:/scripts/backup.sh:ro
       - ./backups:/backups
       - photos:/data/photos:ro
-      # The local certificate authority: losing it means every phone and PC
-      # has to install a new root certificate. Only that folder - the web
-      # server's own key (certs/live) is none of this container's business.
-      - ./certs/ca:/certs/ca:ro
+      # No ./certs here: the certificate authority is not part of the backups
+      # (./run.sh ca-export keeps a separate copy).
     depends_on:
       db:
         condition: service_healthy

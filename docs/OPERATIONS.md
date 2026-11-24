@@ -32,7 +32,10 @@ Two things live in the project folder, not in a volume, and matter as much:
 - **`./certs`** - the HTTPS certificate, and with `CERT_MODE=mkcert` the
   certificate authority every device was told to trust (`certs/ca`).
   `certs/ca/rootCA-key.pem` is a secret: anyone holding it can impersonate any
-  website to those devices. Never copy it off the server except in a backup.
+  website to those devices. It lives only in `certs/ca` (folder mode 700, key
+  600, readable by the user that runs PIMS - `./run.sh` re-applies that at
+  every start) and is **not** in `./backups`. Keep one separate copy with
+  `./run.sh ca-export` (see "The certificate authority" under Backups).
 - **`.env`** - passwords, `JWT_SECRET`, and the push keys (`VAPID_*`).
   `./run.sh` keeps it readable by its owner only (mode 600).
 
@@ -105,7 +108,6 @@ dump is read back (`pg_restore --list`) before it counts.
 backups/
   db/pims-YYYYMMDD-HHMMSS.dump    the whole database (kept BACKUP_KEEP_DAYS, default 30)
   photos/                         a mirror of every item photo
-  certs/ca/                       the local certificate authority (CERT_MODE=mkcert)
   last-success                    when a backup last succeeded (seconds since 1970, UTC)
   last-failure                    only while the latest attempt failed: when, and why
 ```
@@ -126,21 +128,31 @@ a retention schedule and a copy here would outlive it. The records about them
 
 `.env` is **not** in the backup (it holds the database password in clear).
 Keep your own copy: without its `VAPID_*` keys every device has to turn
-notifications on again, and without `backups/certs/ca` every device has to
-install a new root certificate.
+notifications on again.
 
-**`backups/certs/ca/rootCA-key.pem` is as secret as the original.** Whoever
-holds it can make a certificate for any website that every phone and PC
-which trusted PIMS's certificate will accept - including real banking or
-email sites. On this machine it is readable by you only (mode 600). When you
-copy `./backups` to another disk or machine, as you should:
+### The certificate authority (CERT_MODE=mkcert)
 
-- copy it to a disk or machine only trusted people can read - never a shared
-  folder, a USB stick that goes around, or a cloud drive;
-- or copy everything **except** `backups/certs/`, and keep the certificate
-  authority on its own, more carefully held copy (an encrypted USB stick in a
-  locked drawer). Without it, a rebuilt server needs every device to install
-  a new root certificate - inconvenient, not a disaster.
+**It is not in `./backups`, on purpose.** Backups get copied to other disks
+and machines; the CA's private key, `certs/ca/rootCA-key.pem`, can make a
+certificate for any website - banking and email included - that every phone
+and PC which trusted PIMS's certificate will accept. So it lives in one
+place, `./certs/ca` (folder 700, key 600, the PIMS user only), and you keep
+**one** separate copy yourself:
+
+```
+./run.sh ca-export /media/<encrypted-usb>/pims-ca
+```
+
+Use an encrypted USB stick or disk that is locked away and read by trusted
+people only - never a shared folder, a stick that goes around, or a cloud
+drive. Do it once (the CA does not change - it is valid for ten years), and
+again only if `./certs/ca` is ever re-created. `ca-export` refuses a folder
+inside `./backups`.
+
+Without that copy, a rebuilt server makes a new CA and every device has to
+install a new root certificate from `/setup` - inconvenient, not a disaster.
+(Backups made before 2026-11-24 contained `backups/certs/ca`; `./run.sh`
+removes it once it has checked it is the same key as `./certs/ca`.)
 
 ```
 ./run.sh backup                   make one now
@@ -179,8 +191,8 @@ that backup was made is gone from the live system (it is still in the backup
 taken just before the restore).
 
 **Moving to a new machine:** install Docker, copy the project folder with its
-`.env`, `certs/` and `backups/` (if `certs/` was lost, put `backups/certs/ca`
-back as `certs/ca`), run `./run.sh`, then
+`.env`, `certs/` and `backups/` (if `certs/` was lost, copy the CA back from
+your `ca-export` copy into `certs/ca`), run `./run.sh`, then
 `./run.sh restore backups/db/<latest>.dump`. The new machine has a new
 address unless it takes over the old one, so the URL changes (see point 4
 under "Before real use").

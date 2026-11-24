@@ -8,7 +8,6 @@
 # A backup is these, all under /backups (the ./backups folder on the host):
 #   db/pims-YYYYMMDD-HHMMSS.dump   the whole database (pg_dump custom format)
 #   photos/                        a mirror of the item photos
-#   certs/                         the local certificate authority (mkcert mode)
 #   last-success                   when a backup last succeeded (seconds since
 #                                  1970, UTC) - the container's health check
 #                                  and anything that watches backups read it
@@ -78,10 +77,10 @@ backup_once() {
     log "photos mirrored ($(find /backups/photos -type f | wc -l) files)"
   fi
 
-  # The certificate authority the hospital's devices were told to trust.
-  if [ -d /certs/ca ] && [ -n "$(ls -A /certs/ca 2>/dev/null)" ]; then
-    mkdir -p /backups/certs && cp -a -u /certs/ca /backups/certs/ && log "certificate authority copied"
-  fi
+  # The certificate authority is deliberately NOT backed up here: its private
+  # key can sign for any website on every device that trusts it, and backups
+  # get copied to other disks. It lives in ./certs/ca only; the operator keeps
+  # a separate copy with `./run.sh ca-export` (docs/OPERATIONS.md).
 
   # Old database dumps go; the newest one is always kept, whatever its age.
   newest="$(ls -1t /backups/db/pims-*.dump 2>/dev/null | head -n 1)"

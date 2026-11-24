@@ -158,6 +158,44 @@ prepare_certificate() {
       -v "$(realpath "$cert"):/in/cert.pem:ro" -v "$(realpath "$key"):/in/key.pem:ro" "$CERT_TOOL" provided ||
       die "The provided certificate cannot be used (see above). Nothing was changed."
   fi
+  secure_ca
+}
+
+# The certificate authority's private key can sign for any website on every
+# device that trusts it. It lives in ONE place, ./certs/ca (this user only:
+# folder 700, key 600), and is deliberately not in ./backups - copy it
+# separately with `./run.sh ca-export <folder>` (see docs/OPERATIONS.md).
+secure_ca() {
+  [ -d certs/ca ] || return 0
+  chmod 700 certs/ca
+  [ -f certs/ca/rootCA-key.pem ] && chmod 600 certs/ca/rootCA-key.pem
+  # Backups made before 2026-11-24 carried a copy: remove it once it is known
+  # to be the same key as ./certs/ca (otherwise leave it and say so).
+  if [ -d backups/certs/ca ]; then
+    if [ -f certs/ca/rootCA-key.pem ] && [ -f backups/certs/ca/rootCA-key.pem ] &&
+       cmp -s certs/ca/rootCA-key.pem backups/certs/ca/rootCA-key.pem &&
+       cmp -s certs/ca/rootCA.pem backups/certs/ca/rootCA.pem; then
+      rm -rf backups/certs
+      echo "Removed the old copy of the certificate authority from ./backups (it is in ./certs/ca)"
+    else
+      warn "./backups/certs/ca differs from ./certs/ca. It is NOT removed: decide which one your"
+      warn "devices trust, keep it in ./certs/ca, and delete ./backups/certs yourself."
+    fi
+  fi
+}
+
+ca_export() {
+  local dest="${1:-}"
+  [ -n "$dest" ] || die "Where to? Usage: ./run.sh ca-export /media/usb/pims-ca   (an encrypted disk, kept locked away)"
+  [ -f certs/ca/rootCA-key.pem ] || die "There is no local certificate authority in ./certs/ca (CERT_MODE=provided?)."
+  case "$(realpath -m "$dest")" in
+    "$PWD"/backups|"$PWD"/backups/*) die "Not inside ./backups: the point is to keep it apart from the backups." ;;
+  esac
+  (umask 077; mkdir -p "$dest")
+  chmod 700 "$dest"
+  cp -p certs/ca/rootCA.pem certs/ca/rootCA-key.pem "$dest"/
+  chmod 600 "$dest"/rootCA-key.pem
+  echo "Certificate authority copied to $dest (key mode 600). Keep that copy locked away."
 }
 
 # Web push (VAPID) keys: made once, kept in .env. New keys would silently cut
@@ -308,8 +346,9 @@ case "${1:-start}" in
   restore) check_docker; tls_settings; shift; restore "$@"; exit 0 ;;
   certs)   check_docker; tls_settings; step "Refreshing the HTTPS certificate (${CERT_MODE})"
            prepare_certificate; reload_web; echo "nginx reloaded"; exit 0 ;;
+  ca-export) shift; ca_export "$@"; exit 0 ;;
   start)   ;;
-  *)       die "Unknown command '$1'. Use: ./run.sh [certs | logs [service] | status | backup | restore <file>]" ;;
+  *)       die "Unknown command '$1'. Use: ./run.sh [certs | logs [service] | status | backup | restore <file> | ca-export <folder>]" ;;
 esac
 
 step "Checking Docker"
