@@ -413,6 +413,13 @@ The same token model; these need admin permissions:
   (ranked list with estimated costs and totals); `/exports/replacement-plan/pdf`
   and `/xlsx`.
 
+**Service contracts:** `GET /items/{id}/contracts` (who covers an item and
+what they promised) for everyone who can see the item. Administrators:
+`GET|POST /contracts`, `GET|PATCH /contracts/{id}` (with `performance`:
+calls answered within the promise, breaches, each item's availability
+against the promised uptime), `POST /contracts/{id}/items`
+`{ "item_ids": [...] }`, `DELETE /contracts/{id}/items/{item_id}`.
+
 **Planned maintenance:** `GET /items/{id}/pm` (the item's tasks, next due
 and status), `POST /items/{id}/pm/{task_id}/records`
 `{ "done_on": "2026-11-20", "notes": "...", "vendor": "...", "cost": "..." }`,

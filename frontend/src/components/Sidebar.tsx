@@ -193,6 +193,13 @@ const NAV: NavSection[] = [
         permission: 'exports:create',
       },
       {
+        to: '/admin/contracts',
+        label: 'Service contracts',
+        text: 'navContracts',
+        icon: <ApprovalIcon />,
+        permission: 'contracts:manage',
+      },
+      {
         to: '/admin/downtime',
         label: 'Equipment downtime',
         text: 'navDowntime',

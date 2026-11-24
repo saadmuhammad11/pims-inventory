@@ -21,6 +21,8 @@ import type { SavedNotice } from '@/pages/items/EditItemPage'
 import { RepairDialog, StatusDialog, TransferDialog } from '@/features/lifecycle/dialogs'
 import { ItemPmSection, PmRecordsTimeline } from '@/features/pm/components'
 import { useItemPm } from '@/features/pm/api'
+import { CONTRACT_TYPE_LABELS, useItemContracts } from '@/features/contracts/api'
+import { ContractStatusPill } from '@/pages/admin/ContractsPage'
 import { PendingRequests } from '@/features/lifecycle/PendingRequests'
 import {
   AuditTimeline,
@@ -31,6 +33,44 @@ import {
 import { locationLabel, useCategories } from '@/features/reference/api'
 import { ApiError, errorMessage } from '@/lib/api/client'
 import { msg, type Tr, useTr } from '@/lib/i18n/tr'
+
+/** Who to call: the contracts covering this item (shown only if there are any). */
+function ServiceContracts({ item }: { item: ItemDetail }) {
+  const { tr, locale } = useTr()
+  const { can } = useAuth()
+  const contracts = useItemContracts(item.id)
+  if (!contracts.data?.length) return null
+  return (
+    <Section title={tr('Service contracts')}>
+      <ul className="divide-y divide-neutral-100">
+        {contracts.data.map((contract) => (
+          <li key={contract.id} className="py-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {can('contracts:manage') ? (
+                <Link
+                  to={`/admin/contracts/${contract.id}`}
+                  className="font-medium text-primary-700 hover:underline"
+                >
+                  {contract.vendor}
+                </Link>
+              ) : (
+                <span className="font-medium text-neutral-900">{contract.vendor}</span>
+              )}
+              <ContractStatusPill status={contract.status} />
+            </div>
+            <div className="text-xs text-neutral-600">
+              {tr(CONTRACT_TYPE_LABELS[contract.contract_type])} ·{' '}
+              {tr('ends {date}', { date: formatDate(contract.end_date, locale) })}
+              {contract.response_days !== null &&
+                ` · ${tr('comes within {days} days', { days: contract.response_days })}`}
+              {contract.pm_included && ` · ${tr('planned maintenance included')}`}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
 
 /** Shown only when the item's category has maintenance tasks. */
 function PlannedMaintenance({ item }: { item: ItemDetail }) {
@@ -533,6 +573,8 @@ export function ItemDetailPage() {
           </Section>
 
           <PlannedMaintenance item={item} />
+
+          <ServiceContracts item={item} />
         </div>
       </div>
 

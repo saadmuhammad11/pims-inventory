@@ -861,6 +861,33 @@ The owner's choices, 2026-11-24: tasks per category with per-item override.
   `PmRecordsTimeline`, `PmTasksDialog`), `pages/PlannedMaintenancePage`.
   ANA: `planned-maintenance.md`.
 
+## Service contracts (AMC / CMC / warranty)
+
+The owner chose the full SLA, 2026-11-24.
+
+- **Tables** (`models/contracts.py`): `contracts` (vendor, `contract_type`,
+  reference, start/end, cost, `response_days`, `uptime_percent`,
+  `pm_included`, notes, `is_active` - never deleted), `contract_items`
+  (covered items; taken off with `removed_at`, partial unique index on the
+  current link), `contract_notices` (unaudited, notify once per milestone).
+- **Permission** `contracts:manage` (administrators) for everything except
+  `GET /items/{id}/contracts`, which follows the item's scope.
+- **Performance** (`services/contracts.performance`, in `GET /contracts/{id}`):
+  over start..min(end, today). Response = repairs of covered items with
+  `vendor_called_on` in the period: within promise if `attended - called <=
+  response_days`; a breach if later, or not attended, still open and already
+  past the promise. Uptime per covered item = the downtime report's own
+  arithmetic (`downtime.repair_span` + `merged_days`) - never a second way
+  of counting days down.
+- **Status:** not_started / active / expiring (<= 60 days) / expired /
+  cancelled. The daily check (after alerts and PM) notifies administrators
+  at 60, at 30 and on expiry (up to 30 days after), counts only, kind
+  `contract`.
+- **Frontend:** `features/contracts/api.ts`, `pages/admin/ContractsPage`
+  (list + `ContractForm`), `pages/admin/ContractPage` (promises kept?,
+  covered items), the item page's "Service contracts" panel. ANA:
+  `service-contracts.md`.
+
 ## Downtime and replacement planning
 
 Both for the administration (`reports:view` to see, `exports:create` for the
