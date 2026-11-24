@@ -20,6 +20,10 @@ class User(TimestampMixin, Base):
     role: Mapped[Role] = mapped_column(str_enum(Role, "role"))
     department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True)
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
+    # Who deactivated the account (cleared on reactivation). A manager may
+    # reactivate only an account they deactivated themselves; NULL (or anyone
+    # else) = administrators only.
+    deactivated_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     # Signed in with a default or weak password in production, or had it set
     # by somebody else: nothing works until they choose their own.
     must_change_password: Mapped[bool] = mapped_column(server_default=false(), default=False)

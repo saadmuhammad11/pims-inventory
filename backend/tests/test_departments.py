@@ -334,3 +334,32 @@ def test_every_item_route_answers_404_for_another_departments_item(
         headers=headers,
     )
     assert photo.status_code == 404
+
+
+def test_a_manager_reactivates_only_accounts_they_deactivated(
+    client: TestClient,
+    staff: User,
+    manager_headers: dict,
+    admin_headers: dict,
+    manager: User,
+) -> None:
+    """The owner, 2026-11-24: an account an administrator deactivated is
+    reactivated by an administrator; a manager may undo only their own."""
+    url = f"{API}/users/{staff.id}"
+
+    # The manager's own deactivation: theirs to undo.
+    off = client.patch(url, json={"is_active": False}, headers=manager_headers)
+    assert off.status_code == 200 and off.json()["deactivated_by_id"] == manager.id
+    on = client.patch(url, json={"is_active": True}, headers=manager_headers)
+    assert on.status_code == 200 and on.json()["deactivated_by_id"] is None
+
+    # An administrator's: not the manager's.
+    assert client.patch(url, json={"is_active": False}, headers=admin_headers).status_code == 200
+    refused = client.patch(url, json={"is_active": True}, headers=manager_headers)
+    assert refused.status_code == 403 and "administrator" in refused.json()["detail"]
+    assert client.get(url, headers=admin_headers).json()["is_active"] is False
+    # Other edits of that account still work for the manager.
+    assert (
+        client.patch(url, json={"full_name": "Renamed"}, headers=manager_headers).status_code == 200
+    )
+    assert client.patch(url, json={"is_active": True}, headers=admin_headers).status_code == 200

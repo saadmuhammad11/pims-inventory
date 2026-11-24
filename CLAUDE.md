@@ -501,7 +501,10 @@ service module; keep them apart.
   own department and keep **disposal with administrators** (entering or
   leaving `disposed`, and registering an item as already disposed: `POST /items`
   obeys the same rule). `/users` lets a manager list, add, deactivate and
-  reset the passwords of their own staff only. A manager **cannot**: see or act
+  reset the passwords of their own staff only, and reactivate only accounts
+  they deactivated themselves (`users.deactivated_by_id`; one an
+  administrator deactivated - or NULL, from before it was recorded - is
+  reactivated by an administrator: the owner, 2026-11-24). A manager **cannot**: see or act
   on another department's items; change anyone's role or department; manage
   another manager or an administrator; dispose of an item; use reports,
   exports, alerts, import, the activity log or the reference-data screens;

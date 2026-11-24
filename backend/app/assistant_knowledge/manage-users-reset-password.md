@@ -17,5 +17,5 @@
 ## Good to know
 - A department manager uses **My team** for the same steps, for the staff of their own department only: they can add staff, reset passwords and deactivate, but not change a role or department.
 - A department has one manager; choose **Manager (one per department)** as the role.
-- Accounts are never deleted; a deactivated user can be reactivated.
+- Accounts are never deleted; a deactivated user can be reactivated. A manager can reactivate only an account they deactivated themselves; one an administrator deactivated is reactivated by an administrator.
 - You cannot deactivate yourself.

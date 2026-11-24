@@ -45,6 +45,9 @@ class UserRead(BaseModel):
     role: Role
     department: DepartmentRead | None
     is_active: bool
+    # Who deactivated it (null while active, or if not recorded). A manager
+    # may reactivate only accounts they deactivated themselves.
+    deactivated_by_id: int | None = None
     created_at: datetime
     # True = this person must choose a new password before anything else:
     # every other request is answered 403 until they have (see /auth/me).

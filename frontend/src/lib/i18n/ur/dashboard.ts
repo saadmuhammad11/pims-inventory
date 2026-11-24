@@ -237,6 +237,8 @@ export const dashboard: Record<string, string> = {
   'Deactivated': 'بند ہے',
   'You (manager)': 'آپ (مینیجر)',
   'You cannot deactivate yourself': 'آپ اپنا اکاؤنٹ خود بند نہیں کر سکتے',
+  'Only an administrator can reactivate this account':
+    'یہ اکاؤنٹ صرف ایڈمنسٹریٹر دوبارہ چالو کر سکتا ہے',
   Deactivate: 'بند کریں',
   Reactivate: 'دوبارہ چالو کریں',
   'Add user': 'نیا یوزر',

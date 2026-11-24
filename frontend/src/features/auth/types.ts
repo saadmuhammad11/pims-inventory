@@ -56,6 +56,8 @@ export interface User {
   role: Role
   department: Department | null
   is_active: boolean
+  /** Who deactivated it. A manager may reactivate only accounts they deactivated. */
+  deactivated_by_id?: number | null
   created_at: string
   /** Area checks: where the person normally works. */
   location_id: number | null

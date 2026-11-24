@@ -181,14 +181,25 @@ def get_user(user_id: int, actor: Manager, db: DbSession) -> UserRead:
 def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -> UserRead:
     """Users are never deleted; set `is_active` to false to deactivate.
     Deactivating a user signs them out everywhere. A department manager can
-    rename, deactivate and reactivate their staff, but not change anyone's
-    role or department."""
+    rename and deactivate their staff, and reactivate the ones they
+    deactivated themselves (one an administrator deactivated: 403), but not
+    change anyone's role or department."""
     user = _get_user_or_404(db, user_id, actor)
     changes = body.model_dump(exclude_unset=True)
 
     for required in ("full_name", "role", "is_active", "area_check_exempt"):
         if required in changes and changes[required] is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=f"{required} cannot be null")
+
+    reactivating = changes.get("is_active") is True and not user.is_active
+    if reactivating and _team_of(actor) is not None and user.deactivated_by_id != actor.id:
+        # The owner, 2026-11-24: an account an administrator switched off is
+        # switched back on by an administrator.
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            detail="Only an administrator can reactivate this account: "
+            "you can reactivate only accounts you deactivated yourself",
+        )
 
     if _team_of(actor) is not None:
         moved = {
@@ -228,8 +239,13 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
         user.id,
     )
 
+    deactivating = changes.get("is_active") is False and user.is_active
     for field, value in changes.items():
         setattr(user, field, value)
+    if deactivating:
+        user.deactivated_by_id = actor.id
+    elif reactivating:
+        user.deactivated_by_id = None
     if changes.get("is_active") is False:
         auth_service.revoke_all_refresh_tokens(db, user.id)
 

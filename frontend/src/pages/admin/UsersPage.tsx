@@ -316,6 +316,9 @@ function RowActions({ user, open }: { user: User; open: (dialog: Dialog) => void
   const { tr } = useTr()
   const { user: me, can } = useAuth()
   const isSelf = me?.id === user.id
+  // Same rule as the API: a manager reactivates only accounts they deactivated.
+  const adminOnlyReactivation =
+    !user.is_active && !can('users:manage') && user.deactivated_by_id !== me?.id
   // A department manager's own account is looked after by an administrator.
   if (isSelf && !can('users:manage')) {
     return <span className="text-xs text-neutral-500">{tr('You (manager)')}</span>
@@ -331,8 +334,14 @@ function RowActions({ user, open }: { user: User; open: (dialog: Dialog) => void
       <button
         type="button"
         className={LINK}
-        disabled={isSelf}
-        title={isSelf ? tr('You cannot deactivate yourself') : undefined}
+        disabled={isSelf || adminOnlyReactivation}
+        title={
+          isSelf
+            ? tr('You cannot deactivate yourself')
+            : adminOnlyReactivation
+              ? tr('Only an administrator can reactivate this account')
+              : undefined
+        }
         onClick={() => open({ kind: 'toggle', user })}
       >
         {user.is_active ? tr('Deactivate') : tr('Reactivate')}

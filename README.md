@@ -39,7 +39,7 @@ Three roles. What each may do is defined in one place,
 | Move an item between in use / in store / under repair | yes | yes | yes |
 | Approve status changes and transfers | no | own department only | yes |
 | Condemn or dispose of an item (and undo it) | request only | condemn: own department; **dispose: no** | yes |
-| User accounts | no | own department's staff: list, add, deactivate, reset password | all |
+| User accounts | no | own department's staff: list, add, deactivate, reset password; reactivate only accounts they deactivated | all |
 | Dashboard | own department | own department | whole hospital |
 | Reports, exports, alerts, import, activity log, categories, departments | no | no | yes |
 | Area checks | sends them | sends them | reviews them, manages the checklist |
