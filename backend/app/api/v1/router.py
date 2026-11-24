@@ -23,6 +23,7 @@ from app.api.v1.endpoints import (
     reference,
     reports,
     scan,
+    tickets,
     users,
 )
 
@@ -45,6 +46,7 @@ api_router.include_router(audit.router)
 api_router.include_router(maintenance.router)
 api_router.include_router(pm.router)
 api_router.include_router(contracts.router)
+api_router.include_router(tickets.router)
 api_router.include_router(notifications.router)
 api_router.include_router(area_checks.router)
 api_router.include_router(area_capture.router)

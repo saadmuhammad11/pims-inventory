@@ -401,6 +401,9 @@ def close_repair(db: Session, repair: RepairLog, body: RepairClose, user: User) 
         setattr(repair, field, value)
     repair.closed_at = datetime.now(UTC)
     repair.closed_by_id = user.id
+    from app.services import tickets  # tickets -> lifecycle: import late
+
+    tickets.on_repair_closed(db, repair, user)
     if repair.downtime_days is None:
         repair.downtime_days = max((clock.today() - repair.repair_date).days, 0)
 
@@ -474,6 +477,9 @@ def delete_repair(db: Session, repair: RepairLog, user: User) -> None:
         raise Conflict("This repair has already been removed")
     was_open = repair.is_open
     repair.deleted_at = datetime.now(UTC)
+    from app.services import tickets
+
+    tickets.on_repair_removed(db, repair, user)
     if (
         was_open
         and repair.previous_status

@@ -266,7 +266,7 @@ def test_report_a_problem_opens_a_repair_and_tells_the_manager(
     # Counts and a link only - never the item's name or asset id.
     for note in told:
         assert item["asset_id"] not in note.body + note.title and "Monitor" not in note.body
-        assert note.url == f"/inventory/{item['id']}"
+        assert note.url == f"/tickets/{report['ticket_id']}"  # the fault ticket it opened
 
     # The photo was used up; someone else's photo cannot be claimed.
     again = client.post(

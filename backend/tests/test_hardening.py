@@ -503,6 +503,7 @@ def test_list_endpoints_page_the_same_way(schema: dict) -> None:
             "maintenance",
             "pm/due",
             "contracts",
+            "tickets",
             "notifications",
             "area-checks/my/submissions",
             "area-checks/my/issues",

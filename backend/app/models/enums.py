@@ -84,6 +84,25 @@ class NotificationKind(StrEnum):
     PROBLEM_REPORT = "problem_report"  # someone reported a problem with an item (Scan)
     MAINTENANCE = "maintenance"  # planned maintenance became due soon or overdue
     CONTRACT = "contract"  # a service contract expires soon, or has expired
+    TICKET = "ticket"  # a fault ticket was assigned to you, or yours was updated
+
+
+class TicketStatus(StrEnum):
+    OPEN = "open"  # reported, nobody assigned yet
+    ASSIGNED = "assigned"
+    IN_PROGRESS = "in_progress"
+    WAITING_VENDOR = "waiting_vendor"
+    RESOLVED = "resolved"  # fixed: its repair is closed
+    CANCELLED = "cancelled"  # not a fault, or reported twice: its repair is removed
+
+
+class TicketEventKind(StrEnum):
+    CREATED = "created"
+    ASSIGNED = "assigned"
+    STATUS = "status"
+    COMMENT = "comment"
+    RESOLVED = "resolved"
+    CANCELLED = "cancelled"
 
 
 class ContractType(StrEnum):

@@ -4,14 +4,14 @@ from typing import Annotated
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, require, run_service
 from app.core import clock
 from app.core.permissions import Permission, can_verify_location, can_view_item
 from app.db.audit import record_event
-from app.models import Item, Location, User, Verification, VerificationEntry
+from app.models import Item, Location, Ticket, User, Verification, VerificationEntry
 from app.models.enums import AuditAction, VerificationStatus
 from app.schemas.common import Page
 from app.schemas.scan import (
@@ -139,8 +139,9 @@ def report_problem(
     report = run_service(lambda: scan_service.report_problem(db, user, item, body))
     db.commit()
     db.refresh(report)
-    scan_service.notify_problem(db, item, user)
-    return report  # type: ignore[return-value]
+    ticket_id = db.scalar(select(Ticket.id).where(Ticket.problem_report_id == report.id))
+    scan_service.notify_problem(db, item, user, ticket_id)
+    return ProblemReportRead.model_validate(report).model_copy(update={"ticket_id": ticket_id})
 
 
 @router.post(

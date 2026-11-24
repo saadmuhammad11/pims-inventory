@@ -47,6 +47,9 @@ class Permission(StrEnum):
     VERIFICATIONS_MANAGE = "verifications:manage"
     # Service contracts (AMC / CMC / warranty) with vendors: administrators.
     CONTRACTS_MANAGE = "contracts:manage"
+    # Fault tickets: assign, cancel and follow a department's tickets. A
+    # manager: their own department only (`can_manage_ticket`).
+    TICKETS_MANAGE = "tickets:manage"
 
 
 STAFF_PERMISSIONS = frozenset(
@@ -72,6 +75,7 @@ MANAGER_PERMISSIONS = STAFF_PERMISSIONS | {
     Permission.TRANSFERS_APPROVE,
     Permission.USERS_MANAGE_DEPARTMENT,
     Permission.VERIFICATIONS_MANAGE,
+    Permission.TICKETS_MANAGE,
 }
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {

@@ -97,6 +97,8 @@ class ProblemReportRead(BaseModel):
     photo_id: int | None
     repair: RepairRead
     created_at: datetime
+    # The fault ticket it opened (follow it with GET /tickets/{id}).
+    ticket_id: int | None = None
 
 
 class SightingCreate(BaseModel):

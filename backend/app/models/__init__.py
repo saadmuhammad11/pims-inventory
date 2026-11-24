@@ -40,9 +40,12 @@ from app.models.ops import BackupNotice, IdempotencyKey, LoginAttempt
 from app.models.org import Department, Location
 from app.models.pm import PmDueNotice, PmItemSetting, PmRecord, PmTask
 from app.models.scan import ItemSighting, ProblemReport, Verification, VerificationEntry
+from app.models.tickets import Ticket, TicketEvent
 from app.models.user import RefreshToken, User
 
 __all__ = [
+    "Ticket",
+    "TicketEvent",
     "Contract",
     "ContractItem",
     "ContractNotice",

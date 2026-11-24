@@ -290,10 +290,13 @@ def report_problem(db: Session, user: User, item: Item, body: ProblemReportCreat
     )
     db.add(report)
     db.flush()
+    from app.services import tickets
+
+    tickets.create_for(db, report, user)
     return report
 
 
-def notify_problem(db: Session, item: Item, reporter: User) -> None:
+def notify_problem(db: Session, item: Item, reporter: User, ticket_id: int | None = None) -> None:
     """The department's manager and the administrators hear of it. Counts and
     a link only (hard rule 2): never the item's name or asset id."""
     managers = db.scalars(
@@ -312,7 +315,7 @@ def notify_problem(db: Session, item: Item, reporter: User) -> None:
             kind=NotificationKind.PROBLEM_REPORT,
             title="Problem reported",
             body="1 item has a new problem report. Open it to see what was reported.",
-            url=f"/inventory/{item.id}",
+            url=f"/tickets/{ticket_id}" if ticket_id else f"/inventory/{item.id}",
         )
 
 
