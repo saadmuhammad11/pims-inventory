@@ -9,6 +9,7 @@ import {
   EmptyState,
   FormActions,
   LINK,
+  fill,
 } from '@/features/reference/adminUi'
 import {
   type Category,
@@ -17,6 +18,7 @@ import {
   useUpdateCategory,
 } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 type Dialog = { kind: 'create' } | { kind: 'edit' | 'toggle'; category: Category }
 
@@ -28,6 +30,7 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
   const [code, setCode] = useState(category?.code ?? '')
   const [description, setDescription] = useState(category?.description ?? '')
   const locked = category?.code_locked ?? false
+  const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -43,15 +46,15 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <TextField
-        label="Name *"
+        label={tr('Name *')}
         required
         maxLength={120}
-        placeholder="e.g. Medical Equipment"
+        placeholder={tr('e.g. Medical Equipment')}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <TextField
-        label="Code *"
+        label={tr('Code *')}
         required
         disabled={locked}
         pattern="[A-Za-z0-9]{2,6}"
@@ -59,17 +62,25 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
         autoCapitalize="characters"
         autoCorrect="off"
         spellCheck={false}
-        placeholder="e.g. MED"
+        placeholder={tr('e.g. MED')}
         hint={
           locked
-            ? `Locked: ${category?.item_count} item(s) already have asset ids containing ${category?.code}.`
-            : `2-6 letters or digits. Becomes part of every asset id: PIMS-${code.toUpperCase() || 'CODE'}-${new Date().getFullYear()}-000001. It is locked once the first item is registered.`
+            ? tr('Locked: {count} item(s) already have asset ids containing {code}.', {
+                count: category?.item_count ?? 0,
+                code: category?.code ?? '',
+              })
+            : tr(
+                '2-6 letters or digits. Becomes part of every asset id: {example}. It is locked once the first item is registered.',
+                {
+                  example: `PIMS-${code.toUpperCase() || 'CODE'}-${new Date().getFullYear()}-000001`,
+                },
+              )
         }
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase())}
       />
       <TextAreaField
-        label="Description"
+        label={tr('Description')}
         maxLength={500}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
@@ -77,7 +88,7 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
       <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
       <FormActions
         onCancel={onClose}
-        submitLabel={category ? 'Save changes' : 'Create category'}
+        submitLabel={category ? tr('Save changes') : tr('Create category')}
         pending={mutation.isPending}
       />
     </form>
@@ -87,10 +98,12 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
 function ToggleCategory({ category, onClose }: { category: Category; onClose: () => void }) {
   const update = useUpdateCategory()
   const deactivating = category.is_active
+  const { tr } = useTr()
+  const name = { name: <strong>{category.name}</strong> }
   return (
     <ConfirmDialog
-      title={deactivating ? 'Deactivate category' : 'Reactivate category'}
-      submitLabel={deactivating ? 'Deactivate' : 'Reactivate'}
+      title={deactivating ? tr('Deactivate category') : tr('Reactivate category')}
+      submitLabel={deactivating ? tr('Deactivate') : tr('Reactivate')}
       danger={deactivating}
       mutation={update}
       onClose={onClose}
@@ -100,14 +113,14 @@ function ToggleCategory({ category, onClose }: { category: Category; onClose: ()
     >
       {deactivating ? (
         <p>
-          <strong>{category.name}</strong> will no longer be offered when adding an item.
+          {fill(tr('{name} will no longer be offered when adding an item.'), name)}
           {category.item_count > 0 &&
-            ` The ${category.item_count} item(s) already in it keep their category, fields and asset ids.`}{' '}
-          You can reactivate it at any time.
+            ` ${tr('The {count} item(s) already in it keep their category, fields and asset ids.', { count: category.item_count })}`}{' '}
+          {tr('You can reactivate it at any time.')}
         </p>
       ) : (
         <p>
-          <strong>{category.name}</strong> will be offered again when adding an item.
+          {fill(tr('{name} will be offered again when adding an item.'), name)}
         </p>
       )}
     </ConfirmDialog>
@@ -118,22 +131,23 @@ export function CategoriesPage() {
   const { data: categories, isPending, isError, error } = useAdminCategories()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const close = () => setDialog(null)
+  const { tr } = useTr()
 
   return (
     <>
       <PageHeader
-        title="Categories & fields"
-        description="The kinds of item staff can register, and the extra details asked for each."
+        title={tr('Categories & fields')}
+        description={tr('The kinds of item staff can register, and the extra details asked for each.')}
       />
       <div className="mb-4 flex justify-end">
         <Button className="w-full sm:w-auto" onClick={() => setDialog({ kind: 'create' })}>
-          Add category
+          {tr('Add category')}
         </Button>
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {categories?.length === 0 && <EmptyState>No categories yet. Add the first one.</EmptyState>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {categories?.length === 0 && <EmptyState>{tr('No categories yet. Add the first one.')}</EmptyState>}
 
       <ul className="space-y-3">
         {categories?.map((category) => {
@@ -157,8 +171,14 @@ export function CategoriesPage() {
                     <span className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-neutral-700">
                       {category.code}
                     </span>{' '}
-                    · {activeFields} {activeFields === 1 ? 'field' : 'fields'} ·{' '}
-                    {category.item_count} {category.item_count === 1 ? 'item' : 'items'}
+                    ·{' '}
+                    {activeFields === 1
+                      ? tr('1 field')
+                      : tr('{count} fields', { count: activeFields })}{' '}
+                    ·{' '}
+                    {category.item_count === 1
+                      ? tr('1 item')
+                      : tr('{count} items', { count: category.item_count })}
                   </div>
                   {category.description && (
                     <p className="mt-1 text-sm break-words text-neutral-600">{category.description}</p>
@@ -168,21 +188,21 @@ export function CategoriesPage() {
               </div>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-100 pt-3">
                 <Link to={`/admin/categories/${category.id}`} className={LINK}>
-                  Fields & form preview
+                  {tr('Fields & form preview')}
                 </Link>
                 <button
                   type="button"
                   className={LINK}
                   onClick={() => setDialog({ kind: 'edit', category })}
                 >
-                  Edit
+                  {tr('Edit')}
                 </button>
                 <button
                   type="button"
                   className={LINK}
                   onClick={() => setDialog({ kind: 'toggle', category })}
                 >
-                  {category.is_active ? 'Deactivate' : 'Reactivate'}
+                  {category.is_active ? tr('Deactivate') : tr('Reactivate')}
                 </button>
               </div>
             </li>
@@ -191,12 +211,12 @@ export function CategoriesPage() {
       </ul>
 
       {dialog?.kind === 'create' && (
-        <Modal title="Add category" onClose={close}>
+        <Modal title={tr('Add category')} onClose={close}>
           <CategoryForm onClose={close} />
         </Modal>
       )}
       {dialog?.kind === 'edit' && (
-        <Modal title="Edit category" onClose={close}>
+        <Modal title={tr('Edit category')} onClose={close}>
           <CategoryForm category={dialog.category} onClose={close} />
         </Modal>
       )}

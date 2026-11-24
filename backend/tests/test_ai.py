@@ -724,3 +724,22 @@ def test_item_without_ai_or_with_someone_elses_extraction(
     )
     assert stolen.status_code == 422
     assert stolen.json()["detail"][0]["loc"] == ["body", "ai_extraction_id"]
+
+
+def test_no_database_transaction_is_open_while_the_model_is_asked(
+    client: TestClient, db: Session, staff_headers: dict, photos: list[int], category: Category
+) -> None:
+    """The job hands its connection back before the model call: left open, a
+    slow model and thirty forms at once emptied the connection pool."""
+    seen: list[bool] = []
+
+    class Watching(FakeVision):
+        def generate(self, system: str, parts: list[Part], **kwargs: Any) -> str:
+            seen.append(db.in_transaction())
+            return super().generate(system, parts, **kwargs)
+
+    use_models(client, Watching(reply({"manufacturer": f("Dell", 0.96)})))
+    result = start(client, staff_headers, photos, category_id=category.id)
+    assert result["status"] == "completed"
+    assert result["fields"] == {"manufacturer": {"value": "Dell", "confidence": 0.96}}
+    assert seen == [False]

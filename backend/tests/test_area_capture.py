@@ -320,6 +320,73 @@ def test_the_picture_as_taken_reaches_no_file_and_no_log(
     assert base64.b64encode(sent[1800:1890]).decode() not in logged
 
 
+def test_faces_are_blurred_before_any_write_and_the_queue_sees_only_the_blurred_copy(
+    client: TestClient,
+    staff_headers: dict,
+    storage: LocalStorage,
+    db: Session,
+    department: Department,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The whole path of a photo with a face, end to end:
+
+    1. at the moment each file is written, its bytes already hold no face
+       (the blur comes first - not "written, then blurred");
+    2. no database row holds image bytes (only keys and a 64-bit hash);
+    3. what the analysis queue hands the vision model is the stored, blurred
+       copy - read back from storage, never the original.
+    (No temp file, spool or log: `test_the_picture_as_taken_reaches_no_file_and_no_log`.)"""
+    from app.ai.base import ImagePart
+    from app.services import area_analysis, area_checks
+    from tests.test_area_analysis import FakeVision, ward_answer
+
+    area_checks.ensure_defaults(db)
+    ward = Location(department_id=department.id, block="B", floor="2", area_type=AreaType.WARD)
+    db.add(ward)
+    db.commit()
+
+    written: list[tuple[str, bytes]] = []
+    real_save = storage.save
+
+    def watching_save(key: str, stream) -> None:
+        data = stream.read()
+        written.append((key, data))
+        real_save(key, io.BytesIO(data))
+
+    monkeypatch.setattr(storage, "save", watching_save)
+    sent = jpeg(Image.open(PORTRAIT).convert("RGB"), quality=92)
+    assert confident_faces(Image.open(io.BytesIO(sent)).convert("RGB")) != []  # it has a face
+
+    uploaded = upload(client, staff_headers, sent)
+    assert uploaded.status_code == 201, uploaded.text
+    assert len(written) == 2  # the photo and its thumbnail, nothing else
+    for key, data in written:
+        assert data != sent and sent[2000:2064] not in data
+        assert confident_faces(Image.open(io.BytesIO(data)).convert("RGB")) == [], key
+
+    # 2. No image in the database: every column of the photo row is small.
+    photo = db.get(AreaCheckPhoto, uploaded.json()["id"])
+    for column in AreaCheckPhoto.__table__.columns:
+        value = getattr(photo, column.key)
+        assert not isinstance(value, bytes | bytearray), column.key
+        assert len(str(value)) < 300, column.key
+
+    # 3. The queue: claim the check like the worker does and see what the
+    #    model is given.
+    assert submit(client, staff_headers, ward, photo.id).status_code == 201
+    vision = FakeVision(ward_answer(db))
+    job = area_analysis.claim_next(db)
+    assert job is not None
+    area_analysis.process(db, storage, job, vision)
+    images = [
+        part.data for call in vision.calls for part in call["parts"] if isinstance(part, ImagePart)
+    ]
+    assert images, "the model was given no picture"
+    for data in images:
+        assert sent[2000:2064] not in data
+        assert confident_faces(Image.open(io.BytesIO(data)).convert("RGB")) == []
+
+
 def test_no_database_connection_is_held_while_faces_are_blurred(
     client: TestClient, staff_headers: dict, db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -691,3 +758,99 @@ def test_an_administrator_corrects_where_a_check_was_taken(
     db.commit()
     late = client.patch(url, json={"location_id": location.id}, headers=admin_headers)
     assert late.status_code == 409
+
+
+def test_my_history_lists_checks_and_missed_ones_with_one_status_each(
+    client: TestClient,
+    staff: User,
+    staff_headers: dict,
+    location: Location,
+    department: Department,
+    db: Session,
+) -> None:
+    from app.models import AreaCheckFlag, ChecklistItem
+    from app.models.enums import FlagDecision, Severity
+    from app.services import area_checks
+
+    area_checks.ensure_defaults(db)
+    clean = upload(client, staff_headers, scene(30)).json()["id"]
+    clean_check = submit(client, staff_headers, location, clean).json()["id"]
+    dismissed = upload(client, staff_headers, scene(31)).json()["id"]
+    dismissed_check = submit(client, staff_headers, location, dismissed).json()["id"]
+    flagged = upload(client, staff_headers, scene(32)).json()["id"]
+    flagged_check = submit(client, staff_headers, location, flagged).json()["id"]
+
+    item = db.scalar(select(ChecklistItem).where(ChecklistItem.code == "SAF-06"))
+    for check, photo, decision in (
+        (dismissed_check, dismissed, FlagDecision.REJECTED),
+        (flagged_check, flagged, FlagDecision.PENDING),
+    ):
+        db.add(
+            AreaCheckFlag(
+                submission_id=check,
+                photo_id=photo,
+                checklist_item_id=item.id,
+                location_id=location.id,
+                department_id=department.id,
+                severity=Severity.CRITICAL,
+                confidence=0.9,
+                description="Bare wires.",
+                box={"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2},
+                decision=decision,
+            )
+        )
+    # A round that closed yesterday without an answer, and one of somebody else's.
+    asked = datetime.now(UTC) - timedelta(days=1)
+    old = AreaCheckRound(
+        shift_name="Morning",
+        opens_at=asked,
+        reminder_at=asked + timedelta(hours=1),
+        closes_at=asked + timedelta(hours=2),
+        closed_at=asked + timedelta(hours=2),
+    )
+    db.add(old)
+    db.flush()
+    other = make_user(db, "colleague", Role.STAFF, department_id=department.id)
+    mine = AreaCheckAssignment(round_id=old.id, user_id=staff.id, status=AssignmentStatus.MISSED)
+    db.add_all(
+        [
+            mine,
+            AreaCheckAssignment(round_id=old.id, user_id=other.id, status=AssignmentStatus.MISSED),
+        ]
+    )
+    db.commit()
+
+    page = client.get(f"{BASE}/my/history", headers=staff_headers).json()
+    assert page["total"] == 4
+    # Newest first: the three sent just now, then yesterday's missed one.
+    assert [(e["key"], e["status"]) for e in page["items"]] == [
+        (f"s{flagged_check}", "problem"),
+        (f"s{dismissed_check}", "ok"),
+        (f"s{clean_check}", "ok"),
+        (f"m{mine.id}", "missed"),
+    ]
+    first, last = page["items"][0], page["items"][-1]
+    assert first["submission_id"] == flagged_check and first["photo"]["id"] == flagged
+    assert set(first) == {"key", "at", "status", "submission_id", "photo"}
+    assert last["submission_id"] is None and last["photo"] is None
+
+    second = client.get(f"{BASE}/my/history?limit=2&offset=2", headers=staff_headers).json()
+    assert [e["key"] for e in second["items"]] == [f"s{clean_check}", f"m{mine.id}"]
+
+    theirs = client.get(f"{BASE}/my/history", headers=auth_headers(client, other)).json()
+    assert [e["status"] for e in theirs["items"]] == ["missed"]
+    assert client.get(f"{BASE}/my/history").status_code == 401
+
+
+def test_one_person_cannot_hold_many_uploads_open(
+    client: TestClient, staff_headers: dict, staff: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two of this person's uploads are already on their way (slowly): a
+    third is turned away, so one account cannot fill the shared queue."""
+    from app.api.v1.endpoints import area_capture as endpoint
+
+    monkeypatch.setattr(endpoint, "_uploads_by_user", {staff.id: endpoint.UPLOADS_PER_USER})
+    refused = upload(client, staff_headers, scene(7))
+    assert refused.status_code == 429 and refused.headers["retry-after"] == "10"
+    # Others are not affected, and the person's own count is untouched.
+    assert endpoint._uploads_by_user == {staff.id: endpoint.UPLOADS_PER_USER}

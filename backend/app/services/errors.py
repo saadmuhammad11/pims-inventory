@@ -18,3 +18,7 @@ class Forbidden(Exception):
 
 class Conflict(Exception):
     """Becomes a 409: the request is valid but the record's state forbids it."""
+
+
+class NotFound(Exception):
+    """Becomes a 404: the record is not (or no longer) one this user may see."""

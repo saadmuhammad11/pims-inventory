@@ -591,7 +591,12 @@ def test_acknowledge_and_resolve(
         == 404
     )
 
-    audit = db.query(AuditLog).filter_by(entity_type="alerts", entity_id=alert["id"]).all()
+    audit = (
+        db.query(AuditLog)
+        .filter_by(entity_type="alerts", entity_id=alert["id"])
+        .order_by(AuditLog.id)
+        .all()
+    )
     assert [(row.action, row.user_id) for row in audit] == [
         ("create", admin.id),  # raised by "check now"; the scheduler's rows have no user
         ("update", admin.id),
@@ -786,3 +791,84 @@ def test_dashboard_compares_with_the_start_of_the_month(
     assert previous["total_items"] == 2
     assert previous["in_use"] == 2 and previous["under_repair"] == 0
     assert previous["as_of"] < board["today"]
+
+
+# --- exports at size, and headings that come from data ---------------------------------
+
+
+def test_a_custom_field_label_can_never_be_a_formula_in_the_export(
+    client: TestClient, db: Session, admin_headers: dict, med: Category, department: Department
+) -> None:
+    db.add(
+        CategoryField(
+            category_id=med.id,
+            key="ward_note",
+            label='=HYPERLINK("http://x","click")',
+            field_type=FieldType.TEXT,
+            display_order=9,
+        )
+    )
+    db.commit()
+    db.refresh(med)
+    register(client, admin_headers, med, department, custom={"ward_note": "bed 4"})
+    sheet = workbook(get(client, admin_headers, "/exports/items"))["Inventory"]
+    heading = sheet[1][-1]
+    assert heading.value == '=HYPERLINK("http://x","click")' and heading.data_type == "s"
+    assert sheet[2][-1].value == "bed 4"
+    # Still a styled, filterable sheet.
+    assert sheet.freeze_panes == "C2" and sheet.auto_filter.ref.startswith("A1:")
+    assert sheet.column_dimensions["B"].width == 32
+
+
+def test_the_excel_export_is_read_in_batches_and_keeps_every_row(
+    client: TestClient,
+    admin_headers: dict,
+    med: Category,
+    department: Department,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.services import exports
+
+    monkeypatch.setattr(exports, "EXPORT_BATCH", 2)
+    made = [register(client, admin_headers, med, department, name=f"Pump {n}") for n in range(5)]
+    log_repair(client, admin_headers, made[4], cost="300", completed=True)
+    book = workbook(get(client, admin_headers, "/exports/items", sort="asset_id"))
+    sheet = book["Inventory"]
+    header = [cell.value for cell in sheet[1]]
+    rows = [dict(zip(header, row, strict=True)) for row in sheet.iter_rows(min_row=2)]
+    assert [row["Asset ID"].value for row in rows] == [item["asset_id"] for item in made]
+    assert [row["Repairs"].value for row in rows] == [0, 0, 0, 0, 1]
+    about = {row[0].value: row[1].value for row in book["About this export"].iter_rows()}
+    assert about["Items"] == 5
+
+
+def test_an_export_larger_than_the_limit_is_refused_with_the_reason(
+    client: TestClient,
+    admin_headers: dict,
+    med: Category,
+    department: Department,
+    icu: Department,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for _ in range(3):
+        register(client, admin_headers, med, department)
+    register(client, admin_headers, med, icu)
+    monkeypatch.setattr(get_settings(), "export_excel_max_rows", 3)
+    monkeypatch.setattr(get_settings(), "export_pdf_max_rows", 3)
+
+    refused = get(client, admin_headers, "/exports/items", expect=422).json()["detail"]
+    assert refused[0]["type"] == "value_error"
+    assert "4 items" in refused[0]["msg"] and "Narrow the filter" in refused[0]["msg"]
+    for name in ("asset-register", "department-inventory"):
+        detail = get(client, admin_headers, f"/exports/{name}", expect=422).json()["detail"]
+        assert "the most one file may hold is 3" in detail[0]["msg"]
+    # Narrowed, the same exports are made.
+    get(client, admin_headers, "/exports/items", department_id=icu.id)
+    get(client, admin_headers, "/exports/asset-register", department_id=department.id)
+    # A refused export is not a download: nothing about it in the activity log.
+    downloads = db_downloads(client, admin_headers)
+    assert downloads == 2
+
+
+def db_downloads(client: TestClient, headers: dict) -> int:
+    return get(client, headers, "/audit-log", action="download").json()["total"]

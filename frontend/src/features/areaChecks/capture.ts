@@ -96,6 +96,24 @@ export function useMySubmissions(limit = 30) {
   })
 }
 
+/** One line of the person's own history. Mirrors MyHistoryEntry. */
+export interface HistoryEntry {
+  key: string
+  /** When it was sent; for a missed check, when it was asked for. */
+  at: string
+  status: 'ok' | 'problem' | 'missed'
+  submission_id: number | null
+  photo: AreaPhoto | null
+}
+
+export function useMyHistory(limit = 30) {
+  return useQuery({
+    queryKey: [KEY, 'my-history', limit],
+    queryFn: () => api.get<Page<HistoryEntry>>(`/area-checks/my/history?limit=${limit}`),
+    placeholderData: (previous) => previous, // "Show more" keeps the list on screen
+  })
+}
+
 /** "1 h 12 min", "4 min 09 s", or null once the moment has passed. */
 export function timeLeft(until: string, now: number): string | null {
   const seconds = Math.floor((new Date(until).getTime() - now) / 1000)

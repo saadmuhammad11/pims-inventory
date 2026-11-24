@@ -5,6 +5,7 @@ import type { AlertType, ItemRef } from '@/features/alerts/api'
 import type { Department } from '@/features/auth/types'
 import type { ItemStatus, ItemSummary } from '@/features/items/types'
 import { api, apiBlob, errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 // Mirrors the OpenAPI schema DashboardRead. Money arrives as a decimal string.
 
@@ -124,6 +125,7 @@ function save(blob: Blob, filename: string) {
  * `busy` is the name of the download in progress, for the button's label.
  */
 export function useDownload() {
+  const { tr } = useTr()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -134,7 +136,7 @@ export function useDownload() {
       const blob = await apiBlob(path)
       save(blob, `pims-${name}-${new Date().toLocaleDateString('en-CA')}.${extension}`)
     } catch (caught) {
-      setError(errorMessage(caught, 'The file could not be generated. Please try again.'))
+      setError(errorMessage(caught, tr('The file could not be generated. Please try again.')))
     } finally {
       setBusy(null)
     }

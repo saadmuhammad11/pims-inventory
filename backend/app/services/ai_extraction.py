@@ -119,6 +119,13 @@ def run_extraction_job(
                 db.scalars(select(Category).where(Category.is_active).order_by(Category.name))
             )
             category = db.get(Category, extraction.category_id) if extraction.category_id else None
+            if category is not None:
+                list(category.fields)  # read now: see the next lines
+            # Hand the connection back before the model is called. Everything
+            # the pipeline reads is loaded, so nothing reaches for the database
+            # while it waits (up to the whole timeout); with the transaction
+            # left open, thirty forms being filled at once emptied the pool.
+            db.commit()
 
             def on_stage(stage: str) -> None:
                 extraction.stage = stage

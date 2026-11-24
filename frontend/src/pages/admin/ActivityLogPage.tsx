@@ -13,15 +13,17 @@ import {
 } from '@/features/audit/api'
 import { useUsers } from '@/features/users/api'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
-const WHEN = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-})
+const when = (locale: string, iso: string) =>
+  new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).format(new Date(iso))
 const FILTER_KEYS = ['user_id', 'action', 'entity_type', 'date_from', 'date_to'] as const
 
 /** A stored value as text: empty values as a dash, objects as compact JSON. */
@@ -32,30 +34,37 @@ function shown(value: unknown): string {
 }
 
 function Badge({ action }: { action: AuditLogEntry['action'] }) {
+  const { tr } = useTr()
   const { label, style } = ACTIONS[action]
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${style}`}>
-      {label}
+      {tr(label)}
     </span>
   )
 }
 
 function Who({ entry }: { entry: AuditLogEntry }) {
+  const { tr } = useTr()
   if (entry.user) return <>{entry.user.full_name}</>
-  return <span className="text-neutral-500">{entry.action === 'login_failed' ? 'Not signed in' : 'System'}</span>
+  return (
+    <span className="text-neutral-500">
+      {entry.action === 'login_failed' ? tr('Not signed in') : tr('System')}
+    </span>
+  )
 }
 
 function Changes({ entry }: { entry: AuditLogEntry }) {
+  const { tr } = useTr()
   return (
     <div className="space-y-2 text-xs">
       {entry.changes.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead>
               <tr className="border-b border-neutral-200 text-neutral-500">
-                <th className="px-3 py-1.5 font-medium">Field</th>
-                <th className="px-3 py-1.5 font-medium">Before</th>
-                <th className="px-3 py-1.5 font-medium">After</th>
+                <th className="px-3 py-1.5 font-medium">{tr('Field')}</th>
+                <th className="px-3 py-1.5 font-medium">{tr('Before')}</th>
+                <th className="px-3 py-1.5 font-medium">{tr('After')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
@@ -71,12 +80,12 @@ function Changes({ entry }: { entry: AuditLogEntry }) {
         </div>
       )}
       <p className="text-neutral-500">
-        Entry #{entry.id} · {entry.entity_type.replace(/_/g, ' ')}
+        {tr('Entry #{id}', { id: entry.id })} · {entry.entity_type.replace(/_/g, ' ')}
         {entry.entity_id > 0 && ` #${entry.entity_id}`}
         {entry.request_id && (
           <>
-            {' · request '}
-            <span className="font-mono">{entry.request_id.slice(0, 12)}</span>
+            {` · ${tr('request')} `}
+            <span className="font-mono" dir="ltr">{entry.request_id.slice(0, 12)}</span>
           </>
         )}
       </p>
@@ -85,6 +94,7 @@ function Changes({ entry }: { entry: AuditLogEntry }) {
 }
 
 export function ActivityLogPage() {
+  const { tr, locale } = useTr()
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState<number | null>(null)
   const page = Math.max(Number(params.get('page') ?? '0') || 0, 0)
@@ -117,47 +127,49 @@ export function ActivityLogPage() {
   return (
     <>
       <PageHeader
-        title="Activity log"
-        description="Everything anyone has done in the system, newest first. Entries are recorded automatically and can never be edited or removed. Only administrators can see this page."
+        title={tr('Activity log')}
+        description={tr(
+          'Everything anyone has done in the system, newest first. Entries are recorded automatically and can never be edited or removed. Only administrators can see this page.',
+        )}
       />
 
       <div className="mb-4 grid gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <SelectField label="Person" value={filters.user_id ?? ''} onChange={(e) => update({ user_id: e.target.value })}>
-          <option value="">Everyone</option>
+        <SelectField label={tr('Person')} value={filters.user_id ?? ''} onChange={(e) => update({ user_id: e.target.value })}>
+          <option value="">{tr('Everyone')}</option>
           {users?.items.map((user) => (
             <option key={user.id} value={user.id}>
               {user.full_name} ({user.username})
             </option>
           ))}
         </SelectField>
-        <SelectField label="Action" value={filters.action ?? ''} onChange={(e) => update({ action: e.target.value })}>
-          <option value="">Any action</option>
+        <SelectField label={tr('Action')} value={filters.action ?? ''} onChange={(e) => update({ action: e.target.value })}>
+          <option value="">{tr('Any action')}</option>
           {Object.entries(ACTIONS).map(([value, { label }]) => (
             <option key={value} value={value}>
-              {label}
+              {tr(label)}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="About"
+          label={tr('About')}
           value={filters.entity_type ?? ''}
           onChange={(e) => update({ entity_type: e.target.value })}
         >
-          <option value="">Anything</option>
+          <option value="">{tr('Anything')}</option>
           {RECORD_TYPES.map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {tr(label)}
             </option>
           ))}
         </SelectField>
         <TextField
-          label="From"
+          label={tr('From')}
           type="date"
           value={filters.date_from ?? ''}
           onChange={(e) => update({ date_from: e.target.value })}
         />
         <TextField
-          label="To"
+          label={tr('To')}
           type="date"
           value={filters.date_to ?? ''}
           onChange={(e) => update({ date_to: e.target.value })}
@@ -166,7 +178,7 @@ export function ActivityLogPage() {
 
       <div className="mb-2 flex items-center justify-between gap-3 text-sm text-neutral-600">
         <span>
-          {total.toLocaleString()} {total === 1 ? 'entry' : 'entries'}
+          {total === 1 ? tr('1 entry') : tr('{count} entries', { count: total.toLocaleString() })}
         </span>
         {filtered && (
           <button
@@ -174,29 +186,29 @@ export function ActivityLogPage() {
             className="font-medium text-primary-600 hover:underline"
             onClick={() => setParams({}, { replace: true })}
           >
-            Clear filters
+            {tr('Clear filters')}
           </button>
         )}
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading the activity log…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading the activity log…')}</p>}
       {data && entries.length === 0 && (
         <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-sm text-neutral-500">
-          {filtered ? 'Nothing matches these filters.' : 'Nothing has been recorded yet.'}
+          {filtered ? tr('Nothing matches these filters.') : tr('Nothing has been recorded yet.')}
         </p>
       )}
 
       {entries.length > 0 && (
         <div className={`overflow-hidden rounded-xl border border-neutral-200 bg-white ${isPlaceholderData ? 'opacity-60' : ''}`}>
           {/* Table from tablet up; stacked rows on phones. */}
-          <table className="hidden w-full text-left text-sm md:table">
+          <table className="hidden w-full text-start text-sm md:table">
             <thead>
               <tr className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500">
-                <th className="px-4 py-2.5 font-medium">When</th>
-                <th className="px-4 py-2.5 font-medium">Who</th>
-                <th className="px-4 py-2.5 font-medium">Action</th>
-                <th className="px-4 py-2.5 font-medium">What happened</th>
+                <th className="px-4 py-2.5 font-medium">{tr('When')}</th>
+                <th className="px-4 py-2.5 font-medium">{tr('Who')}</th>
+                <th className="px-4 py-2.5 font-medium">{tr('Action')}</th>
+                <th className="px-4 py-2.5 font-medium">{tr('What happened')}</th>
                 <th className="px-4 py-2.5" />
               </tr>
             </thead>
@@ -205,7 +217,7 @@ export function ActivityLogPage() {
                 <Fragment key={entry.id}>
                   <tr className="align-top hover:bg-neutral-50">
                     <td className="px-4 py-2.5 whitespace-nowrap text-neutral-600 tabular-nums">
-                      {WHEN.format(new Date(entry.created_at))}
+                      {when(locale, entry.created_at)}
                     </td>
                     <td className="px-4 py-2.5 text-neutral-900">
                       <Who entry={entry} />
@@ -216,19 +228,19 @@ export function ActivityLogPage() {
                     <td className="px-4 py-2.5 text-neutral-800">
                       {entry.summary}
                       {entry.item && (
-                        <Link to={`/inventory/${entry.item.id}`} className="ml-2 text-xs font-medium text-primary-600 hover:underline">
-                          Open item
+                        <Link to={`/inventory/${entry.item.id}`} className="ms-2 text-xs font-medium text-primary-600 hover:underline">
+                          {tr('Open item')}
                         </Link>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-4 py-2.5 text-end">
                       <button
                         type="button"
                         className="text-xs font-medium whitespace-nowrap text-primary-600 hover:underline"
                         aria-expanded={open === entry.id}
                         onClick={() => setOpen(open === entry.id ? null : entry.id)}
                       >
-                        {open === entry.id ? 'Hide' : 'Details'}
+                        {open === entry.id ? tr('Hide') : tr('Details')}
                       </button>
                     </td>
                   </tr>
@@ -249,14 +261,14 @@ export function ActivityLogPage() {
               <li key={entry.id} className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <Badge action={entry.action} />
-                  <span className="text-xs text-neutral-500 tabular-nums">{WHEN.format(new Date(entry.created_at))}</span>
+                  <span className="text-xs text-neutral-500 tabular-nums">{when(locale, entry.created_at)}</span>
                 </div>
                 <p className="mt-2 text-sm text-neutral-900">{entry.summary}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-neutral-600">
                   <Who entry={entry} />
                   {entry.item && (
                     <Link to={`/inventory/${entry.item.id}`} className="font-medium text-primary-600 hover:underline">
-                      Open item
+                      {tr('Open item')}
                     </Link>
                   )}
                   <button
@@ -265,7 +277,7 @@ export function ActivityLogPage() {
                     aria-expanded={open === entry.id}
                     onClick={() => setOpen(open === entry.id ? null : entry.id)}
                   >
-                    {open === entry.id ? 'Hide' : 'Details'}
+                    {open === entry.id ? tr('Hide') : tr('Details')}
                   </button>
                 </p>
                 {open === entry.id && (
@@ -280,17 +292,17 @@ export function ActivityLogPage() {
       )}
 
       {pages > 1 && (
-        <nav className="mt-4 flex items-center justify-between gap-3 text-sm" aria-label="Pagination">
+        <nav className="mt-4 flex items-center justify-between gap-3 text-sm" aria-label={tr('Pagination')}>
           <button
             type="button"
             className="rounded-lg border border-neutral-300 bg-white px-3 py-2 font-medium text-neutral-800 hover:bg-neutral-50 disabled:text-neutral-400"
             disabled={page === 0}
             onClick={() => update({ page: page > 1 ? String(page - 1) : '' })}
           >
-            Newer
+            {tr('Newer')}
           </button>
           <span className="text-neutral-600">
-            Page {page + 1} of {pages.toLocaleString()}
+            {tr('Page {page} of {pages}', { page: page + 1, pages: pages.toLocaleString() })}
           </span>
           <button
             type="button"
@@ -298,7 +310,7 @@ export function ActivityLogPage() {
             disabled={page + 1 >= pages}
             onClick={() => update({ page: String(page + 1) })}
           >
-            Older
+            {tr('Older')}
           </button>
         </nav>
       )}

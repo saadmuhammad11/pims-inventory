@@ -124,6 +124,27 @@ every request anyway; this only avoids offering buttons that will be refused.
 
 Sign out with `POST /auth/logout` and the refresh token (always 204).
 
+### Having to change the password first
+
+`GET /auth/me` carries `must_change_password`. It is `true` when the server
+runs with `APP_ENV=production` and the person signed in with a default or weak
+password (shorter than 8 characters, a `change-me...` placeholder, `1234` and
+the like), or when somebody else set their password (an administrator's or
+manager's reset). It is never set in development.
+
+While it is `true`, **every request except `GET /auth/me` and
+`POST /auth/change-password` is answered `403`** with
+`{"detail": "Change your password to continue."}` (login, refresh and logout
+take no access token and keep working). So: after every sign-in read
+`/auth/me`; if the flag is set, show only a "choose a new password" screen;
+`POST /auth/change-password {current_password, new_password}` returns a new
+token pair - store it, the flag is cleared. If you meet that 403 anywhere
+else, go to the same screen.
+
+Changing or resetting a password also ends every access token issued before
+it (they answer `401`, not only the refresh tokens): the pair returned by
+`change-password` is the one to keep using.
+
 ## 2. Adding an item (with AI auto-fill)
 
 The order matters: **photos first**, so the AI can read them while the user is
@@ -275,21 +296,69 @@ Only `POST /items` supports this today.
 module). `POST /items/qr-sheet` with `{ "item_ids": [..], "layout": "a4_21" }`
 returns a printable PDF sheet.
 
-## 3. Scanning a QR code
+## 3. Scanning a QR code or barcode
 
-The code contains the **asset id as plain text and nothing else** - not a URL.
+The PIMS sticker holds the **asset id as plain text and nothing else** - not
+a URL. Equipment also carries the maker's barcode (Code 128, EAN, ...), which
+usually holds the serial number. Send whatever the camera read:
 
 ```http
-GET /api/v1/items/by-asset-id/PIMS-MED-2026-000123
+POST /api/v1/scan
+{"code": "PIMS-MED-2026-000123"}
 ```
 
-- 200: the full item (same shape as `GET /items/{id}`).
-- 404 `{"detail": "Item not found"}`: no such asset - also what a QR code from
-  some other product gives. Say "This is not a PIMS asset sticker".
-- Letter case and surrounding spaces are ignored. Reject scans longer than 64
-  characters on the device; the server answers 422 to them.
+```json
+{"code": "PIMS-MED-2026-000123", "matched_by": "asset_id", "items": [{
+  "id": 5, "asset_id": "PIMS-MED-2026-000123", "name": "Patient monitor",
+  "category": {...}, "department": {...}, "location": {...}, "status": "in_use",
+  "condition_rating": 8, "primary_photo_id": 41, "is_deleted": false,
+  "access": "full", "can_open_detail": true, "can_report_problem": true,
+  "can_confirm_here": true, "pending_requests": []}]}
+```
 
-From the item you can then:
+- Asset id first, then serial number (`matched_by: "serial"`; several items
+  can share a serial - let the user choose). No match: `matched_by: null` and
+  `items: []` (200, not 404) - show "Item not found".
+- **Every call is written to the activity log.** Call it once per sticker
+  read, not once per camera frame: ignore the same code until it has left the
+  picture for a moment.
+- `access: "read_only"` = another department's item. Show what is on it and
+  where it belongs, with a note, and no actions; `primary_photo_id` is null.
+  Everything else about that item (`GET /items/{id}`, photos, actions) is 404
+  for this user.
+- `pending_requests` = requests for this item that **this user** may approve
+  (a manager: their department's) - `POST /change-requests/{id}/approve|reject`.
+- A damaged sticker: `GET /scan/search?q=000123&limit=8` lists the user's own
+  items whose asset id or serial contains `q` (2+ characters); then `POST
+  /scan` with the chosen asset id.
+- `GET /items/by-asset-id/{asset_id}` still exists (the full item, 404 when
+  unknown or another department's); it is not logged as a scan.
+
+At the item:
+
+| Action | Request |
+|---|---|
+| Report a problem | `POST /items/{id}/problems` `{ "problem_type": "not_working", "note": "...", "photo_id": 41 }` - `broken`, `not_working`, `damaged`, `missing_parts`, `other`. Opens a repair (status unchanged) and tells the manager. A photo: `POST /photos` without `item_id`, `kind=other`, first |
+| "This item is here" | `POST /items/{id}/sightings` `{}` (at its registered location) or `{ "location_id": 12 }`. Never moves the item; `matches_registered: false` = offer a transfer |
+
+### Stock-take (physical verification)
+
+`verifications:manage` (administrators; managers for their own department's
+locations).
+
+| Step | Request |
+|---|---|
+| Start | `POST /verifications` `{ "location_id": 12 }` (409 if that location is already being counted - continue that one) |
+| List | `GET /verifications?status=open&limit=30&offset=0` |
+| Scan into it | `POST /verifications/{id}/scans` `{ "code": "..." }` -> `outcome`: `found`, `elsewhere`, `already_scanned`, `not_found`, plus `item` and running `counts` |
+| Lists | `GET /verifications/{id}` -> `found`, `elsewhere`, `missing` (while open: not yet scanned, rows without `id`) |
+| Finish / cancel | `POST /verifications/{id}/finish` (writes the missing list) / `/cancel` |
+| Flag a row | `POST /verifications/{id}/entries/{entry_id}/flag` `{ "note": "..." }` |
+| Move a misplaced item here | `POST /items/{id}/transfers` with the item's own department and the counted location, when the row's `can_transfer` is true |
+| Report | `GET /exports/verifications/{id}/pdf` or `/xlsx` |
+
+From the item you can also:
+
 
 | Action | Request |
 |---|---|
@@ -425,8 +494,17 @@ notification there first; push is a nudge on top.
 A notification is `{id, kind, title, body, url, read_at, created_at}`. `url` is
 a **path in the web app** (`/alerts`, `/notifications`, later an item or a
 check): map the paths you support to your own screens and fall back to the
-inbox for the rest. `kind` (`test`, `alerts`, more to come) - treat unknown
-values as a plain notification.
+inbox for the rest. `kind` is one of `test`, `alerts`, `area_check`,
+`area_issue`, `backup` (administrators: the nightly backup failed, or none has
+completed for 26 hours) - treat unknown values as a plain notification.
+
+**Language.** The server does not know a device's language, and a push is read
+on the lock screen. Notifications that can reach staff and managers are
+therefore written in both languages in one string, Urdu first:
+`"<Urdu> / <English>"` in `title` and in `body` (an area check being due, an
+issue assigned to you, your issues overdue, the test notification). Show them
+as they are; do not split on the `/`. Notifications that only administrators
+receive (alerts, critical flags, overdue summaries, backups) are in English.
 
 **Push today is web push** (browsers and the installed web app):
 `GET /push/config` gives the VAPID public key, the browser's
@@ -451,8 +529,10 @@ review what it flags. Everything is under `/area-checks` (tag `area-checks`).
 **Is a check due?** `GET /area-checks/my/status` returns `due` (the round,
 with `closes_at` to count down to) and `status` (`pending`, `submitted`,
 `missed`), plus `default_location_id`. A notification of kind `area_check`
-with url `/area-checks/submit` arrives when a round opens, and once more as a
-reminder.
+with url `/area-checks/submit?camera=1` arrives when a round opens, and once
+more as a reminder: open the camera directly, not a menu. Its title is short
+and in both languages ("تصویر لیں / Take a photo of your area"); the body is
+the closing time.
 
 **Sending one** - photos first, then the check, like items:
 
@@ -475,9 +555,17 @@ reminder.
    analysed". `due.is_test` in `/my/status` marks a test started by an
    administrator; treat it like any other round.
 
-**History:** `GET /area-checks/my/submissions` (paged). Show `Being analysed`
-while `analysis_status` is `queued` or `running`; then `issues_raised > 0` =
-issue raised, `flags_pending > 0` = being reviewed, otherwise no issues.
+**History:** `GET /area-checks/my/history` (paged, newest first) is the list
+staff see: `{key, at, status, submission_id, photo}` with `status` one of `ok`
+(green tick - no problem found), `problem` (orange - the model flagged
+something an administrator has not dismissed) or `missed` (grey - asked and
+not sent in time; `photo` is null and `at` is when it was asked for). Show the
+thumbnail, the date and time and the mark, nothing else; tapping the thumbnail
+shows the photo full screen. A check still being analysed is `ok` until
+something is flagged. `GET /area-checks/my/submissions` has the detail
+(`analysis_status`, `issues_raised`, `flags_pending`) if you need it.
+**Language:** the staff screens are in Urdu by default with an Urdu / English
+switch kept on the device; the API has no language setting.
 Photos: `GET /area-checks/photos/{id}` and `/thumbnail` (JPEG, bearer token;
 `404` once `purged_at` is set - photos are deleted on a retention schedule).
 

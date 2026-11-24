@@ -12,6 +12,7 @@ import {
   useDuplicateCheck,
 } from '@/features/items/api'
 import { CustomFieldInput } from '@/features/items/CustomFieldInput'
+import { DuplicateWarning } from '@/features/items/DuplicateWarning'
 import {
   aiSummary,
   aiValueFor,
@@ -32,7 +33,7 @@ import {
 } from '@/features/items/format'
 import { type Extraction, type ExtractionState, useExtraction } from '@/features/items/extraction'
 import { PrintStickers } from '@/features/items/PrintStickers'
-import type { ItemSaved, ItemStatus, ItemSummary, PhotoKind } from '@/features/items/types'
+import type { ItemSaved, ItemStatus, PhotoKind } from '@/features/items/types'
 import {
   type Category,
   locationLabel,
@@ -42,8 +43,15 @@ import {
 } from '@/features/reference/api'
 import { errorMessage, errorMessages, newRequestKey } from '@/lib/api/client'
 import { useDebounced } from '@/lib/hooks/useDebounced'
+import { msg, useTr } from '@/lib/i18n/tr'
 
-const STEPS = ['Category', 'Photos', 'Details', 'Condition', 'Review'] as const
+const STEPS = [
+  msg('Category'),
+  msg('Photos'),
+  msg('Details'),
+  msg('Condition'),
+  msg('Review'),
+] as const
 type SetDraft = (update: (draft: Draft) => Draft) => void
 
 // --- shared bits ---------------------------------------------------------------
@@ -59,6 +67,7 @@ function Card({ title, children }: { title?: string; children: ReactNode }) {
 
 /** Marks a field whose value came from AI; amber when it needs a careful check. */
 function AiBadge({ confidence, threshold }: { confidence: number | undefined; threshold: number }) {
+  const { tr } = useTr()
   if (confidence === undefined) return null
   const low = confidence < threshold
   const percent = Math.round(confidence * 100)
@@ -69,16 +78,18 @@ function AiBadge({ confidence, threshold }: { confidence: number | undefined; th
       }`}
       title={
         low
-          ? `Filled in by AI, but it is not sure (${percent}%). Check this against the item.`
-          : `Filled in by AI (${percent}% confident). You can change it.`
+          ? tr('Filled in by AI, but it is not sure ({percent}%). Check this against the item.', {
+              percent,
+            })
+          : tr('Filled in by AI ({percent}% confident). You can change it.', { percent })
       }
     >
-      {low ? 'AI · check' : 'AI'}
+      {low ? tr('AI · check') : 'AI'}
     </span>
   )
 }
 
-const STAGE_TEXT = { ocr: 'Reading the label…', vision: 'Looking at the photos…' }
+const STAGE_TEXT = { ocr: msg('Reading the label…'), vision: msg('Looking at the photos…') }
 
 function AiBanner({
   state,
@@ -91,13 +102,14 @@ function AiBanner({
   /** Starts (or re-runs) extraction; undefined when there are no photos to read. */
   onRun?: () => void
 }) {
+  const { tr } = useTr()
   if (state.phase === 'idle') {
     if (!onRun) return null
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ai-200 bg-ai-50 p-3 text-sm text-ai-900">
-        <span>AI can fill in details from your photos.</span>
+        <span>{tr('AI can fill in details from your photos.')}</span>
         <Button variant="secondary" onClick={onRun}>
-          Read details from photos
+          {tr('Read details from photos')}
         </Button>
       </div>
     )
@@ -114,9 +126,9 @@ function AiBanner({
         />
         <span>
           <strong className="font-semibold">
-            {(state.stage && STAGE_TEXT[state.stage]) ?? 'AI is reading the photos…'}
+            {state.stage ? tr(STAGE_TEXT[state.stage]) : tr('AI is reading the photos…')}
           </strong>{' '}
-          {summary && 'You can start typing — AI only fills fields you have left empty.'}
+          {summary && tr('You can start typing — AI only fills fields you have left empty.')}
         </span>
       </div>
     )
@@ -133,10 +145,11 @@ function AiBanner({
             : 'border-warning-300 bg-warning-50 text-warning-900'
         }`}
       >
-        <span>{state.message}</span>
+        {/* Ours are translated; a message from the server is shown as it came. */}
+        <span>{tr(state.message)}</span>
         {!quiet && onRun && (
           <Button variant="secondary" onClick={onRun}>
-            Try again
+            {tr('Try again')}
           </Button>
         )}
       </div>
@@ -149,54 +162,30 @@ function AiBanner({
     >
       <span>
         {!summary ? (
-          'AI has looked at the photos.'
+          tr('AI has looked at the photos.')
         ) : summary.filled === 0 ? (
-          'AI could not read any details from these photos. Please fill them in.'
+          tr('AI could not read any details from these photos. Please fill them in.')
         ) : (
           <>
             <strong className="font-semibold">
-              AI filled in {summary.filled} {summary.filled === 1 ? 'field' : 'fields'}.
+              {summary.filled === 1
+                ? tr('AI filled in 1 field.')
+                : tr('AI filled in {count} fields.', { count: summary.filled })}
             </strong>{' '}
-            {summary.low > 0
-              ? `${summary.low} highlighted in amber ${summary.low === 1 ? 'needs' : 'need'} a careful check. `
-              : ''}
-            Check them against the item — you can change any of them.
+            {summary.low === 1
+              ? `${tr('1 highlighted in amber needs a careful check.')} `
+              : summary.low > 1
+                ? `${tr('{count} highlighted in amber need a careful check.', { count: summary.low })} `
+                : ''}
+            {tr('Check them against the item — you can change any of them.')}
           </>
         )}
       </span>
       {onRun && (
         <Button variant="secondary" onClick={onRun}>
-          Re-run
+          {tr('Re-run')}
         </Button>
       )}
-    </div>
-  )
-}
-
-function DuplicateWarning({ duplicates }: { duplicates: ItemSummary[] | undefined }) {
-  if (!duplicates?.length) return null
-  return (
-    <div role="alert" className="rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm">
-      <p className="font-medium text-warning-900">
-        This manufacturer and serial number is already registered
-      </p>
-      <ul className="mt-1 space-y-0.5 text-warning-900">
-        {duplicates.map((item) => (
-          <li key={item.id}>
-            <Link
-              to={`/inventory/${item.id}`}
-              target="_blank"
-              className="font-medium underline"
-            >
-              {item.asset_id}
-            </Link>{' '}
-            — {item.name}, {item.department.name}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-1 text-warning-800">
-        Check you are not registering the same item twice. You can still save.
-      </p>
     </div>
   )
 }
@@ -217,16 +206,19 @@ function CategoryStep({
   /** Offered until a category is chosen: take photos and let AI suggest one. */
   onPhotosFirst?: () => void
 }) {
+  const { tr } = useTr()
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {onPhotosFirst && (
         <button
           type="button"
           onClick={onPhotosFirst}
-          className="rounded-xl border border-dashed border-ai-300 bg-ai-50 p-4 text-left sm:col-span-2"
+          className="rounded-xl border border-dashed border-ai-300 bg-ai-50 p-4 text-start sm:col-span-2"
         >
-          <div className="font-medium text-ai-900">Not sure? Take photos first</div>
-          <div className="mt-1 text-sm text-ai-800">AI will suggest a category from them.</div>
+          <div className="font-medium text-ai-900">{tr('Not sure? Take photos first')}</div>
+          <div className="mt-1 text-sm text-ai-800">
+            {tr('AI will suggest a category from them.')}
+          </div>
         </button>
       )}
       {categories.map((category) => (
@@ -235,7 +227,7 @@ function CategoryStep({
           type="button"
           onClick={() => onSelect(category.id)}
           aria-pressed={selected === category.id}
-          className={`rounded-xl border p-4 text-left transition-colors ${
+          className={`rounded-xl border p-4 text-start transition-colors ${
             selected === category.id
               ? 'border-secondary-600 bg-secondary-50 ring-1 ring-secondary-600'
               : 'border-neutral-200 bg-white hover:border-neutral-300'
@@ -245,7 +237,7 @@ function CategoryStep({
             {category.name}
             {suggested?.category_id === category.id && (
               <span className="shrink-0 rounded bg-ai-100 px-1.5 py-0.5 text-[10px] font-semibold text-ai-700">
-                AI suggestion · {Math.round(suggested.confidence * 100)}%
+                {tr('AI suggestion')} · {Math.round(suggested.confidence * 100)}%
               </span>
             )}
           </div>
@@ -263,13 +255,13 @@ function CategoryStep({
 const PHOTO_SLOTS: { kind: PhotoKind; title: string; hint: string }[] = [
   {
     kind: 'product',
-    title: 'Full item photo',
-    hint: 'The whole item, clearly visible. Add more angles if useful.',
+    title: msg('Full item photo'),
+    hint: msg('The whole item, clearly visible. Add more angles if useful.'),
   },
   {
     kind: 'label',
-    title: 'Label / serial plate photo',
-    hint: 'A close-up of the sticker or plate showing the make, model and serial number.',
+    title: msg('Label / serial plate photo'),
+    hint: msg('A close-up of the sticker or plate showing the make, model and serial number.'),
   },
 ]
 
@@ -282,6 +274,7 @@ function PhotoSlot({
   draft: Draft
   setDraft: SetDraft
 }) {
+  const { tr } = useTr()
   const cameraInput = useRef<HTMLInputElement>(null)
   const galleryInput = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
@@ -313,8 +306,8 @@ function PhotoSlot({
   }
 
   return (
-    <Card title={slot.title}>
-      <p className="-mt-2 mb-3 text-sm text-neutral-600">{slot.hint}</p>
+    <Card title={tr(slot.title)}>
+      <p className="-mt-2 mb-3 text-sm text-neutral-600">{tr(slot.hint)}</p>
 
       {photos.length > 0 && (
         <ul className="mb-3 flex flex-wrap gap-3">
@@ -322,14 +315,14 @@ function PhotoSlot({
             <li key={photo.id} className="relative">
               <AuthImage
                 path={`/photos/${photo.id}/thumbnail`}
-                alt={slot.title}
+                alt={tr(slot.title)}
                 className="size-24 rounded-lg object-cover"
               />
               <button
                 type="button"
                 onClick={() => remove(photo.id)}
-                aria-label="Remove photo"
-                className="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full bg-neutral-900 text-sm text-white shadow"
+                aria-label={tr('Remove photo')}
+                className="absolute -end-2 -top-2 flex size-7 items-center justify-center rounded-full bg-neutral-900 text-sm text-white shadow"
               >
                 ×
               </button>
@@ -357,14 +350,18 @@ function PhotoSlot({
       />
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button disabled={uploading} onClick={() => cameraInput.current?.click()}>
-          {uploading ? 'Uploading…' : photos.length ? 'Take another photo' : 'Take photo'}
+          {uploading
+            ? tr('Uploading…')
+            : photos.length
+              ? tr('Take another photo')
+              : tr('Take photo')}
         </Button>
         <Button
           variant="secondary"
           disabled={uploading}
           onClick={() => galleryInput.current?.click()}
         >
-          Choose from files
+          {tr('Choose from files')}
         </Button>
       </div>
       <div className="mt-3">
@@ -388,6 +385,7 @@ function DetailsStep({
   /** AI values below this confidence are highlighted. */
   threshold: number
 }) {
+  const { tr } = useTr()
   const { data: departments } = useDepartments()
   const { data: locations } = useLocations(draft.departmentId ? Number(draft.departmentId) : null)
   const duplicates = useDuplicateCheck(
@@ -412,34 +410,34 @@ function DetailsStep({
 
   return (
     <div className="space-y-4">
-      <Card title="Identification">
+      <Card title={tr('Identification')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <TextField
-              label="Item name *"
-              placeholder="e.g. Patient monitor, Office chair"
+              label={`${tr('Item name')} *`}
+              placeholder={tr('e.g. Patient monitor, Office chair')}
               required
               {...text('name')}
             />
           </div>
-          <TextField label="Make (manufacturer) *" required {...text('manufacturer')} />
-          <TextField label="Model *" required {...text('model')} />
+          <TextField label={`${tr('Make (manufacturer)')} *`} required {...text('manufacturer')} />
+          <TextField label={`${tr('Model')} *`} required {...text('model')} />
           <div className="sm:col-span-2">
             <TextField
-              label="Date of manufacture *"
+              label={`${tr('Date of manufacture')} *`}
               type="date"
               required
-              hint="From the label or serial plate. If it shows only a month, choose the 1st."
+              hint={tr('From the label or serial plate. If it shows only a month, choose the 1st.')}
               {...text('manufacture_date')}
             />
           </div>
           <div className="sm:col-span-2">
             <TextField
-              label="Serial number"
+              label={tr('Serial number')}
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
-              hint="Leave empty if the item has none (e.g. furniture)."
+              hint={tr('Leave empty if the item has none (e.g. furniture).')}
               {...text('serial_number')}
             />
           </div>
@@ -447,13 +445,13 @@ function DetailsStep({
             <DuplicateWarning duplicates={duplicates.data} />
           </div>
           <div className="sm:col-span-2">
-            <TextAreaField label="Description" {...text('description')} />
+            <TextAreaField label={tr('Description')} {...text('description')} />
           </div>
         </div>
       </Card>
 
       {category.fields.length > 0 && (
-        <Card title={`${category.name} details`}>
+        <Card title={tr('{category} details', { category: category.name })}>
           <div className="grid gap-4 sm:grid-cols-2">
             {category.fields.map((field) => (
               <CustomFieldInput
@@ -473,10 +471,10 @@ function DetailsStep({
         </Card>
       )}
 
-      <Card title="Where it is">
+      <Card title={tr('Where it is')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
-            label="Department *"
+            label={`${tr('Department')} *`}
             value={draft.departmentId}
             onChange={(e) =>
               setDraft((current) => ({
@@ -486,7 +484,7 @@ function DetailsStep({
               }))
             }
           >
-            <option value="">Select…</option>
+            <option value="">{tr('Select…')}</option>
             {departments?.map((department) => (
               <option key={department.id} value={department.id}>
                 {department.name}
@@ -494,12 +492,12 @@ function DetailsStep({
             ))}
           </SelectField>
           <SelectField
-            label="Location"
+            label={tr('Location')}
             value={draft.locationId}
             disabled={!draft.departmentId}
             onChange={(e) => setDraft((current) => ({ ...current, locationId: e.target.value }))}
           >
-            <option value="">Not specified</option>
+            <option value="">{tr('Not specified')}</option>
             {locations?.map((location) => (
               <option key={location.id} value={location.id}>
                 {locationLabel(location)}
@@ -507,12 +505,12 @@ function DetailsStep({
             ))}
           </SelectField>
           <TextField
-            label="Custodian"
-            hint="The person responsible for this item."
+            label={tr('Custodian')}
+            hint={tr('The person responsible for this item.')}
             {...text('custodian_name')}
           />
           <SelectField
-            label="Status"
+            label={tr('Status')}
             value={draft.status}
             onChange={(e) =>
               setDraft((current) => ({ ...current, status: e.target.value as ItemStatus }))
@@ -520,7 +518,7 @@ function DetailsStep({
           >
             {OPEN_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {STATUS_LABELS[status]}
+                {tr(STATUS_LABELS[status])}
               </option>
             ))}
           </SelectField>
@@ -530,13 +528,20 @@ function DetailsStep({
       {/* Open from the start: the purchase date and price in it are compulsory. */}
       <details open className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
         <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
-          Purchase and warranty{' '}
-          <span className="font-normal text-neutral-500">(date and price are required)</span>
+          {tr('Purchase and warranty')}{' '}
+          <span className="font-normal text-neutral-500">
+            {tr('(date and price are required)')}
+          </span>
         </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <TextField label="Purchase date *" type="date" required {...text('purchase_date')} />
           <TextField
-            label="Purchase price (PKR) *"
+            label={`${tr('Purchase date')} *`}
+            type="date"
+            required
+            {...text('purchase_date')}
+          />
+          <TextField
+            label={`${tr('Purchase price (PKR)')} *`}
             type="number"
             min="0"
             step="0.01"
@@ -544,15 +549,15 @@ function DetailsStep({
             required
             {...text('purchase_cost')}
           />
-          <TextField label="Supplier / vendor" {...text('supplier')} />
-          <TextField label="PO or invoice number" {...text('po_invoice_number')} />
-          <TextField label="Funding source / budget head" {...text('funding_source')} />
-          <TextField label="Warranty expiry" type="date" {...text('warranty_expiry')} />
+          <TextField label={tr('Supplier / vendor')} {...text('supplier')} />
+          <TextField label={tr('PO or invoice number')} {...text('po_invoice_number')} />
+          <TextField label={tr('Funding source / budget head')} {...text('funding_source')} />
+          <TextField label={tr('Warranty expiry')} type="date" {...text('warranty_expiry')} />
         </div>
       </details>
 
       <Card>
-        <TextAreaField label="Notes" {...text('notes')} />
+        <TextAreaField label={tr('Notes')} {...text('notes')} />
       </Card>
     </div>
   )
@@ -561,11 +566,16 @@ function DetailsStep({
 // --- step 4: condition ---------------------------------------------------------------
 
 function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }) {
+  const { tr } = useTr()
   const selectedBand = draft.condition === null ? null : conditionBand(draft.condition)
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card title="Condition rating">
-        <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Condition rating">
+      <Card title={tr('Condition rating')}>
+        <div
+          className="grid grid-cols-5 gap-2"
+          role="radiogroup"
+          aria-label={tr('Condition rating')}
+        >
           {Array.from({ length: 10 }, (_, index) => 10 - index).map((rating) => {
             const selected = draft.condition === rating
             return (
@@ -588,12 +598,12 @@ function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }
         </div>
         <p className="mt-3 text-sm text-neutral-600" aria-live="polite">
           {draft.condition === null
-            ? 'Choose a rating from 1 to 10.'
-            : `${draft.condition}/10 — ${selectedBand!.description}`}
+            ? tr('Choose a rating from 1 to 10.')
+            : `${draft.condition}/10 — ${tr(selectedBand!.description)}`}
         </p>
       </Card>
 
-      <Card title="How to rate">
+      <Card title={tr('How to rate')}>
         <ul className="space-y-2">
           {CONDITION_RUBRIC.map((band) => (
             <li
@@ -607,7 +617,7 @@ function ConditionStep({ draft, setDraft }: { draft: Draft; setDraft: SetDraft }
               >
                 {band.label}
               </span>
-              <span className="text-neutral-700">{band.description}</span>
+              <span className="text-neutral-700">{tr(band.description)}</span>
             </li>
           ))}
         </ul>
@@ -623,12 +633,13 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
       <dt className="shrink-0 text-neutral-500">{label}</dt>
-      <dd className="text-right font-medium break-words text-neutral-900">{value}</dd>
+      <dd className="text-end font-medium break-words text-neutral-900">{value}</dd>
     </div>
   )
 }
 
 function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
+  const { tr, locale } = useTr()
   const { data: departments } = useDepartments()
   const { data: locations } = useLocations(draft.departmentId ? Number(draft.departmentId) : null)
   const duplicates = useDuplicateCheck(draft.manufacturer, draft.serial_number)
@@ -641,18 +652,18 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
       <DuplicateWarning duplicates={duplicates.data} />
       {draft.photos.length === 0 && (
         <p className="rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-900">
-          No photos added. You can save without them, but photos make audits much easier.
+          {tr('No photos added. You can save without them, but photos make audits much easier.')}
         </p>
       )}
 
       {draft.photos.length > 0 && (
-        <Card title="Photos">
+        <Card title={tr('Photos')}>
           <ul className="flex flex-wrap gap-3">
             {draft.photos.map((photo) => (
               <li key={photo.id}>
                 <AuthImage
                   path={`/photos/${photo.id}/thumbnail`}
-                  alt={photo.kind === 'label' ? 'Label photo' : 'Item photo'}
+                  alt={photo.kind === 'label' ? tr('Label photo') : tr('Item photo')}
                   className="size-20 rounded-lg object-cover"
                 />
               </li>
@@ -661,22 +672,23 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
         </Card>
       )}
 
-      <Card title="Item">
+      <Card title={tr('Item')}>
         <dl className="divide-y divide-neutral-100">
-          <Row label="Category" value={category.name} />
-          <Row label="Name" value={draft.name} />
-          <Row label="Manufacturer" value={draft.manufacturer} />
-          <Row label="Model" value={draft.model} />
+          <Row label={tr('Category')} value={category.name} />
+          <Row label={tr('Name')} value={draft.name} />
+          <Row label={tr('Manufacturer')} value={draft.manufacturer} />
+          <Row label={tr('Model')} value={draft.model} />
           <Row
-            label="Date of manufacture"
-            value={draft.manufacture_date && formatDate(draft.manufacture_date)}
+            label={tr('Date of manufacture')}
+            value={draft.manufacture_date && formatDate(draft.manufacture_date, locale)}
           />
-          <Row label="Serial number" value={draft.serial_number} />
-          <Row label="Description" value={draft.description} />
+          <Row label={tr('Serial number')} value={draft.serial_number} />
+          <Row label={tr('Description')} value={draft.description} />
           <Row
-            label="Condition"
+            label={tr('Condition')}
             value={
-              draft.condition && `${draft.condition}/10 — ${conditionBand(draft.condition).description}`
+              draft.condition &&
+              `${draft.condition}/10 — ${tr(conditionBand(draft.condition).description)}`
             }
           />
           {category.fields.map((field) => (
@@ -688,10 +700,10 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
                   ? null
                   : typeof custom[field.key] === 'boolean'
                     ? custom[field.key]
-                      ? 'Yes'
-                      : 'No'
+                      ? tr('Yes')
+                      : tr('No')
                     : field.field_type === 'date'
-                      ? formatDate(String(custom[field.key]))
+                      ? formatDate(String(custom[field.key]), locale)
                       : String(custom[field.key])
               }
             />
@@ -699,19 +711,23 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
         </dl>
       </Card>
 
-      <Card title="Location and purchase">
+      <Card title={tr('Location and purchase')}>
         <dl className="divide-y divide-neutral-100">
-          <Row label="Department" value={department?.name} />
-          <Row label="Location" value={location && locationLabel(location)} />
-          <Row label="Custodian" value={draft.custodian_name} />
-          <Row label="Status" value={STATUS_LABELS[draft.status]} />
-          <Row label="Purchase date" value={draft.purchase_date && formatDate(draft.purchase_date)} />
-          <Row label="Purchase price" value={draft.purchase_cost && `PKR ${draft.purchase_cost}`} />
-          <Row label="Supplier" value={draft.supplier} />
-          <Row label="PO / invoice" value={draft.po_invoice_number} />
-          <Row label="Funding source" value={draft.funding_source} />
-          <Row label="Warranty expiry" value={draft.warranty_expiry && formatDate(draft.warranty_expiry)} />
-          <Row label="Notes" value={draft.notes} />
+          <Row label={tr('Department')} value={department?.name} />
+          <Row label={tr('Location')} value={location && locationLabel(location)} />
+          <Row label={tr('Custodian')} value={draft.custodian_name} />
+          <Row label={tr('Status')} value={tr(STATUS_LABELS[draft.status])} />
+          <Row label={tr('Purchase date')} 
+            value={draft.purchase_date && formatDate(draft.purchase_date, locale)}
+          />
+          <Row label={tr('Purchase price')} value={draft.purchase_cost && `PKR ${draft.purchase_cost}`} />
+          <Row label={tr('Supplier')} value={draft.supplier} />
+          <Row label={tr('PO / invoice')} value={draft.po_invoice_number} />
+          <Row label={tr('Funding source')} value={draft.funding_source} />
+          <Row label={tr('Warranty expiry')} 
+            value={draft.warranty_expiry && formatDate(draft.warranty_expiry, locale)}
+          />
+          <Row label={tr('Notes')} value={draft.notes} />
         </dl>
       </Card>
     </div>
@@ -721,11 +737,15 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
 // --- done -----------------------------------------------------------------------------
 
 function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () => void }) {
+  const { tr } = useTr()
   return (
     <div className="mx-auto max-w-md space-y-4 text-center">
       <div className="rounded-2xl border border-neutral-200 bg-white p-6">
-        <p className="text-sm font-medium text-success-700">Item saved</p>
-        <p className="mt-2 font-mono text-2xl font-bold tracking-tight break-all text-neutral-900">
+        <p className="text-sm font-medium text-success-700">{tr('Item saved')}</p>
+        <p
+          dir="ltr"
+          className="mt-2 font-mono text-2xl font-bold tracking-tight break-all text-neutral-900"
+        >
           {item.asset_id}
         </p>
         <p className="mt-1 text-sm text-neutral-600">
@@ -733,16 +753,16 @@ function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () =
         </p>
         <AuthImage
           path={`/items/${item.id}/qr`}
-          alt={`QR code for ${item.asset_id}`}
+          alt={tr('QR code for {id}', { id: item.asset_id })}
           className="mx-auto mt-4 size-48"
         />
         <p className="mt-2 text-xs text-neutral-500">
-          Print the sticker and fix it to the item where it can be scanned.
+          {tr('Print the sticker and fix it to the item where it can be scanned.')}
         </p>
       </div>
 
       {item.duplicate_warnings.length > 0 && (
-        <div className="text-left">
+        <div className="text-start">
           <DuplicateWarning duplicates={item.duplicate_warnings} />
         </div>
       )}
@@ -750,13 +770,13 @@ function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () =
       <div className="flex flex-col gap-2">
         <PrintStickers itemIds={[item.id]} variant="primary" />
         <Button variant="secondary" onClick={onAddAnother}>
-          Add another item
+          {tr('Add another item')}
         </Button>
         <Link
           to={`/inventory/${item.id}`}
           className="py-2 text-sm font-medium text-primary-600 hover:underline"
         >
-          View item
+          {tr('View item')}
         </Link>
       </div>
     </div>
@@ -767,6 +787,7 @@ function SavedView({ item, onAddAnother }: { item: ItemSaved; onAddAnother: () =
 
 export function AddItemPage() {
   const { user } = useAuth()
+  const { tr } = useTr()
   const { data: categories, isPending, isError, error } = useCategories()
   const createItem = useCreateItem()
   const [step, setStep] = useState(0)
@@ -863,7 +884,9 @@ export function AddItemPage() {
       if (!category) {
         // Photos-first: ask AI which category this is, then back to choose it.
         if (draft.photos.length === 0) {
-          setProblems(['Add a photo so AI can suggest a category, or go back and choose one.'])
+          setProblems([
+            tr('Add a photo so AI can suggest a category, or go back and choose one.'),
+          ])
           return
         }
         runAi(null)
@@ -875,18 +898,18 @@ export function AddItemPage() {
       runAi(category.id)
     }
     if (!category) {
-      setProblems(['Choose a category to continue.'])
+      setProblems([tr('Choose a category to continue.')])
       return
     }
     if (step === 2) {
-      const found = detailProblems(draft, category)
+      const found = detailProblems(draft, category, tr)
       if (found.length) {
         setProblems(found)
         return
       }
     }
     if (step === 3 && draft.condition === null) {
-      setProblems(['Choose a condition rating to continue.'])
+      setProblems([tr('Choose a condition rating to continue.')])
       return
     }
     goTo(step + 1)
@@ -916,7 +939,7 @@ export function AddItemPage() {
   if (saved) {
     return (
       <>
-        <PageHeader title="Add item" />
+        <PageHeader title={tr('Add item')} />
         <SavedView item={saved} onAddAnother={reset} />
       </>
     )
@@ -926,13 +949,13 @@ export function AddItemPage() {
 
   return (
     <div className="pb-24 sm:pb-0">
-      <PageHeader title="Add item" />
+      <PageHeader title={tr('Add item')} />
 
       <div className="mb-5">
         <div className="mb-2 flex items-baseline justify-between text-sm">
-          <span className="font-semibold text-neutral-900">{STEPS[step]}</span>
+          <span className="font-semibold text-neutral-900">{tr(STEPS[step])}</span>
           <span className="text-neutral-500">
-            Step {step + 1} of {STEPS.length}
+            {tr('Step {step} of {steps}', { step: step + 1, steps: STEPS.length })}
             {category && step > 0 && ` · ${category.name}`}
           </span>
         </div>
@@ -952,7 +975,7 @@ export function AddItemPage() {
         </div>
       </div>
 
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
 
       {categories && step === 0 && (
@@ -1011,11 +1034,11 @@ export function AddItemPage() {
           disabled={step === 0 || createItem.isPending}
           onClick={() => goTo(step - 1)}
         >
-          Back
+          {tr('Back')}
         </Button>
         {isLast ? (
           <Button className="flex-1 sm:flex-none" disabled={createItem.isPending} onClick={save}>
-            {createItem.isPending ? 'Saving…' : 'Save item'}
+            {createItem.isPending ? tr('Saving…') : tr('Save item')}
           </Button>
         ) : (
           <Button
@@ -1024,10 +1047,10 @@ export function AddItemPage() {
             onClick={next}
           >
             {step === 1 && !category
-              ? 'Suggest category'
+              ? tr('Suggest category')
               : step === 1 && draft.photos.length === 0
-                ? 'Skip photos'
-                : 'Next'}
+                ? tr('Skip photos')
+                : tr('Next')}
           </Button>
         )}
       </div>

@@ -15,3 +15,6 @@
 - Rows matching an item already in the inventory are skipped, so uploading the same file twice does not double it.
 - Dates like 03/04/2021 are read day-first (3 April) unless you choose otherwise.
 - Imported items have no photo; find them in **Inventory** with the filter **Has a photo** = No.
+- A large file is saved 100 rows at a time, so other people can keep registering items while it runs.
+- If an import stops part way (for example the connection drops), the page says **Stopped part way**. The rows already saved stay in the inventory. Tap **Continue importing** to import the rest; nothing is imported twice.
+- Every asset number is accounted for: if a number was ever issued without an item being saved, it is recorded as voided with the reason. The asset register PDF lists every number that is not in it and why.

@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.ai.area_parsing import parse_area_reply
@@ -18,6 +18,7 @@ from app.ai.area_pipeline import AnalysisFailed, analyse_photo
 from app.ai.area_prompt import SYSTEM_PROMPT, ChecklistEntry, build_parts, output_schema
 from app.ai.base import ImagePart, ProviderError, TextPart
 from app.ai.parsing import MalformedOutput
+from app.core.config import get_settings
 from app.models import (
     AreaCheckFlag,
     AreaCheckPhoto,
@@ -264,6 +265,44 @@ def test_jobs_are_claimed_oldest_first_and_only_once(
     assert first.attempts == 2
 
 
+def test_a_job_whose_worker_keeps_dying_is_given_up(
+    db: Session, storage: LocalStorage, staff: User, ward: Location, monkeypatch
+) -> None:
+    """A photo that kills the worker (out of memory) never reaches `process`'s
+    error handling. Without a cap it would be reclaimed - and kill the worker
+    again - every lease, for ever."""
+    monkeypatch.setattr(get_settings(), "area_check_job_max_attempts", 2)
+    job = make_submission(db, storage, staff, ward)
+    for _ in range(2):
+        assert area_analysis.claim_next(db) == job.id
+        job.locked_at = datetime.now(UTC) - timedelta(hours=1)  # the worker died
+        db.commit()
+    assert area_analysis.claim_next(db) is None
+    db.refresh(job)
+    assert job.analysis_status == AnalysisStatus.FAILED and "several times" in job.error
+
+
+def test_a_worker_that_lost_its_claim_does_not_undo_the_other_workers_result(
+    db: Session, storage: LocalStorage, staff: User, ward: Location
+) -> None:
+    submission = make_submission(db, storage, staff, ward)
+    job = area_analysis.claim_next(db)
+    db.refresh(submission)
+    stale_claim = submission.locked_at
+    # The lease ran out; a second worker claimed the job and finished it.
+    submission.locked_at = datetime.now(UTC) - timedelta(hours=1)
+    db.commit()
+    assert area_analysis.claim_next(db) == job
+    assert area_analysis.process(db, storage, job, FakeVision(ward_answer(db))) == (
+        AnalysisStatus.COMPLETED
+    )
+    # The first worker now times out / fails, late.
+    area_analysis._fail(db, job, "too late", stale_claim)
+    area_analysis._put_back(db, job, "too late", stale_claim)
+    db.refresh(submission)
+    assert submission.analysis_status == AnalysisStatus.COMPLETED and submission.error is None
+
+
 def test_a_clean_photo_completes_with_no_flags(
     db: Session, storage: LocalStorage, staff: User, ward: Location
 ) -> None:
@@ -470,3 +509,61 @@ def test_queue_figures_are_for_reviewers(
     assert client.get(f"{BASE}/review/summary", headers=staff_headers).status_code == 403
     assert client.get(f"{BASE}/submissions", headers=staff_headers).status_code == 403
     assert client.get(f"{BASE}/review/summary").status_code == 401
+
+
+# --- one job, written once ----------------------------------------------------------
+
+
+def test_a_job_another_worker_has_since_claimed_writes_nothing(
+    db: Session, storage: LocalStorage, staff: User, ward: Location
+) -> None:
+    submission = make_submission(db, storage, staff, ward)
+    job = area_analysis.claim_next(db)
+
+    class SlowVision(FakeVision):
+        """While the model is thinking, the lease runs out and the job is
+        claimed again (a new `locked_at`)."""
+
+        def generate(self, *args: Any, **kw: Any) -> str:
+            db.execute(
+                update(AreaCheckSubmission)
+                .where(AreaCheckSubmission.id == job)
+                .values(locked_at=datetime.now(UTC) + timedelta(minutes=1))
+            )
+            return super().generate(*args, **kw)
+
+    vision = SlowVision(ward_answer(db, SAF_06="issue"))
+    assert area_analysis.process(db, storage, job, vision) is None
+    db.refresh(submission)
+    # Still the other worker's job, and nothing of ours was kept.
+    assert submission.analysis_status == AnalysisStatus.RUNNING
+    assert flags_of(db, submission) == [] and submission.photos[0].results is None
+
+
+def test_results_that_are_already_there_are_not_written_twice(
+    db: Session, storage: LocalStorage, staff: User, ward: Location, department: Department
+) -> None:
+    submission = make_submission(db, storage, staff, ward)
+    job = area_analysis.claim_next(db)
+    item = db.scalar(select(ChecklistItem).where(ChecklistItem.code == "SAF-06"))
+    # The other run of this job got its flag in first.
+    db.add(
+        AreaCheckFlag(
+            submission_id=submission.id,
+            photo_id=submission.photos[0].id,
+            checklist_item_id=item.id,
+            location_id=ward.id,
+            department_id=department.id,
+            severity=Severity.CRITICAL,
+            confidence=0.9,
+            description="Bare wires.",
+            box={"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2},
+        )
+    )
+    db.commit()
+
+    vision = FakeVision(ward_answer(db, SAF_06="issue"))
+    # Not a crash and not "failed": the job is left as the first run has it.
+    assert area_analysis.process(db, storage, job, vision) == AnalysisStatus.RUNNING
+    db.expire_all()
+    assert [flag.description for flag in flags_of(db, submission)] == ["Bare wires."]

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { api } from '@/lib/api/client'
+import { msg } from '@/lib/i18n/tr'
 
 // Mirrors the OpenAPI schema ExtractionRead.
 export interface Extraction {
@@ -21,7 +22,8 @@ export type ExtractionState =
   | { phase: 'idle' }
   | { phase: 'running'; stage: Extraction['stage'] }
   | { phase: 'done'; result: Extraction }
-  /** No suggestions this time; the user fills the form in by hand. */
+  /** No suggestions this time; the user fills the form in by hand. `message`
+   * is English (ours, or the server's): show it with `tr(message)`. */
   | { phase: 'stopped'; reason: 'failed' | 'timed_out' | 'unavailable'; message: string }
 
 const POLL_MS = 1000
@@ -62,7 +64,7 @@ export function useExtraction(onCompleted: (result: Extraction) => void) {
           setState({
             phase: 'stopped',
             reason: 'timed_out',
-            message: 'AI took too long to read the photos. Please fill in the details.',
+            message: msg('AI took too long to read the photos. Please fill in the details.'),
           })
           return
         }
@@ -79,7 +81,7 @@ export function useExtraction(onCompleted: (result: Extraction) => void) {
         setState({
           phase: 'stopped',
           reason: extraction.status,
-          message: extraction.message ?? 'AI could not read the photos.',
+          message: extraction.message ?? msg('AI could not read the photos.'),
         })
       }
     } catch {
@@ -87,7 +89,7 @@ export function useExtraction(onCompleted: (result: Extraction) => void) {
       setState({
         phase: 'stopped',
         reason: 'failed',
-        message: 'AI auto-fill could not be reached. Please fill in the details.',
+        message: msg('AI auto-fill could not be reached. Please fill in the details.'),
       })
     }
   }, [])

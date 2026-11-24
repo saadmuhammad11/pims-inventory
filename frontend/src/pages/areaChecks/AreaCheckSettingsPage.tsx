@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
+import { msg, useTr } from '@/lib/i18n/tr'
 import { AreaTypesTab } from '@/pages/areaChecks/settings/AreaTypesTab'
 import { ChecklistTab } from '@/pages/areaChecks/settings/ChecklistTab'
 import { PeopleTab } from '@/pages/areaChecks/settings/PeopleTab'
@@ -9,16 +10,17 @@ import { TestTab } from '@/pages/areaChecks/settings/TestTab'
 import { TimingTab } from '@/pages/areaChecks/settings/TimingTab'
 
 const TABS = [
-  { id: 'checklist', label: 'Checklist' },
-  { id: 'areas', label: 'Area types' },
-  { id: 'timing', label: 'Shifts & timing' },
-  { id: 'people', label: 'People' },
-  { id: 'test', label: 'Test a check' },
+  { id: 'checklist', label: msg('Checklist') },
+  { id: 'areas', label: msg('Area types') },
+  { id: 'timing', label: msg('Shifts & timing') },
+  { id: 'people', label: msg('People') },
+  { id: 'test', label: msg('Test a check') },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
 
 export function AreaCheckSettingsPage() {
+  const { tr } = useTr()
   const [params] = useSearchParams()
   const wanted = params.get('tab')
   const [tab, setTab] = useState<TabId>(
@@ -28,12 +30,12 @@ export function AreaCheckSettingsPage() {
   return (
     <>
       <PageHeader
-        title="Checklist settings"
-        description="What is checked in each photo, where, when, and who is asked."
+        title={tr('Checklist settings')}
+        description={tr('What is checked in each photo, where, when, and who is asked.')}
       />
       <div
         role="tablist"
-        aria-label="Settings"
+        aria-label={tr('Settings')}
         className="mb-6 flex gap-1 overflow-x-auto border-b border-neutral-200"
       >
         {TABS.map(({ id, label }) => (
@@ -49,7 +51,7 @@ export function AreaCheckSettingsPage() {
                 : 'border-transparent text-neutral-600 hover:text-neutral-900'
             }`}
           >
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>

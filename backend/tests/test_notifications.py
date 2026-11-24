@@ -7,7 +7,8 @@ tests that need it pass a fake channel or a fake `httpx.post`.
 import base64
 import json
 import struct
-from datetime import UTC, date, datetime, timedelta
+import time
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import jwt
@@ -20,6 +21,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.config import get_settings
 from app.models import Alert, AuditLog, Category, Department, Item, Notification, PushSubscription
 from app.models.enums import AlertType, NotificationKind, PushChannelName, Role
@@ -310,6 +312,32 @@ def test_the_server_only_ever_posts_to_real_push_services(
     assert response.json()["detail"][0]["loc"] == ["body", "endpoint"]
 
 
+def test_the_allowed_push_hosts_come_from_the_setting(
+    client: TestClient, staff_headers: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PUSH_ALLOWED_HOSTS is what decides - not a list fixed in the code."""
+    endpoint = "https://fcm.googleapis.com/fcm/send/abc"
+    monkeypatch.setattr(get_settings(), "push_allowed_hosts", ["push.example.org"])
+    refused = client.post(
+        f"{API}/push/subscriptions", json=Browser(endpoint).body, headers=staff_headers
+    )
+    assert refused.status_code == 422
+    allowed = Browser("https://eu.push.example.org/send/abc").body
+    accepted = client.post(f"{API}/push/subscriptions", json=allowed, headers=staff_headers)
+    assert accepted.status_code in (200, 201), accepted.text
+    # A look-alike that merely ends with the allowed name is not under it.
+    spoof = Browser("https://evilpush.example.org.attacker.net/x").body
+    assert (
+        client.post(f"{API}/push/subscriptions", json=spoof, headers=staff_headers).status_code
+        == 422
+    )
+    lookalike = Browser("https://notpush.example.org/x").body
+    assert (
+        client.post(f"{API}/push/subscriptions", json=lookalike, headers=staff_headers).status_code
+        == 422
+    )
+
+
 def test_keys_that_are_not_browser_keys_are_refused(
     client: TestClient, staff_headers: dict
 ) -> None:
@@ -342,7 +370,11 @@ def test_every_notification_is_in_the_app_even_with_no_device_and_push_off(
 
     assert client.get(f"{API}/notifications/summary", headers=staff_headers).json() == {"unread": 1}
     (row,) = inbox(client, staff_headers)
-    assert row["title"] == "Test notification" and row["read_at"] is None and row["kind"] == "test"
+    assert (
+        row["title"] == "آزمائشی پیغام / Test notification"
+        and row["read_at"] is None
+        and row["kind"] == "test"
+    )
 
     read = client.post(f"{API}/notifications/{row['id']}/read", headers=staff_headers).json()
     assert read["read_at"] is not None
@@ -429,7 +461,8 @@ def test_only_an_administrator_tests_somebody_elses_notifications(
     result = send_test(client, admin_headers, staff.id)
     assert (result["devices"], result["delivered"]) == (1, 1)
     (row,) = inbox(client, staff_headers)
-    assert row["body"] == "Sent by an administrator to check that notifications reach you."
+    assert row["body"].endswith("/ Sent by an administrator to check that notifications reach you.")
+    assert row["body"].startswith("ایڈمن")
     assert inbox(client, admin_headers) == []  # it went to the staff member, not the sender
 
     missing = client.post(
@@ -500,7 +533,7 @@ def test_new_alerts_notify_administrators_once_with_counts_only(
     category = Category(name="Medical", code="MED")
     db.add(category)
     db.commit()
-    today = date.today()
+    today = clock.today()
     for number in (1, 2):
         db.add(
             Item(
@@ -536,3 +569,98 @@ def test_new_alerts_notify_administrators_once_with_counts_only(
     # Nothing new on the next run: nobody is told again.
     alert_service.run_check(db, senders=[])
     assert len(inbox(client, admin_headers)) == 1 and len(channel.sent) == 1
+
+
+# --- a batch goes out side by side, on one set of connections, against a deadline -------
+
+
+class SlowChannel(FakeChannel):
+    def __init__(self, seconds: float) -> None:
+        super().__init__()
+        self.seconds = seconds
+
+    def send(self, subscription: PushSubscription, message: PushMessage) -> None:
+        time.sleep(self.seconds)
+        super().send(subscription, message)
+
+
+def _devices(db: Session, user: User, count: int) -> None:
+    db.add_all(
+        PushSubscription(
+            user_id=user.id,
+            channel=PushChannelName.WEBPUSH,
+            endpoint=f"https://fcm.googleapis.com/fcm/send/device-{n}",
+            p256dh="k",
+            auth="a",
+        )
+        for n in range(count)
+    )
+    db.commit()
+
+
+def _saved(db: Session, user: User) -> list[Notification]:
+    rows = notification_service.notify(
+        db, [user.id], kind=NotificationKind.TEST, title="Hello", body="There", url="/alerts"
+    )
+    db.commit()
+    return rows
+
+
+def test_pushes_of_one_batch_go_out_side_by_side(db: Session, staff: User) -> None:
+    _devices(db, staff, 6)
+    slow = SlowChannel(0.3)
+    started = time.monotonic()
+    report = notification_service.deliver(db, _saved(db, staff), {PushChannelName.WEBPUSH: slow})
+    # One after another this is 1.8 s.
+    assert time.monotonic() - started < 1.2
+    assert (report.devices, report.delivered, report.failed) == (6, 6, 0)
+    assert len(slow.sent) == 6
+
+
+def test_a_batch_that_outruns_its_deadline_is_dropped_not_waited_for(
+    db: Session, staff: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _devices(db, staff, 4)
+    monkeypatch.setattr(get_settings(), "push_delivery_deadline_seconds", 0.2)
+    monkeypatch.setattr(get_settings(), "push_concurrency", 2)
+    started = time.monotonic()
+    report = notification_service.deliver(
+        db, _saved(db, staff), {PushChannelName.WEBPUSH: SlowChannel(1.0)}
+    )
+    assert time.monotonic() - started < 0.8  # did not wait for the push service
+    assert (report.devices, report.delivered, report.failed, report.removed) == (4, 0, 4, 0)
+    # Not having been tried in time says nothing about the device.
+    assert set(db.scalars(select(PushSubscription.failure_count))) == {0}
+    # The notification itself is in the inbox regardless.
+    assert db.scalar(select(Notification.id).where(Notification.user_id == staff.id)) is not None
+    time.sleep(1.1)  # let the abandoned sends finish before the next test
+
+
+def test_a_batch_shares_one_set_of_connections(monkeypatch: pytest.MonkeyPatch) -> None:
+    channel, _ = vapid_channel()
+    made: list = []
+
+    class FakeClient:
+        def __init__(self, **options: object) -> None:
+            self.options, self.posts, self.closed = options, [], False
+            made.append(self)
+
+        def post(self, url: str, **kwargs: object) -> httpx.Response:
+            self.posts.append(url)
+            return httpx.Response(201)
+
+        def close(self) -> None:
+            self.closed = True
+
+    def fresh_connection(url: str, **kwargs: object) -> httpx.Response:
+        raise AssertionError("a new connection was made for one push")
+
+    monkeypatch.setattr(webpush.httpx, "Client", FakeClient)
+    monkeypatch.setattr(webpush.httpx, "post", fresh_connection)
+    channel.open()
+    channel.open()  # asked twice, opened once
+    for _ in range(3):
+        channel.send(subscription_for(Browser()), MESSAGE)
+    channel.close()
+    assert len(made) == 1 and len(made[0].posts) == 3 and made[0].closed
+    assert made[0].options["follow_redirects"] is False

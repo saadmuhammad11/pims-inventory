@@ -1,20 +1,39 @@
 // Small pieces shared by the reference-data admin screens.
-import type { FormEvent, ReactNode } from 'react'
+import { type FormEvent, Fragment, type ReactNode } from 'react'
 
 import { Button, ErrorNote, Modal } from '@/components/ui'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 export const LINK =
   'text-sm font-medium text-primary-600 hover:underline disabled:text-neutral-400 disabled:no-underline'
 
-export function ActiveBadge({ active, off = 'Deactivated' }: { active: boolean; off?: string }) {
+/**
+ * Puts elements into a translated sentence that has `{name}`-style
+ * placeholders: `fill(translated, { name: <strong>Ward 3</strong> })`. The
+ * sentence is translated first, with its placeholders left in, so each
+ * language keeps its own word order.
+ */
+export function fill(template: string, parts: Record<string, ReactNode>): ReactNode {
+  return template
+    .split(/(\{\w+\})/)
+    .map((piece, index) => (
+      <Fragment key={index}>
+        {/^\{\w+\}$/.test(piece) && piece.slice(1, -1) in parts ? parts[piece.slice(1, -1)] : piece}
+      </Fragment>
+    ))
+}
+
+/** `off` is the English text for the switched-off state; it is translated here. */
+export function ActiveBadge({ active, off = msg('Deactivated') }: { active: boolean; off?: string }) {
+  const { tr } = useTr()
   return (
     <span
       className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
         active ? 'bg-success-50 text-success-700' : 'bg-neutral-200 text-neutral-600'
       }`}
     >
-      {active ? 'Active' : off}
+      {active ? tr('Active') : tr(off)}
     </span>
   )
 }
@@ -32,13 +51,14 @@ export function FormActions({
   danger?: boolean
   disabled?: boolean
 }) {
+  const { tr } = useTr()
   return (
     <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
       <Button variant="secondary" onClick={onCancel}>
-        Cancel
+        {tr('Cancel')}
       </Button>
       <Button type="submit" variant={danger ? 'danger' : 'primary'} disabled={pending || disabled}>
-        {pending ? 'Saving…' : submitLabel}
+        {pending ? tr('Saving…') : submitLabel}
       </Button>
     </div>
   )

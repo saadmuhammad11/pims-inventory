@@ -1,4 +1,5 @@
 import logging
+import re
 import sys
 import time
 import uuid
@@ -65,13 +66,17 @@ def configure_logging(*, level: str = "INFO", json_logs: bool = False) -> None:
 
 
 log = structlog.get_logger("app.request")
+_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
 
 
 async def request_logging_middleware(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
     """Attach a request id to every log line and emit one line per request."""
-    request_id = request.headers.get(REQUEST_ID_HEADER) or uuid.uuid4().hex
+    # A client may supply the id (to tie its own logs to ours), but it goes
+    # into the logs and the audit trail: only something that looks like an id.
+    supplied = request.headers.get(REQUEST_ID_HEADER, "")
+    request_id = supplied if _REQUEST_ID.fullmatch(supplied) else uuid.uuid4().hex
     structlog.contextvars.clear_contextvars()
     structlog.contextvars.bind_contextvars(request_id=request_id)
     request.state.request_id = request_id  # picked up by get_db for the audit log

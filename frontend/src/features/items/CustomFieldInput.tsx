@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { SelectField, TextField } from '@/components/ui'
 import type { CategoryField } from '@/features/reference/api'
+import { useTr } from '@/lib/i18n/tr'
 
 interface CustomFieldInputProps {
   field: CategoryField
@@ -19,6 +20,7 @@ export function CustomFieldInput({
   labelExtra,
   highlight,
 }: CustomFieldInputProps) {
+  const { tr } = useTr()
   const label = field.is_required ? `${field.label} *` : field.label
   const text = typeof value === 'string' ? value : ''
   const hint = field.help_text ?? undefined
@@ -50,7 +52,7 @@ export function CustomFieldInput({
           value={text}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">Select…</option>
+          <option value="">{tr('Select…')}</option>
           {field.options?.map((option) => (
             <option key={option} value={option}>
               {option}

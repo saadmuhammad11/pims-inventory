@@ -1,5 +1,5 @@
 from datetime import date, datetime, time
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
@@ -225,6 +225,28 @@ class SubmissionRead(BaseModel):
     # confirmed as real (an issue was raised). Both 0 = nothing came of it.
     flags_pending: int = 0
     issues_raised: int = 0
+
+
+class MyHistoryEntry(BaseModel):
+    """One line of a person's own history: a check they sent, or one they
+    were asked for and did not send. Deliberately this little - it is what the
+    staff screen shows (thumbnail, when, one coloured mark)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    # Stable within the list: "s<submission id>" or "m<assignment id>".
+    key: str
+    # When the check was sent; for a missed one, when it was asked for.
+    at: datetime
+    # ok = sent, and no problem found (so far: a check still being analysed is
+    # ok until something is flagged). problem = the model flagged something
+    # and an administrator has not dismissed it. missed = not sent in time.
+    status: Literal["ok", "problem", "missed"]
+    # Null for a missed check.
+    submission_id: int | None
+    # The photo of the check (`purged_at` set = the file is gone); null for a
+    # missed check.
+    photo: AreaPhotoRead | None
 
 
 # --- review -----------------------------------------------------------------------

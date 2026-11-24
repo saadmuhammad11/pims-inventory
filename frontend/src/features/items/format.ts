@@ -1,11 +1,14 @@
 import type { ItemStatus } from '@/features/items/types'
+import { localeNow, msg } from '@/lib/i18n/tr'
+
+// The labels here are English keys: show them with `tr(STATUS_LABELS[status])`.
 
 export const STATUS_LABELS: Record<ItemStatus, string> = {
-  in_use: 'In use',
-  in_store: 'In store',
-  under_repair: 'Under repair',
-  condemned: 'Condemned',
-  disposed: 'Disposed',
+  in_use: msg('In use'),
+  in_store: msg('In store'),
+  under_repair: msg('Under repair'),
+  condemned: msg('Condemned'),
+  disposed: msg('Disposed'),
 }
 
 export const STATUS_STYLES: Record<ItemStatus, string> = {
@@ -28,14 +31,14 @@ export interface ConditionBand {
 }
 
 export const CONDITION_RUBRIC: ConditionBand[] = [
-  { min: 10, max: 10, label: '10', description: 'New / perfect', style: 'bg-success-600' },
-  { min: 7, max: 9, label: '7–9', description: 'Good, minor wear', style: 'bg-condition-good' },
-  { min: 4, max: 6, label: '4–6', description: 'Working, with issues', style: 'bg-warning-500' },
+  { min: 10, max: 10, label: '10', description: msg('New / perfect'), style: 'bg-success-600' },
+  { min: 7, max: 9, label: '7–9', description: msg('Good, minor wear'), style: 'bg-condition-good' },
+  { min: 4, max: 6, label: '4–6', description: msg('Working, with issues'), style: 'bg-warning-500' },
   {
     min: 1,
     max: 3,
     label: '1–3',
-    description: 'Barely working / needs replacement',
+    description: msg('Barely working / needs replacement'),
     style: 'bg-danger-600',
   },
 ]
@@ -44,18 +47,23 @@ export function conditionBand(rating: number): ConditionBand {
   return CONDITION_RUBRIC.find((band) => rating >= band.min && rating <= band.max)!
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
+const DATE_FORMATS = new Map<string, Intl.DateTimeFormat>()
 
-/** "2026-03-01" or an ISO timestamp -> "1 Mar 2026". */
-export function formatDate(value: string | null | undefined): string {
+function dateFormat(locale: string): Intl.DateTimeFormat {
+  let format = DATE_FORMATS.get(locale)
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+    DATE_FORMATS.set(locale, format)
+  }
+  return format
+}
+
+/** "2026-03-01" or an ISO timestamp -> "1 Mar 2026" (`locale` from `useTr()`). */
+export function formatDate(value: string | null | undefined, locale = localeNow()): string {
   if (!value) return '—'
   // Date-only strings are parsed as local dates so they never shift by a day.
   const date = value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value)
-  return Number.isNaN(date.getTime()) ? value : DATE_FORMAT.format(date)
+  return Number.isNaN(date.getTime()) ? value : dateFormat(locale).format(date)
 }
 
 export function formatMoney(value: string | null): string {

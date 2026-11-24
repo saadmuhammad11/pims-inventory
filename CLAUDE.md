@@ -29,8 +29,12 @@ Area checks are built: at each shift managers and staff photograph their
 surroundings, faces are blurred, a local vision model checks the photo against
 a WHO-derived checklist, and administrators turn what it flags into tracked
 issues (see "Area checks").
-Not built yet: editing / deleting / locking items in the web UI (the API has
-all three); email/SMS delivery; push for the native mobile app (FCM/APNs - the
+Editing, soft-deleting and locking items are in the web UI (see "Item flow").
+The web app is in Urdu and English (see "Area checks": Urdu / English).
+Scan (every role: QR stickers and makers' barcodes, problem reports, "this
+item is here") and stock-take (physical verification of a location, with PDF
+/ Excel reports) are built (see "Scan and stock-take").
+Not built yet: restoring a deleted item (no API for it); email/SMS delivery; push for the native mobile app (FCM/APNs - the
 channel layer is ready for it); a screen for the audit log beyond one item's
 history.
 
@@ -83,6 +87,11 @@ These are not style preferences. Do not break them without the user's explicit s
    query that returns items, and any new route that loads one, must go through
    `department_scope` / `can_view_item` in `core/permissions.py`. Another
    department's item is a 404, never a 403. `tests/test_departments.py` covers it.
+   One exception the owner asked for on 2026-11-23: **a scan identifies
+   another department's item read-only** (`POST /scan`, a stock-take scan and
+   its lists) - name, asset id, category, owning department, location and
+   status, with no photo, no requests and no actions (`access: "read_only"`).
+   Nothing else about that item is reachable.
 
 ## Stack
 
@@ -124,7 +133,8 @@ backend/
     services/        business logic: items, custom_fields, photos (image
                      processing), qr (PNG + PDF sticker sheets), asset_id, auth,
                      ai_extraction (background extraction jobs), lifecycle
-                     (repairs, status changes, transfers, approvals)
+                     (repairs, status changes, transfers, approvals), scan
+                     (scanned codes, problem reports, stock-take)
     ai/              model providers, prompt, parsing, pipeline (see AI auto-fill)
     scheduler.py     the `scheduler` service: APScheduler, runs the alert check
                      and the area-check tick (every minute)
@@ -340,12 +350,35 @@ service module; keep them apart.
   reviewer corrects it with `PATCH /area-checks/submissions/{id}`
   (`correct_location`: flags move with it; another kind of area means another
   checklist, so pending flags are discarded and the photo is analysed again;
-  refused once a flag has been decided). The staff screen is two buttons and a
+  refused once a flag has been decided). The staff screen is a card saying whether a photo is due
+  (`/my/status`), the Take Photo button, the last three checks, and a
   full-screen camera (`pages/areaChecks/SubmitCheckPage`, `FullScreenCamera`). Live camera only
   is a rule of the web app (`CameraCapture`: `getUserMedia`, no file input);
   the API cannot enforce it, the duplicate check (`dhash`, per person, recent
   days) is the server-side guard. A submission while the person's round is open
   answers that round; any other is an extra check and counts for nothing.
+- **Staff history** (`GET /area-checks/my/history`, `area_capture.my_history`,
+  `pages/areaChecks/MyHistoryPage`): the person's checks and missed rounds as
+  one list - thumbnail, date and time, one mark (`ok` green tick, `problem`
+  orange, `missed` grey) and nothing else; the owner asked for exactly that,
+  so do not add detail to it. `problem` = a flag not rejected; a check still
+  being analysed is `ok`. Tapping the thumbnail shows the photo full screen.
+- **Urdu / English** (`lib/i18n/`: `language.ts` the choice, kept in
+  localStorage; `staffText.ts` every translated label in both languages;
+  `components/LanguageToggle`). The switch is in the top bar for every role
+  (the owner asked for it "in all the portals"); until someone chooses, staff
+  and managers get Urdu and administrators English (`useShellText`). It
+  covers the menu, the top bar's user menu, the Submit check page, the
+  full-screen camera and the history - the contents of every other page are
+  still English. A new label on those screens goes into `staffText.ts` in both
+  languages (a test checks the two match), in simple everyday Urdu, and the
+  screen's root carries `lang` / `dir`. Use logical utilities (`ps-`, `text-start`)
+  there so the layout follows the direction.
+- **The "take a photo" notification** is `ASK_TITLE` / `REMINDER_TITLE` in
+  `area_schedule.py`: Urdu first, then English, very short (the owner's
+  wording), the closing time as the body. Its link is
+  `/area-checks/submit?camera=1`, which opens the full-screen camera at once
+  (`SubmitCheckPage` takes the mark out of the address after using it).
 - **Rounds** (`services/area_schedule.tick`, every minute from the scheduler):
   all state is rows - `area_check_rounds.opens_at` is unique,
   `area_check_assignments` has `notified_at` / `reminded_at`, a round has
@@ -376,6 +409,12 @@ service module; keep them apart.
   (`ai/area_parsing.py`): exactly one result per code, a box for every issue -
   **never default a missing verdict to "ok"**. Malformed twice = `failed` (an admin re-runs it); model
   server unreachable = put back and retried. Results commit in one transaction.
+  A job whose worker died `AREA_CHECK_JOB_MAX_ATTEMPTS` times (lease expired
+  each time - e.g. killed for memory) is marked `failed` by `claim_next`, not
+  reclaimed for ever. Every write after the model call (`_fail`, `_put_back`,
+  the results) first checks, under the row lock, that this worker's claim
+  (`locked_at`) still stands. No transaction is held open during the model
+  call.
   The model never sets severity: it comes from the checklist item, and only an
   administrator changes it. Low-confidence flags are kept and marked, not dropped.
   A location with no area type has no checklist: the submission is kept as
@@ -446,11 +485,20 @@ service module; keep them apart.
   `app/api/deps.py`). Check permissions, never `user.role == ...`. A new
   capability means a new `Permission` member added to the role map.
 - **Managers** (`Role.MANAGER`, at most one active per department - a partial
-  unique index): staff permissions plus `status:approve`, `transfers:approve` and
-  `users:manage_department`. Those permissions alone are not enough - always ask
+  unique index): staff permissions plus `status:approve`, `transfers:approve`,
+  `users:manage_department` and `verifications:manage` (stock-take of their own
+  department's locations, `can_verify_location`, with its PDF / Excel report). Those permissions alone are not enough - always ask
   `can_approve_status` / `can_approve_transfer`, which limit a manager to their
-  own department and keep **disposal with administrators**. `/users` lets a
-  manager list, add, deactivate and reset the passwords of their own staff only.
+  own department and keep **disposal with administrators** (entering or
+  leaving `disposed`, and registering an item as already disposed: `POST /items`
+  obeys the same rule). `/users` lets a manager list, add, deactivate and
+  reset the passwords of their own staff only. A manager **cannot**: see or act
+  on another department's items; change anyone's role or department; manage
+  another manager or an administrator; dispose of an item; use reports,
+  exports, alerts, import, the activity log or the reference-data screens;
+  review area checks (they send them, like staff). The owner confirmed on
+  2026-11-23 that the role stays. The README's "Roles" table says the same for
+  people - keep the two in step.
 - **Dashboard:** `dashboard:view` (every role); `GET /reports/dashboard` forces a
   non-admin's own department. `reports:view` stays the administration's.
 - **Demo data:** `python -m app.scripts.seed_demo` (needs `DEMO_PASSWORD`) adds a
@@ -470,7 +518,8 @@ service module; keep them apart.
 - **Activity log = `audit_log`, administrators only** (`audit:view`):
   `GET /audit-log` (`services/audit_log.py` turns rows into one-sentence
   summaries; filters by person, action, record type, item and day) and the
-  Activity log page. The table is append-only - a trigger rejects UPDATE/DELETE.
+  Activity log page. The table is append-only - triggers reject UPDATE, DELETE
+  and TRUNCATE.
   Actions that change no record (sign-in, failed sign-in, sign-out, a report or
   sticker download, asking ANA) are written with `db.audit.record_event`, the
   only place such rows may be written; a new action of that kind needs a new
@@ -483,8 +532,36 @@ service module; keep them apart.
     / `delete(...)` (bulk statements bypass it);
   - reassign JSONB values (`item.custom_fields = {...}`) instead of mutating in place;
   - add secret columns to `REDACTED_COLUMNS`.
-- Passwords: Argon2 via `core/security.py`; minimum 8 characters. Password
-  change/reset and deactivation revoke all of the user's refresh tokens.
+- **`APP_ENV`** (`development` | `production`; tests run as `test`). Development
+  allows weak and placeholder passwords and secrets: the password minimum is 4
+  (`schemas/auth.password_min_length`) and the seed scripts create every user
+  with `1234` (`scripts/seed.DEV_PASSWORD`; the owner asked for this on
+  2026-11-23 while the system is being built). Production refuses to start
+  while `JWT_SECRET`, `POSTGRES_PASSWORD` or a set `SEED_*_PASSWORD` is a
+  placeholder, shorter than 8 or an obvious default (`core/config.py`; the
+  error names the setting, never the value). Do not weaken the production side.
+- **Refresh-token reuse:** a refresh token presented more than 60 s after it
+  was rotated revokes all of that user's refresh tokens (`services/auth.py`);
+  tokens ended by sign-out or a password change do not trigger it.
+- **Idle sessions end:** a refresh token unused for `REFRESH_TOKEN_IDLE_HOURS`
+  (12) is refused, not revoked (so it does not look like a stolen copy). It
+  is what stops a shared ward phone carrying one person's session into the
+  next shift - every user's tokens stay in that browser's localStorage.
+- Passwords: Argon2 via `core/security.py`; minimum 8 characters (4 in development). Password
+  change/reset and deactivation revoke all of the user's refresh tokens. A
+  refresh and that "revoke all" both lock the user's row first
+  (`auth._lock_user`), so a refresh at the moment of a reset cannot leave a
+  live token behind. In production a new account (like a reset one) must
+  choose its own password at first sign-in.
+  Changing one's own password refuses the same password, and in production a
+  weak one (`auth.new_password_problem`) - otherwise the forced change could
+  be answered with "1234" again.
+- **Login throttle** locks per username and then per address
+  (`login_throttle.lock`, always in that order), so parallel guesses - one
+  username, or many usernames from one address - are each counted.
+- **Custodians:** `custodian_user_id` must be an active user of the item's
+  department (administrators: any active user) - any id would otherwise read
+  back the name of every account.
 
 ## Database conventions
 
@@ -496,7 +573,14 @@ service module; keep them apart.
 - Asset ids come from `services/asset_id.next_asset_id()`:
   `PIMS-{CATEGORY_CODE}-{YEAR}-{6 digits}`, numbered per category code per year
   from the `asset_counters` table (atomic upsert - never compute `max()+1`).
-  An asset id never changes, even if the item's category does. Repair counts are `COUNT(*)` over `repair_logs`, never stored.
+  An asset id never changes, even if the item's category does.
+  **No unexplained gaps** (the owner, 2026-11-23: auditors question missing
+  numbers). A number is drawn and its item saved in one transaction; a number
+  that still ends up without an item goes into `voided_asset_numbers` with the
+  reason and the import (`asset_id.void_gaps`), shown in the activity log and
+  in the asset register PDF, which lists every number missing from it -
+  deleted, voided, or "NOT EXPLAINED" (`asset_id.unaccounted`). Never draw a
+  number in a transaction that can commit without its item. Repair counts are `COUNT(*)` over `repair_logs`, never stored.
 - Sequences, extensions, triggers and anything else autogenerate does not see
   are added to the migration by hand, with a matching downgrade.
   `tests/test_schema.py` fails if models and migrations drift apart.
@@ -533,8 +617,23 @@ service module; keep them apart.
 - **Duplicate manufacturer + serial is a warning, never an error.** There is
   deliberately no unique constraint. `POST/PATCH /items` return
   `duplicate_warnings`; `GET /items/duplicate-check` serves live form warnings.
-- **QR codes contain the bare asset id, not a URL.** Clients resolve a scan
-  with `GET /items/by-asset-id/{asset_id}`.
+- **Edit / delete / lock in the web app:** `pages/items/EditItemPage`
+  (`/inventory/:id/edit`) sends only the fields that changed
+  (`draft.toUpdatePayload`) and sends retired custom-field values back so the
+  server keeps them; status, department and location are not on it (lifecycle
+  dialogs). The Edit button follows the API's `can_edit`; Lock, Unlock and
+  Delete follow `features/items/permissions.ts`, which mirrors
+  `core/permissions.py` - keep the two and their tests in step. Staff and
+  managers edit only unlocked items they registered; only administrators lock
+  and delete. `DELETE /items/{id}` takes no reason and nothing restores a
+  deleted item, so the screen offers neither. Deleting goes through
+  `lifecycle.delete_item`: like disposal it cancels the item's pending
+  requests and closes its active alerts; a deleted item's requests are then
+  visible to administrators only.
+- **QR codes contain the bare asset id, not a URL**, at error correction H
+  (stickers printed before 2026-11-23 are level M and still read). Clients
+  resolve a scan with `POST /scan` (see "Scan and stock-take");
+  `GET /items/by-asset-id/{asset_id}` remains for a plain lookup.
 
 ## Item lifecycle
 
@@ -551,8 +650,17 @@ service module; keep them apart.
   transfers need `transfers:approve` unless `TRANSFER_APPROVAL_REQUIRED=false`.
   A reason is always required. One pending request per item and type.
 - **Disposed (and deleted) items are read-only for everyone, admins included.**
-  Call `lifecycle.ensure_mutable(item)` at the start of any new write path that
-  touches an item or its photos/repairs.
+  Call `lifecycle.ensure_mutable(item, viewer=user)` at the start of any new
+  write path that touches an item or its photos/repairs - **before changing
+  anything**: it also re-reads the item and locks its row (`SELECT ... FOR
+  UPDATE`) until the commit, which is what stops a status change saved at the
+  moment of a disposal from writing the item back. `viewer` re-checks
+  department scope on that fresh copy (an item transferred away meanwhile is
+  a 404 - `services.errors.NotFound`). Anything else read before the lock
+  (a repair, an alert, a stock-take, an area-check assignment) is re-read
+  under a row lock before it is decided on. Deciding or cancelling a request locks
+  the item, then the request (`lifecycle._lock`) - the order every other
+  write takes, so nothing deadlocks.
 - **Repairs:** `repair_logs.closed_at` NULL = open. Logging with
   `set_under_repair` stores the item's `previous_status`; closing restores it
   unless another repair is still open. Repair count, open count, total cost and
@@ -563,6 +671,46 @@ service module; keep them apart.
   serialising items, or the flag is always false.
 - Services raise `ValidationFailed` / `Forbidden` / `Conflict`
   (`services/errors.py`); endpoints wrap calls in `run_service(...)`.
+
+## Scan and stock-take
+
+- **One lookup, `services/scan.find`:** the asset id in capitals (the unique
+  index), then `upper(serial_number)` (`ix_items_serial_number_upper`, partial:
+  not null, not deleted) - write the conditions exactly that way or the
+  indexes stop being used. `tests/test_scan.py` checks the plans on 5,000
+  items and that a scan answers in under 300 ms.
+- **Every read is logged:** `log_scan` writes one `audit_log` event (action
+  `scan`, `entity_type` `scans`, `item_id` in the details when one item
+  matched, plus the stock-take and its location). Clients call `POST /scan`
+  once per sticker read, never per frame (`createReadGate` in the web app).
+- **The read-only exception is rationed:** asset ids are sequential, so typing
+  them in a loop would read the whole inventory. `ensure_may_reveal` lets one
+  person be shown `SCAN_OTHER_DEPARTMENT_PER_HOUR` (30) other-department items
+  an hour (counted as items shown - `revealed` in the scan rows - under a
+  per-person advisory lock, so parallel scans cannot all pass), then 429. A
+  read-only card carries no condition, photo, requests or actions.
+- **Report a problem** opens an open `repair_logs` row through
+  `lifecycle.log_repair` (the status does not change), keeps a
+  `problem_reports` row, claims the photo (fresh, own, unattached - never
+  primary) and notifies the department's manager and the administrators
+  (`problem_report`, a count and a link only). **"This item is here"** is an
+  `item_sightings` row: it never moves the item.
+- **Stock-take** (`verifications`, `verification_entries`): one open count
+  per location (partial unique index). Scans add `found` / `elsewhere` rows;
+  `finish` writes `missing` rows for what is registered at the location (not
+  deleted, not disposed, any department) and not scanned; after that the lists
+  are fixed. Cancelled counts are kept. "Move here" is an ordinary transfer
+  that keeps the owning department. Reports: `pdf_reports.verification_report`
+  and `exports.verification_workbook`, under `/exports/verifications/{id}/`.
+- **Frontend:** `pages/scan/ScanPage` (in the first download - the staff
+  path), `VerificationsPage`, `VerificationPage`; `features/scan/`
+  (`ScannerView` the full-screen camera, `detect.ts` BarcodeDetector or the
+  bundled `@zxing/library` loaded on demand - no CDN, no wasm;
+  `feedback.ts` beep + vibration made in code, no sound files;
+  `ScanItemCard`, `ProblemForm`, `TypeCode`). Labels are in `staffText.ts`.
+  Administrators go straight to the full item page after a scan; staff and
+  managers get the card. `decode.test.ts` reads the sticker fixtures in
+  `features/scan/fixtures/` (clean, dim, turned, scratched, EAN-13).
 
 ## Reference data admin
 
@@ -675,7 +823,13 @@ service module; keep them apart.
 - **`import_batches` keeps the cells, not the file** (`raw_rows`, row n = sheet row
   n+1), so mapping and heading row can change without re-uploading. It is in
   `UNAUDITED_TABLES` (it holds whole spreadsheets); the items are audited. One
-  import = one request and one transaction, capped by `IMPORT_MAX_ROWS`.
+  import = one request, capped by `IMPORT_MAX_ROWS`, saved
+  `IMPORT_CHUNK_ROWS` (100) rows per transaction so the category's
+  asset-number lock is held for one chunk (about 0.2 s), never the whole file.
+  Each row is in its own savepoint (a failed row gives its number back). A
+  stopped import stays `importing` with the rows done; committing again
+  carries on with the stored `import_options`. At the end, numbers issued
+  since `asset_numbers_from` with no item are voided.
 - **Imported items:** `items.import_batch_id` -> `is_imported`. They arrive with
   no photos; `GET /items?has_photo=false` (or `imported=true`) finds them, and
   anyone with `photos:upload` attaches one with `POST /photos` + `item_id`.
@@ -695,9 +849,15 @@ service module; keep them apart.
   host name, or it breaks on phones. nginx sets the web app's CSP - if a page
   needs a new kind of resource, that header is where it is allowed.
 - **`core/http.py`** puts security headers on every API response and refuses
-  oversized bodies (JSON > 1 MB, anything > `REQUEST_MAX_BODY_MB`) before they
-  are read. Responses are `Cache-Control: no-store` unless the endpoint sets
-  its own (images do).
+  oversized bodies before they are read: 1 MB for every request, whatever its
+  Content-Type says (FastAPI also parses `Application/JSON` and `+json`, and
+  reads any body whole), except the upload routes in `UPLOAD_PATHS` (item
+  photos, imports, area-check photos), which get `REQUEST_MAX_BODY_MB`.
+  nginx does the same (`client_max_body_size 1m`, raised only in the upload
+  locations) and rate-limits per address (`limit_req`: sign-in 5/s, the API
+  50/s; `limit_conn` 100). Responses are `Cache-Control: no-store` unless the
+  endpoint sets its own: item photos are `private, no-cache` with the storage
+  key as ETag (a shared phone's next user is re-checked, a 304 if allowed).
 - **Login rate limit** (`services/login_throttle.py`): failures are rows in
   `login_attempts`, counted per username+address, per address and per username
   over `LOGIN_WINDOW_MINUTES`. Blocked = 429 + `Retry-After`. Behind nginx the
@@ -711,6 +871,15 @@ service module; keep them apart.
   another endpoint idempotent follow the docstring there.
 - **Uploads:** photos are identified by their first bytes, then fully decoded
   (`services/photos.py`); the file name and content type are never trusted.
+  A file far too small for its pixel count (a decompression bomb: 7 KB that
+  decodes to 700 MB) is refused before decoding; large JPEGs are decoded at
+  reduced scale (`draft`); PNG and WebP cannot be, so they are capped at
+  24 MP (`MAX_PIXELS_LOSSLESS`); at most 4 decodes at a time per process,
+  area-check photos included (`DECODE_SLOTS`). Area-check uploads waiting for
+  the blur are capped per process (`AREA_CHECK_UPLOAD_QUEUE_MAX`, then 503)
+  and per person (`UPLOADS_PER_USER`, then 429), and the body must arrive
+  within `RECEIVE_SECONDS` (then 408). A routine area check may only be
+  of the sender's own department's places or their assigned location.
   HEIC is refused with an explanation. Import files are checked the same way.
 - **Error shape:** `{detail: string}`, or for 422 `{detail: [{loc, msg, type}]}`.
   Hand-built 422s must include `type`. Every operation documents 401/403/404/409/422
@@ -721,13 +890,40 @@ service module; keep them apart.
   are not audited and *are* hard-deleted by the scheduler's `housekeeping` job,
   which also soft-deletes photos uploaded but never attached (after 48 h).
   That job must never touch inventory records.
+- **`./run.sh` order:** build, start `db`, run `alembic upgrade head` in a
+  one-off container of the new image, then start the rest - new code never
+  serves an old schema. It force-recreates `backup` every time (the script is
+  bind-mounted; a long-running container otherwise keeps the old copy - that is
+  how area-check photos once ended up in `./backups`), keeps `.env` at mode
+  600, and prints user names, never passwords.
+- **Fixed by the production compose file**, not `.env`: `CORS_ORIGINS=[]`,
+  `DB_POOL_SIZE`/`DB_MAX_OVERFLOW` 10 + 10 (four processes must stay under
+  Postgres `max_connections`), memory limits on every container, `db` with
+  `oom_score_adj -500` (the last to be killed) and `worker` +300 (the first),
+  log rotation, Postgres tuning. backend, scheduler and worker run with a
+  read-only filesystem (writable: `/tmp` in memory, the photos volume) and no
+  Linux capabilities (`x-python-hardening`). Base images are pinned by digest
+  (backend/Dockerfile, frontend/Dockerfile.prod, postgres here): a rebuild
+  gets the same image; to take updates, pull and copy the new digest in.
+  `./run.sh restore` migrates the restored database before starting the app.
+- **Backup state:** `backups/last-success` (epoch) and `backups/last-failure`
+  (epoch + one-line reason, removed on the next success); the backup
+  container's healthcheck fails when the last success is older than 26 h. A
+  manual backup does not replace the nightly one; each dump is read back with
+  `pg_restore --list`.
+- **Bounded work:** push delivery runs on a small pool against a deadline
+  (`PUSH_CONCURRENCY`, `PUSH_DELIVERY_DEADLINE_SECONDS`) so the scheduler tick
+  always returns; Excel export streams in batches and both exports refuse more
+  than `EXPORT_EXCEL_MAX_ROWS` / `EXPORT_PDF_MAX_ROWS` with a 422; recording
+  maintenance re-checks that item's alerts only (`alerts.check_item`).
 - **Backups:** the `backup` service runs `scripts/backup.sh` (pg_dump + photo
   mirror into `./backups`, git-ignored; also `certs/ca`). `./run.sh restore` is
   the tested path back. New persistent data outside Postgres and the photos
   volume must be added to that script, or it is not backed up. `.env` (with the
   VAPID keys) is deliberately not copied - the operator keeps it.
-- **The API docs page loads Swagger UI from a CDN** (in the viewer's browser).
-  `API_DOCS_ENABLED=false` removes it; `/api/v1/openapi.json` always stays.
+- **The API docs page loads Swagger UI from a CDN** (in the viewer's browser),
+  so `docker-compose.prod.yml` fixes `API_DOCS_ENABLED=false`: development
+  only. `/api/v1/openapi.json` always stays.
 
 ## Assistant (ANA)
 
@@ -854,6 +1050,11 @@ service module; keep them apart.
 - Tailwind utilities only; no CSS files beyond `index.css`. Mobile-first:
   every screen must work at 360px wide (staff use phones on the wards) -
   the sidebar becomes a drawer below the `lg` breakpoint.
+- **Routes are loaded on demand** (`router.tsx`, the `page()` helper around
+  `lazy`; one fallback, `components/PageLoading`). Sign-in, the shell, Submit
+  check with its camera, My history, the inventory list and the item page stay
+  in the first download, so a ward phone opens the camera without a second
+  one. A new page goes through `page()` unless it belongs on that staff path.
 - TypeScript strict; no `any`.
 - Page-level smoke tests use Testing Library with a fake `fetch`
   (`pages/items/AddItemPage.test.tsx` is the pattern): start the file with

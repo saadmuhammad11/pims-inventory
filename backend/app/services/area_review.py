@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 
 import structlog
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
@@ -132,7 +133,10 @@ def summary(db: Session) -> ReviewSummary:
 # --- deciding ---------------------------------------------------------------------
 
 
-def _ensure_pending(flag: AreaCheckFlag) -> None:
+def _ensure_pending(db: Session, flag: AreaCheckFlag) -> None:
+    """Takes the row lock first: of two reviewers deciding the same flag at
+    the same moment, the second waits here and then sees it is decided."""
+    db.refresh(flag, with_for_update=True)
     if flag.decision != FlagDecision.PENDING:
         raise Conflict("This flag has already been decided")
 
@@ -144,8 +148,8 @@ def _decide(flag: AreaCheckFlag, decision: FlagDecision, user: User, note: str |
     flag.decision_note = note
 
 
-def set_severity(flag: AreaCheckFlag, severity: Severity) -> None:
-    _ensure_pending(flag)
+def set_severity(db: Session, flag: AreaCheckFlag, severity: Severity) -> None:
+    _ensure_pending(db, flag)
     flag.severity = severity
 
 
@@ -162,7 +166,7 @@ def confirm(
 ) -> tuple[AreaIssue, list[Notification]]:
     """A real problem. Opens an issue - or, if this problem is already being
     tracked at this location, adds the photo to that issue as more evidence."""
-    _ensure_pending(flag)
+    _ensure_pending(db, flag)
     if severity is not None:
         flag.severity = severity
     saved: list[Notification] = []
@@ -171,10 +175,25 @@ def confirm(
         area_issues.add_evidence(db, issue, flag.photo_id, EvidenceKind.BEFORE, user, flag)
         _decide(flag, FlagDecision.ATTACHED, user, note)
     else:
-        issue = area_issues.open_from_flag(db, flag, user)
-        _decide(flag, FlagDecision.CONFIRMED, user, note)
-        if assignee_id is not None:
-            saved = area_issues.assign(db, issue, assignee_id, user)
+        try:
+            with db.begin_nested():
+                issue = area_issues.open_from_flag(db, flag, user)
+                db.flush()
+        except IntegrityError as exc:
+            # Another reviewer opened the issue for this problem at this
+            # location a moment ago (the unique index allows one): this photo
+            # joins that issue, as it would have a second later.
+            if "uq_area_issues_one_open_per_location_item" not in str(exc.orig):
+                raise
+            issue = area_issues.open_issue_for(db, flag.location_id, flag.checklist_item_id)
+            if issue is None:
+                raise Conflict("This problem is already being tracked. Try again.") from None
+            area_issues.add_evidence(db, issue, flag.photo_id, EvidenceKind.BEFORE, user, flag)
+            _decide(flag, FlagDecision.ATTACHED, user, note)
+        else:
+            _decide(flag, FlagDecision.CONFIRMED, user, note)
+            if assignee_id is not None:
+                saved = area_issues.assign(db, issue, assignee_id, user)
     flag.issue_id = issue.id
     if item_id is not None:
         area_issues.link_item(db, issue, item_id, user, create_repair=create_repair)
@@ -191,7 +210,7 @@ def confirm(
 
 def reject(db: Session, flag: AreaCheckFlag, user: User, note: str | None) -> None:
     """A false positive. Kept, with who said so: it counts against the item's precision."""
-    _ensure_pending(flag)
+    _ensure_pending(db, flag)
     _decide(flag, FlagDecision.REJECTED, user, note)
     db.flush()
     log.info(

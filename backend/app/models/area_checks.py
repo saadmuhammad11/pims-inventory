@@ -180,7 +180,7 @@ class AreaCheckAssignment(CreatedAtMixin, Base):
 
 
 class AreaCheckSubmission(CreatedAtMixin, Base):
-    """One to four photos of one place by one person. This row is also the
+    """A photo (the tables allow several) of one place by one person. This row is also the
     analysis job: the worker claims rows whose `analysis_status` is queued."""
 
     __tablename__ = "area_check_submissions"
@@ -191,6 +191,8 @@ class AreaCheckSubmission(CreatedAtMixin, Base):
             "created_at",
             postgresql_where=text("analysis_status IN ('queued', 'running')"),
         ),
+        # "The last check at each location" (area health, the dashboard card).
+        Index("ix_area_check_submissions_location_id_created_at", "location_id", "created_at"),
     )
 
     id: Mapped[intpk]
@@ -279,6 +281,14 @@ class AreaCheckFlag(TimestampMixin, Base):
             "ix_area_check_flags_pending",
             "created_at",
             postgresql_where=text("decision = 'pending'"),
+        ),
+        # One verdict per checklist item per photo: a job written twice (a
+        # lease that ran out under a slow model) fails instead of duplicating.
+        UniqueConstraint(
+            "submission_id",
+            "photo_id",
+            "checklist_item_id",
+            name="uq_area_check_flags_submission_photo_item",
         ),
     )
 

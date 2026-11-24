@@ -65,7 +65,9 @@ export function useAuth() {
       new_password: newPassword,
     })
     setTokens(tokens.access_token, tokens.refresh_token)
-  }, [])
+    // "Must change the password" is settled now: read it again.
+    await queryClient.invalidateQueries({ queryKey: ME_KEY })
+  }, [queryClient])
 
   const can = useCallback(
     (permission: Permission) => user?.permissions.includes(permission) ?? false,

@@ -31,6 +31,7 @@ UNAUDITED_TABLES = {
     "import_batches",  # holds whole spreadsheets; the items it creates are audited
     "login_attempts",
     "idempotency_keys",
+    "backup_notices",
     "notifications",  # each person's inbox; what caused one is audited where it happened
     "push_subscriptions",  # device addresses and keys: secrets, and not records
     # Area checks: who was asked when (one row per person per shift) and the
@@ -48,6 +49,7 @@ EVENT_ACTIONS = {
     AuditAction.DOWNLOAD,
     AuditAction.ASSISTANT,
     AuditAction.PHOTO_VIEW,
+    AuditAction.SCAN,
 }
 REDACTED = "[redacted]"
 

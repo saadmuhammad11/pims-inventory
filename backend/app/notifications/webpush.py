@@ -106,6 +106,19 @@ class WebPushChannel:
         self._subject = subject
         self._timeout = timeout
         self._ttl = ttl_seconds
+        self._client: httpx.Client | None = None
+
+    def open(self) -> None:
+        """One connection pool for a whole batch (`services/notifications.deliver`
+        opens and closes it): a push service is a handful of hosts, so a batch
+        reuses a few TLS connections instead of making one per device."""
+        if self._client is None:
+            self._client = httpx.Client(timeout=self._timeout, follow_redirects=False)
+
+    def close(self) -> None:
+        client, self._client = self._client, None
+        if client is not None:
+            client.close()
 
     def _authorization(self, endpoint: str) -> str:
         parts = urlsplit(endpoint)
@@ -128,22 +141,29 @@ class WebPushChannel:
             subscription.p256dh,
             subscription.auth,
         )
+        headers = {
+            "Authorization": self._authorization(subscription.endpoint),
+            "Content-Encoding": "aes128gcm",
+            "Content-Type": "application/octet-stream",
+            "TTL": str(self._ttl),
+            "Urgency": "normal",
+        }
+        client = self._client
         try:
-            response = httpx.post(
-                subscription.endpoint,
-                content=body,
-                headers={
-                    "Authorization": self._authorization(subscription.endpoint),
-                    "Content-Encoding": "aes128gcm",
-                    "Content-Type": "application/octet-stream",
-                    "TTL": str(self._ttl),
-                    "Urgency": "normal",
-                },
-                timeout=self._timeout,
-                follow_redirects=False,
-            )
-        except httpx.HTTPError as exc:
+            if client is not None:
+                response = client.post(subscription.endpoint, content=body, headers=headers)
+            else:
+                response = httpx.post(
+                    subscription.endpoint,
+                    content=body,
+                    headers=headers,
+                    timeout=self._timeout,
+                    follow_redirects=False,
+                )
+        except (httpx.HTTPError, RuntimeError) as exc:
             # No internet, DNS, timeout... The device is probably fine.
+            # (RuntimeError: the batch's deadline passed and its connections
+            # were closed under this request.)
             raise PushFailed(type(exc).__name__) from exc
         if response.status_code in GONE:
             raise SubscriptionGone(f"push service answered {response.status_code}")

@@ -16,6 +16,7 @@ where to look, not the record itself.
 
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlsplit
@@ -87,6 +88,72 @@ def notify(
     return rows
 
 
+def _copy(subscription: PushSubscription) -> PushSubscription:
+    """What a channel needs to know about a device, apart from the session:
+    the sending threads must never touch an object the session owns."""
+    return PushSubscription(
+        id=subscription.id,
+        user_id=subscription.user_id,
+        channel=subscription.channel,
+        endpoint=subscription.endpoint,
+        p256dh=subscription.p256dh,
+        auth=subscription.auth,
+        device_label=subscription.device_label,
+    )
+
+
+def _attempt(
+    channel: PushChannel, subscription: PushSubscription, message: PushMessage
+) -> Exception | None:
+    try:
+        channel.send(subscription, message)
+    except Exception as exc:
+        return exc
+    return None
+
+
+def _push_all(
+    channels: Mapping[PushChannelName, PushChannel],
+    jobs: list[tuple[PushSubscription, PushMessage]],
+) -> list[Exception | None | type[TimeoutError]]:
+    """Sends every (device, message) side by side and gives back, in the same
+    order, what happened to each: None = accepted, an exception = it failed,
+    `TimeoutError` (the class) = not sent before the batch's deadline.
+
+    Bounded twice over: a few at once, and the whole batch against a deadline.
+    One device at a time with a fresh connection each, a round for 200 people
+    held the scheduler's tick for minutes - half an hour with the internet down."""
+    settings = get_settings()
+    opened = []
+    for channel in channels.values():
+        if hasattr(channel, "open"):
+            channel.open()
+            opened.append(channel)
+    pool = ThreadPoolExecutor(
+        max_workers=min(settings.push_concurrency, len(jobs)), thread_name_prefix="push"
+    )
+    try:
+        futures = [
+            pool.submit(_attempt, channels[subscription.channel], subscription, message)
+            for subscription, message in jobs
+        ]
+        wait(futures, timeout=settings.push_delivery_deadline_seconds)
+        outcomes: list[Exception | None | type[TimeoutError]] = []
+        for future in futures:
+            if future.done() and not future.cancelled():
+                outcomes.append(future.result())
+            else:
+                future.cancel()
+                outcomes.append(TimeoutError)
+        return outcomes
+    finally:
+        # Do not wait for what is still on the wire: closing the connections
+        # ends those requests, and each attempt swallows its own error.
+        pool.shutdown(wait=False, cancel_futures=True)
+        for channel in opened:
+            channel.close()
+
+
 def deliver(
     db: Session,
     notifications: list[Notification],
@@ -94,7 +161,8 @@ def deliver(
 ) -> DeliveryReport:
     """Pushes saved notifications to their users' devices and commits what it
     learned about each device. Never raises: the notifications are already in
-    the app, and a push that fails must not undo or block anything."""
+    the app, and a push that fails must not undo or block anything. It also
+    never takes long: see `_push_all`."""
     report = DeliveryReport()
     try:
         channels = push_channels() if channels is None else channels
@@ -114,8 +182,8 @@ def deliver(
             devices[subscription.user_id].append(subscription)
         report.devices = sum(len(found) for found in devices.values())
 
-        now = datetime.now(UTC)
-        gone: set[int] = set()
+        targets: list[PushSubscription] = []
+        jobs: list[tuple[PushSubscription, PushMessage]] = []
         for notification in notifications:
             message = PushMessage(
                 notification_id=notification.id,
@@ -125,25 +193,42 @@ def deliver(
                 url=notification.url,
             )
             for subscription in devices[notification.user_id]:
-                if subscription.id in gone:
-                    continue
-                try:
-                    channels[subscription.channel].send(subscription, message)
-                except SubscriptionGone:
-                    # Uninstalled, permission withdrawn or expired: forget it.
-                    gone.add(subscription.id)
-                    db.delete(subscription)
-                    report.removed += 1
-                except Exception as exc:
-                    if not isinstance(exc, PushFailed):
-                        log.exception("push_send_crashed", subscription_id=subscription.id)
-                    subscription.failure_count += 1
-                    subscription.last_failure_at = now
-                    report.failed += 1
-                else:
-                    subscription.failure_count = 0
-                    subscription.last_success_at = now
-                    report.delivered += 1
+                targets.append(subscription)
+                jobs.append((_copy(subscription), message))
+        if not jobs:
+            return report
+        # Nothing of this session is in use while the pushes are out.
+        db.commit()
+        outcomes = _push_all(channels, jobs)
+
+        # Back on this thread: record what was learned about each device.
+        now = datetime.now(UTC)
+        gone: set[int] = set()
+        dropped = 0
+        for subscription, outcome in zip(targets, outcomes, strict=True):
+            if subscription.id in gone:
+                continue
+            if outcome is None:
+                subscription.failure_count = 0
+                subscription.last_success_at = now
+                report.delivered += 1
+            elif outcome is TimeoutError:
+                # Not tried in time: says nothing about the device.
+                dropped += 1
+                report.failed += 1
+            elif isinstance(outcome, SubscriptionGone):
+                # Uninstalled, permission withdrawn or expired: forget it.
+                gone.add(subscription.id)
+                db.delete(subscription)
+                report.removed += 1
+            else:
+                if not isinstance(outcome, PushFailed):
+                    log.error(
+                        "push_send_crashed", subscription_id=subscription.id, exc_info=outcome
+                    )
+                subscription.failure_count += 1
+                subscription.last_failure_at = now
+                report.failed += 1
         db.commit()
         # The device address is a secret: only counts are logged.
         log.info(
@@ -153,6 +238,7 @@ def deliver(
             delivered=report.delivered,
             failed=report.failed,
             removed=report.removed,
+            dropped_at_deadline=dropped,
         )
     except Exception:
         db.rollback()

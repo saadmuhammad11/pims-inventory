@@ -11,9 +11,18 @@ import {
   usePushConfig,
   usePushDevice,
 } from '@/features/notifications/api'
+import { appPath } from '@/lib/appPath'
+import { useTr } from '@/lib/i18n/tr'
 import { deviceMemory, permission } from '@/lib/push/device'
 
 const IOS_HINT_SEEN = 'iosHint'
+
+/** "Tap **Share**" -> the marked words in bold, so a sentence is translated whole. */
+function bold(text: string): ReactNode[] {
+  return text
+    .split('**')
+    .map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part))
+}
 
 /**
  * Lives in the app shell, so it only ever appears after sign-in. It
@@ -33,6 +42,7 @@ export function NotificationPrompt() {
   const device = usePushDevice(user?.id)
   const [dismissed, setDismissed] = useState(false)
   const synced = useRef<number | null>(null)
+  const { tr } = useTr()
 
   // A device that was given permission before belongs to whoever signs in on it.
   useEffect(() => {
@@ -47,8 +57,10 @@ export function NotificationPrompt() {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
     const onMessage = (event: MessageEvent) => {
       const message = event.data as { type?: string; url?: string } | null
-      if (message?.type === 'pims:open' && typeof message.url === 'string') {
-        void navigate(message.url)
+      if (message?.type === 'pims:open') {
+        // Checked here as well as in the worker: only ever a page of this app.
+        const path = appPath(message.url)
+        if (path) void navigate(path)
       }
       if (message?.type === 'pims:notification' || message?.type === 'pims:open') {
         void queryClient.invalidateQueries({ queryKey: ['notifications'] })
@@ -68,27 +80,34 @@ export function NotificationPrompt() {
       setDismissed(true)
     }
     return (
-      <Card title="Get notifications on this iPhone" onClose={seen}>
+      <Card title={tr('Get notifications on this iPhone')} onClose={seen}>
         <p>
-          An iPhone only allows notifications from apps on the Home Screen. To receive them, add
-          PIMS Inventory there:
+          {tr(
+            'An iPhone only allows notifications from apps on the Home Screen. To receive them, add PIMS Inventory there:',
+          )}
         </p>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
+        <ol className="mt-2 list-decimal space-y-1 ps-5">
           <li>
-            Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button
-            (the square with an arrow pointing up).
+            {bold(
+              tr(
+                'Open this page in **Safari** and tap the **Share** button (the square with an arrow pointing up).',
+              ),
+            )}
           </li>
           <li>
-            Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.
+            {bold(tr('Scroll down and tap **Add to Home Screen**, then **Add**.'))}
           </li>
           <li>
-            Open <strong>PIMS Inventory</strong> from the Home Screen, sign in, and tap{' '}
-            <strong>Turn on notifications</strong> when it offers.
+            {bold(
+              tr(
+                'Open **PIMS Inventory** from the Home Screen, sign in, and tap **Turn on notifications** when it offers.',
+              ),
+            )}
           </li>
         </ol>
         <div className="mt-3">
           <Button variant="secondary" onClick={seen}>
-            Got it
+            {tr('Got it')}
           </Button>
         </div>
       </Card>
@@ -105,19 +124,23 @@ export function NotificationPrompt() {
     setDismissed(true)
   }
   return (
-    <Card title="Turn on notifications on this device?" onClose={later}>
+    <Card title={tr('Turn on notifications on this device?')} onClose={later}>
       <p>
-        PIMS Inventory can tell you when something needs your attention - even when the app is
-        closed. Your browser will ask you to allow it. You can switch it off again at any time
-        under <Link to="/notifications" className="font-medium text-primary-600 hover:underline">Notifications</Link>.
+        {tr(
+          'PIMS Inventory can tell you when something needs your attention - even when the app is closed. Your browser will ask you to allow it. You can switch it off again at any time under',
+        )}{' '}
+        <Link to="/notifications" className="font-medium text-primary-600 hover:underline">
+          {tr('Notifications')}
+        </Link>
+        {tr('.')}
       </p>
       {device.error && <p className="mt-2 text-danger-700">{device.error}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button disabled={device.busy} onClick={() => void device.enable()}>
-          {device.busy ? 'Turning on…' : 'Turn on notifications'}
+          {device.busy ? tr('Turning on…') : tr('Turn on notifications')}
         </Button>
         <Button variant="secondary" onClick={later}>
-          Not now
+          {tr('Not now')}
         </Button>
       </div>
     </Card>
@@ -133,6 +156,7 @@ function Card({
   onClose: () => void
   children: ReactNode
 }) {
+  const { tr } = useTr()
   return (
     <section
       aria-label={title}
@@ -148,8 +172,8 @@ function Card({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Dismiss"
-        className="-mt-1 -mr-1 self-start rounded-md p-1.5 text-neutral-500 hover:bg-info-100"
+        aria-label={tr('Dismiss')}
+        className="-me-1 -mt-1 self-start rounded-md p-1.5 text-neutral-500 hover:bg-info-100"
       >
         <CloseIcon />
       </button>

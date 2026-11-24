@@ -23,6 +23,7 @@ import {
   LINK,
 } from '@/features/reference/adminUi'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 type Dialog = { kind: 'create' } | { kind: 'edit' | 'toggle'; item: ChecklistItem }
 
@@ -35,17 +36,18 @@ function AreaTypePicker({
   value: string[]
   onChange: (next: string[]) => void
 }) {
+  const { tr } = useTr()
   const all = value.length === areaTypes.length
   return (
     <fieldset>
       <legend className="mb-1 flex w-full items-center justify-between text-sm font-medium text-neutral-700">
-        Checked in these areas *
+        {tr('Checked in these areas *')}
         <button
           type="button"
           className={LINK}
           onClick={() => onChange(all ? [] : areaTypes.map((a) => a.value))}
         >
-          {all ? 'Clear all' : 'Select all'}
+          {all ? tr('Clear all') : tr('Select all')}
         </button>
       </legend>
       <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
@@ -61,7 +63,7 @@ function AreaTypePicker({
                 )
               }
             />
-            {area.label}
+            {tr(area.label)}
           </label>
         ))}
       </div>
@@ -78,6 +80,7 @@ function ItemForm({
   areaTypes: AreaType[]
   onClose: () => void
 }) {
+  const { tr } = useTr()
   const create = useCreateChecklistItem()
   const update = useUpdateChecklistItem()
   const mutation = item ? update : create
@@ -105,66 +108,70 @@ function ItemForm({
     <form onSubmit={onSubmit} className="space-y-4">
       {item ? (
         <p className="text-sm text-neutral-600">
-          <span className="font-mono font-medium text-neutral-900">{item.code}</span> ·{' '}
-          {domainLabel(item.domain)}. The code and group cannot be changed.
+          <span dir="ltr" className="font-mono font-medium text-neutral-900">
+            {item.code}
+          </span>{' '}
+          · {tr(domainLabel(item.domain))}. {tr('The code and group cannot be changed.')}
         </p>
       ) : (
         <SelectField
-          label="Group *"
+          label={tr('Group *')}
           value={domain}
           onChange={(e) => setDomain(e.target.value as Domain)}
-          hint="The code is given automatically (for example IPC-18)."
+          hint={tr('The code is given automatically (for example IPC-18).')}
         >
           {DOMAINS.map((d) => (
             <option key={d.value} value={d.value}>
-              {d.label}
+              {tr(d.label)}
             </option>
           ))}
         </SelectField>
       )}
       <TextField
-        label="What is wrong *"
+        label={tr('What is wrong *')}
         required
         minLength={3}
         maxLength={120}
-        placeholder="e.g. Overflowing waste bin"
+        placeholder={tr('e.g. Overflowing waste bin')}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
       <TextAreaField
-        label="What the model should look for *"
+        label={tr('What the model should look for *')}
         required
         minLength={10}
         maxLength={600}
         rows={4}
-        hint="Describe what it looks like in a photo. Only add things that can be seen - nothing that needs a document or a measurement."
+        hint={tr(
+          'Describe what it looks like in a photo. Only add things that can be seen - nothing that needs a document or a measurement.',
+        )}
         value={cues}
         onChange={(e) => setCues(e.target.value)}
       />
       <SelectField
-        label="Severity *"
+        label={tr('Severity *')}
         value={severity}
         onChange={(e) => setSeverity(e.target.value as Severity)}
-        hint="Critical items are sent to every administrator the moment they are flagged."
+        hint={tr('Critical items are sent to every administrator the moment they are flagged.')}
       >
         {SEVERITIES.map((s) => (
           <option key={s.value} value={s.value}>
-            {s.label}
+            {tr(s.label)}
           </option>
         ))}
       </SelectField>
       <AreaTypePicker areaTypes={areaTypes} value={areas} onChange={setAreas} />
       <TextField
-        label="Source standard"
+        label={tr('Source standard')}
         maxLength={500}
-        placeholder="e.g. WHO Hospital Safety Index, Module 3"
+        placeholder={tr('e.g. WHO Hospital Safety Index, Module 3')}
         value={source}
         onChange={(e) => setSource(e.target.value)}
       />
       <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
       <FormActions
         onCancel={onClose}
-        submitLabel={item ? 'Save changes' : 'Add item'}
+        submitLabel={item ? tr('Save changes') : tr('Add item|checklist')}
         pending={mutation.isPending}
         disabled={areas.length === 0}
       />
@@ -173,12 +180,13 @@ function ItemForm({
 }
 
 function ToggleItem({ item, onClose }: { item: ChecklistItem; onClose: () => void }) {
+  const { tr } = useTr()
   const update = useUpdateChecklistItem()
   const deactivating = item.is_active
   return (
     <ConfirmDialog
-      title={deactivating ? 'Stop checking this item' : 'Check this item again'}
-      submitLabel={deactivating ? 'Stop checking' : 'Reactivate'}
+      title={deactivating ? tr('Stop checking this item') : tr('Check this item again')}
+      submitLabel={deactivating ? tr('Stop checking') : tr('Reactivate')}
       danger={deactivating}
       mutation={update}
       onClose={onClose}
@@ -189,17 +197,19 @@ function ToggleItem({ item, onClose }: { item: ChecklistItem; onClose: () => voi
       {deactivating ? (
         <p>
           <strong>
-            {item.code} {item.title}
-          </strong>{' '}
-          will no longer be looked for in new photos. What was already flagged and any issues stay
-          as they are. You can reactivate it at any time.
+            <span dir="ltr">{item.code}</span> {item.title}
+          </strong>
+          :{' '}
+          {tr(
+            'This will no longer be looked for in new photos. What was already flagged and any issues stay as they are. You can reactivate it at any time.',
+          )}
         </p>
       ) : (
         <p>
           <strong>
-            {item.code} {item.title}
-          </strong>{' '}
-          will be looked for in new photos again.
+            <span dir="ltr">{item.code}</span> {item.title}
+          </strong>
+          : {tr('This will be looked for in new photos again.')}
         </p>
       )}
     </ConfirmDialog>
@@ -207,35 +217,40 @@ function ToggleItem({ item, onClose }: { item: ChecklistItem; onClose: () => voi
 }
 
 export function ChecklistTab() {
+  const { tr } = useTr()
   const { data: items, isPending, isError, error } = useChecklist(true)
   const { data: areaTypes = [] } = useAreaTypes()
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [area, setArea] = useState('')
   const close = () => setDialog(null)
-  const labels = new Map(areaTypes.map((a) => [a.value, a.label]))
+  const labels = new Map(areaTypes.map((a) => [a.value, tr(a.label)]))
   const shown = items?.filter((item) => !area || item.area_types.includes(area))
 
   return (
     <>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="sm:w-64">
-          <SelectField label="Show items for" value={area} onChange={(e) => setArea(e.target.value)}>
-            <option value="">Every kind of area</option>
+          <SelectField
+            label={tr('Show items for')}
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+          >
+            <option value="">{tr('Every kind of area')}</option>
             {areaTypes.map((a) => (
               <option key={a.value} value={a.value}>
-                {a.label}
+                {tr(a.label)}
               </option>
             ))}
           </SelectField>
         </div>
         <Button className="w-full sm:w-auto" onClick={() => setDialog({ kind: 'create' })}>
-          Add checklist item
+          {tr('Add checklist item')}
         </Button>
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {shown?.length === 0 && <EmptyState>No checklist items for this kind of area.</EmptyState>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {shown?.length === 0 && <EmptyState>{tr('No checklist items for this kind of area.')}</EmptyState>}
 
       {DOMAINS.map((domain) => {
         const rows = shown?.filter((item) => item.domain === domain.value) ?? []
@@ -243,13 +258,14 @@ export function ChecklistTab() {
         return (
           <section key={domain.value} className="mb-8">
             <h2 className="mb-2 text-sm font-semibold tracking-wide text-neutral-500 uppercase">
-              {domain.label} · {rows.filter((r) => r.is_active).length} active
+              {tr(domain.label)} ·{' '}
+              {tr('{count} active', { count: rows.filter((r) => r.is_active).length })}
             </h2>
             <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
               {rows.map((item) => (
                 <li key={item.id} className={`p-4 ${item.is_active ? '' : 'bg-neutral-50'}`}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-medium text-neutral-500">
+                    <span dir="ltr" className="font-mono text-xs font-medium text-neutral-500">
                       {item.code}
                     </span>
                     <span
@@ -258,16 +274,18 @@ export function ChecklistTab() {
                       {item.title}
                     </span>
                     <SeverityBadge severity={item.default_severity} />
-                    {!item.is_active && <ActiveBadge active={false} off="Not checked" />}
+                    {!item.is_active && <ActiveBadge active={false} off={tr('Not checked')} />}
                   </div>
                   <p className="mt-1 text-sm text-neutral-600">{item.visual_cues}</p>
                   <p className="mt-2 text-xs text-neutral-500">
                     {item.area_types.length === areaTypes.length
-                      ? 'Every kind of area'
+                      ? tr('Every kind of area')
                       : item.area_types.map((a) => labels.get(a) ?? a).join(' · ')}
                   </p>
                   {item.source_reference && (
-                    <p className="mt-1 text-xs text-neutral-500">Source: {item.source_reference}</p>
+                    <p className="mt-1 text-xs text-neutral-500">
+                      {tr('Source:')} {item.source_reference}
+                    </p>
                   )}
                   <div className="mt-2 flex gap-4">
                     <button
@@ -275,14 +293,14 @@ export function ChecklistTab() {
                       className={LINK}
                       onClick={() => setDialog({ kind: 'edit', item })}
                     >
-                      Edit
+                      {tr('Edit')}
                     </button>
                     <button
                       type="button"
                       className={LINK}
                       onClick={() => setDialog({ kind: 'toggle', item })}
                     >
-                      {item.is_active ? 'Stop checking' : 'Reactivate'}
+                      {item.is_active ? tr('Stop checking') : tr('Reactivate')}
                     </button>
                   </div>
                 </li>
@@ -293,12 +311,12 @@ export function ChecklistTab() {
       })}
 
       {dialog?.kind === 'create' && (
-        <Modal title="Add checklist item" onClose={close}>
+        <Modal title={tr('Add checklist item')} onClose={close}>
           <ItemForm areaTypes={areaTypes} onClose={close} />
         </Modal>
       )}
       {dialog?.kind === 'edit' && (
-        <Modal title="Edit checklist item" onClose={close}>
+        <Modal title={tr('Edit checklist item')} onClose={close}>
           <ItemForm item={dialog.item} areaTypes={areaTypes} onClose={close} />
         </Modal>
       )}

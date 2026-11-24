@@ -9,15 +9,16 @@ import { useAudit, useRepairs, useStatusHistory, useTransfers } from '@/features
 import { placeLabel } from '@/features/lifecycle/describe'
 import { CloseRepairDialog } from '@/features/lifecycle/dialogs'
 import { errorMessage } from '@/lib/api/client'
+import { msg, type Tr, useTr } from '@/lib/i18n/tr'
 
-const TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-const dateTime = (value: string) => TIME_FORMAT.format(new Date(value))
+const dateTime = (value: string, locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(value))
 
 /** Shared shell: loading / error / empty states, then a vertical timeline. */
 function Timeline<T extends { id: number }>({
@@ -29,11 +30,12 @@ function Timeline<T extends { id: number }>({
   empty: string
   render: (entry: T) => { dot?: string; when: string; title: ReactNode; body?: ReactNode }
 }) {
-  if (query.isPending) return <p className="p-5 text-sm text-neutral-500">Loading…</p>
+  const { tr, language } = useTr()
+  if (query.isPending) return <p className="p-5 text-sm text-neutral-500">{tr('Loading…')}</p>
   if (query.isError) {
     return (
       <div className="p-5">
-        <ErrorNote>{errorMessage(query.error)}</ErrorNote>
+        <ErrorNote>{errorMessage(query.error, undefined, language)}</ErrorNote>
       </div>
     )
   }
@@ -47,7 +49,7 @@ function Timeline<T extends { id: number }>({
         return (
           <li key={entry.id} className="relative flex gap-3 pb-5 last:pb-0">
             {!last && (
-              <span className="absolute top-4 bottom-0 left-[5px] w-px bg-neutral-200" aria-hidden="true" />
+              <span className="absolute top-4 bottom-0 start-[5px] w-px bg-neutral-200" aria-hidden="true" />
             )}
             <span className={`relative mt-1.5 size-[11px] shrink-0 rounded-full ${dot}`} aria-hidden="true" />
             <div className="min-w-0 flex-1">
@@ -62,11 +64,13 @@ function Timeline<T extends { id: number }>({
   )
 }
 
-function By({ verb, person, requester }: { verb: string; person: string; requester?: string }) {
+/** `text` is a sentence with {name} in it: "Approved by {name}". */
+function By({ text, person, requester }: { text: string; person: string; requester?: string }) {
+  const { tr } = useTr()
   return (
     <div className="text-xs text-neutral-500">
-      {verb} {person}
-      {requester && ` · requested by ${requester}`}
+      {tr(text, { name: person })}
+      {requester && tr(' · requested by {name}', { name: requester })}
     </div>
   )
 }
@@ -74,48 +78,55 @@ function By({ verb, person, requester }: { verb: string; person: string; request
 export function RepairsTimeline({ item }: { item: ItemDetail }) {
   const { can } = useAuth()
   const [closing, setClosing] = useState<Repair | null>(null)
+  const { tr, locale } = useTr()
   const canClose = can('repairs:log') && item.status !== 'disposed' && !item.deleted_at
 
   return (
     <>
       <Timeline
         query={useRepairs(item.id)}
-        empty="No repairs have been logged for this item."
+        empty={tr('No repairs have been logged for this item.')}
         render={(repair) => ({
           dot: repair.is_open ? 'bg-warning-500' : 'bg-success-600',
-          when: formatDate(repair.repair_date),
+          when: formatDate(repair.repair_date, locale),
           title: (
             <span className="flex flex-wrap items-center gap-2">
               {repair.issue}
               {repair.is_open && (
                 <span className="rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium text-warning-800">
-                  Open
+                  {tr('Open|repair')}
                 </span>
               )}
             </span>
           ),
           body: (
             <>
-              {repair.action_taken && <div>Action: {repair.action_taken}</div>}
+              {repair.action_taken && <div>{tr('Action: {text}', { text: repair.action_taken })}</div>}
               <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {repair.technician && <span>By: {repair.technician}</span>}
-                {repair.cost !== null && <span>Cost: {formatMoney(repair.cost)}</span>}
+                {repair.technician && <span>{tr('By: {name}', { name: repair.technician })}</span>}
+                {repair.cost !== null && <span>{tr('Cost: {amount}', { amount: formatMoney(repair.cost) })}</span>}
                 {repair.downtime_days !== null && (
                   <span>
-                    Downtime: {repair.downtime_days} {repair.downtime_days === 1 ? 'day' : 'days'}
+                    {repair.downtime_days === 1
+                      ? tr('Downtime: 1 day')
+                      : tr('Downtime: {count} days', { count: repair.downtime_days })}
                   </span>
                 )}
               </div>
-              <By verb="Logged by" person={repair.logged_by.full_name} />
+              <By text={msg('Logged by {name}')} person={repair.logged_by.full_name} />
               {repair.closed_at && (
                 <div className="text-xs text-neutral-500">
-                  Closed {formatDate(repair.closed_at)}
-                  {repair.closed_by && ` by ${repair.closed_by.full_name}`}
+                  {repair.closed_by
+                    ? tr('Closed {date} by {name}', {
+                        date: formatDate(repair.closed_at, locale),
+                        name: repair.closed_by.full_name,
+                      })
+                    : tr('Closed {date}', { date: formatDate(repair.closed_at, locale) })}
                 </div>
               )}
               {repair.is_open && canClose && (
                 <Button variant="secondary" className="mt-1" onClick={() => setClosing(repair)}>
-                  Close repair
+                  {tr('Close repair')}
                 </Button>
               )}
             </>
@@ -128,19 +139,20 @@ export function RepairsTimeline({ item }: { item: ItemDetail }) {
 }
 
 export function TransfersTimeline({ item }: { item: ItemDetail }) {
+  const { tr, locale } = useTr()
   return (
     <Timeline
       query={useTransfers(item.id)}
-      empty="This item has not been transferred."
+      empty={tr('This item has not been transferred.')}
       render={(move) => ({
         dot: 'bg-info-600',
-        when: dateTime(move.transferred_at),
+        when: dateTime(move.transferred_at, locale),
         title: `${placeLabel(move.from_department, move.from_location)} → ${placeLabel(move.to_department, move.to_location)}`,
         body: (
           <>
             {move.reason && <div>{move.reason}</div>}
             <By
-              verb={move.requested_by ? 'Approved by' : 'By'}
+              text={move.requested_by ? msg('Approved by {name}') : msg('By {name}')}
               person={move.transferred_by.full_name}
               requester={move.requested_by?.full_name}
             />
@@ -152,24 +164,25 @@ export function TransfersTimeline({ item }: { item: ItemDetail }) {
 }
 
 export function StatusTimeline({ item }: { item: ItemDetail }) {
+  const { tr, locale } = useTr()
   return (
     <Timeline
       query={useStatusHistory(item.id)}
-      empty="No status changes yet."
+      empty={tr('No status changes yet.')}
       render={(change) => ({
-        when: dateTime(change.changed_at),
+        when: dateTime(change.changed_at, locale),
         title: (
           <span className="flex flex-wrap items-center gap-2">
             {change.old_status ? (
               <>
                 <span className="font-normal text-neutral-600">
-                  {STATUS_LABELS[change.old_status]} →
+                  {tr(STATUS_LABELS[change.old_status])} →
                 </span>
                 <StatusBadge status={change.new_status} />
               </>
             ) : (
               <>
-                Registered as <StatusBadge status={change.new_status} />
+                {tr('Registered as')} <StatusBadge status={change.new_status} />
               </>
             )}
           </span>
@@ -178,7 +191,7 @@ export function StatusTimeline({ item }: { item: ItemDetail }) {
           <>
             {change.reason && <div>{change.reason}</div>}
             <By
-              verb={change.requested_by ? 'Approved by' : 'By'}
+              text={change.requested_by ? msg('Approved by {name}') : msg('By {name}')}
               person={change.changed_by.full_name}
               requester={change.requested_by?.full_name}
             />
@@ -189,35 +202,40 @@ export function StatusTimeline({ item }: { item: ItemDetail }) {
   )
 }
 
-function auditValue(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '(empty)'
+function auditValue(value: unknown, tr: Tr): string {
+  if (value === null || value === undefined || value === '') return tr('(empty)')
   if (typeof value === 'object') return JSON.stringify(value)
   return String(value)
 }
 
-const AUDIT_TITLES = { create: 'Record created', update: 'Record updated', delete: 'Record deleted' }
+const AUDIT_TITLES = {
+  create: msg('Record created by {name}'),
+  update: msg('Record updated by {name}'),
+  delete: msg('Record deleted by {name}'),
+}
 const AUDIT_DOTS = { create: 'bg-success-600', update: 'bg-neutral-400', delete: 'bg-danger-600' }
 
 export function AuditTimeline({ item }: { item: ItemDetail }) {
   const { can } = useAuth()
   const allowed = can('audit:view')
   const query = useAudit(item.id, allowed)
+  const { tr, locale } = useTr()
 
   if (!allowed) {
     return (
       <p className="p-6 text-center text-sm text-neutral-500">
-        Only administrators can view the audit history.
+        {tr('Only administrators can view the audit history.')}
       </p>
     )
   }
   return (
     <Timeline
       query={query}
-      empty="No audit entries."
+      empty={tr('No audit entries.')}
       render={(entry) => ({
         dot: AUDIT_DOTS[entry.action],
-        when: dateTime(entry.created_at),
-        title: `${AUDIT_TITLES[entry.action]} by ${entry.user?.full_name ?? 'the system'}`,
+        when: dateTime(entry.created_at, locale),
+        title: tr(AUDIT_TITLES[entry.action], { name: entry.user?.full_name ?? tr('the system') }),
         body: (
           <ul className="space-y-0.5">
             {entry.changes.map((change) => (
@@ -225,12 +243,12 @@ export function AuditTimeline({ item }: { item: ItemDetail }) {
                 <span className="text-neutral-500">{change.field.replaceAll('_', ' ')}:</span>{' '}
                 {entry.action === 'update' && (
                   <>
-                    <span className="text-neutral-400 line-through">{auditValue(change.before)}</span>
+                    <span className="text-neutral-400 line-through">{auditValue(change.before, tr)}</span>
                     {' → '}
                   </>
                 )}
                 <span className="text-neutral-800">
-                  {auditValue(entry.action === 'delete' ? change.before : change.after)}
+                  {auditValue(entry.action === 'delete' ? change.before : change.after, tr)}
                 </span>
               </li>
             ))}

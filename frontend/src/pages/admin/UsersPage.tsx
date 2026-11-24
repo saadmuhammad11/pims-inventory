@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react'
 
 import { PageHeader } from '@/components/PageHeader'
-import { Button, ErrorNote, Modal, SelectField, TextField } from '@/components/ui'
+import { Button, ErrorNote, Modal, PartialList, SelectField, TextField } from '@/components/ui'
 import type { Role, User } from '@/features/auth/types'
 import { useAuth } from '@/features/auth/useAuth'
 import { useDepartments } from '@/features/reference/api'
@@ -11,7 +11,27 @@ import {
   useUpdateUser,
   useUsers,
 } from '@/features/users/api'
+import { useDebounced } from '@/lib/hooks/useDebounced'
 import { errorMessage } from '@/lib/api/client'
+import { msg, type Tr, useTr } from '@/lib/i18n/tr'
+
+const ROLE_LABEL: Record<Role, string> = {
+  staff: msg('Staff'),
+  manager: msg('Manager'),
+  admin: msg('Admin'),
+}
+
+/** A translated sentence with the person's name in bold where `{name}` stands. */
+function withName(tr: Tr, text: string, name: string) {
+  const [before, after] = tr(text, { name: '\u0000' }).split('\u0000')
+  return (
+    <>
+      {before}
+      <strong>{name}</strong>
+      {after}
+    </>
+  )
+}
 
 type Dialog =
   | { kind: 'create' }
@@ -26,10 +46,11 @@ function DepartmentSelect({
   value: string
   onChange: (value: string) => void
 }) {
+  const { tr } = useTr()
   const { data: departments } = useDepartments()
   return (
-    <SelectField label="Department" value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">No department</option>
+    <SelectField label={tr('Department')} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{tr('No department')}</option>
       {departments?.map((department) => (
         <option key={department.id} value={department.id}>
           {department.name}
@@ -48,17 +69,18 @@ function RoleSelect({
   onChange: (value: Role) => void
   disabled?: boolean
 }) {
+  const { tr } = useTr()
   return (
     <SelectField
-      label="Role"
+      label={tr('Role')}
       value={value}
       disabled={disabled}
-      hint={disabled ? 'You cannot change your own role.' : undefined}
+      hint={disabled ? tr('You cannot change your own role.') : undefined}
       onChange={(e) => onChange(e.target.value as Role)}
     >
-      <option value="staff">Staff</option>
-      <option value="manager">Manager (one per department)</option>
-      <option value="admin">Admin</option>
+      <option value="staff">{tr('Staff')}</option>
+      <option value="manager">{tr('Manager (one per department)')}</option>
+      <option value="admin">{tr('Admin')}</option>
     </SelectField>
   )
 }
@@ -74,13 +96,14 @@ function FormActions({
   pending: boolean
   danger?: boolean
 }) {
+  const { tr } = useTr()
   return (
     <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
       <Button variant="secondary" onClick={onCancel}>
-        Cancel
+        {tr('Cancel')}
       </Button>
       <Button type="submit" variant={danger ? 'danger' : 'primary'} disabled={pending}>
-        {pending ? 'Saving…' : submitLabel}
+        {pending ? tr('Saving…') : submitLabel}
       </Button>
     </div>
   )
@@ -88,6 +111,7 @@ function FormActions({
 
 function CreateUserForm({ onClose }: { onClose: () => void }) {
   // A department manager adds staff to their own department: nothing to choose.
+  const { tr } = useTr()
   const anyUser = useAuth().can('users:manage')
   const createUser = useCreateUser()
   const [fullName, setFullName] = useState('')
@@ -114,31 +138,31 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <TextField label="Full name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      <TextField label={tr('Full name')} required value={fullName} onChange={(e) => setFullName(e.target.value)} />
       <TextField
-        label="Username"
+        label={tr('Username')}
         required
         minLength={3}
         autoCapitalize="none"
         autoComplete="off"
-        hint="Letters, numbers, dot, dash and underscore."
+        hint={tr('Letters, numbers, dot, dash and underscore.')}
         value={username}
         onChange={(e) => setUsername(e.target.value)}
       />
       <TextField
-        label="Email (optional)"
+        label={tr('Email (optional)')}
         type="email"
         autoComplete="off"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
       <TextField
-        label="Initial password"
+        label={tr('Initial password')}
         type="text"
         required
         minLength={8}
         autoComplete="off"
-        hint="At least 8 characters. Give it to the user and ask them to change it."
+        hint={tr('At least 8 characters. Give it to the user and ask them to change it.')}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
@@ -148,15 +172,16 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
           <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
         </>
       ) : (
-        <p className="text-sm text-neutral-600">They will join your department as staff.</p>
+        <p className="text-sm text-neutral-600">{tr('They will join your department as staff.')}</p>
       )}
       <ErrorNote>{createUser.isError && errorMessage(createUser.error)}</ErrorNote>
-      <FormActions onCancel={onClose} submitLabel="Create user" pending={createUser.isPending} />
+      <FormActions onCancel={onClose} submitLabel={tr('Create user')} pending={createUser.isPending} />
     </form>
   )
 }
 
 function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
+  const { tr } = useTr()
   const { user: me, can } = useAuth()
   const anyUser = can('users:manage')
   const updateUser = useUpdateUser()
@@ -181,10 +206,10 @@ function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <TextField label="Username" value={user.username} disabled readOnly />
-      <TextField label="Full name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      <TextField label={tr('Username')} value={user.username} disabled readOnly />
+      <TextField label={tr('Full name')} required value={fullName} onChange={(e) => setFullName(e.target.value)} />
       <TextField
-        label="Email (optional)"
+        label={tr('Email (optional)')}
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -196,12 +221,13 @@ function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
         </>
       )}
       <ErrorNote>{updateUser.isError && errorMessage(updateUser.error)}</ErrorNote>
-      <FormActions onCancel={onClose} submitLabel="Save changes" pending={updateUser.isPending} />
+      <FormActions onCancel={onClose} submitLabel={tr('Save changes')} pending={updateUser.isPending} />
     </form>
   )
 }
 
 function ResetPasswordForm({ user, onClose }: { user: User; onClose: () => void }) {
+  const { tr } = useTr()
   const resetPassword = useResetPassword()
   const [password, setPassword] = useState('')
 
@@ -213,26 +239,30 @@ function ResetPasswordForm({ user, onClose }: { user: User; onClose: () => void 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <p className="text-sm text-neutral-600">
-        Set a new password for <strong>{user.full_name}</strong>. They will be signed out on all
-        devices.
+        {withName(
+          tr,
+          'Set a new password for {name}. They will be signed out on all devices.',
+          user.full_name,
+        )}
       </p>
       <TextField
-        label="New password"
+        label={tr('New password')}
         type="text"
         required
         minLength={8}
         autoComplete="off"
-        hint="At least 8 characters."
+        hint={tr('At least 8 characters.')}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
       <ErrorNote>{resetPassword.isError && errorMessage(resetPassword.error)}</ErrorNote>
-      <FormActions onCancel={onClose} submitLabel="Reset password" pending={resetPassword.isPending} />
+      <FormActions onCancel={onClose} submitLabel={tr('Reset password')} pending={resetPassword.isPending} />
     </form>
   )
 }
 
 function ToggleActiveForm({ user, onClose }: { user: User; onClose: () => void }) {
+  const { tr } = useTr()
   const updateUser = useUpdateUser()
   const deactivating = user.is_active
 
@@ -244,22 +274,22 @@ function ToggleActiveForm({ user, onClose }: { user: User; onClose: () => void }
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <p className="text-sm text-neutral-600">
-        {deactivating ? (
-          <>
-            <strong>{user.full_name}</strong> will be signed out immediately and will not be able to
-            sign in. Their records and history are kept. You can reactivate them at any time.
-          </>
-        ) : (
-          <>
-            <strong>{user.full_name}</strong> will be able to sign in again with their existing
-            password.
-          </>
-        )}
+        {deactivating
+          ? withName(
+              tr,
+              '{name} will be signed out immediately and will not be able to sign in. Their records and history are kept. You can reactivate them at any time.',
+              user.full_name,
+            )
+          : withName(
+              tr,
+              '{name} will be able to sign in again with their existing password.',
+              user.full_name,
+            )}
       </p>
       <ErrorNote>{updateUser.isError && errorMessage(updateUser.error)}</ErrorNote>
       <FormActions
         onCancel={onClose}
-        submitLabel={deactivating ? 'Deactivate user' : 'Reactivate user'}
+        submitLabel={deactivating ? tr('Deactivate user') : tr('Reactivate user')}
         pending={updateUser.isPending}
         danger={deactivating}
       />
@@ -268,13 +298,14 @@ function ToggleActiveForm({ user, onClose }: { user: User; onClose: () => void }
 }
 
 function StatusBadge({ active }: { active: boolean }) {
+  const { tr } = useTr()
   return (
     <span
       className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
         active ? 'bg-success-50 text-success-700' : 'bg-neutral-100 text-neutral-600'
       }`}
     >
-      {active ? 'Active' : 'Deactivated'}
+      {active ? tr('Active') : tr('Deactivated')}
     </span>
   )
 }
@@ -282,77 +313,84 @@ function StatusBadge({ active }: { active: boolean }) {
 const LINK = 'text-sm font-medium text-primary-600 hover:underline disabled:text-neutral-400 disabled:no-underline'
 
 function RowActions({ user, open }: { user: User; open: (dialog: Dialog) => void }) {
+  const { tr } = useTr()
   const { user: me, can } = useAuth()
   const isSelf = me?.id === user.id
   // A department manager's own account is looked after by an administrator.
   if (isSelf && !can('users:manage')) {
-    return <span className="text-xs text-neutral-500">You (manager)</span>
+    return <span className="text-xs text-neutral-500">{tr('You (manager)')}</span>
   }
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-2">
       <button type="button" className={LINK} onClick={() => open({ kind: 'edit', user })}>
-        Edit
+        {tr('Edit')}
       </button>
       <button type="button" className={LINK} onClick={() => open({ kind: 'reset', user })}>
-        Reset password
+        {tr('Reset password')}
       </button>
       <button
         type="button"
         className={LINK}
         disabled={isSelf}
-        title={isSelf ? 'You cannot deactivate yourself' : undefined}
+        title={isSelf ? tr('You cannot deactivate yourself') : undefined}
         onClick={() => open({ kind: 'toggle', user })}
       >
-        {user.is_active ? 'Deactivate' : 'Reactivate'}
+        {user.is_active ? tr('Deactivate') : tr('Reactivate')}
       </button>
     </div>
   )
 }
 
 const DIALOG_TITLES: Record<Dialog['kind'], string> = {
-  create: 'Add user',
-  edit: 'Edit user',
-  reset: 'Reset password',
-  toggle: 'Change access',
+  create: msg('Add user'),
+  edit: msg('Edit user'),
+  reset: msg('Reset password'),
+  toggle: msg('Change access'),
 }
 
 export function UsersPage() {
+  const { tr } = useTr()
   const { can, user: me } = useAuth()
   const anyUser = can('users:manage')
   const [search, setSearch] = useState('')
   const [dialog, setDialog] = useState<Dialog | null>(null)
-  const { data, isPending, isError, error } = useUsers(search.trim())
+  // One request per pause in typing, not per key.
+  const { data, isPending, isError, error } = useUsers(useDebounced(search.trim(), 300))
   const close = () => setDialog(null)
   const users = data?.items ?? []
 
   return (
     <>
       <PageHeader
-        title={anyUser ? 'Users' : 'My team'}
+        title={anyUser ? tr('Users') : tr('My team')}
         description={
           anyUser
-            ? 'Who can sign in, and what they can do.'
-            : `The staff of ${me?.department?.name ?? 'your department'}. You can add staff, reset passwords and deactivate accounts.`
+            ? tr('Who can sign in, and what they can do.')
+            : tr(
+                'The staff of {department}. You can add staff, reset passwords and deactivate accounts.',
+                { department: me?.department?.name ?? tr('your department') },
+              )
         }
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <input
           type="search"
-          placeholder="Search name or username"
-          aria-label="Search users"
+          placeholder={tr('Search name or username')}
+          aria-label={tr('Search users')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 sm:max-w-xs sm:text-sm"
         />
-        <Button onClick={() => setDialog({ kind: 'create' })}>Add user</Button>
+        <Button onClick={() => setDialog({ kind: 'create' })}>{tr('Add user')}</Button>
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      <PartialList page={data} />
       {data && users.length === 0 && (
         <p className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
-          No users match “{search}”.
+          {tr('No users match “{search}”.', { search })}
         </p>
       )}
 
@@ -363,12 +401,14 @@ export function UsersPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="truncate font-medium text-neutral-900">{user.full_name}</div>
-                <div className="truncate text-sm text-neutral-500">{user.username}</div>
+                <div className="truncate text-sm text-neutral-500">
+                  <span dir="ltr">{user.username}</span>
+                </div>
               </div>
               <StatusBadge active={user.is_active} />
             </div>
-            <div className="mt-2 text-sm text-neutral-600 capitalize">
-              {user.role} · {user.department?.name ?? 'No department'}
+            <div className="mt-2 text-sm text-neutral-600">
+              {tr(ROLE_LABEL[user.role])} · {user.department?.name ?? tr('No department')}
             </div>
             <div className="mt-3 border-t border-neutral-100 pt-3">
               <RowActions user={user} open={setDialog} />
@@ -380,14 +420,14 @@ export function UsersPage() {
       {/* Tablets and up: table */}
       {users.length > 0 && (
         <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
               <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Role</th>
-                <th className="px-4 py-3 font-medium">Department</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th className="px-4 py-3 font-medium">{tr('Name')}</th>
+                <th className="px-4 py-3 font-medium">{tr('Role')}</th>
+                <th className="px-4 py-3 font-medium">{tr('Department')}</th>
+                <th className="px-4 py-3 font-medium">{tr('Status')}</th>
+                <th className="px-4 py-3 font-medium">{tr('Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
@@ -395,9 +435,11 @@ export function UsersPage() {
                 <tr key={user.id} className={user.is_active ? '' : 'bg-neutral-50/60'}>
                   <td className="px-4 py-3">
                     <div className="font-medium text-neutral-900">{user.full_name}</div>
-                    <div className="text-neutral-500">{user.username}</div>
+                    <div className="text-neutral-500">
+                      <span dir="ltr">{user.username}</span>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-neutral-700 capitalize">{user.role}</td>
+                  <td className="px-4 py-3 text-neutral-700">{tr(ROLE_LABEL[user.role])}</td>
                   <td className="px-4 py-3 text-neutral-700">{user.department?.name ?? '—'}</td>
                   <td className="px-4 py-3">
                     <StatusBadge active={user.is_active} />
@@ -413,7 +455,7 @@ export function UsersPage() {
       )}
 
       {dialog && (
-        <Modal title={DIALOG_TITLES[dialog.kind]} onClose={close}>
+        <Modal title={tr(DIALOG_TITLES[dialog.kind])} onClose={close}>
           {dialog.kind === 'create' && <CreateUserForm onClose={close} />}
           {dialog.kind === 'edit' && <EditUserForm user={dialog.user} onClose={close} />}
           {dialog.kind === 'reset' && <ResetPasswordForm user={dialog.user} onClose={close} />}

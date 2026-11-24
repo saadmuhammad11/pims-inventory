@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession, run_service
 from app.core import security
+from app.core.config import get_settings
 from app.core.permissions import Permission, has_permission
 from app.models.enums import Role
 from app.models.org import Department
@@ -161,6 +162,10 @@ def create_user(body: UserCreate, actor: Manager, db: DbSession) -> UserRead:
         password_hash=security.hash_password(body.password),
         role=role,
         department_id=department_id,
+        # The person who chose the first password must not keep knowing it:
+        # in production the new user chooses their own at first sign-in, as
+        # after a reset (services/auth.set_password).
+        must_change_password=get_settings().app_env == "production",
     )
     db.add(user)
     _commit_or_conflict(db)
@@ -240,12 +245,12 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
 )
 def reset_user_password(user_id: int, body: PasswordReset, actor: Manager, db: DbSession) -> None:
     """Signs the user out everywhere. A department manager can do this for
-    their own staff."""
+    their own staff. In production the person must then choose their own
+    password at their next sign-in (`must_change_password`)."""
     user = _get_user_or_404(db, user_id, actor)
     if _team_of(actor) is not None and user.id == actor.id:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, detail="Change your own password from your account page"
         )
-    user.password_hash = security.hash_password(body.new_password)
-    auth_service.revoke_all_refresh_tokens(db, user.id)
+    auth_service.set_password(db, user, body.new_password, by_owner=False)
     db.commit()

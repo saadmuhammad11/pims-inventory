@@ -6,6 +6,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { niceMax } from '@/components/charts'
+import { useTr } from '@/lib/i18n/tr'
 
 /** The dark label that follows the pointer or sits under a tapped mark. */
 function Tip({ children }: { children: ReactNode }) {
@@ -151,6 +152,7 @@ export function HeatStrip({
   /** Opens the items with that rating. */
   onPick?: (rating: number) => void
 }) {
+  const { tr } = useTr()
   const [active, setActive] = useState<number | null>(null)
   const total = ratings.reduce((sum, row) => sum + row.count, 0)
   const filled = ratings.filter((row) => row.count > 0)
@@ -162,7 +164,11 @@ export function HeatStrip({
           <button
             key={row.rating}
             type="button"
-            aria-label={`Condition ${row.rating}: ${row.count} ${row.count === 1 ? 'item' : 'items'}`}
+            aria-label={
+              row.count === 1
+                ? tr('Condition {rating}: 1 item', { rating: row.rating })
+                : tr('Condition {rating}: {count} items', { rating: row.rating, count: row.count })
+            }
             className={`h-full min-w-1.5 ${HEAT[row.rating - 1]} outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-neutral-900 ${
               active !== null && active !== row.rating ? 'opacity-40' : ''
             }`}
@@ -185,13 +191,18 @@ export function HeatStrip({
       <div className="mt-2 flex h-6 items-center justify-between gap-3 text-[11px] text-neutral-500">
         {current ? (
           <Tip>
-            Condition {current.rating}/10 · {current.count} {current.count === 1 ? 'item' : 'items'} ·{' '}
-            {Math.round((current.count / total) * 100)}%
+            {current.count === 1
+              ? tr('Condition {rating}/10 · 1 item', { rating: current.rating })
+              : tr('Condition {rating}/10 · {count} items', {
+                  rating: current.rating,
+                  count: current.count,
+                })}{' '}
+            · {Math.round((current.count / total) * 100)}%
           </Tip>
         ) : (
           <>
-            <span>1 · needs replacing</span>
-            <span>10 · new</span>
+            <span>{tr('1 · needs replacing')}</span>
+            <span>{tr('10 · new')}</span>
           </>
         )}
       </div>
@@ -222,6 +233,7 @@ export function AreaChart({
   format: (value: number) => string
   formatAxis: (value: number) => string
 }) {
+  const { tr } = useTr()
   const [box, width] = useWidth<HTMLDivElement>()
   const [active, setActive] = useState<number | null>(null)
   const height = 220
@@ -245,13 +257,17 @@ export function AreaChart({
   }
 
   return (
-    <div ref={box} className="relative">
+    // Drawn in pixels from the left edge: it must not be mirrored for Urdu.
+    <div ref={box} dir="ltr" className="relative">
       {width > 0 && (
         <svg
           width={width}
           height={height}
           role="img"
-          aria-label={`${points.length} months. Highest: ${format(Math.max(...points.map((p) => p.value)))}`}
+          aria-label={tr('{count} months. Highest: {value}', {
+            count: points.length,
+            value: format(Math.max(...points.map((p) => p.value))),
+          })}
           className="touch-pan-y"
           onPointerMove={(event) => pick(event.clientX, event.currentTarget)}
           onPointerDown={(event) => pick(event.clientX, event.currentTarget)}
@@ -315,7 +331,7 @@ export function RankedBars({
           </span>
           <span className="flex items-center gap-2">
             <span
-              className="h-3.5 rounded-r-full bg-primary-700"
+              className="h-3.5 rounded-e-full bg-primary-700"
               style={{ width: `max(${(row.value / max) * 82}%, 4px)` }}
             />
             <span className="text-xs font-semibold text-neutral-900 tabular-nums">{row.value.toLocaleString()}</span>

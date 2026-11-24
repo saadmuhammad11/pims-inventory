@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
-import { Button, ErrorNote, Modal, SelectField, TextField } from '@/components/ui'
+import { Button, ErrorNote, Modal, PartialList, SelectField, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { formatDate } from '@/features/items/format'
 import {
@@ -15,28 +15,35 @@ import {
 } from '@/features/maintenance/api'
 import { useDepartments } from '@/features/reference/api'
 import { errorMessage, errorMessages } from '@/lib/api/client'
+import { msg, type Tr, useTr } from '@/lib/i18n/tr'
 
 const SHOW = [
-  ['overdue', 'Overdue only'],
-  ['30', 'Overdue + next 30 days'],
-  ['90', 'Overdue + next 90 days'],
-  ['365', 'Overdue + next 12 months'],
+  ['overdue', msg('Overdue only')],
+  ['30', msg('Overdue + next 30 days')],
+  ['90', msg('Overdue + next 90 days')],
+  ['365', msg('Overdue + next 12 months')],
 ] as const
 
 const today = () => new Date().toLocaleDateString('en-CA')
 
 /** Red when the deadline has passed, amber inside 30 days, blue further out. */
 function urgency(row: MaintenanceDue) {
-  if (row.overdue) return { edge: 'border-l-danger-500', text: 'text-danger-700', pill: 'bg-danger-50 text-danger-700' }
-  if (row.days_left <= 30) return { edge: 'border-l-warning-500', text: 'text-warning-800', pill: 'bg-warning-100 text-warning-900' }
-  return { edge: 'border-l-info-500', text: 'text-info-700', pill: 'bg-info-50 text-info-800' }
+  if (row.overdue) return { edge: 'border-s-danger-500', text: 'text-danger-700', pill: 'bg-danger-50 text-danger-700' }
+  if (row.days_left <= 30) return { edge: 'border-s-warning-500', text: 'text-warning-800', pill: 'bg-warning-100 text-warning-900' }
+  return { edge: 'border-s-info-500', text: 'text-info-700', pill: 'bg-info-50 text-info-800' }
 }
 
-function when(row: MaintenanceDue): string {
-  const days = Math.abs(row.days_left)
-  const count = `${days} ${days === 1 ? 'day' : 'days'}`
-  if (row.days_left === 0) return 'Due today'
-  return row.overdue ? `${count} overdue` : `In ${count}`
+function when(row: MaintenanceDue, tr: Tr): string {
+  const count = Math.abs(row.days_left)
+  if (row.days_left === 0) return tr('Due today')
+  if (row.overdue) return count === 1 ? tr('1 day overdue') : tr('{count} days overdue', { count })
+  return count === 1 ? tr('In 1 day') : tr('In {count} days', { count })
+}
+
+const RECORD_TITLE = {
+  calibration: msg('Record calibration'),
+  service: msg('Record service'),
+  amc: msg('Record contract renewal'),
 }
 
 function Tile({ label, value, tone, active, onClick }: { label: string; value: number | undefined; tone: string; active: boolean; onClick: () => void }) {
@@ -45,7 +52,7 @@ function Tile({ label, value, tone, active, onClick }: { label: string; value: n
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-xl border bg-white p-4 text-left hover:border-secondary-600 ${active ? 'border-secondary-600 ring-1 ring-secondary-600' : 'border-neutral-200'}`}
+      className={`rounded-xl border bg-white p-4 text-start hover:border-secondary-600 ${active ? 'border-secondary-600 ring-1 ring-secondary-600' : 'border-neutral-200'}`}
     >
       <div className="text-xs font-medium text-neutral-500">{label}</div>
       <div className={`mt-1 text-3xl font-semibold tabular-nums ${tone}`}>{value?.toLocaleString() ?? '–'}</div>
@@ -54,6 +61,7 @@ function Tile({ label, value, tone, active, onClick }: { label: string; value: n
 }
 
 function RecordDialog({ row, onClose }: { row: MaintenanceDue; onClose: () => void }) {
+  const { tr, locale } = useTr()
   const record = useRecordMaintenance()
   const contract = row.kind === 'amc'
   const [doneOn, setDoneOn] = useState(today())
@@ -68,17 +76,19 @@ function RecordDialog({ row, onClose }: { row: MaintenanceDue; onClose: () => vo
   }
 
   return (
-    <Modal title={contract ? 'Record contract renewal' : `Record ${KIND_LABELS[row.kind].toLowerCase()}`} onClose={onClose}>
+    <Modal title={tr(RECORD_TITLE[row.kind])} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-700">
           <span className="font-medium text-neutral-900">{row.item.name}</span>{' '}
-          <span className="font-mono text-xs text-neutral-500">{row.item.asset_id}</span>
+          <span className="font-mono text-xs text-neutral-500" dir="ltr">
+            {row.item.asset_id}
+          </span>
           <br />
-          Was due {formatDate(row.due_date)}.
+          {tr('Was due {date}.', { date: formatDate(row.due_date, locale) })}
         </p>
         {!contract && (
           <TextField
-            label="Done on *"
+            label={tr('Done on *')}
             type="date"
             required
             max={today()}
@@ -87,21 +97,21 @@ function RecordDialog({ row, onClose }: { row: MaintenanceDue; onClose: () => vo
           />
         )}
         <TextField
-          label={contract ? 'New contract end date *' : 'Next due on *'}
+          label={contract ? tr('New contract end date *') : tr('Next due on *')}
           type="date"
           required
           min={contract ? today() : doneOn}
-          hint={contract ? undefined : 'When this needs doing again.'}
+          hint={contract ? undefined : tr('When this needs doing again.')}
           value={nextDue}
           onChange={(event) => setNextDue(event.target.value)}
         />
         <ErrorNote>{record.isError && errorMessages(record.error).join(' ')}</ErrorNote>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button type="submit" disabled={record.isPending || !nextDue}>
-            {record.isPending ? 'Saving…' : 'Save'}
+            {record.isPending ? tr('Saving…') : tr('Save')}
           </Button>
         </div>
       </form>
@@ -111,6 +121,7 @@ function RecordDialog({ row, onClose }: { row: MaintenanceDue; onClose: () => vo
 
 export function MaintenancePage() {
   const { can, user } = useAuth()
+  const { tr, language, locale } = useTr()
   const everyDepartment = can('inventory:view_all')
   const [params, setParams] = useSearchParams()
   const [recording, setRecording] = useState<MaintenanceDue | null>(null)
@@ -154,30 +165,35 @@ export function MaintenancePage() {
             return (
               <li
                 key={`${row.item.id}-${row.kind}`}
-                className={`grid gap-x-4 gap-y-2 rounded-xl border border-l-4 border-neutral-200 bg-white py-3 pr-4 pl-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center ${style.edge}`}
+                className={`grid gap-x-4 gap-y-2 rounded-xl border border-s-4 border-neutral-200 bg-white px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center ${style.edge}`}
               >
                 <div className="min-w-0">
                   <Link to={`/inventory/${row.item.id}`} className="font-medium text-neutral-900 hover:underline">
                     {row.item.name}
                   </Link>
                   <div className="truncate text-xs text-neutral-500">
-                    <span className="font-mono">{row.item.asset_id}</span> · {row.item.department.name}
+                    <span className="font-mono" dir="ltr">
+                      {row.item.asset_id}
+                    </span>{' '}
+                    · {row.item.department.name}
                     {row.item.location && ` · ${[row.item.location.block, row.item.location.room].filter(Boolean).join(', ')}`}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600">
-                    <span className={`rounded-full px-2 py-0.5 font-medium ${style.pill}`}>{KIND_LABELS[row.kind]}</span>
-                    {row.last_done && <span>Last done {formatDate(row.last_done)}</span>}
+                    <span className={`rounded-full px-2 py-0.5 font-medium ${style.pill}`}>{tr(KIND_LABELS[row.kind])}</span>
+                    {row.last_done && <span>{tr('Last done {date}', { date: formatDate(row.last_done, locale) })}</span>}
                   </div>
                 </div>
-                <div className="sm:text-right">
-                  <div className={`text-sm font-semibold ${style.text}`}>{when(row)}</div>
+                <div className="sm:text-end">
+                  <div className={`text-sm font-semibold ${style.text}`}>{when(row, tr)}</div>
                   <div className="text-xs text-neutral-500">
-                    {row.kind === 'amc' ? 'Ends' : 'Due'} {formatDate(row.due_date)}
+                    {row.kind === 'amc'
+                      ? tr('Ends {date}', { date: formatDate(row.due_date, locale) })
+                      : tr('Due {date}', { date: formatDate(row.due_date, locale) })}
                   </div>
                 </div>
                 {can('repairs:log') && (
                   <Button variant="secondary" onClick={() => setRecording(row)}>
-                    {row.kind === 'amc' ? 'Record renewal' : 'Record as done'}
+                    {row.kind === 'amc' ? tr('Record renewal') : tr('Record as done')}
                   </Button>
                 )}
               </li>
@@ -190,39 +206,44 @@ export function MaintenancePage() {
   return (
     <>
       <PageHeader
-        title="Maintenance records"
+        title={tr('Maintenance records')}
         description={
           everyDepartment
-            ? 'Calibrations, services and maintenance contracts that have passed their deadline or are coming up, across the hospital.'
-            : `Calibrations, services and maintenance contracts for ${user?.department?.name ?? 'your department'} that have passed their deadline or are coming up.`
+            ? tr(
+                'Calibrations, services and maintenance contracts that have passed their deadline or are coming up, across the hospital.',
+              )
+            : tr(
+                'Calibrations, services and maintenance contracts for {department} that have passed their deadline or are coming up.',
+                { department: user?.department?.name ?? tr('your department') },
+              )
         }
       />
 
       <div className="mb-4 grid grid-cols-3 gap-3">
-        <Tile label="Past the deadline" value={summary?.overdue} tone="text-danger-700" active={filters.show === 'overdue'} onClick={() => update('show', 'overdue')} />
-        <Tile label="Due in 30 days" value={summary?.due_30} tone="text-warning-800" active={filters.show === '30'} onClick={() => update('show', '30')} />
-        <Tile label="Due in 90 days" value={summary?.due_90} tone="text-neutral-900" active={filters.show === '90'} onClick={() => update('show', '90')} />
+        <Tile label={tr('Past the deadline')} value={summary?.overdue} tone="text-danger-700" active={filters.show === 'overdue'} onClick={() => update('show', 'overdue')} />
+        <Tile label={tr('Due in 30 days')} value={summary?.due_30} tone="text-warning-800" active={filters.show === '30'} onClick={() => update('show', '30')} />
+        <Tile label={tr('Due in 90 days')} value={summary?.due_90} tone="text-neutral-900" active={filters.show === '90'} onClick={() => update('show', '90')} />
       </div>
 
       <div className={`mb-5 grid gap-3 sm:grid-cols-2 ${everyDepartment ? 'lg:grid-cols-3' : ''}`}>
-        <SelectField label="Show" value={filters.show} onChange={(event) => update('show', event.target.value)}>
+        <SelectField label={tr('Show|filter')} value={filters.show} onChange={(event) => update('show', event.target.value)}>
           {SHOW.map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {tr(label)}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Type" value={filters.kind ?? ''} onChange={(event) => update('kind', event.target.value)}>
-          <option value="">All types</option>
+        <SelectField label={tr('Type')} value={filters.kind ?? ''} onChange={(event) => update('kind', event.target.value)}>
+          <option value="">{tr('All types')}</option>
           {Object.entries(KIND_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
-              {label}
+              {tr(label)}
             </option>
           ))}
         </SelectField>
         {everyDepartment && (
-          <SelectField label="Department" value={filters.department_id ?? ''} onChange={(event) => update('department_id', event.target.value)}>
-            <option value="">All departments</option>
+          <SelectField label={tr('Department')} value={filters.department_id ?? ''} onChange={(event) => update('department_id', event.target.value)}>
+            <option value="">{tr('All departments')}</option>
             {departments?.map((department) => (
               <option key={department.id} value={department.id}>
                 {department.name}
@@ -232,20 +253,21 @@ export function MaintenancePage() {
         )}
       </div>
 
-      {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading maintenance records…</p>}
+      {isError && <ErrorNote>{errorMessage(error, undefined, language)}</ErrorNote>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading maintenance records…')}</p>}
+      <PartialList page={data} />
       {data && rows.length === 0 && (
         <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-sm text-neutral-500">
           {filters.show === 'overdue'
-            ? 'Nothing is past its deadline.'
-            : 'No maintenance is overdue or coming up in this period.'}{' '}
-          Dates come from each item’s calibration, service and maintenance-contract fields.
+            ? tr('Nothing is past its deadline.')
+            : tr('No maintenance is overdue or coming up in this period.')}{' '}
+          {tr('Dates come from each item’s calibration, service and maintenance-contract fields.')}
         </p>
       )}
 
       <div className={`space-y-6 ${isPlaceholderData ? 'opacity-60' : ''}`}>
-        {section('Past the deadline', 'most overdue first', overdue)}
-        {section('Coming up', 'soonest first', upcoming)}
+        {section(tr('Past the deadline'), tr('most overdue first'), overdue)}
+        {section(tr('Coming up'), tr('soonest first'), upcoming)}
       </div>
 
       {recording && <RecordDialog row={recording} onClose={() => setRecording(null)} />}

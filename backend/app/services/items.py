@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.core.config import get_settings
-from app.core.permissions import Permission, has_permission
+from app.core.permissions import Permission, department_scope, has_permission
 from app.models import (
     AiExtraction,
     Category,
@@ -209,7 +209,14 @@ def find_duplicates(
 # --- writing -----------------------------------------------------------------
 
 
-def _check_references(db: Session, values: dict[str, Any], errors: list[dict[str, Any]]) -> None:
+def _check_references(
+    db: Session,
+    values: dict[str, Any],
+    errors: list[dict[str, Any]],
+    *,
+    user: User,
+    department_id: int | None,
+) -> None:
     """Validates whichever foreign keys are present in `values`."""
     if values.get("department_id") is not None:
         department = db.get(Department, values["department_id"])
@@ -220,8 +227,18 @@ def _check_references(db: Session, values: dict[str, Any], errors: list[dict[str
         if location is None or not location.is_active:
             errors.append(field_error("location_id", "Location not found"))
     custodian_id = values.get("custodian_user_id")
-    if custodian_id is not None and db.get(User, custodian_id) is None:
-        errors.append(field_error("custodian_user_id", "User not found"))
+    if custodian_id is not None:
+        # An active person of the item's department - and, for anyone but an
+        # administrator, nobody else: otherwise any id could be tried to read
+        # back the name of every account in the hospital.
+        custodian = db.get(User, custodian_id)
+        scope = department_scope(user)
+        if (
+            custodian is None
+            or not custodian.is_active
+            or (scope is not None and custodian.department_id != department_id)
+        ):
+            errors.append(field_error("custodian_user_id", "User not found"))
 
 
 def _active_category(
@@ -239,6 +256,10 @@ def _check_status_allowed(user: User, status: ItemStatus) -> None:
         raise ItemPermissionError(
             f"Only an administrator can mark an item as {status.value.replace('_', ' ')}"
         )
+    # A manager holds status:approve for their department, but writing an item
+    # off for good stays with administrators (the rule of can_approve_status).
+    if status == ItemStatus.DISPOSED and department_scope(user) is not None:
+        raise ItemPermissionError("Only an administrator can mark an item as disposed")
 
 
 def _claim_photos(
@@ -249,12 +270,14 @@ def _claim_photos(
         return []
     photos = list(
         db.scalars(
-            select(ItemPhoto).where(
+            select(ItemPhoto)
+            .where(
                 ItemPhoto.id.in_(photo_ids),
                 ItemPhoto.item_id.is_(None),
                 ItemPhoto.deleted_at.is_(None),
                 ItemPhoto.uploaded_by_id == user.id,
             )
+            .with_for_update()
         )
     )
     if len(photos) != len(set(photo_ids)):
@@ -297,7 +320,7 @@ def create_item(db: Session, body: ItemCreate, user: User, *, complete: bool = T
             for field in missing_required(values)
         ]
     category = _active_category(db, body.category_id, errors)
-    _check_references(db, values, errors)
+    _check_references(db, values, errors, user=user, department_id=body.department_id)
     if body.custodian_user_id is not None and body.custodian_name is not None:
         errors.append(field_error("custodian_name", "Give a custodian user or a name, not both"))
     custom_fields = validate_custom_fields(category, body.custom_fields, errors) if category else {}
@@ -359,7 +382,7 @@ def update_item(db: Session, item: Item, body: ItemUpdate, user: User) -> Item:
     if errors:
         raise ItemValidationError(errors)
 
-    _check_references(db, changes, errors)
+    _check_references(db, changes, errors, user=user, department_id=item.department_id)
 
     category = item.category
     if "category_id" in changes and changes["category_id"] != item.category_id:

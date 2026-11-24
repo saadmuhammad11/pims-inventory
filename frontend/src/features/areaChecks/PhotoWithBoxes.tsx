@@ -1,6 +1,7 @@
 import { AuthImage } from '@/components/AuthImage'
 import type { Severity } from '@/features/areaChecks/api'
 import type { Box } from '@/features/areaChecks/review'
+import { useTr } from '@/lib/i18n/tr'
 
 // Status colours (never brand colours): the outline says how serious it is.
 const OUTLINE: Record<Severity, string> = {
@@ -35,15 +36,17 @@ interface PhotoWithBoxesProps {
 
 /** A stored (blurred) photo with the flagged regions drawn over it. */
 export function PhotoWithBoxes({ photoId, alt, regions, purged }: PhotoWithBoxesProps) {
+  const { tr } = useTr()
   if (purged) {
     return (
       <div className="flex aspect-[4/3] items-center justify-center rounded-lg bg-neutral-100 text-sm text-neutral-500">
-        This photo has been deleted (retention policy)
+        {tr('This photo has been deleted (retention policy)')}
       </div>
     )
   }
   return (
-    <div className="relative overflow-hidden rounded-lg bg-neutral-900">
+    // The boxes are fractions of the picture: they must not mirror in Urdu.
+    <div dir="ltr" className="relative overflow-hidden rounded-lg bg-neutral-900">
       <AuthImage path={`/area-checks/photos/${photoId}`} alt={alt} className="block w-full" />
       {regions.map((region, index) => (
         <div

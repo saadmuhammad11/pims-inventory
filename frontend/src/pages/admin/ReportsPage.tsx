@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, SelectField, TextField } from '@/components/ui'
 import { queryString, useDownload } from '@/features/reports/api'
 import { useCategories, useDepartments } from '@/features/reference/api'
+import { useTr } from '@/lib/i18n/tr'
 
 function ReportCard({
   title,
@@ -29,6 +30,7 @@ function ReportCard({
 }
 
 export function ReportsPage() {
+  const { tr } = useTr()
   const [params, setParams] = useSearchParams()
   const { data: departments } = useDepartments()
   const { data: categories } = useCategories()
@@ -54,6 +56,12 @@ export function ReportsPage() {
     )
   }
 
+  // The link to the inventory sits in the middle of this sentence.
+  const narrower = tr(
+    "One row per item with every detail, including each category's own fields as columns. For a narrower list, filter the {inventory} and use Export there.",
+    { inventory: '\u0000' },
+  ).split('\u0000')
+
   function button(name: string, label: string, path: string, extension: 'pdf' | 'xlsx') {
     return (
       <Button
@@ -63,7 +71,7 @@ export function ReportsPage() {
         onClick={() => void download(name, path, extension)}
       >
         <DownloadIcon />
-        {busy === name ? 'Preparing…' : label}
+        {busy === name ? tr('Preparing…') : label}
       </Button>
     )
   }
@@ -71,17 +79,19 @@ export function ReportsPage() {
   return (
     <>
       <PageHeader
-        title="Reports"
-        description="Printable registers and exports. Every file records when it was generated and by whom."
+        title={tr('Reports')}
+        description={tr(
+          'Printable registers and exports. Every file records when it was generated and by whom.',
+        )}
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
         <SelectField
-          label="Department"
+          label={tr('Department')}
           value={scope.department_id ?? ''}
           onChange={(e) => setScope('department_id', e.target.value)}
         >
-          <option value="">All departments</option>
+          <option value="">{tr('All departments')}</option>
           {departments?.map((department) => (
             <option key={department.id} value={department.id}>
               {department.name}
@@ -89,11 +99,11 @@ export function ReportsPage() {
           ))}
         </SelectField>
         <SelectField
-          label="Category"
+          label={tr('Category')}
           value={scope.category_id ?? ''}
           onChange={(e) => setScope('category_id', e.target.value)}
         >
-          <option value="">All categories</option>
+          <option value="">{tr('All categories')}</option>
           {categories?.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
@@ -110,47 +120,55 @@ export function ReportsPage() {
 
       <ul className="grid gap-4 md:grid-cols-2">
         <ReportCard
-          title="Asset register"
-          action={button('asset-register', 'Download PDF', `/exports/asset-register${scopeQuery}`, 'pdf')}
+          title={tr('Asset register')}
+          action={button(
+            'asset-register',
+            tr('Download PDF'),
+            `/exports/asset-register${scopeQuery}`,
+            'pdf',
+          )}
         >
-          Every item on record in asset ID order, whatever its status, with purchase cost totalled.
+          {tr(
+            'Every item on record in asset ID order, whatever its status, with purchase cost totalled.',
+          )}
         </ReportCard>
         <ReportCard
-          title="Department-wise inventory"
+          title={tr('Department-wise inventory')}
           action={button(
             'department-inventory',
-            'Download PDF',
+            tr('Download PDF'),
             `/exports/department-inventory${scopeQuery}`,
             'pdf',
           )}
         >
-          What each department holds, one department per page with its own total. Disposed items
-          are left out.
+          {tr(
+            'What each department holds, one department per page with its own total. Disposed items are left out.',
+          )}
         </ReportCard>
         <ReportCard
-          title="Condemned and disposed register"
+          title={tr('Condemned and disposed register')}
           action={button(
             'condemned-disposed-register',
-            'Download PDF',
+            tr('Download PDF'),
             `/exports/condemned-disposed-register${scopeQuery}`,
             'pdf',
           )}
         >
-          Items written off, with the date, the reason and who authorised it.
+          {tr('Items written off, with the date, the reason and who authorised it.')}
         </ReportCard>
         <ReportCard
-          title="Repair history"
+          title={tr('Repair history')}
           extra={
             <div className="grid grid-cols-2 gap-3">
               <TextField
-                label="From"
+                label={tr('From')}
                 type="date"
                 value={dateFrom}
                 max={dateTo || undefined}
                 onChange={(e) => setDateFrom(e.target.value)}
               />
               <TextField
-                label="To"
+                label={tr('To')}
                 type="date"
                 value={dateTo}
                 min={dateFrom || undefined}
@@ -160,29 +178,32 @@ export function ReportsPage() {
           }
           action={button(
             'repair-history',
-            'Download PDF',
+            tr('Download PDF'),
             `/exports/repair-history${queryString({ ...scope, date_from: dateFrom, date_to: dateTo })}`,
             'pdf',
           )}
         >
-          Every repair in the period with cost and downtime totals. Leave the dates empty for all
-          repairs.
+          {tr(
+            'Every repair in the period with cost and downtime totals. Leave the dates empty for all repairs.',
+          )}
         </ReportCard>
         <ReportCard
-          title="Inventory spreadsheet"
-          action={button('inventory', 'Download Excel', `/exports/items${scopeQuery}`, 'xlsx')}
+          title={tr('Inventory spreadsheet')}
+          action={button('inventory', tr('Download Excel'), `/exports/items${scopeQuery}`, 'xlsx')}
         >
-          One row per item with every detail, including each category's own fields as columns. For a
-          narrower list, filter the{' '}
-          <Link to={`/inventory${scopeQuery}`} className="font-medium text-primary-600 hover:underline">
-            inventory
-          </Link>{' '}
-          and use Export there.
+          {narrower[0]}
+          <Link
+            to={`/inventory${scopeQuery}`}
+            className="font-medium text-primary-600 hover:underline"
+          >
+            {tr('inventory')}
+          </Link>
+          {narrower[1]}
         </ReportCard>
       </ul>
 
       <p className="mt-4 text-xs text-neutral-500">
-        PDFs are A4 landscape. Large registers can take a little while to prepare.
+        {tr('PDFs are A4 landscape. Large registers can take a little while to prepare.')}
       </p>
     </>
   )

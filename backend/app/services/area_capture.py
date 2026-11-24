@@ -1,5 +1,6 @@
 """Area checks, the capture side: taking in a photo (faces blurred before it
-is kept), and turning one to four photos into a submission.
+is kept), and turning a photo into a submission (one per check; see
+`AREA_CHECK_MAX_PHOTOS`).
 
 The picture a client sends exists only in memory, inside `prepare_photo`. What
 is written to storage, hashed, shown to anyone or sent to the vision model is
@@ -12,10 +13,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import func, literal, select, union_all
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.permissions import Permission, has_permission
 from app.models import (
     AreaCheckAssignment,
     AreaCheckFlag,
@@ -79,14 +81,18 @@ def prepare_photo(data: bytes, *, blur_text: bool, user_id: int) -> PreparedPhot
     processor time), and at a shift change two hundred of these arrive
     together. The caller must not hold a database connection while it runs."""
     settings = get_settings()
-    try:
-        image = photos.load_image(data)
-    except photos.InvalidImage as exc:
-        raise ValidationFailed([field_error("photo", str(exc))]) from None
-    image.thumbnail(
-        (settings.photo_max_dimension, settings.photo_max_dimension),
-        photos.Image.Resampling.LANCZOS,
-    )
+    # The decode is what can take hundreds of MB: it shares the process-wide
+    # decode slots with item photos. Once shrunk, the picture is small and the
+    # slot is given back before the (slow) blur.
+    with photos.DECODE_SLOTS:
+        try:
+            image = photos.load_image(data)
+        except photos.InvalidImage as exc:
+            raise ValidationFailed([field_error("photo", str(exc))]) from None
+        image.thumbnail(
+            (settings.photo_max_dimension, settings.photo_max_dimension),
+            photos.Image.Resampling.LANCZOS,
+        )
     try:
         safe = privacy.anonymise(image, blur_text=blur_text)
     except privacy.PrivacyError as exc:
@@ -177,10 +183,16 @@ def prune_unsubmitted(db: Session, storage: Storage, *, older_than_hours: int = 
 # --- rounds -----------------------------------------------------------------------
 
 
-def open_assignment(db: Session, user_id: int) -> AreaCheckAssignment | None:
-    """The check this person is being asked for right now, if any."""
+def open_assignment(db: Session, user_id: int, *, lock: bool = False) -> AreaCheckAssignment | None:
+    """The check this person is being asked for right now, if any.
+
+    `lock=True` (answering it) holds the row until the commit: the round
+    closing at that moment marks it missed either before (this then sees
+    `missed` and the photo is an extra check) or after (the close then skips
+    it) - never a submitted check overwritten as missed, or one assignment
+    answered by two photos sent at once."""
     now = _now()
-    return db.scalar(
+    query = (
         select(AreaCheckAssignment)
         .join(AreaCheckRound, AreaCheckRound.id == AreaCheckAssignment.round_id)
         .where(
@@ -191,6 +203,9 @@ def open_assignment(db: Session, user_id: int) -> AreaCheckAssignment | None:
         .order_by(AreaCheckRound.opens_at.desc())
         .limit(1)
     )
+    if lock:
+        query = query.with_for_update(of=AreaCheckAssignment)
+    return db.scalar(query)
 
 
 # --- submissions ------------------------------------------------------------------
@@ -228,10 +243,20 @@ def correct_location(
         raise Conflict('An "after" photo belongs to its issue\'s location')
     if location.id == submission.location_id:
         return submission
+    # Locked, then re-read: a worker claiming or finishing the job, or a
+    # reviewer deciding one of its flags, must not slip in between the checks
+    # below and the changes after them (the worker writes its results under
+    # the same row lock; deciding a flag locks the flag).
+    db.refresh(submission, with_for_update=True)
     if submission.analysis_status == AnalysisStatus.RUNNING:
         raise Conflict("This check is being analysed right now. Try again in a moment.")
     flags = list(
-        db.scalars(select(AreaCheckFlag).where(AreaCheckFlag.submission_id == submission.id))
+        db.scalars(
+            select(AreaCheckFlag)
+            .where(AreaCheckFlag.submission_id == submission.id)
+            .order_by(AreaCheckFlag.id)
+            .with_for_update()
+        )
     )
     if any(flag.decision != FlagDecision.PENDING for flag in flags):
         raise Conflict("A flag from this check has already been decided; its location is settled")
@@ -280,6 +305,18 @@ def create_submission(
     location = (
         db.get(Location, location_id) if location_id is not None else assigned_location(db, user)
     )
+    # A routine check is of one's own surroundings: one's own department's
+    # places or one's assigned location, unless one reviews checks. (An
+    # "after" photo is of the issue's place, whoever was assigned to it.)
+    if (
+        location is not None
+        and location_id is not None
+        and purpose == SubmissionPurpose.CHECK
+        and not has_permission(user, Permission.AREA_CHECKS_REVIEW)
+        and location.department_id != user.department_id
+        and location.id != user.location_id
+    ):
+        location = None
     if location is None or not location.is_active:
         errors.append(
             field_error(
@@ -338,7 +375,7 @@ def create_submission(
         found[photo_id].submission_id = submission.id
 
     if purpose == SubmissionPurpose.CHECK:
-        assignment = open_assignment(db, user.id)
+        assignment = open_assignment(db, user.id, lock=True)
         if assignment is not None and assignment.status == AssignmentStatus.PENDING:
             assignment.status = AssignmentStatus.SUBMITTED
             assignment.submission_id = submission.id
@@ -371,3 +408,78 @@ def my_submissions(
         .offset(offset)
     ).all()
     return list(rows), total
+
+
+@dataclass
+class HistoryEntry:
+    key: str
+    at: datetime
+    status: str  # ok | problem | missed
+    submission_id: int | None
+    photo: AreaCheckPhoto | None
+
+
+def my_history(
+    db: Session, user_id: int, *, limit: int, offset: int
+) -> tuple[list[HistoryEntry], int]:
+    """The person's own checks and the ones they missed, newest first, as one
+    list. A check is a "problem" while it has a flag an administrator has not
+    rejected; a missed check is dated by when it was asked for."""
+    sent = select(
+        literal("s").label("kind"),
+        AreaCheckSubmission.id.label("id"),
+        AreaCheckSubmission.created_at.label("at"),
+    ).where(
+        AreaCheckSubmission.user_id == user_id,
+        AreaCheckSubmission.purpose == SubmissionPurpose.CHECK,
+    )
+    missed = (
+        select(
+            literal("m").label("kind"),
+            AreaCheckAssignment.id.label("id"),
+            AreaCheckRound.opens_at.label("at"),
+        )
+        .join(AreaCheckRound, AreaCheckRound.id == AreaCheckAssignment.round_id)
+        .where(
+            AreaCheckAssignment.user_id == user_id,
+            AreaCheckAssignment.status == AssignmentStatus.MISSED,
+        )
+    )
+    both = union_all(sent, missed).subquery()
+    total = db.scalar(select(func.count()).select_from(both)) or 0
+    rows = db.execute(
+        select(both.c.kind, both.c.id, both.c.at)
+        .order_by(both.c.at.desc(), both.c.kind, both.c.id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+
+    sent_ids = [row.id for row in rows if row.kind == "s"]
+    photo_of: dict[int, AreaCheckPhoto] = {}
+    flagged: set[int] = set()
+    if sent_ids:
+        for photo in db.scalars(
+            select(AreaCheckPhoto)
+            .where(AreaCheckPhoto.submission_id.in_(sent_ids))
+            .order_by(AreaCheckPhoto.id.desc())
+        ):
+            photo_of[photo.submission_id] = photo  # ends on the first one taken
+        flagged = set(
+            db.scalars(
+                select(AreaCheckFlag.submission_id).where(
+                    AreaCheckFlag.submission_id.in_(sent_ids),
+                    AreaCheckFlag.decision != FlagDecision.REJECTED,
+                )
+            )
+        )
+    entries = [
+        HistoryEntry(
+            key=f"{row.kind}{row.id}",
+            at=row.at,
+            status="missed" if row.kind == "m" else "problem" if row.id in flagged else "ok",
+            submission_id=row.id if row.kind == "s" else None,
+            photo=photo_of.get(row.id) if row.kind == "s" else None,
+        )
+        for row in rows
+    ]
+    return entries, total

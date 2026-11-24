@@ -44,7 +44,15 @@ class ImportBatch(CreatedAtMixin, Base):
     skipped_count: Mapped[int | None]
     failed_count: Mapped[int | None]
     # What happened to each data row: [{row, outcome, messages, asset_id}].
+    # Grows chunk by chunk while the import runs.
     outcomes: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB(none_as_null=True))
+    # The choices the import was started with ({include_warnings,
+    # skip_duplicates}); continuing a stopped import uses these, not new ones.
+    import_options: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # Each asset-number series ("MED:2026") and its last number before this
+    # import took any: after the import, every number above it must belong to
+    # an item or be voided (services.asset_id.void_gaps).
+    asset_numbers_from: Mapped[dict[str, int] | None] = mapped_column(JSONB(none_as_null=True))
 
     category: Mapped[Category] = relationship()
     created_by: Mapped[User] = relationship()

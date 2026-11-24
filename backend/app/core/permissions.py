@@ -9,6 +9,7 @@ from app.models.enums import ItemStatus, Role
 
 if TYPE_CHECKING:
     from app.models.item import Item
+    from app.models.org import Location
     from app.models.user import User
 
 
@@ -41,6 +42,9 @@ class Permission(StrEnum):
     AREA_CHECKS_SUBMIT = "area_checks:submit"  # photograph one's surroundings at each shift
     AREA_CHECKS_REVIEW = "area_checks:review"  # review what the model flagged; run issues
     AREA_CHECKS_MANAGE = "area_checks:manage"  # checklist, shifts and settings
+    # Physical verification (stock-take) of a location: a manager, their own
+    # department's locations only (`can_verify_location`).
+    VERIFICATIONS_MANAGE = "verifications:manage"
 
 
 STAFF_PERMISSIONS = frozenset(
@@ -65,6 +69,7 @@ MANAGER_PERMISSIONS = STAFF_PERMISSIONS | {
     Permission.STATUS_APPROVE,
     Permission.TRANSFERS_APPROVE,
     Permission.USERS_MANAGE_DEPARTMENT,
+    Permission.VERIFICATIONS_MANAGE,
 }
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -135,3 +140,12 @@ def can_edit_item(user: "User", item: "Item") -> bool:
         and item.locked_at is None
         and item.deleted_at is None
     )
+
+
+def can_verify_location(user: "User", location: "Location") -> bool:
+    """Stock-take: administrators anywhere, a manager in their own department's
+    locations. Everyone else: no (and another department's location is a 404)."""
+    if not has_permission(user, Permission.VERIFICATIONS_MANAGE):
+        return False
+    scope = department_scope(user)
+    return scope is None or location.department_id == scope

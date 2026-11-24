@@ -142,3 +142,17 @@ export const ChecklistIcon = () => (
     <path d="M11 6h9M11 12h9M11 18h9" />
   </Icon>
 )
+
+export const ScanIcon = () => (
+  <Icon>
+    <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" />
+    <path d="M8 9v6M11 9v6M14 9v6M16.5 9v6" />
+  </Icon>
+)
+
+export const StockTakeIcon = () => (
+  <Icon>
+    <rect x="5" y="4" width="14" height="17" rx="2" />
+    <path d="M9 4.5V3h6v1.5M8.5 11l1.5 1.5 3-3M8.5 16.5h7" />
+  </Icon>
+)

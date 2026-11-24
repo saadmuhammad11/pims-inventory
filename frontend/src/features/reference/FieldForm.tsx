@@ -12,13 +12,15 @@ import {
 } from '@/features/reference/api'
 import { FIELD_KEY_PATTERN, keyFromLabel, parseOptions } from '@/features/reference/fieldKey'
 import { errorMessages } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
+/** English; show with `tr(FIELD_TYPE_LABELS[type])`. */
 export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
-  text: 'Text',
-  number: 'Number',
-  date: 'Date',
-  select: 'Choice from a list',
-  boolean: 'Yes / No',
+  text: msg('Text'),
+  number: msg('Number'),
+  date: msg('Date'),
+  select: msg('Choice from a list'),
+  boolean: msg('Yes / No'),
 }
 
 function Check({
@@ -62,6 +64,7 @@ export function FieldForm({
   const update = useUpdateField()
   const mutation = field ? update : create
   const usage = useFieldUsage(field?.id ?? null)
+  const { tr } = useTr()
 
   const [label, setLabel] = useState(field?.label ?? '')
   // Follows the label until the admin types a key of their own.
@@ -114,15 +117,15 @@ export function FieldForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <TextField
-        label="Label *"
+        label={tr('Label *')}
         required
         maxLength={120}
-        placeholder="e.g. Screen size (inches)"
+        placeholder={tr('e.g. Screen size (inches)')}
         value={label}
         onChange={(e) => setLabel(e.target.value)}
       />
       <TextField
-        label="Key"
+        label={tr('Key')}
         disabled={field !== undefined}
         pattern={FIELD_KEY_PATTERN}
         autoCapitalize="none"
@@ -130,14 +133,16 @@ export function FieldForm({
         spellCheck={false}
         hint={
           field
-            ? 'The name this value is stored under. It can never change.'
-            : 'Made from the label. The name the value is stored under - permanent once the field is created.'
+            ? tr('The name this value is stored under. It can never change.')
+            : tr(
+                'Made from the label. The name the value is stored under - permanent once the field is created.',
+              )
         }
         value={key}
         onChange={(e) => setCustomKey(e.target.value || null)}
       />
       <SelectField
-        label="Type"
+        label={tr('Type')}
         value={type}
         onChange={(e) => {
           setType(e.target.value as FieldType)
@@ -147,16 +152,16 @@ export function FieldForm({
       >
         {(Object.keys(FIELD_TYPE_LABELS) as FieldType[]).map((option) => (
           <option key={option} value={option}>
-            {FIELD_TYPE_LABELS[option]}
+            {tr(FIELD_TYPE_LABELS[option])}
           </option>
         ))}
       </SelectField>
       {type === 'select' && (
         <TextAreaField
-          label="Choices *"
+          label={tr('Choices *')}
           required
           rows={4}
-          hint="One per line."
+          hint={tr('One per line.')}
           placeholder={'Petrol\nDiesel\nCNG'}
           value={optionsText}
           onChange={(e) => {
@@ -166,41 +171,49 @@ export function FieldForm({
         />
       )}
       <TextField
-        label="Help text"
+        label={tr('Help text')}
         maxLength={500}
-        hint="Shown under the input, and given to the AI as guidance."
-        placeholder="e.g. Diagonal, in inches"
+        hint={tr('Shown under the input, and given to the AI as guidance.')}
+        placeholder={tr('e.g. Diagonal, in inches')}
         value={helpText}
         onChange={(e) => setHelpText(e.target.value)}
       />
       <div>
-        <Check label="Required" checked={required} onChange={setRequired} />
+        <Check label={tr('Required')} checked={required} onChange={setRequired} />
         <Check
-          label="AI may fill this in from photos"
-          hint="Staff still check every value before saving."
+          label={tr('AI may fill this in from photos')}
+          hint={tr('Staff still check every value before saving.')}
           checked={aiExtractable}
           onChange={setAiExtractable}
         />
       </div>
 
       {risky && usage.isError && (
-        <ErrorNote>Could not check how many items use this field. Close and try again.</ErrorNote>
+        <ErrorNote>
+          {tr('Could not check how many items use this field. Close and try again.')}
+        </ErrorNote>
       )}
       {needsConfirmation && (
         <div className="space-y-2 rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm text-warning-900">
           <p className="font-semibold">
-            {affected} {affected === 1 ? 'item already has' : 'items already have'} a value for
-            this field.
+            {affected === 1
+              ? tr('1 item already has a value for this field.')
+              : tr('{count} items already have a value for this field.', { count: affected })}
           </p>
           <p>
             {typeChanged
-              ? `Their values will be converted from ${FIELD_TYPE_LABELS[field.field_type]} to ${FIELD_TYPE_LABELS[type]}.`
-              : `Removing ${removedOptions.map((o) => `“${o}”`).join(', ')} is only possible if no item uses it.`}{' '}
-            If even one value does not fit, nothing is changed and you will be told which.
+              ? tr('Their values will be converted from {from} to {to}.', {
+                  from: tr(FIELD_TYPE_LABELS[field.field_type]),
+                  to: tr(FIELD_TYPE_LABELS[type]),
+                })
+              : tr('Removing {choices} is only possible if no item uses it.', {
+                  choices: removedOptions.map((o) => `“${o}”`).join(', '),
+                })}{' '}
+            {tr('If even one value does not fit, nothing is changed and you will be told which.')}
           </p>
           {usage.data && usage.data.values.length > 0 && (
             <p className="break-words">
-              Most common now:{' '}
+              {tr('Most common now:')}{' '}
               {usage.data.values
                 .slice(0, 5)
                 .map(({ value, items }) => `${String(value)} (${items})`)
@@ -208,7 +221,11 @@ export function FieldForm({
             </p>
           )}
           <Check
-            label={`Yes, update the ${affected} ${affected === 1 ? 'item' : 'items'}`}
+            label={
+              affected === 1
+                ? tr('Yes, update the 1 item')
+                : tr('Yes, update the {count} items', { count: affected })
+            }
             checked={confirmed}
             onChange={setConfirmed}
           />
@@ -217,13 +234,13 @@ export function FieldForm({
 
       <div className="rounded-lg bg-neutral-100 p-3">
         <div className="mb-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
-          Preview
+          {tr('Preview')}
         </div>
         <CustomFieldInput
           field={{
             id: field?.id ?? 0,
             key,
-            label: label.trim() || 'Label',
+            label: label.trim() || tr('Label'),
             field_type: type,
             options,
             is_required: required,
@@ -248,7 +265,7 @@ export function FieldForm({
       )}
       <FormActions
         onCancel={onClose}
-        submitLabel={field ? 'Save changes' : 'Add field'}
+        submitLabel={field ? tr('Save changes') : tr('Add field')}
         pending={mutation.isPending}
         disabled={blocked}
       />

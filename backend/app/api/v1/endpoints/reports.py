@@ -1,11 +1,13 @@
 """Reporting for the administration: the dashboard figures, the Excel export
 and the PDF reports."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from typing import Annotated
 
 import structlog
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, require
@@ -57,6 +59,18 @@ def get_dashboard(
     )
 
 
+@contextmanager
+def _within_limits() -> Iterator[None]:
+    """An export larger than the configured limit is a 422 that says so."""
+    try:
+        yield
+    except export_service.TooManyRows as exc:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=[{"loc": ["query", "filters"], "msg": exc.message, "type": "value_error"}],
+        ) from exc
+
+
 def _file(
     db: Session, content: bytes, media_type: str, name: str, user: User, **details: object
 ) -> Response:
@@ -91,15 +105,14 @@ def export_items(
     (no paging) as an .xlsx workbook: the standard fields, repair count and
     cost, then one column per custom field of the categories involved. A
     second sheet records who generated it, when, and with which filters."""
-    items = db.scalars(
-        filters.select()
-        .options(*export_service.EXPORT_LOAD_OPTIONS)
-        .order_by(SORTS[sort], Item.id.desc())
-    ).all()
-    content = export_service.items_workbook(
-        db, items, generated_by=user, filters=filters.describe(db)
-    )
-    return _file(db, content, export_service.XLSX_MEDIA_TYPE, "inventory", user, items=len(items))
+    with _within_limits():
+        content, count = export_service.items_workbook(
+            db,
+            filters.select().order_by(SORTS[sort], Item.id.desc()),
+            generated_by=user,
+            filters=filters.describe(db),
+        )
+    return _file(db, content, export_service.XLSX_MEDIA_TYPE, "inventory", user, items=count)
 
 
 def _pdf(db: Session, report: pdf_reports.Report, name: str, user: User) -> Response:
@@ -121,7 +134,10 @@ def export_asset_register(
 ) -> Response:
     """Every item on record in asset id order, whatever its status. Each page
     is headed with the organisation, the generation date and who generated it."""
-    report = pdf_reports.asset_register(db, department_id=department_id, category_id=category_id)
+    with _within_limits():
+        report = pdf_reports.asset_register(
+            db, department_id=department_id, category_id=category_id
+        )
     return _pdf(db, report, "asset-register", user)
 
 
@@ -140,9 +156,10 @@ def export_department_inventory(
 ) -> Response:
     """What each department holds, one department per section starting on a
     new page, with a count and cost total. Disposed items are left out."""
-    report = pdf_reports.department_inventory(
-        db, department_id=department_id, category_id=category_id
-    )
+    with _within_limits():
+        report = pdf_reports.department_inventory(
+            db, department_id=department_id, category_id=category_id
+        )
     return _pdf(db, report, "department-inventory", user)
 
 
@@ -160,9 +177,10 @@ def export_condemned_disposed_register(
     category_id: CategoryId = None,
 ) -> Response:
     """Items written off, with the date, the reason and who authorised it."""
-    report = pdf_reports.condemned_disposed_register(
-        db, department_id=department_id, category_id=category_id
-    )
+    with _within_limits():
+        report = pdf_reports.condemned_disposed_register(
+            db, department_id=department_id, category_id=category_id
+        )
     return _pdf(db, report, "condemned-disposed-register", user)
 
 
@@ -182,11 +200,12 @@ def export_repair_history(
     date_to: Annotated[date | None, Query(description="Repairs on or before this date")] = None,
 ) -> Response:
     """Every repair in the period, oldest first, with cost and downtime totals."""
-    report = pdf_reports.repair_history(
-        db,
-        department_id=department_id,
-        category_id=category_id,
-        date_from=date_from,
-        date_to=date_to,
-    )
+    with _within_limits():
+        report = pdf_reports.repair_history(
+            db,
+            department_id=department_id,
+            category_id=category_id,
+            date_from=date_from,
+            date_to=date_to,
+        )
     return _pdf(db, report, "repair-history", user)

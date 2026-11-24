@@ -113,6 +113,7 @@
   /* Needs attention but is not a fault (replacement candidate, no photo yet). */
   --color-attention-50: var(--color-orange-50);
   --color-attention-100: var(--color-orange-100);
+  --color-attention-500: var(--color-orange-500);
   --color-attention-800: var(--color-orange-800);
   --color-attention-900: var(--color-orange-900);
 
@@ -202,6 +203,14 @@ body,
    hero band), cancelling the page padding that AppLayout sets as --page-pad. */
 .page-bleed {
   width: calc(100cqw + 2 * var(--page-pad, 0px));
-  margin-left: calc(50% - 50cqw - var(--page-pad, 0px));
+  /* Logical, so it also lines up when the page reads right to left. */
+  margin-inline-start: calc(50% - 50cqw - var(--page-pad, 0px));
   margin-top: calc(-1 * var(--page-pad, 0px));
+}
+
+/* Urdu letters join: spacing them out (tracking-*) breaks the words apart, and
+   there are no capitals to switch to. */
+:lang(ur) {
+  letter-spacing: normal;
+  text-transform: none;
 }

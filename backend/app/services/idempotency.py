@@ -42,9 +42,14 @@ def find(db: Session, user_id: int, operation: str, key: str, body: Any) -> Idem
             IdempotencyKey.user_id == user_id,
             IdempotencyKey.operation == operation,
             IdempotencyKey.key == key,
-            IdempotencyKey.created_at > cutoff,
         )
     )
+    if stored is not None and stored.created_at <= cutoff:
+        # Too old to be replayed but not yet pruned: it would still collide
+        # with the new row on the unique constraint, so it goes now.
+        db.delete(stored)
+        db.flush()
+        return None
     if stored is not None and stored.request_hash != request_hash(body):
         raise ValidationFailed(
             [

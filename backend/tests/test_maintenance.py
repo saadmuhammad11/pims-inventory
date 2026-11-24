@@ -132,3 +132,92 @@ def test_recording_the_work_takes_the_item_off_the_overdue_list(
         ).status_code
         == 404
     )
+
+
+def test_recording_work_checks_that_item_only_not_the_whole_inventory(
+    client: TestClient,
+    db: Session,
+    admin_headers: dict,
+    med: Category,
+    department: Department,
+    monkeypatch,
+) -> None:
+    from app.models import Alert
+    from app.models.enums import AlertStatus
+    from app.services import alerts as alert_service
+
+    item = register(client, admin_headers, med, department, name="Monitor",
+                    custom={"next_calibration_due": day(-12)})  # fmt: skip
+    other = register(client, admin_headers, med, department, name="Pump",
+                     custom={"next_calibration_due": day(-3)})  # fmt: skip
+    alert_service.check(db)
+    db.commit()
+
+    def whole_check(*args: object, **kwargs: object) -> None:
+        raise AssertionError("the whole daily check ran for one item")
+
+    monkeypatch.setattr(alert_service, "check", whole_check)
+    done = client.post(
+        f"{API}/items/{item['id']}/maintenance",
+        json={"kind": "calibration", "done_on": day(0), "next_due": day(10)},
+        headers=admin_headers,
+    )
+    assert done.status_code == 200, done.text
+    # The new date is 10 days off: on the list, and inside the alert lead time.
+    assert done.json()["days_left"] == 10 and done.json()["item"]["id"] == item["id"]
+
+    db.expire_all()
+    mine = {
+        (a.due_date.isoformat(), a.status)
+        for a in db.query(Alert).filter(Alert.item_id == item["id"])
+    }
+    assert mine == {(day(-12), AlertStatus.DISMISSED), (day(10), AlertStatus.OPEN)}
+    theirs = [a.status for a in db.query(Alert).filter(Alert.item_id == other["id"])]
+    assert theirs == [AlertStatus.OPEN]
+
+    # Recorded again with the same date: nothing new, nothing twice.
+    again = client.post(
+        f"{API}/items/{item['id']}/maintenance",
+        json={"kind": "calibration", "done_on": day(0), "next_due": day(10)},
+        headers=admin_headers,
+    )
+    assert again.status_code == 200
+    assert db.query(Alert).filter(Alert.item_id == item["id"]).count() == 2
+    # Far enough away, it leaves the list (null) and raises nothing.
+    far = client.post(
+        f"{API}/items/{item['id']}/maintenance",
+        json={"kind": "calibration", "done_on": day(0), "next_due": day(300)},
+        headers=admin_headers,
+    )
+    assert far.status_code == 200 and far.json() is None
+
+
+def test_the_list_is_paged_before_items_are_loaded_and_the_badge_loads_none(
+    client: TestClient,
+    db: Session,
+    admin_headers: dict,
+    med: Category,
+    department: Department,
+    monkeypatch,
+) -> None:
+    from app.services import maintenance
+
+    for n in range(5):
+        register(client, admin_headers, med, department, name=f"Monitor {n}",
+                 custom={"next_calibration_due": day(-10 + n)})  # fmt: skip
+    page = client.get(
+        f"{API}/maintenance", params={"limit": 2, "offset": 1}, headers=admin_headers
+    ).json()
+    assert page["total"] == 5 and page["limit"] == 2 and page["offset"] == 1
+    assert [row["item"]["name"] for row in page["items"]] == ["Monitor 1", "Monitor 2"]
+
+    loaded: list[int] = []
+    real = maintenance._entry
+    monkeypatch.setattr(
+        maintenance, "_entry", lambda item, *rest: loaded.append(item.id) or real(item, *rest)
+    )
+    client.get(f"{API}/maintenance", params={"limit": 2}, headers=admin_headers)
+    assert len(loaded) == 2  # only the page
+    loaded.clear()
+    summary = client.get(f"{API}/maintenance/summary", headers=admin_headers).json()
+    assert summary == {"overdue": 5, "due_30": 0, "due_90": 0} and loaded == []

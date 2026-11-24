@@ -89,3 +89,45 @@ def test_seed_is_complete_and_idempotent(db: Session) -> None:
     seed(db, settings)
     db.commit()
     assert counts() == first
+
+
+def test_the_item_filter_of_the_activity_log_and_the_scan_lookup_can_use_an_index(
+    db: Session,
+) -> None:
+    """The conditions are written the way the indexes hold the values: if one
+    side changes (a cast, an upper()), the index silently stops being used."""
+    from sqlalchemy import select, text
+
+    from app.services import audit_log
+
+    indexes = {
+        name: definition
+        for name, definition in db.execute(
+            text("SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = current_schema()")
+        )
+    }
+    for name in (
+        "ix_items_created_at",
+        "ix_area_check_submissions_location_id_created_at",
+        "ix_audit_log_after_item_id",
+        "ix_audit_log_before_item_id",
+        "uq_area_check_flags_submission_photo_item",
+    ):
+        assert name in indexes, name
+    assert "(after ->> 'item_id'::text)" in indexes["ix_audit_log_after_item_id"]
+
+    sql = str(audit_log.query(item_id=5).compile(compile_kwargs={"literal_binds": True}))
+    assert "(audit_log.after ->> 'item_id') = '5'" in sql
+    assert "(audit_log.before ->> 'item_id') = '5'" in sql and "CAST" not in sql
+
+    # (An empty table is always read whole: take that choice away to see
+    # whether the index is usable at all.)
+    db.execute(text("SET LOCAL enable_seqscan = off"))
+    plan = "\n".join(
+        row[0]
+        for row in db.execute(
+            text("EXPLAIN SELECT id FROM items WHERE asset_id = 'PIMS-MED-2026-000001'")
+        )
+    )
+    assert "items_asset_id" in plan and "Seq Scan" not in plan
+    assert db.scalar(select(text("1"))) == 1

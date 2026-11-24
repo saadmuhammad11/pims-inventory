@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
+import { type Tr, trNow } from '@/lib/i18n/tr'
 
 import type { Page } from '@/features/items/types'
-import { api, errorMessage } from '@/lib/api/client'
+import { ApiError, api, errorMessage } from '@/lib/api/client'
 import {
   currentSubscription,
   deviceLabel,
@@ -116,19 +117,41 @@ export function usePushDevices(enabled = true) {
 export const useRemoveDevice = () =>
   useInboxMutation((id: number) => api.delete<void>(`/push/subscriptions/${id}`))
 
+// Callers that hand in no `tr` get the language in force.
+const EN: Tr = trNow
+
 /** What the push result of a test means, in a sentence. */
-export function describeTest(result: TestResult, self: boolean): string {
-  const whose = self ? 'your' : 'their'
+export function describeTest(result: TestResult, self: boolean, tr: Tr = EN): string {
   if (!result.push_enabled) {
-    return `Saved to ${whose} notifications in the app. Push is switched off on this server.`
+    return self
+      ? tr('Saved to your notifications in the app. Push is switched off on this server.')
+      : tr('Saved to their notifications in the app. Push is switched off on this server.')
   }
   if (result.devices === 0 && result.removed === 0) {
-    return `Saved to ${whose} notifications in the app. No device has push switched on, so nothing was pushed.`
+    return self
+      ? tr(
+          'Saved to your notifications in the app. No device has push switched on, so nothing was pushed.',
+        )
+      : tr(
+          'Saved to their notifications in the app. No device has push switched on, so nothing was pushed.',
+        )
   }
-  const parts = [`Pushed to ${result.delivered} of ${result.devices} device(s)`]
-  if (result.failed > 0) parts.push(`${result.failed} could not be reached just now`)
-  if (result.removed > 0) parts.push(`${result.removed} had expired and was removed`)
-  return `${parts.join('; ')}. It is also in ${whose} notifications in the app.`
+  const parts = [
+    tr('Pushed to {delivered} of {devices} device(s)', {
+      delivered: result.delivered,
+      devices: result.devices,
+    }),
+  ]
+  if (result.failed > 0) {
+    parts.push(tr('{count} could not be reached just now', { count: result.failed }))
+  }
+  if (result.removed > 0) {
+    parts.push(tr('{count} had expired and was removed', { count: result.removed }))
+  }
+  const also = self
+    ? tr('It is also in your notifications in the app.')
+    : tr('It is also in their notifications in the app.')
+  return `${parts.join('; ')}. ${also}`
 }
 
 // --- this device --------------------------------------------------------------------------
@@ -232,7 +255,13 @@ export function usePushDevice(userId: number | undefined) {
       } catch (e) {
         // A refusal in the browser's own prompt needs no error: the state says "blocked".
         if (!(e instanceof UntrustedCertificateError) && permission() !== 'denied') {
-          setError(errorMessage(e))
+          // Only an API failure has a server message; anything else here is the
+          // browser refusing or failing to set up notifications.
+          setError(
+            e instanceof ApiError
+              ? errorMessage(e)
+              : trNow('Notifications could not be switched on on this device. Try again.'),
+          )
         }
       } finally {
         await queryClient.invalidateQueries({ queryKey: KEY })

@@ -31,10 +31,12 @@ from app.models.item import (
     RepairLog,
     StatusHistory,
     Transfer,
+    VoidedAssetNumber,
 )
 from app.models.notifications import Notification, PushSubscription
-from app.models.ops import IdempotencyKey, LoginAttempt
+from app.models.ops import BackupNotice, IdempotencyKey, LoginAttempt
 from app.models.org import Department, Location
+from app.models.scan import ItemSighting, ProblemReport, Verification, VerificationEntry
 from app.models.user import RefreshToken, User
 
 __all__ = [
@@ -58,18 +60,24 @@ __all__ = [
     "ChecklistItem",
     "ChecklistItemAreaType",
     "Department",
+    "BackupNotice",
     "IdempotencyKey",
     "ImportBatch",
     "ImportTemplate",
     "Item",
     "ItemPhoto",
+    "ItemSighting",
     "Location",
     "LoginAttempt",
     "Notification",
+    "ProblemReport",
     "PushSubscription",
     "RefreshToken",
     "RepairLog",
     "StatusHistory",
     "Transfer",
     "User",
+    "Verification",
+    "VerificationEntry",
+    "VoidedAssetNumber",
 ]

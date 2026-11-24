@@ -251,7 +251,19 @@ def test_images_keep_their_own_cache_policy_and_docs_page_can_load(
         headers=staff_headers,
     ).json()[0]
     image = client.get(f"{API}/photos/{photo['id']}/thumbnail", headers=staff_headers)
-    assert image.headers["cache-control"].startswith("private")
+    # Kept, but checked with the server before each use (a shared phone's next
+    # user must not be served another person's photo from the cache).
+    assert image.headers["cache-control"] == "private, no-cache" and image.headers["etag"]
+    again = client.get(
+        f"{API}/photos/{photo['id']}/thumbnail",
+        headers={**staff_headers, "If-None-Match": image.headers["etag"]},
+    )
+    assert again.status_code == 304 and again.content == b""
+    # The ETag does not get round the permission check.
+    stranger = client.get(
+        f"{API}/photos/{photo['id']}/thumbnail", headers={"If-None-Match": image.headers["etag"]}
+    )
+    assert stranger.status_code == 401
     assert "content-security-policy" not in client.get(f"{API}/docs").headers
 
 
@@ -275,6 +287,15 @@ def test_oversized_requests_are_refused_before_being_read(
     )  # fmt: skip
     assert huge_json.status_code == 413 and "1 MB" in huge_json.json()["detail"]
     assert huge_json.headers["x-content-type-options"] == "nosniff"
+
+    # The 1 MB limit does not depend on how the Content-Type is spelled: FastAPI
+    # parses `Application/JSON` and `+json` too, and reads any body whole.
+    big = b"[" + b"1," * 600_000 + b"1]"
+    for content_type in ("Application/JSON", "application/x+json", "text/plain", ""):
+        dodged = client.post(
+            f"{API}/auth/login", content=big, headers={"Content-Type": content_type}
+        )
+        assert dodged.status_code == 413, content_type
 
     monkeypatch.setattr(get_settings(), "request_max_body_mb", 1)
     upload = client.post(
@@ -312,6 +333,15 @@ def image_bytes(size: tuple[int, int], fmt: str, mode: str = "RGB") -> bytes:
         ),
         ("cut.jpg", "image/jpeg", b"\xff\xd8\xff\xe0 truncated", "not a readable image"),
         ("vast.png", "image/png", image_bytes((9000, 9000), "PNG", "1"), "too large"),
+        # PNG/WebP are decoded at full size: a lower cap than JPEG (30 MP here).
+        (
+            "wide.png",
+            "image/png",
+            image_bytes((6000, 5000), "PNG", "1") + b"\0" * 100_000,
+            "too large",
+        ),
+        # Over Pillow's own hard limit (~179 MP): refused, not a server error.
+        ("huge.png", "image/png", image_bytes((15000, 15000), "PNG", "1"), "not a readable image"),
         ("empty.jpg", "image/jpeg", b"", "Only JPEG, PNG"),
     ],
 )
@@ -323,6 +353,23 @@ def test_photo_upload_checks_the_bytes(
     )
     assert response.status_code == 415, response.text
     assert message in response.json()["detail"] and name in response.json()["detail"]
+
+
+def test_a_refused_upload_leaves_no_files_behind(
+    client: TestClient, staff_headers: dict, storage: Any
+) -> None:
+    """Good photos sent with a bad one: the request fails as a whole, and the
+    files already written for the good ones go too (they have no row)."""
+    response = client.post(
+        f"{API}/photos",
+        files=[
+            ("files", ("good.jpg", jpeg_bytes(), "image/jpeg")),
+            ("files", ("bad.jpg", b"not an image", "image/jpeg")),
+        ],
+        headers=staff_headers,
+    )
+    assert response.status_code == 415
+    assert not [path for path in storage._root.rglob("*") if path.is_file()]
 
 
 def test_large_phone_photos_are_accepted_and_shrunk(
@@ -458,7 +505,9 @@ def test_list_endpoints_page_the_same_way(schema: dict) -> None:
             "area-checks/my/submissions",
             "area-checks/my/issues",
             "area-checks/flags",
+            "area-checks/my/history",
             "area-checks/issues",
+            "verifications",
         )
     }
     for path in paged:
@@ -504,3 +553,70 @@ def test_abandoned_uploads_are_cleaned_up_but_attached_photos_never(
         photo = db.get(ItemPhoto, kept["id"])
         assert photo.deleted_at is None and storage.exists(photo.storage_key)
     assert photo_service.prune_unattached(db, storage) == 0
+
+
+# --- audit fixes -------------------------------------------------------------------------
+
+
+def test_only_a_plausible_request_id_is_taken_from_the_client(client: TestClient) -> None:
+    kept = client.get(f"{API}/health", headers={"X-Request-ID": "mobile-7f3a9c21"})
+    assert kept.headers["X-Request-ID"] == "mobile-7f3a9c21"
+    for odd in ("x" * 200, "id with spaces 12345", "abc\tdef-123456"):
+        made = client.get(f"{API}/health", headers={"X-Request-ID": odd})
+        assert made.headers["X-Request-ID"] != odd and len(made.headers["X-Request-ID"]) == 32
+
+
+def test_an_expired_key_that_was_not_pruned_yet_can_be_used_again(
+    client: TestClient, db: Session, staff_headers: dict, body: dict
+) -> None:
+    assert register(client, staff_headers, body, "weekly-key-0001").status_code == 201
+    stored = db.query(IdempotencyKey).one()
+    stored.created_at = datetime.now(UTC) - timedelta(days=30)
+    db.commit()
+    again = register(client, staff_headers, body, "weekly-key-0001")
+    assert again.status_code == 201 and "idempotency-replayed" not in again.headers
+    assert db.query(Item).count() == 2 and db.query(IdempotencyKey).count() == 1
+
+
+# --- housekeeping: sign-in tokens, and one failing step ---------------------------------
+
+
+class _Shared:
+    """Stands in for `get_sessionmaker()()`: the test's own session, left open."""
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def __enter__(self) -> Session:
+        return self.db
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+
+def test_housekeeping_forgets_old_sign_in_tokens_and_survives_a_failing_step(
+    db: Session, staff: User, storage: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app import scheduler
+    from app.models import RefreshToken
+
+    now = datetime.now(UTC)
+    db.add_all(
+        [
+            RefreshToken(user_id=staff.id, jti="long-gone", expires_at=now - timedelta(days=31)),
+            RefreshToken(user_id=staff.id, jti="just-expired", expires_at=now - timedelta(days=2)),
+            RefreshToken(user_id=staff.id, jti="live", expires_at=now + timedelta(days=14)),
+        ]
+    )
+    db.commit()
+    monkeypatch.setattr(scheduler, "get_sessionmaker", lambda: lambda: _Shared(db))
+    monkeypatch.setattr(scheduler, "get_storage", lambda: storage)
+
+    def broken(session: Session) -> int:
+        raise RuntimeError("this step is broken tonight")
+
+    # The first step fails; the ones after it still run.
+    monkeypatch.setattr(login_throttle, "prune", broken)
+    scheduler.housekeeping()
+    left = {token.jti for token in db.query(RefreshToken).filter_by(user_id=staff.id)}
+    assert left == {"just-expired", "live"}

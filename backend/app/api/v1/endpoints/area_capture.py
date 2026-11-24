@@ -23,6 +23,7 @@ from app.models.enums import AuditAction
 from app.schemas.area_checks import (
     AreaPhotoRead,
     MyAreaCheckStatus,
+    MyHistoryEntry,
     RoundBrief,
     SubmissionCreate,
     SubmissionRead,
@@ -81,6 +82,54 @@ async def upload_area_photo(
     held in memory only for the length of this request and is never written
     to disk. A picture identical to one the user sent recently is refused
     with 409. Then pass the returned ids to `POST /area-checks/submissions`."""
+    # Each waiting upload holds its picture in memory: bound how many may wait.
+    global _uploads_in_flight
+    if _uploads_in_flight >= get_settings().area_check_upload_queue_max:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Many photos are arriving at once. Try again in a moment.",
+            headers={"Retry-After": "10"},
+        )
+    # A check is one photo: nobody needs several on the way at once. Without
+    # this, one account opening slow uploads could take every place above and
+    # turn everyone else's photos away.
+    mine = _uploads_by_user.get(user.id, 0)
+    if mine >= UPLOADS_PER_USER:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Your previous photo is still being sent. Wait for it to finish.",
+            headers={"Retry-After": "10"},
+        )
+    _uploads_in_flight += 1
+    _uploads_by_user[user.id] = mine + 1
+    try:
+        async with asyncio.timeout(RECEIVE_SECONDS):
+            body = await _read_body(request)
+        return await _receive_area_photo(body, user, db, storage)
+    except TimeoutError:
+        raise HTTPException(
+            status.HTTP_408_REQUEST_TIMEOUT,
+            detail="The photo took too long to arrive. Send it again.",
+        ) from None
+    finally:
+        _uploads_in_flight -= 1
+        left = _uploads_by_user.pop(user.id, 1) - 1
+        if left > 0:
+            _uploads_by_user[user.id] = left
+
+
+# Uploads between their first byte and their answer, in this process (all and
+# per person). Only touched on the event loop, so no lock is needed.
+_uploads_in_flight = 0
+_uploads_by_user: dict[int, int] = {}
+UPLOADS_PER_USER = 2
+# Receiving the body - not the blur, which can queue for longer at a shift
+# change. A phone photo is a few MB; even a weak ward signal sends it well
+# within this.
+RECEIVE_SECONDS = 180
+
+
+async def _read_body(request: Request) -> bytes:
     limit = get_settings().photo_max_upload_mb * 1024 * 1024
     chunks: list[bytes] = []
     size = 0
@@ -94,8 +143,12 @@ async def upload_area_photo(
         chunks.append(chunk)
     if size == 0:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="The request has no image in it")
-    data = b"".join(chunks)
-    del chunks
+    return b"".join(chunks)
+
+
+async def _receive_area_photo(
+    data: bytes, user: User, db: Session, storage: StorageDep
+) -> AreaPhotoRead:
 
     def before() -> bool:
         blur_text = area_checks.get_settings_row(db).blur_text
@@ -198,8 +251,8 @@ def get_area_photo_thumbnail(
 def create_area_check_submission(
     body: SubmissionCreate, user: Submitter, db: DbSession
 ) -> SubmissionRead:
-    """One to four photos of one location. If a check is due for the user it
-    is marked as done. The photos are analysed in the background: the response
+    """One photo of one location. If a check is due for the user it
+    is marked as done. The photo is analysed in the background: the response
     comes back at once with `analysis_status: queued`."""
     submission = run_service(
         lambda: service.create_submission(
@@ -231,6 +284,25 @@ def list_my_area_check_submissions(
             )
         )
     return Page(items=items, total=total, limit=limit, offset=offset)
+
+
+@router.get("/my/history", summary="List my area checks and the ones I missed")
+def list_my_area_check_history(
+    user: Submitter,
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Page[MyHistoryEntry]:
+    """What a simple history screen needs and no more, newest first: the
+    photo, when, and one of `ok` (no problem found), `problem` (something was
+    flagged) or `missed`. For the detail use `GET /area-checks/my/submissions`."""
+    entries, total = service.my_history(db, user.id, limit=limit, offset=offset)
+    return Page(
+        items=[MyHistoryEntry.model_validate(entry) for entry in entries],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/submissions/{submission_id}", summary="Get one area check")

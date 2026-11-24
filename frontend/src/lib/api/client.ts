@@ -1,4 +1,6 @@
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '@/lib/auth/tokenStore'
+import { type Language, currentLanguage } from '@/lib/i18n/language'
+import { msg, translate } from '@/lib/i18n/tr'
 
 // Same-origin by default (Vite proxies /api to the backend). Override with
 // VITE_API_BASE_URL to point the web app at an API on another host.
@@ -15,8 +17,16 @@ export class ApiError extends Error {
   }
 }
 
-/** A message fit to show a user, taken from the API's `detail` when it has one. */
-export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.') {
+const WENT_WRONG = msg('Something went wrong. Please try again.')
+const UNREACHABLE = msg('Cannot reach the server. Check your connection and try again.')
+
+/**
+ * A message fit to show a user, taken from the API's `detail` when it has one.
+ * The server's own words are shown as they are; pass `language` (from
+ * `useTr()`) to have the two messages written here in the person's language.
+ * A `fallback` is shown as given - translate it before passing it in.
+ */
+export function errorMessage(error: unknown, fallback?: string, language: Language = currentLanguage()) {
   if (error instanceof ApiError) {
     const detail = (error.body as { detail?: unknown } | null)?.detail
     if (typeof detail === 'string') return detail
@@ -25,9 +35,9 @@ export function errorMessage(error: unknown, fallback = 'Something went wrong. P
       const field = String(detail[0].loc?.at(-1) ?? '').replaceAll('_', ' ')
       return field ? `${field}: ${detail[0].msg}` : detail[0].msg
     }
-    return fallback
+    return fallback ?? translate(language, WENT_WRONG)
   }
-  return 'Cannot reach the server. Check your connection and try again.'
+  return translate(language, UNREACHABLE)
 }
 
 /** Every problem the API reported, e.g. one line per invalid form field. */
@@ -57,6 +67,10 @@ export interface ApiRequestInit extends Omit<RequestInit, 'body'> {
 // Requests to these paths never trigger a token refresh.
 const NO_REFRESH = ['/auth/login', '/auth/refresh', '/auth/logout']
 
+// After a refused refresh: how long to wait before each further look at the
+// store for another tab's new tokens (the last 0 is the final look).
+export const REFRESH_RECHECK_MS = [150, 350, 0]
+
 type RefreshResult = 'refreshed' | 'rejected' | 'unreachable'
 let refreshInFlight: Promise<RefreshResult> | null = null
 
@@ -75,10 +89,17 @@ async function requestNewTokens(): Promise<RefreshResult> {
       return 'refreshed'
     }
     if (response.status === 401) {
-      // Refresh tokens are single-use. If another tab already used this one,
-      // the store now holds its replacement and we can simply carry on.
-      const current = getRefreshToken()
-      return current !== null && current !== used ? 'refreshed' : 'rejected'
+      // Refresh tokens are single-use. If another tab of this user already
+      // used this one, the store holds its replacement - or will in a moment:
+      // that tab may still be reading its answer. Look again before deciding
+      // the session is over, or this tab is signed out for nothing.
+      for (const wait of REFRESH_RECHECK_MS) {
+        const current = getRefreshToken()
+        if (current === null) return 'rejected' // signed out meanwhile
+        if (current !== used) return 'refreshed'
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+      }
+      return 'rejected'
     }
     return 'unreachable'
   } catch {

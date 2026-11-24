@@ -37,6 +37,8 @@ class TokenClaims:
     user_id: int
     jti: str
     expires_at: datetime
+    # Whole seconds (that is all a JWT carries); None for a token without `iat`.
+    issued_at: datetime | None = None
 
 
 def _encode(
@@ -86,4 +88,5 @@ def decode_token(token: str, expected_type: TokenType) -> TokenClaims:
         user_id=int(payload["sub"]),
         jti=payload["jti"],
         expires_at=datetime.fromtimestamp(payload["exp"], UTC),
+        issued_at=datetime.fromtimestamp(payload["iat"], UTC) if "iat" in payload else None,
     )

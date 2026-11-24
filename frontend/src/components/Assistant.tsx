@@ -16,6 +16,7 @@ import {
 } from '@/features/assistant/markdown'
 import { useAuth } from '@/features/auth/useAuth'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 /**
  * ANA, the assistant's mascot - the same drawing as in RFP Radar (antenna with
@@ -163,12 +164,12 @@ function Answer({ text, sources }: { text: string; sources: AssistantSource[] })
       return (
         <List
           key={key}
-          className={`space-y-1.5 pl-5 marker:text-secondary-700 ${
+          className={`space-y-1.5 ps-5 marker:text-secondary-700 ${
             block.ordered ? 'list-decimal marker:font-semibold' : 'list-disc'
           }`}
         >
           {block.items.map((item, index) => (
-            <li key={index} className="pl-1">
+            <li key={index} className="ps-1">
               {inline(item)}
             </li>
           ))}
@@ -183,13 +184,13 @@ function Answer({ text, sources }: { text: string; sources: AssistantSource[] })
       })
       return (
         <div key={key} className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-          <table className="w-full border-collapse text-left text-xs">
+          <table className="w-full border-collapse text-start text-xs">
             <thead>
               <tr className="bg-primary-800 text-white">
                 {block.head.map((cell, index) => (
                   <th
                     key={index}
-                    className={`px-2.5 py-1.5 font-semibold whitespace-nowrap ${numeric[index] ? 'text-right' : ''}`}
+                    className={`px-2.5 py-1.5 font-semibold whitespace-nowrap ${numeric[index] ? 'text-end' : ''}`}
                   >
                     {plainText(cell)}
                   </th>
@@ -202,7 +203,7 @@ function Answer({ text, sources }: { text: string; sources: AssistantSource[] })
                   {row.map((cell, index) => (
                     <td
                       key={index}
-                      className={`px-2.5 py-1.5 align-top ${numeric[index] ? 'text-right tabular-nums' : ''}`}
+                      className={`px-2.5 py-1.5 align-top ${numeric[index] ? 'text-end tabular-nums' : ''}`}
                     >
                       {plainText(cell).trim() ? inline(cell) : '–'}
                     </td>
@@ -225,7 +226,12 @@ function Answer({ text, sources }: { text: string; sources: AssistantSource[] })
       </p>
     )
   }
-  return <div className="space-y-2.5 leading-relaxed">{parseMarkdown(text).map(render)}</div>
+  // What ANA wrote sets its own direction, whatever language the panel is in.
+  return (
+    <div dir="auto" className="space-y-2.5 leading-relaxed">
+      {parseMarkdown(text).map(render)}
+    </div>
+  )
 }
 
 const HINT_SEEN = 'ana_hint_seen'
@@ -249,9 +255,12 @@ export function Assistant() {
   const [draft, setDraft] = useState('')
   const [status, setStatus] = useState('')
   const stream = useRef<AbortController | null>(null)
+  // Set by "Clear" so an answer still on its way does not bring the conversation back.
+  const cleared = useRef(false)
   const [hint, setHint] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
+  const { tr, language, dir } = useTr()
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' })
@@ -298,10 +307,11 @@ export function Assistant() {
     setInput('')
     setError('')
     setDraft('')
-    setStatus(`${info.data.name} is thinking…`)
+    setStatus(tr('{name} is thinking…', { name: info.data.name }))
     setBusy(true)
     const controller = new AbortController()
     stream.current = controller
+    cleared.current = false
     let written = ''
     let reply: ChatMessage | null = null
     let failure = ''
@@ -328,7 +338,9 @@ export function Assistant() {
       // Stopped by the user: keep what was written. Anything else is a failure.
       if (!controller.signal.aborted) failure = errorMessage(caught)
     }
-    if (reply) {
+    if (cleared.current) {
+      // "Clear" was pressed while the answer was coming: it stays cleared.
+    } else if (reply) {
       setMessages([...history, reply])
     } else if (written.trim()) {
       setMessages([...history, { role: 'assistant', content: written }])
@@ -337,7 +349,7 @@ export function Assistant() {
       // Nothing arrived: put the question back so it can be sent again.
       setMessages(messages)
       setInput(question)
-      setError(failure || (controller.signal.aborted ? '' : 'No answer arrived. Please try again.'))
+      setError(failure || (controller.signal.aborted ? '' : tr('No answer arrived. Please try again.')))
     }
     setDraft('')
     setStatus('')
@@ -359,15 +371,17 @@ export function Assistant() {
           <button
             type="button"
             onClick={() => toggle(true)}
+            lang={language}
+            dir={dir}
             className="bot-hint mb-3 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-900 shadow-sm"
           >
-            Hi, I&apos;m {info.data.name} 👋 Need a hand?
+            {tr("Hi, I'm {name} 👋 Need a hand?", { name: info.data.name })}
           </button>
         )}
         <button
           type="button"
           onClick={() => toggle(true)}
-          aria-label={`Chat with ${info.data.name}`}
+          aria-label={tr('Chat with {name}', { name: info.data.name })}
           className="bot-btn relative flex size-16 items-center justify-center rounded-full bg-accent shadow-lg transition-colors hover:bg-secondary-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary-600"
         >
           <span className="bot-ring absolute inset-0 rounded-full border-2 border-accent" />
@@ -379,7 +393,9 @@ export function Assistant() {
 
   return (
     <aside
-      aria-label={`${info.data.name}, the assistant`}
+      aria-label={tr('{name}, the assistant', { name: info.data.name })}
+      lang={language}
+      dir={dir}
       className="ana-panel fixed inset-0 z-50 flex flex-col bg-white shadow-2xl sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[30rem] sm:border-l sm:border-neutral-200 print:hidden"
     >
       <header className="flex shrink-0 items-center gap-3 bg-primary-800 px-4 py-3 text-white">
@@ -390,27 +406,28 @@ export function Assistant() {
           <div className="font-semibold">{info.data.name}</div>
           <div className="text-xs text-primary-200">
             {itemId
-              ? 'Knows the item you are looking at'
-              : 'Ask about the inventory or how to use the system'}
+              ? tr('Knows the item you are looking at')
+              : tr('Ask about the inventory or how to use the system')}
           </div>
         </div>
         {messages.length > 0 && (
           <button
             type="button"
             onClick={() => {
+              cleared.current = true
               stream.current?.abort()
               setMessages([])
               setError('')
             }}
             className="rounded-md px-2 py-1 text-xs text-primary-100 hover:bg-primary-700"
           >
-            Clear
+            {tr('Clear')}
           </button>
         )}
         <button
           type="button"
           onClick={() => toggle(false)}
-          aria-label="Close the assistant"
+          aria-label={tr('Close the assistant')}
           className="rounded-md p-2 text-primary-100 hover:bg-primary-700"
         >
           <CloseIcon />
@@ -421,8 +438,10 @@ export function Assistant() {
         {messages.length === 0 && (
           <>
             <p className="text-neutral-600">
-              Hi, I&apos;m {info.data.name}. I can look things up in the inventory and explain how
-              the system works. I can&apos;t change anything.
+              {tr(
+                "Hi, I'm {name}. I can look things up in the inventory and explain how the system works. I can't change anything.",
+                { name: info.data.name },
+              )}
             </p>
             <div className="flex flex-col gap-2">
               {info.data.starters.map((starter) => (
@@ -430,7 +449,8 @@ export function Assistant() {
                   key={starter}
                   type="button"
                   onClick={() => send(starter)}
-                  className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-left text-sm text-neutral-800 hover:border-secondary-600 hover:bg-white"
+                  dir="auto"
+                  className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-start text-sm text-neutral-800 hover:border-secondary-600 hover:bg-white"
                 >
                   {starter}
                 </button>
@@ -441,21 +461,24 @@ export function Assistant() {
         {messages.map((message, index) =>
           message.role === 'user' ? (
             <div key={index} className="flex justify-end">
-              <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary-800 px-3 py-2 whitespace-pre-wrap text-white">
+              <div
+                dir="auto"
+                className="max-w-[85%] rounded-2xl rounded-ee-sm bg-primary-800 px-3 py-2 whitespace-pre-wrap text-white"
+              >
                 {message.content}
               </div>
             </div>
           ) : (
             <div
               key={index}
-              className="rounded-2xl rounded-bl-sm border-l-2 border-secondary-600 bg-neutral-100 px-3 py-2"
+              className="rounded-2xl rounded-es-sm border-s-2 border-secondary-600 bg-neutral-100 px-3 py-2"
             >
               <Answer text={message.content} sources={message.sources ?? []} />
             </div>
           ),
         )}
         {busy && draft && (
-          <div className="rounded-2xl rounded-bl-sm border-l-2 border-secondary-600 bg-neutral-100 px-3 py-2">
+          <div className="rounded-2xl rounded-es-sm border-s-2 border-secondary-600 bg-neutral-100 px-3 py-2">
             <Answer text={draft} sources={[]} />
           </div>
         )}
@@ -481,7 +504,7 @@ export function Assistant() {
         }}
       >
         <label className="sr-only" htmlFor="assistant-question">
-          Your question
+          {tr('Your question')}
         </label>
         <textarea
           id="assistant-question"
@@ -491,7 +514,8 @@ export function Assistant() {
           maxLength={4000}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={`Ask ${info.data.name}…`}
+          placeholder={tr('Ask {name}…', { name: info.data.name })}
+          dir="auto"
           className="max-h-32 min-h-11 flex-1 resize-none rounded-lg border border-neutral-300 px-3 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 sm:text-sm"
         />
         <button
@@ -499,7 +523,7 @@ export function Assistant() {
           disabled={!input.trim() || busy}
           className={`h-11 shrink-0 rounded-lg bg-primary-800 px-4 text-sm font-medium text-white hover:bg-primary-900 disabled:bg-neutral-300 ${busy ? 'hidden' : ''}`}
         >
-          Send
+          {tr('Send')}
         </button>
         {busy && (
           <button
@@ -507,12 +531,12 @@ export function Assistant() {
             onClick={() => stream.current?.abort()}
             className="h-11 shrink-0 rounded-lg border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-50"
           >
-            Stop
+            {tr('Stop')}
           </button>
         )}
       </form>
       <p className="shrink-0 px-3 pb-2 text-center text-[11px] text-neutral-500">
-        Answers come from an AI model on this server. Check anything important.
+        {tr('Answers come from an AI model on this server. Check anything important.')}
       </p>
     </aside>
   )

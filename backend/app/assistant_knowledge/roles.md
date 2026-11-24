@@ -13,6 +13,8 @@ Every member of staff and every manager belongs to one department. They see and 
 | Dispose of an item | Request - an administrator approves | Request - an administrator approves | Yes |
 | Transfer an item to another department | Request - the manager approves | Yes, for own department | Yes |
 | Approve or reject requests | No | Own department's (not disposal) | All |
+| Scan a sticker; report a problem; confirm an item is here | Yes (own department's items) | Yes (own department's items) | Yes |
+| Stock-take of a room or ward | No | Own department's locations | Any location |
 | Dashboard | Own department | Own department | Whole hospital |
 | Manage user accounts | No | Own department's staff (My team) | Everyone |
 | Alerts page, Reports, Excel export, Import | No | No | Yes |
@@ -27,4 +29,4 @@ Notes:
 - A reason is required for every status change and transfer.
 - Once an item is transferred to another department, the old department no longer sees it.
 - Disposed items are read-only for everyone.
-- Editing or deleting a saved item is not available in the web app yet.
+- Staff and managers can edit the items they registered, until an administrator locks the record. Only administrators lock, unlock and delete items. Deleting keeps the record.

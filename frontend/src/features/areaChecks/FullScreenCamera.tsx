@@ -1,36 +1,29 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { errorMessage } from '@/lib/api/client'
+import {
+  CameraProblem,
+  CloseButton,
+  ROUND,
+  SAFE_BOTTOM,
+  Svg,
+} from '@/features/camera/CameraParts'
+import { useCamera, useFullScreen } from '@/features/camera/useCamera'
+import { ApiError } from '@/lib/api/client'
+import { useStaffText } from '@/lib/i18n/staffText'
 
 const MAX_SIDE = 1920
 const JPEG_QUALITY = 0.88
 const DONE_MS = 2000
 
-type Stage = 'starting' | 'live' | 'preview' | 'sending' | 'done' | 'denied' | 'failed'
+// What is on screen once the camera itself is running.
+type Step = 'camera' | 'preview' | 'sending' | 'done'
 
 interface FullScreenCameraProps {
   /** Sends the picture; rejects with the reason if it could not be sent. */
   onSend: (image: Blob) => Promise<unknown>
   /** Closed by the person, or finished. */
   onClose: () => void
-}
-
-function Svg({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      {children}
-    </svg>
-  )
 }
 
 const Tick = ({ className }: { className: string }) => (
@@ -46,106 +39,23 @@ const Retake = ({ className }: { className: string }) => (
   </Svg>
 )
 
-const Cross = ({ className }: { className: string }) => (
-  <Svg className={className}>
-    <path d="M6 6l12 12M18 6L6 18" />
-  </Svg>
-)
-
-const CameraBlocked = ({ className }: { className: string }) => (
-  <Svg className={className}>
-    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
-    <circle cx="12" cy="13" r="3.5" />
-    <path d="M3 3l18 18" />
-  </Svg>
-)
-
-// Room for a notch at the top and the home bar at the bottom.
-const SAFE_TOP = 'pt-[calc(env(safe-area-inset-top)+0.75rem)]'
-const SAFE_BOTTOM = 'pb-[calc(env(safe-area-inset-bottom)+1.5rem)]'
-const ROUND =
-  'flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 disabled:opacity-60'
-
 /**
  * The camera over the whole screen: a shutter and a close button, then the
  * picture with "send" and "retake", then a tick. The live camera only - there
  * is deliberately no way to pick a file.
  */
 export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
+  const { t, language, dir } = useStaffText()
   const root = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const stream = useRef<MediaStream | null>(null)
-  const [stage, setStage] = useState<Stage>('starting')
+  // Opened by the tap that brought this on screen; the camera light goes out
+  // when this is left.
+  const camera = useCamera(video)
+  useFullScreen(root)
+  const [step, setStep] = useState<Step>('camera')
   const [shot, setShot] = useState<{ blob: Blob; url: string } | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
-
-  const stopCamera = useCallback(() => {
-    stream.current?.getTracks().forEach((track) => track.stop())
-    stream.current = null
-  }, [])
-
-  const startCamera = useCallback(async () => {
-    setProblem(null)
-    setStage('starting')
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setProblem('This browser cannot open the camera from a web page.')
-      setStage('failed')
-      return
-    }
-    try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      })
-      stream.current = media
-      if (video.current) {
-        video.current.srcObject = media
-        await video.current.play()
-      }
-      setStage('live')
-    } catch (caught) {
-      stopCamera()
-      const name = caught instanceof DOMException ? caught.name : ''
-      if (name === 'NotAllowedError' || name === 'SecurityError') {
-        setStage('denied')
-        return
-      }
-      setProblem(
-        name === 'NotFoundError' || name === 'OverconstrainedError'
-          ? 'No camera was found on this device.'
-          : name === 'NotReadableError'
-            ? 'The camera is being used by another app. Close it and try again.'
-            : 'The camera could not be started.',
-      )
-      setStage('failed')
-    }
-  }, [stopCamera])
-
-  // Opened by the tap that brought this on screen. True full screen where the
-  // browser has it (an iPhone does not, for a page: the fixed layout covers
-  // the app there). The camera light must go out when this is left.
-  useEffect(() => {
-    const element = root.current
-    element?.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => undefined)
-    void startCamera()
-    return () => {
-      stopCamera()
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
-    }
-  }, [startCamera, stopCamera])
-
-  // Nothing of the page behind may scroll.
-  useEffect(() => {
-    const before = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = before
-    }
-  }, [])
+  const stage = step === 'camera' ? camera.stage : step
 
   useEffect(() => {
     if (stage !== 'done') return
@@ -167,7 +77,7 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
       (blob) => {
         if (!blob) return
         setShot({ blob, url: URL.createObjectURL(blob) })
-        setStage('preview')
+        setStep('preview')
       },
       'image/jpeg',
       JPEG_QUALITY,
@@ -178,34 +88,27 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
     setProblem(null)
     setShot(null)
     // The camera is still running behind the picture.
-    if (stream.current) setStage('live')
-    else void startCamera()
+    setStep('camera')
+    if (!camera.isOpen()) void camera.start()
   }
 
   async function send() {
     if (!shot) return
     setProblem(null)
-    setStage('sending')
+    setStep('sending')
     try {
       await onSend(shot.blob)
-      stopCamera()
-      setStage('done')
+      camera.stop()
+      setStep('done')
     } catch (caught) {
-      setProblem(errorMessage(caught))
-      setStage('preview')
+      // The server explains in English; this screen speaks the person's
+      // language, so it says only what to do next.
+      setProblem(caught instanceof ApiError && caught.status === 409 ? t.samePhoto : t.sendFailed)
+      setStep('preview')
     }
   }
 
-  const closeButton = (
-    <button
-      type="button"
-      aria-label="Close"
-      onClick={onClose}
-      className={`absolute right-4 z-10 size-12 bg-black/55 text-white ${ROUND} top-[calc(env(safe-area-inset-top)+0.75rem)]`}
-    >
-      <Cross className="size-7" />
-    </button>
-  )
+  const closeButton = <CloseButton onClose={onClose} />
 
   let body: ReactNode
   if (stage === 'done') {
@@ -215,53 +118,17 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
         className="flex h-full flex-col items-center justify-center gap-6 bg-success-600 text-white"
       >
         <Tick className="size-40" />
-        <p className="text-4xl font-semibold">
-          Done / <span lang="ur" dir="rtl">ہو گیا</span>
-        </p>
+        <p className="text-4xl font-semibold">{t.done}</p>
       </div>
     )
-  } else if (stage === 'denied') {
+  } else if (stage === 'denied' || stage === 'failed') {
     body = (
-      <div
-        className={`flex h-full flex-col items-center justify-center gap-5 bg-neutral-950 px-6 text-center text-white ${SAFE_TOP} ${SAFE_BOTTOM}`}
-      >
-        {closeButton}
-        <CameraBlocked className="size-28 text-warning-300" />
-        <h1 className="text-2xl font-semibold">Allow the camera</h1>
-        <ol className="max-w-sm list-decimal space-y-2 pl-6 text-left text-lg">
-          <li>Tap the lock or settings icon beside the web address at the top.</li>
-          <li>
-            Open <strong>Permissions</strong> and set <strong>Camera</strong> to{' '}
-            <strong>Allow</strong>.
-          </li>
-          <li>Come back here and tap Try again.</li>
-        </ol>
-        <p className="max-w-sm text-sm text-neutral-300">
-          iPhone: Settings &gt; Apps &gt; Safari &gt; Camera &gt; Allow.
-        </p>
-        <button
-          type="button"
-          onClick={() => void startCamera()}
-          className="mt-2 rounded-2xl bg-white px-8 py-4 text-lg font-semibold text-neutral-900"
-        >
-          Try again
-        </button>
-      </div>
-    )
-  } else if (stage === 'failed') {
-    body = (
-      <div className="flex h-full flex-col items-center justify-center gap-5 bg-neutral-950 px-6 text-center text-white">
-        {closeButton}
-        <CameraBlocked className="size-28 text-warning-300" />
-        <p className="max-w-sm text-lg">{problem}</p>
-        <button
-          type="button"
-          onClick={() => void startCamera()}
-          className="rounded-2xl bg-white px-8 py-4 text-lg font-semibold text-neutral-900"
-        >
-          Try again
-        </button>
-      </div>
+      <CameraProblem
+        stage={stage}
+        problem={camera.problem}
+        onRetry={() => void camera.start()}
+        onClose={onClose}
+      />
     )
   } else {
     const showing = stage === 'preview' || stage === 'sending'
@@ -292,7 +159,7 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
           {stage === 'live' && (
             <button
               type="button"
-              aria-label="Take photo"
+              aria-label={t.shutter}
               onClick={shoot}
               className={`size-24 border-4 border-white bg-white/30 ${ROUND}`}
             >
@@ -310,9 +177,7 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
                 <span className={`size-20 bg-white/20 ${ROUND}`}>
                   <Retake className="size-10" />
                 </span>
-                <span className="text-base font-medium drop-shadow">
-                  Retake / <span lang="ur" dir="rtl">دوبارہ</span>
-                </span>
+                <span className="text-base font-medium drop-shadow">{t.retake}</span>
               </button>
               <button
                 type="button"
@@ -324,12 +189,7 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
                   <Tick className="size-14" />
                 </span>
                 <span className="text-base font-medium drop-shadow">
-                  {stage === 'sending' ? 'Sending…' : 'Send / '}
-                  {stage !== 'sending' && (
-                    <span lang="ur" dir="rtl">
-                      بھیجیں
-                    </span>
-                  )}
+                  {stage === 'sending' ? t.sending : t.send}
                 </span>
               </button>
             </>
@@ -344,7 +204,9 @@ export function FullScreenCamera({ onSend, onClose }: FullScreenCameraProps) {
       ref={root}
       role="dialog"
       aria-modal="true"
-      aria-label="Camera"
+      aria-label={t.camera}
+      lang={language}
+      dir={dir}
       className="fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-black"
     >
       {body}

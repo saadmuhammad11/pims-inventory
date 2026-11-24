@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import CurrentUser, DbSession, require, run_service
-from app.core.permissions import Permission
+from app.core.permissions import Permission, has_permission
 from app.models import Category, CategoryField, Department, Location, User
 from app.schemas.reference import (
     CategoryCreate,
@@ -45,12 +45,14 @@ def _get[T](db: Session, model: type[T], object_id: int, name: str) -> T:
     return found
 
 
-def _category_read(category: Category, items: int, *, active_fields_only: bool) -> CategoryRead:
+def _category_read(
+    category: Category, items: int, *, active_fields_only: bool, show_count: bool = True
+) -> CategoryRead:
     fields = [f for f in category.fields if f.is_active or not active_fields_only]
     return CategoryRead.model_validate(category).model_copy(
         update={
             "fields": [CategoryFieldRead.model_validate(f) for f in fields],
-            "item_count": items,
+            "item_count": items if show_count else 0,
             "code_locked": items > 0,
         }
     )
@@ -67,18 +69,26 @@ def _one_category(db: Session, category: Category) -> CategoryRead:
 
 @router.get("/categories", tags=["categories"], summary="List categories with their custom fields")
 def list_categories(
-    _: CurrentUser, db: DbSession, include_inactive: bool = False
+    user: CurrentUser, db: DbSession, include_inactive: bool = False
 ) -> list[CategoryRead]:
     """`fields` are the category's custom fields in display order. Render the
     item form from them; values go in the item's `custom_fields` under `key`.
     By default only active categories and active fields are returned;
-    `include_inactive=true` returns everything (for the admin screens)."""
+    `include_inactive=true` returns everything (for the admin screens).
+    `item_count` is hospital-wide, so it is filled in only for those who manage
+    reference data; everyone else gets 0 (`code_locked` is always right)."""
     query = select(Category).options(selectinload(Category.fields)).order_by(Category.name)
     if not include_inactive:
         query = query.where(Category.is_active)
     counts = reference_service.item_counts(db)
+    show_counts = has_permission(user, Permission.REFERENCE_MANAGE)
     return [
-        _category_read(c, counts.get(c.id, 0), active_fields_only=not include_inactive)
+        _category_read(
+            c,
+            counts.get(c.id, 0),
+            active_fields_only=not include_inactive,
+            show_count=show_counts,
+        )
         for c in db.scalars(query)
     ]
 

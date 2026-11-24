@@ -9,6 +9,11 @@ from app.core.config import get_settings
 
 JSON_BODY_LIMIT = 1024 * 1024  # no JSON request in this API comes near 1 MB
 BODY_METHODS = {"POST", "PUT", "PATCH"}
+# The only routes that take files. Every other request - whatever its
+# Content-Type says - is held to JSON_BODY_LIMIT: FastAPI reads the whole body
+# of any request it parses, so a large body with an unusual Content-Type
+# (`Application/JSON`, `text/plain`, `x+json`) must not get the upload limit.
+UPLOAD_PATHS = frozenset({"/api/v1/photos", "/api/v1/imports", "/api/v1/area-checks/photos"})
 # The interactive docs page needs scripts and styles; nothing else does.
 DOCS_SUFFIXES = ("/docs", "/redoc", "/docs/oauth2-redirect")
 
@@ -26,8 +31,8 @@ def _refusal(request: Request) -> JSONResponse | None:
         return None
     settings = get_settings()
     length = request.headers.get("content-length")
-    is_json = request.headers.get("content-type", "").startswith("application/json")
-    limit = JSON_BODY_LIMIT if is_json else settings.request_max_body_mb * 1024 * 1024
+    is_upload = request.method == "POST" and request.url.path.rstrip("/") in UPLOAD_PATHS
+    limit = settings.request_max_body_mb * 1024 * 1024 if is_upload else JSON_BODY_LIMIT
     if length is None:
         if "chunked" in request.headers.get("transfer-encoding", "").lower():
             # Cannot be bounded up front; no client of this API needs it.

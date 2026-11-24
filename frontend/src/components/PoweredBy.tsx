@@ -1,5 +1,6 @@
 import tmcLogo from '@/assets/tmc-logo.png'
 import tmcLogoWhite from '@/assets/tmc-logo-white.png'
+import { useTr } from '@/lib/i18n/tr'
 
 /**
  * "Powered by TMC" mark. The logos are TMC's own artwork, bundled with the app
@@ -13,13 +14,14 @@ export function PoweredBy({
   className?: string
   onDark?: boolean
 }) {
+  const { tr } = useTr()
   return (
     <footer
       className={`flex items-center justify-center gap-2 text-xs print:hidden ${
         onDark ? 'text-primary-200' : 'text-neutral-500'
       } ${className}`}
     >
-      <span>Powered by</span>
+      <span>{tr('Powered by')}</span>
       <img
         src={onDark ? tmcLogoWhite : tmcLogo}
         alt="TMC"

@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { msg } from '@/lib/i18n/tr'
 
 import type { ItemRef } from '@/features/alerts/api'
 import { api } from '@/lib/api/client'
@@ -24,10 +25,11 @@ export interface MaintenanceSummary {
   due_90: number
 }
 
+// English keys: show them with `tr(KIND_LABELS[kind])`.
 export const KIND_LABELS: Record<MaintenanceKind, string> = {
-  calibration: 'Calibration',
-  service: 'Service',
-  amc: 'Maintenance contract (AMC)',
+  calibration: msg('Calibration'),
+  service: msg('Service'),
+  amc: msg('Maintenance contract (AMC)'),
 }
 
 export interface MaintenanceFilters {

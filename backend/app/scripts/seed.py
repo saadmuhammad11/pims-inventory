@@ -17,6 +17,7 @@ from app.core.security import hash_password
 from app.db.session import get_sessionmaker
 from app.models import Category, CategoryField, Department, Location, User
 from app.models.enums import FieldType, Role
+from app.schemas.auth import password_min_length
 from app.services import area_checks
 
 log = structlog.get_logger(__name__)
@@ -181,6 +182,10 @@ def seed_categories(db: Session) -> None:
                 db.add(CategoryField(category_id=category.id, display_order=order * 10, **spec))
 
 
+# The password of every account the seed scripts create in development.
+DEV_PASSWORD = "1234"
+
+
 def seed_users(db: Session, settings: Settings, departments: dict[str, Department]) -> None:
     users = [
         (settings.seed_admin_username, settings.seed_admin_password, "System Administrator",
@@ -191,14 +196,21 @@ def seed_users(db: Session, settings: Settings, departments: dict[str, Departmen
          Role.STAFF, "ICU"),
     ]  # fmt: skip
     for username, password, full_name, role, department_code in users:
+        if username and settings.app_env == "development":
+            # While the system is being built every new account gets the same
+            # short password; production takes it from SEED_*_PASSWORD.
+            password = DEV_PASSWORD
         if not username or not password:
             log.warning("seed_user_skipped", role=role.value, reason="SEED_* not set in .env")
             continue
         username = username.strip().lower()
         if db.scalar(select(User.id).where(User.username == username)) is not None:
             continue
-        if len(password) < 8:
-            raise SystemExit(f"Seed password for {username!r} must be at least 8 characters")
+        if len(password) < password_min_length():
+            raise SystemExit(
+                f"Seed password for {username!r} must be at least "
+                f"{password_min_length()} characters"
+            )
         db.add(
             User(
                 full_name=full_name,

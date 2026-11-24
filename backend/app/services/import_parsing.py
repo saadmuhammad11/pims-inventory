@@ -10,6 +10,7 @@ heading row is and what each column is called.
 import csv
 import io
 import re
+import zipfile
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from typing import Any
@@ -60,7 +61,29 @@ def _trim(rows: list[list[Cell]]) -> list[list[Cell]]:
     return rows
 
 
+# A workbook is a zip: 10 MB on the wire can unpack to gigabytes, and openpyxl
+# reads the shared strings into memory whole. Real registers are a few MB.
+MAX_UNPACKED_BYTES = 100 * 1024 * 1024
+# Wider than any register; a sheet claiming more is not one.
+MAX_COLUMNS = 500
+
+
+def _refuse_oversized(data: bytes) -> None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            unpacked = sum(entry.file_size for entry in archive.infolist())
+    except zipfile.BadZipFile:
+        return  # not a workbook at all: load_workbook says so below
+    if unpacked > MAX_UNPACKED_BYTES:
+        raise ImportFileError(
+            "This workbook is too large to import "
+            f"(more than {MAX_UNPACKED_BYTES // (1024 * 1024)} MB once unpacked). "
+            "Split it into smaller files, or save the sheet as CSV."
+        )
+
+
 def _read_xlsx(data: bytes, sheet: str | None, max_rows: int) -> ParsedFile:
+    _refuse_oversized(data)
     try:
         # data_only: the last calculated value of a formula, not the formula.
         workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
@@ -78,8 +101,13 @@ def _read_xlsx(data: bytes, sheet: str | None, max_rows: int) -> ParsedFile:
         # Without a choice, take the first sheet that has anything in it.
         for name in [sheet] if sheet else names:
             rows = []
-            for values in workbook[name].iter_rows(values_only=True):
-                rows.append([_cell(value) for value in values])
+            for values in workbook[name].iter_rows(values_only=True, max_col=MAX_COLUMNS + 1):
+                if len(values) > MAX_COLUMNS and any(v is not None for v in values[MAX_COLUMNS:]):
+                    raise ImportFileError(
+                        f"Sheet '{name}' has more than {MAX_COLUMNS} columns. "
+                        "Remove the columns that are not part of the register and try again."
+                    )
+                rows.append([_cell(value) for value in values[:MAX_COLUMNS]])
                 if len(rows) > max_rows:
                     break
             rows = _trim(rows)
@@ -102,7 +130,14 @@ def _read_csv(data: bytes, max_rows: int) -> ParsedFile:
     rows: list[list[Cell]] = []
     try:
         for values in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter):
-            rows.append([_cell(value) for value in values])
+            # The same limit as a workbook: a line of millions of commas would
+            # otherwise be stored whole and matched against every heading.
+            if len(values) > MAX_COLUMNS and any(v.strip() for v in values[MAX_COLUMNS:]):
+                raise ImportFileError(
+                    f"The file has more than {MAX_COLUMNS} columns. "
+                    "Remove the columns that are not part of the register and try again."
+                )
+            rows.append([_cell(value) for value in values[:MAX_COLUMNS]])
             if len(rows) > max_rows:
                 break
     except csv.Error:

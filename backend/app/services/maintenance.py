@@ -44,18 +44,17 @@ KINDS = {
 HORIZON_DAYS = 365
 
 
-def due(
+def _found(
     db: Session,
     *,
     department_id: int | None,
-    kind: str | None = None,
-    within_days: int = 90,
-    overdue_only: bool = False,
-    today: date | None = None,
-) -> list[MaintenanceDue]:
-    """Everything overdue, plus what falls due within `within_days`. Most
-    urgent first. `department_id` None = every department."""
-    today = today or clock.today()
+    kind: str | None,
+    within_days: int,
+    overdue_only: bool,
+    today: date,
+) -> list[tuple[date, int, Kind]]:
+    """(due date, item id, kind) for everything overdue or due in the window,
+    most urgent first. Ids and dates only: no item is loaded."""
     until = today - timedelta(days=1) if overdue_only else today + timedelta(days=within_days)
     found: list[tuple[date, int, Kind]] = []
     for entry in KINDS.values():
@@ -64,36 +63,84 @@ def due(
         source = SOURCE_BY_TYPE[entry.alert_type]
         dates = due_dates(db, source, until=until, department_id=department_id)
         found += [(when, item_id, entry) for item_id, when in dates.items()]
-    found.sort(key=lambda row: (row[0], row[1]))
+    found.sort(key=lambda row: (row[0], row[1], row[2].name))
+    return found
+
+
+def _entry(item: Item, entry: Kind, when: date, today: date) -> MaintenanceDue:
+    return MaintenanceDue(
+        item=item,
+        kind=entry.name,  # type: ignore[arg-type]
+        due_date=when,
+        days_left=(when - today).days,
+        overdue=when < today,
+        last_done=_parse(item.custom_fields.get(entry.last_key)) if entry.last_key else None,
+    )
+
+
+def due_page(
+    db: Session,
+    *,
+    department_id: int | None,
+    kind: str | None = None,
+    within_days: int = 90,
+    overdue_only: bool = False,
+    limit: int,
+    offset: int = 0,
+    today: date | None = None,
+) -> tuple[list[MaintenanceDue], int]:
+    """Everything overdue, plus what falls due within `within_days`, most
+    urgent first - one page of it, and how many there are in all. Only the
+    items on the page are loaded, however long the whole list is.
+    `department_id` None = every department."""
+    today = today or clock.today()
+    found = _found(
+        db,
+        department_id=department_id,
+        kind=kind,
+        within_days=within_days,
+        overdue_only=overdue_only,
+        today=today,
+    )
+    page = found[offset : offset + limit]
     items = {
         item.id: item
         for item in db.scalars(
             select(Item)
-            .where(Item.id.in_({item_id for _, item_id, _ in found}))
+            .where(Item.id.in_({item_id for _, item_id, _ in page}))
             .options(*item_service.ITEM_LOAD_OPTIONS)
         )
     }
-    return [
-        MaintenanceDue(
-            item=items[item_id],
-            kind=entry.name,  # type: ignore[arg-type]
-            due_date=when,
-            days_left=(when - today).days,
-            overdue=when < today,
-            last_done=_parse(items[item_id].custom_fields.get(entry.last_key))
-            if entry.last_key
-            else None,
-        )
-        for when, item_id, entry in found
-    ]
+    return [_entry(items[item_id], entry, when, today) for when, item_id, entry in page], len(found)
 
 
-def summary(db: Session, *, department_id: int | None) -> MaintenanceSummary:
-    rows = due(db, department_id=department_id, within_days=90)
+def entry_for(
+    item: Item, kind: str, *, within_days: int = 90, today: date | None = None
+) -> MaintenanceDue | None:
+    """The item's own line on the list for this kind of maintenance, or None
+    when it has no such date, has left service, or the date is further off
+    than `within_days`. Reads the item only."""
+    today = today or clock.today()
+    entry = KINDS[kind]
+    when = current_due_date(item, SOURCE_BY_TYPE[entry.alert_type])
+    if when is None or when > today + timedelta(days=within_days):
+        return None
+    return _entry(item, entry, when, today)
+
+
+def summary(
+    db: Session, *, department_id: int | None, today: date | None = None
+) -> MaintenanceSummary:
+    """Counts for the badge, from dates alone: no item is loaded."""
+    today = today or clock.today()
+    found = _found(
+        db, department_id=department_id, kind=None, within_days=90, overdue_only=False, today=today
+    )
+    days = [(when - today).days for when, _item_id, _entry in found]
     return MaintenanceSummary(
-        overdue=sum(row.overdue for row in rows),
-        due_30=sum(0 <= row.days_left <= 30 for row in rows),
-        due_90=sum(row.days_left >= 0 for row in rows),
+        overdue=sum(left < 0 for left in days),
+        due_30=sum(0 <= left <= 30 for left in days),
+        due_90=sum(left >= 0 for left in days),
     )
 
 

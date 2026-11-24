@@ -1,12 +1,14 @@
 """Validation of items.custom_fields against the category's field definitions."""
 
 import math
+import re
 from datetime import date
 from typing import Any
 
 from app.models.category import Category, CategoryField
 from app.models.enums import FieldType
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 MAX_TEXT_LENGTH = 500
 
 
@@ -30,7 +32,9 @@ def _problem(field: CategoryField, value: Any) -> str | None:
                 return "Must be a finite number"
         case FieldType.DATE:
             try:
-                if not isinstance(value, str) or len(value) != 10:
+                # fromisoformat alone also takes week dates ("2026-W01-1"),
+                # which the due-date check and SQL comparisons do not read.
+                if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
                     raise ValueError
                 date.fromisoformat(value)
             except ValueError:

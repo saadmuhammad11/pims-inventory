@@ -1,6 +1,7 @@
 // The Add Item form's state, and its conversion to the POST /items body.
-import type { CustomValue, ItemStatus, Photo } from '@/features/items/types'
+import type { CustomValue, ItemDetail, ItemStatus, Photo } from '@/features/items/types'
 import type { Category } from '@/features/reference/api'
+import { msg, type Tr, trNow } from '@/lib/i18n/tr'
 
 export const TEXT_FIELDS = [
   'name',
@@ -80,28 +81,31 @@ export function customFieldValues(draft: Draft, category: Category): Record<stri
  * server): what it is, when it was made, and what it cost and when.
  */
 export const REQUIRED_DETAILS: [TextFieldName, string][] = [
-  ['manufacturer', 'Make (manufacturer)'],
-  ['model', 'Model'],
-  ['manufacture_date', 'Date of manufacture'],
-  ['purchase_date', 'Purchase date'],
-  ['purchase_cost', 'Purchase price'],
+  ['manufacturer', msg('Make (manufacturer)')],
+  ['model', msg('Model')],
+  ['manufacture_date', msg('Date of manufacture')],
+  ['purchase_date', msg('Purchase date')],
+  ['purchase_cost', msg('Purchase price')],
 ]
 
-/** Problems that stop the user leaving the details step. */
-export function detailProblems(draft: Draft, category: Category): string[] {
+const english: Tr = trNow
+
+/** Problems that stop the user leaving the details step (`tr` from `useTr()`). */
+export function detailProblems(draft: Draft, category: Category, tr: Tr = english): string[] {
   const problems: string[] = []
-  if (!draft.name.trim()) problems.push('Item name is required.')
-  if (!draft.departmentId) problems.push('Department is required.')
+  if (!draft.name.trim()) problems.push(tr('Item name is required.'))
+  if (!draft.departmentId) problems.push(tr('Department is required.'))
   for (const [field, label] of REQUIRED_DETAILS) {
-    if (!draft[field].trim()) problems.push(`${label} is required.`)
+    if (!draft[field].trim()) problems.push(tr('{label} is required.', { label: tr(label) }))
   }
   if (draft.purchase_cost.trim() && !(Number(draft.purchase_cost) >= 0)) {
-    problems.push('Purchase price must be a number.')
+    problems.push(tr('Purchase price must be a number.'))
   }
   const values = customFieldValues(draft, category)
   for (const field of category.fields) {
     if (field.is_required && values[field.key] === undefined) {
-      problems.push(`${field.label} is required.`)
+      // The label of a category field is data: shown as the administrator wrote it.
+      problems.push(tr('{label} is required.', { label: field.label }))
     }
   }
   return problems
@@ -135,6 +139,122 @@ export function toPayload(draft: Draft, category: Category, aiExtractionId: numb
     notes: text('notes'),
     photo_ids: draft.photos.map((photo) => photo.id),
   }
+}
+
+// --- editing an item that exists (PATCH /items/{id}) ---------------------------------
+
+/** The edit form's starting state: the item as it is saved. */
+export function draftFromItem(item: ItemDetail): Draft {
+  const draft = emptyDraft(item.department.id)
+  for (const field of TEXT_FIELDS) draft[field] = item[field] ?? ''
+  draft.categoryId = item.category.id
+  draft.locationId = item.location ? String(item.location.id) : ''
+  draft.status = item.status
+  draft.condition = item.condition_rating
+  draft.custom = Object.fromEntries(
+    Object.entries(item.custom_fields).map(([key, value]) => [
+      key,
+      typeof value === 'boolean' ? value : String(value),
+    ]),
+  )
+  return draft
+}
+
+/**
+ * Problems that stop an edit being saved. The API's rule for the compulsory
+ * details: one can be corrected, but an item that has it cannot lose it (an
+ * imported item that never had it may stay without).
+ */
+export function editProblems(
+  draft: Draft,
+  category: Category,
+  item: ItemDetail,
+  tr: Tr = english,
+): string[] {
+  const problems: string[] = []
+  if (!draft.name.trim()) problems.push(tr('Item name is required.'))
+  for (const [field, label] of REQUIRED_DETAILS) {
+    if (item[field] !== null && !draft[field].trim()) {
+      problems.push(tr('{label} is required.', { label: tr(label) }))
+    }
+  }
+  if (draft.purchase_cost.trim() && !(Number(draft.purchase_cost) >= 0)) {
+    problems.push(tr('Purchase price must be a number.'))
+  }
+  if (customChanged(draft, category, item)) {
+    const values = customFieldValues(draft, category)
+    for (const field of category.fields) {
+      if (field.is_required && values[field.key] === undefined) {
+        problems.push(tr('{label} is required.', { label: field.label }))
+      }
+    }
+  }
+  return problems
+}
+
+/** What the item will hold for its category fields after this edit. Values of
+ * fields an administrator has since retired are sent back as they are, or the
+ * server would drop them. */
+function nextCustomFields(
+  draft: Draft,
+  category: Category,
+  item: ItemDetail,
+): Record<string, CustomValue> {
+  const known = new Set(category.fields.map((field) => field.key))
+  const retired =
+    category.id === item.category.id
+      ? Object.entries(item.custom_fields).filter(([key]) => !known.has(key))
+      : []
+  return { ...Object.fromEntries(retired), ...customFieldValues(draft, category) }
+}
+
+const sorted = (values: Record<string, CustomValue>) =>
+  JSON.stringify(Object.entries(values).sort(([a], [b]) => a.localeCompare(b)))
+
+function customChanged(draft: Draft, category: Category, item: ItemDetail): boolean {
+  return (
+    category.id !== item.category.id ||
+    sorted(nextCustomFields(draft, category, item)) !== sorted(item.custom_fields)
+  )
+}
+
+/** Fields `PATCH /items/{id}` may change, besides the category and its fields.
+ * Status, department and location are not among them: they change through the
+ * status and transfer dialogs, which record a reason. */
+const EDITABLE_TEXT: TextFieldName[] = TEXT_FIELDS.filter((field) => field !== 'custodian_name')
+
+/**
+ * The PATCH body: only what differs from the saved item, so the audit trail
+ * shows what the person actually changed. Empty = nothing to save.
+ */
+export function toUpdatePayload(
+  draft: Draft,
+  category: Category,
+  item: ItemDetail,
+): Record<string, unknown> {
+  const changes: Record<string, unknown> = {}
+  for (const field of EDITABLE_TEXT) {
+    const next = draft[field].trim() || null
+    const same =
+      field === 'purchase_cost' && next !== null && item.purchase_cost !== null
+        ? Number(next) === Number(item.purchase_cost)
+        : next === item[field]
+    if (!same) changes[field] = next
+  }
+  if (draft.condition !== item.condition_rating) changes.condition_rating = draft.condition
+
+  const custodian = draft.custodian_name.trim() || null
+  if (custodian !== item.custodian_name) {
+    changes.custodian_name = custodian
+    // The API takes a custodian user or a name, not both.
+    if (custodian !== null && item.custodian_user) changes.custodian_user_id = null
+  }
+
+  if (category.id !== item.category.id) changes.category_id = category.id
+  if (customChanged(draft, category, item)) {
+    changes.custom_fields = nextCustomFields(draft, category, item)
+  }
+  return changes
 }
 
 // --- AI auto-fill --------------------------------------------------------------

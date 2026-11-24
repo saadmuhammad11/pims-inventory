@@ -1,5 +1,8 @@
 # python:3.12-slim is multi-arch (linux/arm64 included).
-FROM python:3.12-slim
+# Pinned by digest (the multi-arch index, so ARM64 still resolves): a rebuild
+# gets exactly this image. To update: docker pull python:3.12-slim, then copy
+# the new digest here (docker image inspect --format "{{index .RepoDigests 0}}").
+FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

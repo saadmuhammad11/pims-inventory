@@ -20,6 +20,11 @@ class User(TimestampMixin, Base):
     role: Mapped[Role] = mapped_column(str_enum(Role, "role"))
     department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True)
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
+    # Signed in with a default or weak password in production, or had it set
+    # by somebody else: nothing works until they choose their own.
+    must_change_password: Mapped[bool] = mapped_column(server_default=false(), default=False)
+    # When the password last changed. Access tokens issued before it are refused.
+    password_changed_at: Mapped[datetime | None]
 
     # --- area checks ---
     # Where this person normally works: the place an area check starts from.

@@ -86,6 +86,8 @@ function loadWorker(clients: FakeClient[] = []) {
       handlers[name] = handler
     },
     skipWaiting: () => undefined,
+    // Where the worker is served from: appPath() resolves links against it.
+    location: { origin: 'https://pims.test' },
     registration: {
       showNotification: (title: string, options: (typeof shown)[number]['options']) => {
         shown.push({ title, options })

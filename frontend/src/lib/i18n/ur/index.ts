@@ -1,0 +1,17 @@
+import { admin } from '@/lib/i18n/ur/admin'
+import { areaChecks } from '@/lib/i18n/ur/areaChecks'
+import { common } from '@/lib/i18n/ur/common'
+import { dashboard } from '@/lib/i18n/ur/dashboard'
+import { items } from '@/lib/i18n/ur/items'
+import { workflow } from '@/lib/i18n/ur/workflow'
+
+/** Every English text the app translates -> its Urdu. One file per area;
+ * where two areas translate the same text, the area listed later wins. */
+export const UR: Record<string, string> = {
+  ...common,
+  ...items,
+  ...workflow,
+  ...dashboard,
+  ...admin,
+  ...areaChecks,
+}

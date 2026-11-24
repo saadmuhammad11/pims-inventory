@@ -10,7 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import structlog
 from sqlalchemy import func, select, tuple_
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, object_session, selectinload
 
 from app.core import clock
 from app.core.config import get_settings
@@ -28,6 +28,7 @@ log = structlog.get_logger(__name__)
 ACTIVE = (AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED)
 # Serialises concurrent checks (the scheduler and "Check now" at the same moment).
 _CHECK_LOCK = 7_316_001
+_PAIRS_PER_QUERY = 5_000
 
 ALERT_LOAD_OPTIONS = (
     selectinload(Alert.item).selectinload(Item.category).selectinload(Category.fields),
@@ -55,18 +56,19 @@ def check(db: Session, today: date | None = None) -> CheckResult:
     # 1. Active alerts whose reason has gone: the date was changed (calibration
     #    done, warranty extended...), the field was removed, or the item was
     #    condemned, disposed or deleted.
-    active = db.scalars(select(Alert).where(Alert.status.in_(ACTIVE)).options(*ALERT_LOAD_OPTIONS))
+    #    Locked: a person resolving an alert while this runs either finishes
+    #    first (the row then no longer matches and is skipped) or waits.
+    active = db.scalars(
+        select(Alert)
+        .where(Alert.status.in_(ACTIVE))
+        .options(*ALERT_LOAD_OPTIONS)
+        .with_for_update(of=Alert)
+    )
     for alert in active:
         current = current_due_date(alert.item, SOURCE_BY_TYPE[alert.alert_type])
         if current == alert.due_date:
             continue
-        alert.status = AlertStatus.DISMISSED
-        alert.resolved_at = datetime.now(UTC)
-        alert.note = (
-            f"Closed automatically: the date is now {current.isoformat()}."
-            if current
-            else "Closed automatically: the item no longer has this date, or has left service."
-        )
+        _dismiss(alert, current)
         result.dismissed += 1
 
     # 2. New alerts.
@@ -80,21 +82,69 @@ def check(db: Session, today: date | None = None) -> CheckResult:
         if not due:
             continue
         pairs = list(due.items())
-        existing = {
-            (item_id, due_date)
-            for item_id, due_date in db.execute(
-                select(Alert.item_id, Alert.due_date).where(
-                    Alert.alert_type == source.alert_type,
-                    tuple_(Alert.item_id, Alert.due_date).in_(pairs),
+        existing: set[tuple[int, date]] = set()
+        # In pieces: two parameters a pair, and a statement takes 65,535.
+        for start in range(0, len(pairs), _PAIRS_PER_QUERY):
+            existing.update(
+                (item_id, due_date)
+                for item_id, due_date in db.execute(
+                    select(Alert.item_id, Alert.due_date).where(
+                        Alert.alert_type == source.alert_type,
+                        tuple_(Alert.item_id, Alert.due_date).in_(
+                            pairs[start : start + _PAIRS_PER_QUERY]
+                        ),
+                    )
                 )
             )
-        }
         for item_id, due_date in pairs:
             if (item_id, due_date) not in existing:
                 alert = Alert(item_id=item_id, alert_type=source.alert_type, due_date=due_date)
                 db.add(alert)
                 result.created.append(alert)
 
+    db.flush()
+    return result
+
+
+def _dismiss(alert: Alert, current: date | None) -> None:
+    alert.status = AlertStatus.DISMISSED
+    alert.resolved_at = datetime.now(UTC)
+    alert.note = (
+        f"Closed automatically: the date is now {current.isoformat()}."
+        if current
+        else "Closed automatically: the item no longer has this date, or has left service."
+    )
+
+
+def check_item(db: Session, item: Item, today: date | None = None) -> CheckResult:
+    """`check`, for one item: what to run after that item's dates changed
+    (maintenance recorded). The same rules - an active alert whose date is no
+    longer the item's is dismissed, a date now inside its lead time gets its
+    alert - without reading the whole inventory. The caller commits."""
+    today = today or clock.today()
+    settings = get_settings()
+    result = CheckResult()
+    # The same lock as the full check, so the two can never raise one alert twice.
+    db.execute(select(func.pg_advisory_xact_lock(_CHECK_LOCK)))
+    known: set[tuple[object, date]] = set()
+    for alert in db.scalars(select(Alert).where(Alert.item_id == item.id).with_for_update()):
+        known.add((alert.alert_type, alert.due_date))
+        if alert.status not in ACTIVE:
+            continue
+        current = current_due_date(item, SOURCE_BY_TYPE[alert.alert_type])
+        if current != alert.due_date:
+            _dismiss(alert, current)
+            result.dismissed += 1
+    for source in SOURCES:
+        due_date = current_due_date(item, source)
+        if due_date is None or due_date > today + timedelta(days=source.lead_days(settings)):
+            continue
+        if source.overdue_days and due_date < today - timedelta(days=source.overdue_days):
+            continue
+        if (source.alert_type, due_date) not in known:
+            alert = Alert(item_id=item.id, alert_type=source.alert_type, due_date=due_date)
+            db.add(alert)
+            result.created.append(alert)
     db.flush()
     return result
 
@@ -174,8 +224,17 @@ def _notify_people(db: Session, created: list[Alert]) -> None:
 # --- what people do with an alert -----------------------------------------------------
 
 
+def _lock(alert: Alert) -> None:
+    """Re-reads the alert under a row lock, so a decision is made on its
+    current status - not on one the daily check has since changed."""
+    session = object_session(alert)
+    if session is not None:
+        session.refresh(alert, with_for_update=True)
+
+
 def acknowledge(alert: Alert, user: User) -> None:
     """ "I have seen this." The alert stays on the list until it is resolved."""
+    _lock(alert)
     if alert.status == AlertStatus.ACKNOWLEDGED:
         return
     if alert.status != AlertStatus.OPEN:
@@ -188,6 +247,7 @@ def acknowledge(alert: Alert, user: User) -> None:
 
 def resolve(alert: Alert, user: User, note: str | None) -> None:
     """ "This has been dealt with." Final."""
+    _lock(alert)
     if alert.status not in ACTIVE:
         raise Conflict(f"This alert is already {alert.status.value}")
     alert.status = AlertStatus.RESOLVED

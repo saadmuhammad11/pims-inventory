@@ -64,10 +64,18 @@ def login(
     """Returns a short-lived access token and a long-lived refresh token.
     Send the access token as `Authorization: Bearer <token>` on every request.
 
+    Then read `GET /auth/me`: when `must_change_password` is true (in
+    production, after signing in with a default or weak password, or after
+    somebody else set the password) every other request is answered 403
+    "Change your password to continue." until `POST /auth/change-password`.
+
     After several failed attempts the username is blocked from that address
     for a few minutes (429 with a `Retry-After` header, in seconds)."""
     username = auth_service.normalize_username(body.username)
     address = client_address(request)
+    # Held until this request commits: the failure it records is seen by the
+    # next attempt on the same username before that one is checked.
+    login_throttle.lock(db, username, address)
     try:
         login_throttle.check(db, username, address)
     except login_throttle.TooManyAttempts as blocked:
@@ -89,6 +97,8 @@ def login(
         log.warning("login_failed", username=username, address=address)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Incorrect username or password")
     login_throttle.record_success(db, username, address)
+    if auth_service.must_change_at_login(body.password) and not user.must_change_password:
+        user.must_change_password = True
     tokens = auth_service.issue_tokens(db, user, user_agent)
     record_event(
         db,
@@ -109,6 +119,14 @@ def refresh_tokens(body: RefreshRequest, db: DbSession, user_agent: UserAgent = 
     try:
         tokens = auth_service.rotate_refresh_token(db, body.refresh_token, user_agent)
     except auth_service.InvalidRefreshToken:
+        # A token that was exchanged long ago and is presented again has been
+        # copied: whoever holds the newer one, it is no longer safe. Everyone
+        # signs in again.
+        owner = auth_service.reused_token_owner(db, body.refresh_token)
+        if owner is not None:
+            auth_service.revoke_all_refresh_tokens(db, owner)
+            db.commit()
+            log.warning("refresh_token_reused", user_id=owner)
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
         ) from None
@@ -139,11 +157,20 @@ def get_me(user: CurrentUser) -> CurrentUserRead:
 def change_password(
     body: ChangePasswordRequest, user: CurrentUser, db: DbSession, user_agent: UserAgent = None
 ) -> TokenPair:
-    """Signs out every other session and returns a fresh token pair for this one."""
+    """Signs out every other session and returns a fresh token pair for this
+    one (the access token used for this request stops working too). Clears
+    `must_change_password`."""
     if not security.verify_password(body.current_password, user.password_hash):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
-    user.password_hash = security.hash_password(body.new_password)
-    auth_service.revoke_all_refresh_tokens(db, user.id)
+    # Otherwise "you must change your password" could be answered with the
+    # same weak one, and the account would carry on as before.
+    problem = auth_service.new_password_problem(body.current_password, body.new_password)
+    if problem:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=[{"loc": ["body", "new_password"], "msg": problem, "type": "value_error"}],
+        )
+    auth_service.set_password(db, user, body.new_password, by_owner=True)
     tokens = auth_service.issue_tokens(db, user, user_agent)
     db.commit()
     return tokens

@@ -51,6 +51,23 @@ class AssetCounter(Base):
     last_value: Mapped[int] = mapped_column(Integer)
 
 
+class VoidedAssetNumber(CreatedAtMixin, Base):
+    """An asset number that was issued but belongs to no item, with the reason.
+    Auditors read the register for gaps: every one is explained here (or is a
+    deleted item, which keeps its record). Append-only, audited. Written only
+    by services.asset_id.void_gaps."""
+
+    __tablename__ = "voided_asset_numbers"
+
+    id: Mapped[intpk]
+    asset_id: Mapped[str] = mapped_column(unique=True)
+    category_code: Mapped[str]
+    year: Mapped[int] = mapped_column(Integer)
+    number: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str]
+    import_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.id"))
+
+
 class Item(TimestampMixin, SoftDeleteMixin, Base):
     __tablename__ = "items"
     __table_args__ = (
@@ -160,6 +177,15 @@ Index(
     func.lower(Item.serial_number),
     postgresql_where=text("serial_number IS NOT NULL AND deleted_at IS NULL"),
 )
+# A scanned manufacturer barcode matched against serial numbers (the Scan
+# screen): compared in capitals, as services.scan writes the condition.
+Index(
+    "ix_items_serial_number_upper",
+    func.upper(Item.serial_number),
+    postgresql_where=text("serial_number IS NOT NULL AND deleted_at IS NULL"),
+)
+# The inventory list's default order, and the dashboard's "recent items".
+Index("ix_items_created_at", Item.created_at)
 # Trigram indexes make substring search (ILIKE '%abc%') indexable.
 for _column in ("asset_id", "name", "manufacturer", "model", "serial_number"):
     Index(

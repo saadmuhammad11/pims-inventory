@@ -48,6 +48,20 @@ set_env_value() {
   else
     printf '%s=%s\n' "$1" "$2" >>.env
   fi
+  chmod 600 .env
+}
+
+# The secret that signs sign-in tokens: made here when .env has none or still
+# has the placeholder from .env.example. A real one is never replaced (that
+# would sign everyone out).
+ensure_jwt_secret() {
+  local current
+  current="$(env_value JWT_SECRET)"
+  if [ -n "$current" ] && [[ "$current" != change-me* ]]; then
+    return
+  fi
+  set_env_value JWT_SECRET "$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+  echo "Generated the token signing secret and saved it in .env (JWT_SECRET)."
 }
 
 # The address other devices reach this machine by: the source address of the
@@ -126,7 +140,7 @@ build_cert_tool() {
 
 prepare_certificate() {
   # Created here, as this user: docker would otherwise create them as root.
-  mkdir -p certs/live certs/public
+  mkdir -p certs/live certs/public certs/ca
   build_cert_tool
   if [ "$CERT_MODE" = "mkcert" ]; then
     local names=() name
@@ -208,12 +222,16 @@ show_failure() {
   done
 }
 
-# Alembic's log lines, without the colour codes.
+# Brings the database up to the schema of the code. "$@" is how to reach a
+# backend container: `exec -T backend` for the running one, or
+# `run --rm --no-deps -T backend` for a one-off container of the image just
+# built (used at start, so the new code never serves on the old schema).
+# Prints Alembic's log lines without the colour codes.
 migrate() {
-  "${COMPOSE[@]}" exec -T backend alembic upgrade head 2>&1 | sed 's/\x1b\[[0-9;]*m//g' |
+  "${COMPOSE[@]}" "$@" alembic upgrade head 2>&1 | sed 's/\x1b\[[0-9;]*m//g' |
     grep -E 'Running upgrade|ERROR|Error|Traceback' | sed -E 's/^.*(Running upgrade)/    \1/; s/ +\[alembic.*$//' || true
-  "${COMPOSE[@]}" exec -T backend alembic current 2>/dev/null | grep -q '(head)' ||
-    { show_failure; die "Database migrations did not complete. Run: ${COMPOSE[*]} exec backend alembic upgrade head"; }
+  "${COMPOSE[@]}" "$@" alembic current 2>/dev/null | grep -q '(head)' ||
+    { show_failure; die "Database migrations did not complete. Run: ${COMPOSE[*]} $* alembic upgrade head"; }
 }
 
 backup_now() {
@@ -254,16 +272,29 @@ $(ls -1t backups/db/pims-*.dump 2>/dev/null | head -n 10 | sed 's/^/         /' 
     die "The restore failed part-way. The database may be incomplete: restore again, e.g. from the backup just taken (see ./backups/db)."
   echo "Database restored"
 
+  # A backup from an older version is brought up to the current schema
+  # before the application starts: new code never serves an old schema
+  # (the same order as a normal start).
+  step "Bringing the restored database up to date"
+  migrate run --rm --no-deps -T backend
+
   step "Starting the application"
   "${COMPOSE[@]}" up -d
   wait_for_backend
-  # A backup from an older version is brought up to the current schema.
-  migrate
   if [ -d backups/photos ] && [ -n "$(ls -A backups/photos 2>/dev/null)" ]; then
-    # Only adds files that are missing; never overwrites or removes a photo.
-    "${COMPOSE[@]}" exec -T backend sh -c 'ls /data/photos >/dev/null' &&
-      "${COMPOSE[@]}" cp backups/photos/. backend:/data/photos/ >/dev/null 2>&1 &&
-      echo "Photos from backups/photos copied back where missing"
+    # Item photos are copied back over the photo store: a file that is
+    # already there is replaced by the same picture (a stored photo never
+    # changes), and nothing is removed. Area-check photos are never copied
+    # back - they are deleted on a retention schedule and must not return.
+    local entry copied=0
+    if "${COMPOSE[@]}" exec -T backend sh -c 'ls /data/photos >/dev/null'; then
+      for entry in backups/photos/* backups/photos/.[!.]*; do
+        [ -e "$entry" ] || continue
+        [ "$(basename "$entry")" = "area-checks" ] && continue
+        "${COMPOSE[@]}" cp "$entry" backend:/data/photos/ >/dev/null 2>&1 && copied=1
+      done
+    fi
+    [ "$copied" = "0" ] || echo "Item photos from backups/photos copied back"
   fi
   printf '\n%s%sRestored.%s Everyone must sign in again if the backup predates their session.\n\n' "$BOLD" "$GREEN" "$OFF"
 }
@@ -287,13 +318,16 @@ echo "Docker $(docker version --format '{{.Server.Version}}'), Compose $(docker 
 
 step "Checking configuration"
 if [ ! -f .env ]; then
-  cp .env.example .env
+  (umask 077 && cp .env.example .env)
   warn "Created .env from .env.example."
-  warn "It contains PLACEHOLDER passwords and secrets. Before real use, edit .env and change"
-  warn "POSTGRES_PASSWORD, JWT_SECRET (openssl rand -hex 32) and the SEED_*_PASSWORD values."
+  warn "It contains PLACEHOLDER passwords. Before real use, edit .env and change"
+  warn "POSTGRES_PASSWORD and the SEED_*_PASSWORD values."
 else
   echo ".env found"
 fi
+# It holds the signing secret, the push keys and the database password.
+chmod 600 .env
+ensure_jwt_secret
 MISSING="$(comm -23 <(grep -oE '^[A-Z][A-Z0-9_]*=' .env.example | sort -u) <(grep -oE '^[A-Z][A-Z0-9_]*=' .env | sort -u) | tr -d '=' | tr '\n' ' ')"
 if [ -n "$MISSING" ]; then
   echo "Settings in .env.example that your .env does not have (defaults are used): ${MISSING}"
@@ -301,9 +335,6 @@ fi
 mkdir -p backups
 if [ "$(env_value POSTGRES_PASSWORD)" = "change-me" ] || [[ "$(env_value SEED_ADMIN_PASSWORD)" == change-me* ]]; then
   warn ".env still has placeholder passwords (POSTGRES_PASSWORD / SEED_*_PASSWORD). Change them before real use."
-fi
-if [[ "$(env_value JWT_SECRET)" == change-me* ]]; then
-  warn "JWT_SECRET in .env is the placeholder. Generate one with: openssl rand -hex 32"
 fi
 
 tls_settings
@@ -355,19 +386,33 @@ else
   echo "Some packages could not be fetched ahead: the build will download them itself"
 fi
 
-step "Building and starting containers (the first run takes a few minutes)"
-"${COMPOSE[@]}" up -d --build --remove-orphans
+step "Building (the first run takes a few minutes)"
+"${COMPOSE[@]}" build
+
+# The schema is brought up to date BEFORE the new code starts: a one-off
+# container of the image just built runs the migrations while whatever was
+# running keeps serving. Migrations only ever add (see CLAUDE.md), so the old
+# code works on the new schema for the moment that takes.
+step "Applying database migrations"
+"${COMPOSE[@]}" up -d --wait db ||
+  { show_failure; die "The database did not start. See the logs above (or ./run.sh logs db)."; }
+migrate run --rm --no-deps -T backend
+echo "Database schema is up to date"
+
+step "Starting containers"
+"${COMPOSE[@]}" up -d --remove-orphans
+# The backup container reads its script once, when it starts, and compose
+# does not restart a service whose settings did not change: without this it
+# would go on running an old copy of scripts/backup.sh.
+"${COMPOSE[@]}" up -d --force-recreate --no-deps backup >/dev/null 2>&1 ||
+  warn "Could not restart the backup service. Check: ./run.sh status"
 # A web container that was already running keeps serving the certificate it
 # loaded at start: make it read the current one.
 reload_web
 
-step "Waiting for the database and the backend"
+step "Waiting for the backend"
 wait_for_backend
 echo "Backend is up"
-
-step "Applying database migrations"
-migrate
-echo "Database schema is up to date"
 
 step "Checking seed data"
 USERS="$("${COMPOSE[@]}" exec -T backend python -c "
@@ -439,9 +484,12 @@ if [ "$CERT_MODE" = "mkcert" ]; then
 else
   printf '\n  HTTPS certificate: provided (TLS_CERT_FILE). After renewing it: ./run.sh certs\n'
 fi
-printf '\n  Admin login:  %s / %s\n' "$(env_value SEED_ADMIN_USERNAME)" "$(env_value SEED_ADMIN_PASSWORD)"
+# Who can sign in, never with what: passwords are not printed.
+SEED_USERS="$(grep -E '^SEED_[A-Z0-9_]*USERNAME=' .env 2>/dev/null | cut -d= -f2- | tr -d '"'"'"'"' | awk 'NF' | paste -sd' ' - | sed 's/ /, /g' || true)"
+printf '\n  Seeded users: %s\n' "${SEED_USERS:-(none named in .env)}"
+echo "                dev passwords: see .env"
 if [ "$SEEDED" = "0" ]; then
-  echo "                (from .env - applies only if it has not been changed in the app since first start)"
+  echo "                (they apply only where a password has not been changed in the app since first start)"
 fi
 
 # --- firewall ---------------------------------------------------------------------
@@ -465,4 +513,7 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 printf '\n  Backups:      daily into ./backups (keep a copy elsewhere).  Now: ./run.sh backup\n'
+if [ -s backups/last-failure ]; then
+  warn "The last backup attempt FAILED: $(cut -d' ' -f2- backups/last-failure)  (./run.sh logs backup)"
+fi
 printf '  Logs: ./run.sh logs     Stop: ./stop.sh\n\n'

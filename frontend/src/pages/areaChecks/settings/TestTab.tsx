@@ -5,48 +5,53 @@ import { type TestRound, useStartTestRound, useTestRounds } from '@/features/are
 import { EmptyState } from '@/features/reference/adminUi'
 import { useUsers } from '@/features/users/api'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
-const clock = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '-'
+const clock = (iso: string | null, locale: string) =>
+  iso ? new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '-'
 
 const STATUS = {
-  pending: { label: 'Not sent yet', tone: 'bg-warning-50 text-warning-900' },
-  submitted: { label: 'Sent', tone: 'bg-success-50 text-success-800' },
-  missed: { label: 'Missed', tone: 'bg-danger-50 text-danger-800' },
+  pending: { label: msg('Not sent yet'), tone: 'bg-warning-50 text-warning-900' },
+  submitted: { label: msg('Sent'), tone: 'bg-success-50 text-success-800' },
+  missed: { label: msg('Missed'), tone: 'bg-danger-50 text-danger-800' },
 } as const
 
 function RoundCard({ round }: { round: TestRound }) {
+  const { tr, locale } = useTr()
   return (
     <li className="rounded-xl border border-neutral-200 bg-white p-4">
       <p className="text-sm font-medium text-neutral-900">
-        Started {clock(round.opens_at)} · reminder {clock(round.reminder_at)} · closes{' '}
-        {clock(round.closes_at)}
-        <span className="ml-2 text-xs font-normal text-neutral-500">
-          {round.closed_at ? 'Closed' : 'Running'}
+        {tr('Started {opens} · reminder {reminder} · closes {closes}', {
+          opens: clock(round.opens_at, locale),
+          reminder: clock(round.reminder_at, locale),
+          closes: clock(round.closes_at, locale),
+        })}
+        <span className="ms-2 text-xs font-normal text-neutral-500">
+          {round.closed_at ? tr('Closed') : tr('Running')}
         </span>
       </p>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="text-xs text-neutral-500">
             <tr>
-              <th className="py-1 pr-3 font-medium">Person</th>
-              <th className="py-1 pr-3 font-medium">Told</th>
-              <th className="py-1 pr-3 font-medium">Reminded</th>
-              <th className="py-1 font-medium">Check</th>
+              <th className="py-1 pe-3 text-start font-medium">{tr('Person')}</th>
+              <th className="py-1 pe-3 text-start font-medium">{tr('Told')}</th>
+              <th className="py-1 pe-3 text-start font-medium">{tr('Reminded')}</th>
+              <th className="py-1 text-start font-medium">{tr('Check')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
             {round.people.map((person) => (
               <tr key={person.user_id}>
-                <td className="py-1.5 pr-3 text-neutral-900">{person.full_name}</td>
-                <td className="py-1.5 pr-3 tabular-nums">{clock(person.notified_at)}</td>
-                <td className="py-1.5 pr-3 tabular-nums">{clock(person.reminded_at)}</td>
+                <td className="py-1.5 pe-3 text-neutral-900">{person.full_name}</td>
+                <td className="py-1.5 pe-3 tabular-nums">{clock(person.notified_at, locale)}</td>
+                <td className="py-1.5 pe-3 tabular-nums">{clock(person.reminded_at, locale)}</td>
                 <td className="py-1.5">
                   {person.status && (
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[person.status].tone}`}
                     >
-                      {STATUS[person.status].label}
+                      {tr(STATUS[person.status].label)}
                     </span>
                   )}
                 </td>
@@ -61,6 +66,7 @@ function RoundCard({ round }: { round: TestRound }) {
 
 /** Starts a check right now for chosen people, to try the flow end to end. */
 export function TestTab() {
+  const { tr } = useTr()
   const [search, setSearch] = useState('')
   const { data: users } = useUsers(search)
   const { data: rounds } = useTestRounds()
@@ -83,22 +89,25 @@ export function TestTab() {
   return (
     <div className="space-y-6">
       <form onSubmit={onSubmit} className="rounded-xl border border-neutral-200 bg-white p-4">
-        <h2 className="font-semibold text-neutral-900">Send a test check now</h2>
+        <h2 className="font-semibold text-neutral-900">{tr('Send a test check now')}</h2>
         <p className="mt-1 text-sm text-neutral-600">
-          The people you choose are notified at once, reminded, and marked as missed when the time
-          runs out - exactly as at a shift, without waiting for one. A test is not counted in the
-          compliance report. A photo sent in answer to it is analysed like any other.
+          {tr(
+            'The people you choose are notified at once, reminded, and marked as missed when the time runs out - exactly as at a shift, without waiting for one. A test is not counted in the compliance report. A photo sent in answer to it is analysed like any other.',
+          )}
         </p>
 
         <fieldset className="mt-4">
           <legend className="mb-1 text-sm font-medium text-neutral-700">
-            Who to ask * <span className="font-normal text-neutral-500">({chosen.length} chosen)</span>
+            {tr('Who to ask *')}{' '}
+            <span className="font-normal text-neutral-500">
+              {tr('({count} chosen)', { count: chosen.length })}
+            </span>
           </legend>
           <div className="mb-2">
             <TextField
-              label="Search people"
+              label={tr('Search people')}
               type="search"
-              placeholder="Name or username"
+              placeholder={tr('Name or username')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -126,22 +135,24 @@ export function TestTab() {
                   <span className="flex-1">{person.full_name}</span>
                   {excused && (
                     <span className="text-xs text-neutral-500">
-                      {person.is_active ? 'Excused' : 'Deactivated'} - will not be asked
+                      {person.is_active
+                        ? tr('Excused - will not be asked')
+                        : tr('Deactivated - will not be asked')}
                     </span>
                   )}
                 </label>
               )
             })}
-            {!users && <p className="p-2 text-sm text-neutral-500">Loading…</p>}
+            {!users && <p className="p-2 text-sm text-neutral-500">{tr('Loading…')}</p>}
             {users && people.length === 0 && (
-              <p className="p-2 text-sm text-neutral-500">Nobody matches.</p>
+              <p className="p-2 text-sm text-neutral-500">{tr('Nobody matches.')}</p>
             )}
           </div>
         </fieldset>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <TextField
-            label="Open for (minutes) *"
+            label={tr('Open for (minutes) *')}
             type="number"
             min={2}
             max={240}
@@ -150,12 +161,12 @@ export function TestTab() {
             onChange={(e) => setWindowMinutes(e.target.value)}
           />
           <TextField
-            label="Remind after (minutes) *"
+            label={tr('Remind after (minutes) *')}
             type="number"
             min={1}
             max={239}
             required
-            hint="Must be less than the time it is open for."
+            hint={tr('Must be less than the time it is open for.')}
             value={reminderMinutes}
             onChange={(e) => setReminderMinutes(e.target.value)}
           />
@@ -166,20 +177,20 @@ export function TestTab() {
         </div>
         {start.data && start.data.skipped.length > 0 && (
           <p className="mt-3 rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-700">
-            Not asked:{' '}
+            {tr('Not asked:')}{' '}
             {start.data.skipped.map((p) => `${p.full_name} (${p.skipped_reason})`).join(', ')}.
           </p>
         )}
         <Button className="mt-4" type="submit" disabled={chosen.length === 0 || start.isPending}>
-          {start.isPending ? 'Sending…' : 'Send test check now'}
+          {start.isPending ? tr('Sending…') : tr('Send test check now')}
         </Button>
       </form>
 
       <section>
         <h2 className="mb-2 text-sm font-semibold tracking-wide text-neutral-500 uppercase">
-          Recent tests
+          {tr('Recent tests')}
         </h2>
-        {rounds?.length === 0 && <EmptyState>No test has been sent yet.</EmptyState>}
+        {rounds?.length === 0 && <EmptyState>{tr('No test has been sent yet.')}</EmptyState>}
         <ul className="space-y-3">
           {rounds?.map((round) => (
             <RoundCard key={round.id} round={round} />

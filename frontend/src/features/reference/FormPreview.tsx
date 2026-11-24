@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { CustomFieldInput } from '@/features/items/CustomFieldInput'
 import type { CategoryField } from '@/features/reference/api'
+import { useTr } from '@/lib/i18n/tr'
 
 type Width = 'phone' | 'wide'
 
@@ -21,11 +22,15 @@ export function FormPreview({
   const [width, setWidth] = useState<Width>('phone')
   const [values, setValues] = useState<Record<string, string | boolean>>({})
   const shown = fields.filter((field) => field.is_active)
+  const { tr } = useTr()
 
   return (
-    <section aria-label="Form preview" className="rounded-xl border border-neutral-200 bg-neutral-100 p-4">
+    <section
+      aria-label={tr('Form preview')}
+      className="rounded-xl border border-neutral-200 bg-neutral-100 p-4"
+    >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-neutral-900">Add Item form preview</h2>
+        <h2 className="text-sm font-semibold text-neutral-900">{tr('Add Item form preview')}</h2>
         <div className="inline-flex rounded-lg border border-neutral-300 bg-white p-0.5" role="group">
           {(['phone', 'wide'] as const).map((option) => (
             <button
@@ -37,7 +42,7 @@ export function FormPreview({
                 width === option ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
               }`}
             >
-              {option === 'phone' ? 'Phone' : 'Computer'}
+              {option === 'phone' ? tr('Phone') : tr('Computer')}
             </button>
           ))}
         </div>
@@ -45,15 +50,18 @@ export function FormPreview({
 
       <div className={`mx-auto space-y-3 ${width === 'phone' ? 'max-w-[22.5rem]' : ''}`}>
         <div className="rounded-xl border border-dashed border-neutral-300 px-4 py-3 text-xs text-neutral-500">
-          Photos and the standard details (name, manufacturer, model, serial number, description)
-          come first for every category.
+          {tr(
+            'Photos and the standard details (name, manufacturer, model, serial number, description) come first for every category.',
+          )}
         </div>
 
         <div className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
-          <h3 className="mb-3 text-sm font-semibold text-neutral-900">{categoryName} details</h3>
+          <h3 className="mb-3 text-sm font-semibold text-neutral-900">
+            {tr('{category} details', { category: categoryName })}
+          </h3>
           {shown.length === 0 ? (
             <p className="text-sm text-neutral-500">
-              No extra fields. Staff will be asked only for the standard details.
+              {tr('No extra fields. Staff will be asked only for the standard details.')}
             </p>
           ) : (
             <div className={`grid gap-4 ${width === 'wide' ? 'grid-cols-2' : ''}`}>
@@ -70,11 +78,11 @@ export function FormPreview({
         </div>
 
         <div className="rounded-xl border border-dashed border-neutral-300 px-4 py-3 text-xs text-neutral-500">
-          Then: department and location, status and condition, purchase and warranty.
+          {tr('Then: department and location, status and condition, purchase and warranty.')}
         </div>
       </div>
       <p className="mt-3 text-center text-xs text-neutral-500">
-        Try it out - nothing typed here is saved.
+        {tr('Try it out - nothing typed here is saved.')}
       </p>
     </section>
   )

@@ -18,8 +18,10 @@ import {
 import { formatDate } from '@/features/items/format'
 import { useDepartments } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 function ResolveDialog({ alert, onClose }: { alert: Alert; onClose: () => void }) {
+  const { tr, language } = useTr()
   const resolve = useResolveAlert()
   const [note, setNote] = useState('')
 
@@ -29,27 +31,28 @@ function ResolveDialog({ alert, onClose }: { alert: Alert; onClose: () => void }
   }
 
   return (
-    <Modal title="Resolve alert" onClose={onClose}>
+    <Modal title={tr('Resolve alert')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <AlertSubject alert={alert} />
         <TextAreaField
-          label="What was done? (optional)"
+          label={tr('What was done? (optional)')}
           maxLength={1000}
-          placeholder="e.g. Calibrated by the vendor on 3 March"
+          placeholder={tr('e.g. Calibrated by the vendor on 3 March')}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
         <p className="rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-600">
-          Resolving closes this alert for good. If there is a new date (next calibration, renewed
-          warranty or AMC), record it on the item - a new alert is raised when it comes near.
+          {tr(
+            'Resolving closes this alert for good. If there is a new date (next calibration, renewed warranty or AMC), record it on the item - a new alert is raised when it comes near.',
+          )}
         </p>
-        <ErrorNote>{resolve.isError && errorMessage(resolve.error)}</ErrorNote>
+        <ErrorNote>{resolve.isError && errorMessage(resolve.error, undefined, language)}</ErrorNote>
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button type="submit" disabled={resolve.isPending}>
-            {resolve.isPending ? 'Saving…' : 'Resolve'}
+            {resolve.isPending ? tr('Saving…') : tr('Resolve')}
           </Button>
         </div>
       </form>
@@ -58,17 +61,22 @@ function ResolveDialog({ alert, onClose }: { alert: Alert; onClose: () => void }
 }
 
 function ClosedNote({ alert }: { alert: Alert }) {
+  const { tr, locale } = useTr()
+  const date = formatDate(alert.resolved_at, locale)
   return (
     <div className="mt-2 text-xs text-neutral-500">
-      {alert.status === 'resolved'
-        ? `Resolved${alert.resolved_by ? ` by ${alert.resolved_by.full_name}` : ''} on ${formatDate(alert.resolved_at)}`
-        : `Closed automatically on ${formatDate(alert.resolved_at)}`}
+      {alert.status !== 'resolved'
+        ? tr('Closed automatically on {date}', { date })
+        : alert.resolved_by
+          ? tr('Resolved by {name} on {date}', { name: alert.resolved_by.full_name, date })
+          : tr('Resolved on {date}', { date })}
       {alert.note && <span className="block break-words text-neutral-600">“{alert.note}”</span>}
     </div>
   )
 }
 
 export function AlertsPage() {
+  const { tr, language, locale } = useTr()
   const [filters, setFilters] = useState<AlertFilters>({ show: 'active' })
   const [page, setPage] = useState(0)
   const [resolving, setResolving] = useState<Alert | null>(null)
@@ -90,8 +98,10 @@ export function AlertsPage() {
   return (
     <>
       <PageHeader
-        title="Alerts"
-        description="Warranties, calibrations, maintenance contracts and services coming due. Checked every day."
+        title={tr('Alerts')}
+        description={tr(
+          'Warranties, calibrations, maintenance contracts and services coming due. Checked every day.',
+        )}
       />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -107,8 +117,8 @@ export function AlertsPage() {
               }`}
             >
               {option === 'active'
-                ? `Needs attention${summary ? ` (${summary.open + summary.acknowledged})` : ''}`
-                : 'Closed'}
+                ? `${tr('Needs attention')}${summary ? ` (${summary.open + summary.acknowledged})` : ''}`
+                : tr('Closed')}
             </button>
           ))}
         </div>
@@ -117,41 +127,45 @@ export function AlertsPage() {
           disabled={check.isPending}
           onClick={() => check.mutate(undefined)}
         >
-          {check.isPending ? 'Checking…' : 'Check now'}
+          {check.isPending ? tr('Checking…') : tr('Check now')}
         </Button>
       </div>
 
       {check.isSuccess && (
         <p className="mb-4 rounded-lg bg-success-50 px-3 py-2 text-sm text-success-800" role="status">
-          Checked: {check.data.created} new {check.data.created === 1 ? 'alert' : 'alerts'}
-          {check.data.dismissed > 0 && `, ${check.data.dismissed} closed because they no longer apply`}.
+          {check.data.created === 1
+            ? tr('Checked: 1 new alert')
+            : tr('Checked: {count} new alerts', { count: check.data.created })}
+          {check.data.dismissed > 0 &&
+            tr(', {count} closed because they no longer apply', { count: check.data.dismissed })}
+          {tr('.')}
         </p>
       )}
       {check.isError && (
         <div className="mb-4">
-          <ErrorNote>{errorMessage(check.error)}</ErrorNote>
+          <ErrorNote>{errorMessage(check.error, undefined, language)}</ErrorNote>
         </div>
       )}
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
         <SelectField
-          label="Kind"
+          label={tr('Kind')}
           value={filters.alert_type ?? ''}
           onChange={(e) => change({ alert_type: e.target.value || undefined })}
         >
-          <option value="">All kinds</option>
+          <option value="">{tr('All kinds')}</option>
           {(Object.keys(ALERT_LABELS) as AlertType[]).map((type) => (
             <option key={type} value={type}>
-              {ALERT_LABELS[type]}
+              {tr(ALERT_LABELS[type])}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="Department"
+          label={tr('Department')}
           value={filters.department_id ?? ''}
           onChange={(e) => change({ department_id: e.target.value || undefined })}
         >
-          <option value="">All departments</option>
+          <option value="">{tr('All departments')}</option>
           {departments?.map((department) => (
             <option key={department.id} value={department.id}>
               {department.name}
@@ -160,14 +174,16 @@ export function AlertsPage() {
         </SelectField>
       </div>
 
-      {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {acknowledge.isError && <ErrorNote>{errorMessage(acknowledge.error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isError && <ErrorNote>{errorMessage(error, undefined, language)}</ErrorNote>}
+      {acknowledge.isError && <ErrorNote>{errorMessage(acknowledge.error, undefined, language)}</ErrorNote>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
       {data && alerts.length === 0 && (
         <p className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
           {filters.show === 'active'
-            ? 'Nothing needs attention. Alerts appear here when a date comes within its lead time.'
-            : 'No closed alerts.'}
+            ? tr(
+                'Nothing needs attention. Alerts appear here when a date comes within its lead time.',
+              )
+            : tr('No closed alerts.')}
         </p>
       )}
 
@@ -184,7 +200,7 @@ export function AlertsPage() {
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {alert.status === 'open' && (
                   <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-900">
-                    New
+                    {tr('New')}
                   </span>
                 )}
                 {(alert.status === 'open' || alert.status === 'acknowledged') && (
@@ -195,9 +211,14 @@ export function AlertsPage() {
 
             {alert.status === 'acknowledged' && (
               <div className="mt-2 text-xs text-neutral-500">
-                Acknowledged
-                {alert.acknowledged_by && ` by ${alert.acknowledged_by.full_name}`} on{' '}
-                {formatDate(alert.acknowledged_at)}
+                {alert.acknowledged_by
+                  ? tr('Acknowledged by {name} on {date}', {
+                      name: alert.acknowledged_by.full_name,
+                      date: formatDate(alert.acknowledged_at, locale),
+                    })
+                  : tr('Acknowledged on {date}', {
+                      date: formatDate(alert.acknowledged_at, locale),
+                    })}
               </div>
             )}
             {(alert.status === 'resolved' || alert.status === 'dismissed') && (
@@ -213,11 +234,11 @@ export function AlertsPage() {
                     disabled={acknowledge.isPending}
                     onClick={() => acknowledge.mutate(alert.id)}
                   >
-                    Acknowledge
+                    {tr('Acknowledge')}
                   </Button>
                 )}
                 <Button className="flex-1 sm:flex-none" onClick={() => setResolving(alert)}>
-                  Resolve
+                  {tr('Resolve')}
                 </Button>
               </div>
             )}
@@ -228,13 +249,13 @@ export function AlertsPage() {
       {pages > 1 && (
         <div className="mt-4 flex items-center justify-between text-sm text-neutral-600">
           <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>
-            Previous
+            {tr('Previous')}
           </Button>
           <span>
-            Page {page + 1} of {pages}
+            {tr('Page {page} of {pages}', { page: page + 1, pages })}
           </span>
           <Button variant="secondary" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>
-            Next
+            {tr('Next')}
           </Button>
         </div>
       )}

@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 import structlog
 from PIL import Image
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.ai.area_pipeline import AnalysisFailed, PhotoAnalysis, analyse_photo
@@ -52,6 +53,8 @@ log = structlog.get_logger(__name__)
 REVIEW_URL = "/area-checks/review"
 AI_OFF = "The vision model is not configured (AI_VLM_* in .env), so photos cannot be analysed."
 RETRY_DELAY_SECONDS = 60
+# One flag per (check, photo, checklist item): the constraint that says so.
+FLAG_ONCE = "uq_area_check_flags_submission_photo_item"
 
 
 def _now() -> datetime:
@@ -81,7 +84,32 @@ def claim_next(db: Session, now: datetime | None = None) -> int | None:
     now = now or _now()
     lease = now - timedelta(minutes=settings.area_check_job_lease_minutes)
     retry_after = now - timedelta(seconds=RETRY_DELAY_SECONDS)
-    job = db.scalar(
+    while True:
+        job = _next_job(db, lease, retry_after)
+        if job is None:
+            db.rollback()
+            return None
+        if (
+            job.analysis_status == AnalysisStatus.RUNNING
+            and job.attempts >= settings.area_check_job_max_attempts
+        ):
+            # Its worker stopped mid-analysis every time (killed for memory, a
+            # crash in native code): another try would only stop it again.
+            job.analysis_status = AnalysisStatus.FAILED
+            job.error = "The analysis stopped part-way several times. Run it again to retry."
+            job.locked_at = None
+            db.commit()
+            log.warning("area_analysis_abandoned", submission_id=job.id, attempts=job.attempts)
+            continue
+        job.analysis_status = AnalysisStatus.RUNNING
+        job.locked_at = now
+        job.attempts += 1
+        db.commit()
+        return job.id
+
+
+def _next_job(db: Session, lease: datetime, retry_after: datetime) -> AreaCheckSubmission | None:
+    return db.scalar(
         select(AreaCheckSubmission)
         .where(
             or_(
@@ -101,14 +129,6 @@ def claim_next(db: Session, now: datetime | None = None) -> int | None:
         .limit(1)
         .with_for_update(skip_locked=True)
     )
-    if job is None:
-        db.rollback()
-        return None
-    job.analysis_status = AnalysisStatus.RUNNING
-    job.locked_at = now
-    job.attempts += 1
-    db.commit()
-    return job.id
 
 
 @dataclass(frozen=True)
@@ -242,9 +262,30 @@ def _model_image(storage: Storage, photo: AreaCheckPhoto) -> bytes:
     return buffer.getvalue()
 
 
-def _fail(db: Session, submission_id: int, message: str) -> None:
+_UNSET = object()
+
+
+def _still_mine(db: Session, submission_id: int, claimed_at: object) -> AreaCheckSubmission | None:
+    """The job, locked, if this worker's claim on it still stands - or None.
+    A run that outlived its lease has been claimed again by another worker,
+    which may already have written results: a late failure must not undo
+    them. `claimed_at=_UNSET` = no claim to check (an unclaimed job)."""
     db.rollback()
-    submission = db.get(AreaCheckSubmission, submission_id)
+    submission = db.get(AreaCheckSubmission, submission_id, with_for_update=True)
+    if submission is None:
+        db.rollback()
+        return None
+    if claimed_at is not _UNSET and (
+        submission.analysis_status != AnalysisStatus.RUNNING or submission.locked_at != claimed_at
+    ):
+        db.rollback()
+        log.warning("area_analysis_claim_lost", submission_id=submission_id)
+        return None
+    return submission
+
+
+def _fail(db: Session, submission_id: int, message: str, claimed_at: object = _UNSET) -> None:
+    submission = _still_mine(db, submission_id, claimed_at)
     if submission is None:
         return
     submission.analysis_status = AnalysisStatus.FAILED
@@ -254,14 +295,17 @@ def _fail(db: Session, submission_id: int, message: str) -> None:
     log.warning("area_analysis_failed", submission_id=submission_id, error=message[:200])
 
 
-def _put_back(db: Session, submission_id: int, message: str) -> None:
+def _put_back(db: Session, submission_id: int, message: str, claimed_at: object) -> None:
     """The model server could not be reached: try again in a minute, a few times."""
-    db.rollback()
-    submission = db.get(AreaCheckSubmission, submission_id)
+    submission = _still_mine(db, submission_id, claimed_at)
     if submission is None:
         return
     if submission.attempts >= get_settings().area_check_job_max_attempts:
-        _fail(db, submission_id, f"The vision model could not be reached: {message}")
+        submission.analysis_status = AnalysisStatus.FAILED
+        submission.error = f"The vision model could not be reached: {message}"[:500]
+        submission.locked_at = None
+        db.commit()
+        log.warning("area_analysis_failed", submission_id=submission_id, error=message[:200])
         return
     submission.analysis_status = AnalysisStatus.QUEUED
     submission.locked_at = _now()  # read by claim_next as "not before a minute from now"
@@ -284,11 +328,20 @@ def process(
 ) -> AnalysisStatus | None:
     """Analyses one claimed job. Never raises: every way this can go wrong
     ends in a status an administrator can see. Returns the job's new status."""
+    claimed_at = db.scalar(
+        select(AreaCheckSubmission.locked_at).where(
+            AreaCheckSubmission.id == submission_id,
+            AreaCheckSubmission.analysis_status == AnalysisStatus.RUNNING,
+        )
+    )
+    if claimed_at is None:
+        db.rollback()
+        return None
     try:
-        return _process(db, storage, submission_id, vision, channels)
+        return _process(db, storage, submission_id, vision, channels, claimed_at)
     except Exception as exc:
         log.exception("area_analysis_crashed", submission_id=submission_id)
-        _fail(db, submission_id, f"Unexpected error: {type(exc).__name__}")
+        _fail(db, submission_id, f"Unexpected error: {type(exc).__name__}", claimed_at)
         return AnalysisStatus.FAILED
 
 
@@ -298,21 +351,26 @@ def _process(
     submission_id: int,
     vision: VisionExtractor | None,
     channels: object,
+    claimed_at: datetime,
 ) -> AnalysisStatus | None:
     settings = get_settings()
     submission = db.get(AreaCheckSubmission, submission_id)
-    if submission is None or submission.analysis_status != AnalysisStatus.RUNNING:
+    if (
+        submission is None
+        or submission.analysis_status != AnalysisStatus.RUNNING
+        or submission.locked_at != claimed_at
+    ):
         return None
     if vision is None:
-        _fail(db, submission_id, AI_OFF)
+        _fail(db, submission_id, AI_OFF, claimed_at)
         return AnalysisStatus.FAILED
     items = checklist_for(db, submission)
     if submission.area_type is None and submission.purpose == SubmissionPurpose.CHECK:
-        _fail(db, submission_id, area_capture.NO_AREA_TYPE)
+        _fail(db, submission_id, area_capture.NO_AREA_TYPE, claimed_at)
         return AnalysisStatus.FAILED
     photos = [photo for photo in submission.photos if photo.purged_at is None]
     if not photos:
-        _fail(db, submission_id, "The photos of this check have been deleted.")
+        _fail(db, submission_id, "The photos of this check have been deleted.", claimed_at)
         return AnalysisStatus.FAILED
 
     entries = [ChecklistEntry(item.code, item.title, item.visual_cues) for item in items]
@@ -344,19 +402,32 @@ def _process(
     try:
         # Files are read here, not in the threads: the session is not theirs.
         images = [_model_image(storage, photo) for photo in photos]
+        # The model call takes seconds to minutes: end the transaction so the
+        # connection is not held "idle in transaction" meanwhile (objects keep
+        # their values - expire_on_commit is off). The claim is re-checked
+        # under a row lock before anything is written.
+        db.commit()
         with ThreadPoolExecutor(max_workers=len(photos), thread_name_prefix="area-photo") as pool:
             analysed = list(zip(photos, pool.map(analyse, images), strict=True))
     except (ProviderError, ExtractionTimeout) as exc:
-        _put_back(db, submission_id, str(exc))
+        _put_back(db, submission_id, str(exc), claimed_at)
         return AnalysisStatus.QUEUED
     except AnalysisFailed as exc:
-        _fail(db, submission_id, str(exc))
+        _fail(db, submission_id, str(exc), claimed_at)
         return AnalysisStatus.FAILED
     except StorageError:
-        _fail(db, submission_id, "A photo file is missing.")
+        _fail(db, submission_id, "A photo file is missing.", claimed_at)
         return AnalysisStatus.FAILED
 
-    # Everything from here is one transaction: all results, or none.
+    # Everything from here is one transaction: all results, or none. First
+    # make sure the job is still this worker's: if the model took longer than
+    # the lease, another worker has claimed it and will write (or has written)
+    # the results - two sets of flags for one photo must not happen.
+    db.refresh(submission, with_for_update=True)
+    if submission.analysis_status != AnalysisStatus.RUNNING or submission.locked_at != claimed_at:
+        db.rollback()
+        log.warning("area_analysis_claim_lost", submission_id=submission_id)
+        return None
     flags: list[AreaCheckFlag] = []
     for photo, analysis in analysed:
         photo.results = {code: result.as_dict() for code, result in analysis.results.items()}
@@ -383,6 +454,20 @@ def _process(
                 )
             )
     db.add_all(flags)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        if FLAG_ONCE not in str(exc.orig):
+            raise
+        # The flags of this photo are already there: another run of the same
+        # job finished first. Its results stand; nothing is written twice.
+        log.warning("area_analysis_already_written", submission_id=submission_id)
+        return db.scalar(
+            select(AreaCheckSubmission.analysis_status).where(
+                AreaCheckSubmission.id == submission_id
+            )
+        )
     submission.analysis_status = AnalysisStatus.COMPLETED
     submission.outcome = SubmissionOutcome.FLAGGED if flags else SubmissionOutcome.NO_ISSUES
     submission.analysed_at = _now()

@@ -15,7 +15,7 @@ signing in from another. A successful sign-in clears that pair's failures.
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -39,6 +39,16 @@ def _oldest_if_over(
         .limit(limit)
     ).all()
     return recent[-1] if len(recent) >= limit else None
+
+
+def lock(db: Session, username: str, ip: str) -> None:
+    """One sign-in attempt per username, and per address, at a time, until
+    the transaction ends. Without it a burst of parallel attempts would all be
+    counted against the same number of earlier failures and all be let through
+    - one username guessed in parallel, or many usernames tried in parallel
+    from one address. Always username first, then address: no deadlock."""
+    for key in (f"login:{username}", f"login-ip:{ip}"):
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:name))"), {"name": key})
 
 
 def check(db: Session, username: str, ip: str) -> None:

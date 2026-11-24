@@ -11,5 +11,7 @@
 2. They reset it under **Users** > **Reset password** and give you a new one.
 
 ## Good to know
+- The new password must be different from the current one.
+- If you do not use PIMS for 12 hours you are signed out and sign in again. This keeps the next person on a shared phone out of your account.
 - After five wrong passwords in 15 minutes, sign-in is paused for a few minutes.
 - Open the system on a phone using the same address as on the computer.

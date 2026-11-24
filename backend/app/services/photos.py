@@ -1,10 +1,12 @@
 """Photo processing: validate, auto-orient, compress, thumbnail."""
 
 import io
+import threading
 import uuid
 import warnings
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import select
@@ -21,6 +23,18 @@ from app.storage import Storage
 ALLOWED_FORMATS = {"JPEG", "MPO", "PNG", "WEBP"}
 HEIF_BRANDS = {b"heic", b"heix", b"hevc", b"heim", b"heis", b"mif1", b"msf1", b"avif"}
 MAX_PIXELS = 60_000_000  # ~60 MP; anything larger is refused before decoding fully
+# PNG and WebP cannot be decoded at reduced scale the way JPEG can: the whole
+# picture is unpacked (4 bytes a pixel with transparency, then copied again
+# to flatten it). A small file padded past the ratio check below could
+# otherwise cost ~800 MB at 60 MP. No phone photo or screenshot comes near this.
+MAX_PIXELS_LOSSLESS = 24_000_000
+# A real photograph does not compress below ~1 byte per 40 pixels (a 48 MP
+# phone JPEG is several MB). A few KB claiming tens of megapixels is a
+# decompression bomb: decoding it would take hundreds of MB of memory.
+BOMB_PIXELS = 4_000_000  # below this size the ratio is not checked
+MAX_PIXELS_PER_BYTE = 400
+# Decodes at a time in this process: each can hold a few hundred MB.
+DECODE_SLOTS = threading.BoundedSemaphore(4)
 OUTPUT_CONTENT_TYPE = "image/jpeg"
 
 
@@ -75,12 +89,28 @@ def load_image(data: bytes) -> Image.Image:
             image = Image.open(io.BytesIO(data))
             if image.format not in ALLOWED_FORMATS:
                 raise InvalidImage("Only JPEG, PNG and WebP images are accepted")
-            if image.width * image.height > MAX_PIXELS:
+            pixels = image.width * image.height
+            if pixels > MAX_PIXELS or (
+                image.format in ("PNG", "WEBP") and pixels > MAX_PIXELS_LOSSLESS
+            ):
                 raise InvalidImage("Image dimensions are too large")
+            if pixels > BOMB_PIXELS and pixels > len(data) * MAX_PIXELS_PER_BYTE:
+                raise InvalidImage("This is not a photograph (far too small a file for its size)")
+            if image.format in ("JPEG", "MPO"):
+                # Decode a large JPEG at reduced scale straight away: nothing
+                # larger than the stored size is ever needed.
+                side = get_settings().photo_max_dimension
+                image.draft("RGB", (side, side))
             image.load()
     except InvalidImage:
         raise
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombWarning, ValueError) as exc:
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombWarning,
+        Image.DecompressionBombError,
+        ValueError,
+    ) as exc:
         raise InvalidImage("File is not a readable image") from exc
 
     # Phones store the sensor image plus an EXIF "rotate me" flag; bake the
@@ -98,6 +128,11 @@ def load_image(data: bytes) -> Image.Image:
 
 def process_image(data: bytes) -> ProcessedImage:
     settings = get_settings()
+    with DECODE_SLOTS:
+        return _process(data, settings)
+
+
+def _process(data: bytes, settings: Any) -> ProcessedImage:
     image = load_image(data)
     return ProcessedImage(
         main=_to_jpeg(image, settings.photo_max_dimension, quality=85),

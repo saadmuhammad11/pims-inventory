@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { Department } from '@/features/auth/types'
 import { api } from '@/lib/api/client'
+import { type Tr, trNow } from '@/lib/i18n/tr'
 
 // Mirrors the OpenAPI schemas CategoryRead, CategoryFieldRead, LocationRead.
 
@@ -73,8 +74,12 @@ export function useLocations(departmentId: number | null) {
   })
 }
 
-export function locationLabel(location: Pick<Location, 'block' | 'floor' | 'room'>): string {
-  return [location.block, `Floor ${location.floor}`, location.room].filter(Boolean).join(', ')
+export function locationLabel(
+  location: Pick<Location, 'block' | 'floor' | 'room'>,
+  tr: Tr = trNow,
+): string {
+  const floor = tr('Floor {floor}', { floor: location.floor })
+  return [location.block, floor, location.room].filter(Boolean).join(', ')
 }
 
 // --- administration (needs the reference:manage permission) -------------------------

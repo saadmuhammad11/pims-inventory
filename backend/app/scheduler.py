@@ -10,22 +10,28 @@ It is a separate process on purpose: the API may run several workers (or
 reload on every file save in development), and the job must run exactly once.
 """
 
-from datetime import datetime
+import logging
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 import structlog
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 from apscheduler.triggers.interval import IntervalTrigger
+from sqlalchemy import delete
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import get_sessionmaker
+from app.models import RefreshToken
 from app.services import (
     alerts,
     area_capture,
     area_reports,
     area_schedule,
+    backup_watch,
     idempotency,
     login_throttle,
     notifications,
@@ -47,28 +53,38 @@ def alert_check() -> None:
 
 def housekeeping() -> None:
     """Drops what has served its purpose: old failed sign-ins, expired
-    idempotency keys, old notifications, and photos uploaded for a form that
-    was never saved. Never touches inventory records."""
-    try:
-        with get_sessionmaker()() as db:
-            attempts = login_throttle.prune(db)
-            keys = idempotency.prune(db)
-            old_notifications = notifications.prune(db)
-            photos = photo_service.prune_unattached(db, get_storage())
-            area_photos = area_capture.prune_unsubmitted(db, get_storage())
-            retired_area_photos = area_reports.apply_retention(db, get_storage())
-            db.commit()
-        log.info(
-            "housekeeping_done",
-            login_attempts=attempts,
-            idempotency_keys=keys,
-            notifications=old_notifications,
-            abandoned_photos=photos,
-            abandoned_area_photos=area_photos,
-            retired_area_photos=retired_area_photos,
-        )
-    except Exception:
-        log.exception("housekeeping_failed")
+    idempotency keys and sign-in tokens, old notifications, and photos
+    uploaded for a form that was never saved. Never touches inventory records.
+
+    Each step has its own session and commit, so one that fails is logged and
+    the others still run."""
+    storage = get_storage()
+    steps: dict[str, Callable[[Session], int]] = {
+        "login_attempts": login_throttle.prune,
+        "idempotency_keys": idempotency.prune,
+        "refresh_tokens": prune_refresh_tokens,
+        "notifications": notifications.prune,
+        "abandoned_photos": lambda db: photo_service.prune_unattached(db, storage),
+        "abandoned_area_photos": lambda db: area_capture.prune_unsubmitted(db, storage),
+        "retired_area_photos": lambda db: area_reports.apply_retention(db, storage),
+    }
+    done: dict[str, int | None] = {}
+    for name, step in steps.items():
+        try:
+            with get_sessionmaker()() as db:
+                done[name] = step(db)
+                db.commit()
+        except Exception:
+            done[name] = None
+            log.exception("housekeeping_step_failed", step=name)
+    log.info("housekeeping_done", **done)
+
+
+def prune_refresh_tokens(db: Session) -> int:
+    """Forgets sign-in tokens that expired some time ago. They can never be
+    used again; kept, the table grows by a row per person every 15 minutes."""
+    cutoff = datetime.now(UTC) - timedelta(days=get_settings().refresh_token_keep_days)
+    return db.execute(delete(RefreshToken).where(RefreshToken.expires_at < cutoff)).rowcount or 0
 
 
 def area_check_tick() -> None:
@@ -88,6 +104,15 @@ def area_check_tick() -> None:
             )
     except Exception:
         log.exception("area_check_tick_failed")
+
+
+def backup_check() -> None:
+    """Tells the administrators, once, when the backup fails or stops."""
+    try:
+        with get_sessionmaker()() as db:
+            backup_watch.check(db, get_settings().backup_state_dir)
+    except Exception:
+        log.exception("backup_check_failed")
 
 
 def build_scheduler() -> BlockingScheduler:
@@ -119,12 +144,23 @@ def build_scheduler() -> BlockingScheduler:
         max_instances=1,
         next_run_time=datetime.now(settings.timezone),
     )
+    if settings.backup_state_dir:
+        scheduler.add_job(
+            backup_check,
+            IntervalTrigger(minutes=10, timezone=settings.timezone),
+            id="backup_check",
+            coalesce=True,
+            max_instances=1,
+            next_run_time=datetime.now(settings.timezone) + timedelta(minutes=1),
+        )
     return scheduler
 
 
 def main() -> None:
     settings = get_settings()
     configure_logging(level=settings.log_level, json_logs=settings.log_json)
+    # APScheduler reports every run of the every-minute job at INFO.
+    logging.getLogger("apscheduler").setLevel(logging.WARNING)
     log.info(
         "scheduler_started",
         alert_check_time=settings.alert_check_time,

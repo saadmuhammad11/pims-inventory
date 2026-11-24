@@ -1,7 +1,7 @@
 import io
 import re
 import threading
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +9,7 @@ from PIL import Image
 from sqlalchemy import Engine, delete, select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.models import (
     AssetCounter,
     AuditLog,
@@ -26,7 +27,7 @@ from app.storage.local import LocalStorage
 from tests.conftest import auth_headers, make_user
 
 API = "/api/v1"
-YEAR = date.today().year
+YEAR = clock.today().year  # the hospital's year, as asset ids use
 
 
 @pytest.fixture
@@ -311,7 +312,7 @@ def inventory(
     furniture = Category(name="Furniture", code="FUR")
     db.add_all([other_dept, furniture])
     db.commit()
-    today = date.today()
+    today = clock.today()
     return {
         "pc": create(client, admin_headers, payload, location_id=location.id,
                      warranty_expiry=str(today + timedelta(days=20))),
@@ -635,11 +636,12 @@ def test_qr_encodes_exactly_the_asset_id() -> None:
 
     from app.services.qr import qr_png
 
-    # Same input -> same image; and the image is what segno produces for the bare asset id.
+    # Same input -> same image; and the image is what segno produces for the bare asset id,
+    # at the highest error correction (a scratched sticker still reads).
+    code = segno.make("PIMS-MED-2026-000123", error="h", micro=False)
+    assert code.error == "H" and code.version == 2
     expected = io.BytesIO()
-    segno.make("PIMS-MED-2026-000123", error="m", micro=False).save(
-        expected, kind="png", scale=10, border=4
-    )
+    code.save(expected, kind="png", scale=10, border=4)
     assert qr_png("PIMS-MED-2026-000123") == expected.getvalue()
     assert qr_png("PIMS-MED-2026-000124") != expected.getvalue()
 
@@ -708,3 +710,61 @@ def test_locations_filter_by_department(
     assert [l["room"] for l in mine.json()] == ["101"]  # noqa: E741
     other = client.get(f"{API}/locations", params={"department_id": 999999}, headers=staff_headers)
     assert other.json() == []
+
+
+# --- audit fixes -------------------------------------------------------------------------
+
+
+def test_only_an_administrator_registers_an_item_as_disposed(
+    client: TestClient,
+    db: Session,
+    admin_headers: dict,
+    manager_headers: dict,
+    department: Department,
+) -> None:
+    category = Category(name="Old stock", code="OLD")
+    db.add(category)
+    db.commit()
+    body = {"category_id": category.id, "department_id": department.id, "name": "Scrap bed"}
+    refused = client.post(
+        f"{API}/items", json={**body, "status": "disposed"}, headers=manager_headers
+    )
+    assert refused.status_code == 403, refused.text
+    assert "administrator" in refused.json()["detail"]
+    assert create(client, admin_headers, body, status="disposed")["status"] == "disposed"
+
+
+def test_a_deleted_items_photos_go_with_it(
+    client: TestClient,
+    db: Session,
+    staff_headers: dict,
+    admin_headers: dict,
+    department: Department,
+) -> None:
+    category = Category(name="Monitors", code="MON")
+    db.add(category)
+    db.commit()
+    photo = upload(client, staff_headers, jpeg_bytes())[0]["id"]
+    item = create(
+        client,
+        staff_headers,
+        {"category_id": category.id, "department_id": department.id, "name": "Monitor"},
+        photo_ids=[photo],
+    )
+    path = f"{API}/photos/{photo}/thumbnail"
+    assert client.get(path, headers=staff_headers).status_code == 200
+    removed = client.delete(f"{API}/items/{item['id']}", headers=admin_headers)
+    assert removed.status_code in (200, 204)
+    assert client.get(path, headers=staff_headers).status_code == 404
+    assert client.get(path, headers=admin_headers).status_code == 200
+
+
+def test_a_custom_date_must_be_a_plain_calendar_date() -> None:
+    from app.models.category import CategoryField
+    from app.models.enums import FieldType
+    from app.services.custom_fields import _problem
+
+    field = CategoryField(key="next_calibration_due", label="Due", field_type=FieldType.DATE)
+    assert _problem(field, "2026-11-23") is None
+    for bad in ("2026-W01-1", "2026-02-30", "20261123  ", "2026-1-01 "):
+        assert _problem(field, bad) == "Must be a date in YYYY-MM-DD format", bad

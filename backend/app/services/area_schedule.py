@@ -28,7 +28,11 @@ from app.services.errors import Conflict, ValidationFailed
 
 log = structlog.get_logger(__name__)
 
-SUBMIT_URL = "/area-checks/submit"
+# Straight into the full-screen camera (the web app opens it on `camera=1`).
+SUBMIT_URL = "/area-checks/submit?camera=1"
+# Short on purpose, Urdu first: many of the people asked read little English.
+ASK_TITLE = "تصویر لیں / Take a photo of your area"
+REMINDER_TITLE = "یاد دہانی: تصویر لیں / Reminder: take a photo of your area"
 
 
 @dataclass
@@ -228,7 +232,20 @@ def _assign(db: Session, now: datetime) -> None:
             AreaCheckRound.is_test.is_(False),
         )
     ):
-        people = eligible_users(db, current.shift_id, today)
+        # Only those not yet in the round: asking for everybody again every
+        # minute cost an insert per person per tick (and an id each).
+        already = set(
+            db.scalars(
+                select(AreaCheckAssignment.user_id).where(
+                    AreaCheckAssignment.round_id == current.id
+                )
+            )
+        )
+        people = [
+            person
+            for person in eligible_users(db, current.shift_id, today)
+            if person.id not in already
+        ]
         if not people:
             continue
         db.execute(
@@ -253,8 +270,11 @@ def _pending(db: Session, now: datetime, *conditions: object) -> list[AreaCheckA
         db.scalars(
             select(AreaCheckAssignment)
             .join(AreaCheckRound, AreaCheckRound.id == AreaCheckAssignment.round_id)
+            .join(User, User.id == AreaCheckAssignment.user_id)
             .where(
                 AreaCheckAssignment.status == AssignmentStatus.PENDING,
+                # Someone switched off during the window is not told or reminded.
+                User.is_active,
                 AreaCheckRound.closes_at > now,
                 AreaCheckRound.closed_at.is_(None),
                 *conditions,
@@ -285,16 +305,13 @@ def _tell(db: Session, now: datetime, *, reminder: bool) -> list[Notification]:
     for assignment in rows:
         current = assignment.round
         mark = " (test)" if current.is_test else ""
+        closes = _clock(current.closes_at)
+        body = f"{closes} تک / Before {closes}"
         if reminder:
-            title = f"Reminder: area check due{mark}"
-            body = (
-                f"Your {current.shift_name.lower()} check has not been sent yet. "
-                f"It closes at {_clock(current.closes_at)}."
-            )
+            title = f"{REMINDER_TITLE}{mark}"
             assignment.reminded_at = now
         else:
-            title = f"Area check due{mark}"
-            body = f"Take a photo of your surroundings. You have until {_clock(current.closes_at)}."
+            title = f"{ASK_TITLE}{mark}"
             assignment.notified_at = now
         saved += notifications.notify(
             db,

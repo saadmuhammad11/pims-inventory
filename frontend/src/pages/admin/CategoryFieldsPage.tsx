@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { GripIcon } from '@/components/icons'
 import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal } from '@/components/ui'
-import { ActiveBadge, ConfirmDialog, EmptyState, LINK } from '@/features/reference/adminUi'
+import { ActiveBadge, ConfirmDialog, EmptyState, LINK, fill } from '@/features/reference/adminUi'
 import {
   type Category,
   type CategoryField,
@@ -18,6 +18,7 @@ import { FIELD_TYPE_LABELS, FieldForm } from '@/features/reference/FieldForm'
 import { FormPreview } from '@/features/reference/FormPreview'
 import { useDragReorder } from '@/features/reference/useDragReorder'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 type Dialog = { kind: 'create' } | { kind: 'edit' | 'toggle'; field: CategoryField }
 
@@ -26,10 +27,12 @@ function ToggleField({ field, onClose }: { field: CategoryField; onClose: () => 
   const usage = useFieldUsage(field.id)
   const hiding = field.is_active
   const holding = usage.data?.items_with_value ?? 0
+  const { tr } = useTr()
+  const name = { name: <strong>{field.label}</strong> }
   return (
     <ConfirmDialog
-      title={hiding ? 'Deactivate field' : 'Reactivate field'}
-      submitLabel={hiding ? 'Deactivate' : 'Reactivate'}
+      title={hiding ? tr('Deactivate field') : tr('Reactivate field')}
+      submitLabel={hiding ? tr('Deactivate') : tr('Reactivate')}
       danger={hiding}
       mutation={update}
       onClose={onClose}
@@ -39,20 +42,30 @@ function ToggleField({ field, onClose }: { field: CategoryField; onClose: () => 
     >
       {hiding ? (
         <>
+          <p>{fill(tr('{name} will disappear from the Add Item form.'), name)}</p>
           <p>
-            <strong>{field.label}</strong> will disappear from the Add Item form.
-          </p>
-          <p>
-            Nothing is deleted
-            {holding > 0 &&
-              `: the ${holding} ${holding === 1 ? 'item that has' : 'items that have'} a value keep it`}
-            . You can reactivate the field at any time.
+            {holding === 0
+              ? tr('Nothing is deleted. You can reactivate the field at any time.')
+              : holding === 1
+                ? tr(
+                    'Nothing is deleted: the 1 item that has a value keep it. You can reactivate the field at any time.',
+                  )
+                : tr(
+                    'Nothing is deleted: the {count} items that have a value keep it. You can reactivate the field at any time.',
+                    { count: holding },
+                  )}
           </p>
         </>
       ) : (
         <p>
-          <strong>{field.label}</strong> will be shown in the Add Item form again
-          {holding > 0 && `, with the values ${holding} item(s) already hold`}.
+          {holding > 0
+            ? fill(
+                tr(
+                  '{name} will be shown in the Add Item form again, with the values {count} item(s) already hold.',
+                ),
+                { ...name, count: holding },
+              )
+            : fill(tr('{name} will be shown in the Add Item form again.'), name)}
         </p>
       )}
     </ConfirmDialog>
@@ -72,9 +85,10 @@ function FieldRow({
   handleProps: ReturnType<ReturnType<typeof useDragReorder>['handleProps']>
   open: (dialog: Dialog) => void
 }) {
+  const { tr } = useTr()
   const tags = [
-    FIELD_TYPE_LABELS[field.field_type],
-    field.is_required && 'Required',
+    tr(FIELD_TYPE_LABELS[field.field_type]),
+    field.is_required && tr('Required'),
     field.ai_extractable && 'AI',
   ].filter(Boolean)
   return (
@@ -90,21 +104,24 @@ function FieldRow({
     >
       <button
         type="button"
-        aria-label={`Move ${field.label}. Drag, or use the up and down arrow keys.`}
-        title="Drag to reorder"
-        className={`flex w-11 shrink-0 touch-none items-center justify-center rounded-l-xl text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-secondary-600 ${
+        aria-label={tr('Move {label}. Drag, or use the up and down arrow keys.', { label: field.label })}
+        title={tr('Drag to reorder')}
+        className={`flex w-11 shrink-0 touch-none items-center justify-center rounded-s-xl text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-secondary-600 ${
           dragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         {...handleProps}
       >
         <GripIcon />
       </button>
-      <div className="min-w-0 flex-1 py-3 pr-4 pl-1">
+      <div className="min-w-0 flex-1 py-3 ps-1 pe-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="font-medium break-words text-neutral-900">{field.label}</div>
             <div className="text-sm text-neutral-500">
-              {tags.join(' · ')} · <span className="font-mono text-xs">{field.key}</span>
+              {tags.join(' · ')} ·{' '}
+              <span dir="ltr" className="font-mono text-xs">
+                {field.key}
+              </span>
             </div>
             {field.field_type === 'select' && (
               <div className="mt-0.5 text-xs break-words text-neutral-500">
@@ -112,14 +129,14 @@ function FieldRow({
               </div>
             )}
           </div>
-          {!field.is_active && <ActiveBadge active={false} off="Hidden" />}
+          {!field.is_active && <ActiveBadge active={false} off={msg('Hidden')} />}
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
           <button type="button" className={LINK} onClick={() => open({ kind: 'edit', field })}>
-            Edit
+            {tr('Edit')}
           </button>
           <button type="button" className={LINK} onClick={() => open({ kind: 'toggle', field })}>
-            {field.is_active ? 'Deactivate' : 'Reactivate'}
+            {field.is_active ? tr('Deactivate') : tr('Reactivate')}
           </button>
         </div>
       </div>
@@ -137,24 +154,32 @@ function Fields({ category }: { category: Category }) {
   )
   // While a row is being dragged the list and the preview follow it live.
   const fields = sortByIds(category.fields, order)
+  const { tr } = useTr()
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2">
-      <section aria-label="Fields">
+      <section aria-label={tr('Fields')}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-neutral-900">
-            Fields{fields.length > 1 && <span className="font-normal text-neutral-500"> · drag to reorder</span>}
+            {tr('Fields')}
+            {fields.length > 1 && (
+              <span className="font-normal text-neutral-500"> · {tr('drag to reorder')}</span>
+            )}
           </h2>
-          <Button onClick={() => setDialog({ kind: 'create' })}>Add field</Button>
+          <Button onClick={() => setDialog({ kind: 'create' })}>{tr('Add field')}</Button>
         </div>
         {reorder.isError && (
           <div className="mb-3">
-            <ErrorNote>The new order was not saved. {errorMessage(reorder.error)}</ErrorNote>
+            <ErrorNote>
+              {tr('The new order was not saved.')} {errorMessage(reorder.error)}
+            </ErrorNote>
           </div>
         )}
         {fields.length === 0 ? (
           <EmptyState>
-            No extra fields yet. Add what should be recorded for every {category.name} item.
+            {tr('No extra fields yet. Add what should be recorded for every {category} item.', {
+              category: category.name,
+            })}
           </EmptyState>
         ) : (
           <ul className={`space-y-2 ${draggingId !== null ? 'select-none' : ''}`}>
@@ -177,12 +202,12 @@ function Fields({ category }: { category: Category }) {
       </div>
 
       {dialog?.kind === 'create' && (
-        <Modal title="Add field" onClose={close}>
+        <Modal title={tr('Add field')} onClose={close}>
           <FieldForm categoryId={category.id} onClose={close} />
         </Modal>
       )}
       {dialog?.kind === 'edit' && (
-        <Modal title="Edit field" onClose={close}>
+        <Modal title={tr('Edit field')} onClose={close}>
           <FieldForm categoryId={category.id} field={dialog.field} onClose={close} />
         </Modal>
       )}
@@ -195,22 +220,27 @@ export function CategoryFieldsPage() {
   const { id } = useParams()
   const { data: categories, isPending, isError, error } = useAdminCategories()
   const category = categories?.find((candidate) => candidate.id === Number(id))
+  const { tr } = useTr()
 
   return (
     <>
       <Link to="/admin/categories" className="mb-3 inline-block text-sm text-primary-600 hover:underline">
-        ← All categories
+        <span className="inline-block rtl:rotate-180">←</span> {tr('All categories')}
       </Link>
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {categories && !category && <EmptyState>This category does not exist.</EmptyState>}
+      {categories && !category && <EmptyState>{tr('This category does not exist.')}</EmptyState>}
       {category && (
         <>
           <PageHeader
             title={category.name}
-            description={`Code ${category.code} · ${category.item_count} ${
-              category.item_count === 1 ? 'item' : 'items'
-            }${category.is_active ? '' : ' · deactivated'}. These fields are asked for in addition to the standard details.`}
+            description={`${tr('Code {code}', { code: category.code })} · ${
+              category.item_count === 1
+                ? tr('1 item')
+                : tr('{count} items', { count: category.item_count })
+            }${category.is_active ? '' : ` · ${tr('deactivated')}`}. ${tr(
+              'These fields are asked for in addition to the standard details.',
+            )}`}
           />
           <Fields category={category} />
         </>

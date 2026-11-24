@@ -2,24 +2,25 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { Location } from '@/features/reference/api'
 import { api } from '@/lib/api/client'
+import { msg } from '@/lib/i18n/tr'
 
 // Mirrors the OpenAPI schemas AreaTypeRead, ChecklistItemRead, ShiftRead,
-// AreaCheckSettingsRead.
+// AreaCheckSettingsRead. Labels here are English keys: show them with tr().
 
 export type Domain = 'ipc' | 'safety' | 'equipment'
 export type Severity = 'critical' | 'high' | 'medium' | 'low'
 
 export const DOMAINS: { value: Domain; label: string }[] = [
-  { value: 'ipc', label: 'Infection prevention' },
-  { value: 'safety', label: 'Safety' },
-  { value: 'equipment', label: 'Equipment' },
+  { value: 'ipc', label: msg('Infection prevention') },
+  { value: 'safety', label: msg('Safety') },
+  { value: 'equipment', label: msg('Equipment') },
 ]
 
 export const SEVERITIES: { value: Severity; label: string }[] = [
-  { value: 'critical', label: 'Critical' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
+  { value: 'critical', label: msg('Critical') },
+  { value: 'high', label: msg('High') },
+  { value: 'medium', label: msg('Medium') },
+  { value: 'low', label: msg('Low') },
 ]
 
 export const domainLabel = (domain: Domain) =>

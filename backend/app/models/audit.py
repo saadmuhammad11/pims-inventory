@@ -1,6 +1,6 @@
 from typing import Any
 
-from sqlalchemy import BigInteger, ForeignKey, Index
+from sqlalchemy import BigInteger, ForeignKey, Index, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,3 +29,18 @@ class AuditLog(CreatedAtMixin, Base):
     before: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     after: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     request_id: Mapped[str | None]  # matches X-Request-ID in the server logs
+
+
+# "Everything recorded against item N" (the item's history, the activity log's
+# item filter) reads `item_id` out of the snapshots. Only rows that have one
+# are indexed. services/audit_log.query compares it as text, as indexed here.
+Index(
+    "ix_audit_log_after_item_id",
+    AuditLog.after["item_id"].astext,
+    postgresql_where=text("(after ->> 'item_id') IS NOT NULL"),
+)
+Index(
+    "ix_audit_log_before_item_id",
+    AuditLog.before["item_id"].astext,
+    postgresql_where=text("(before ->> 'item_id') IS NOT NULL"),
+)

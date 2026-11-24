@@ -9,6 +9,7 @@ import type {
 import { useEffect, useId } from 'react'
 
 import { CloseIcon } from '@/components/icons'
+import { useTr } from '@/lib/i18n/tr'
 
 const CONTROL =
   'block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 disabled:bg-neutral-100 sm:text-sm'
@@ -128,6 +129,7 @@ interface ModalProps {
 /** Full-width sheet on phones, centred dialog on larger screens. */
 export function Modal({ title, onClose, children }: ModalProps) {
   const titleId = useId()
+  const { tr } = useTr()
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
@@ -151,8 +153,8 @@ export function Modal({ title, onClose, children }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="-mr-2 rounded-md p-2 text-neutral-500 hover:bg-neutral-100"
-            aria-label="Close"
+            className="-me-2 rounded-md p-2 text-neutral-500 hover:bg-neutral-100"
+            aria-label={tr('Close')}
           >
             <CloseIcon />
           </button>
@@ -160,5 +162,22 @@ export function Modal({ title, onClose, children }: ModalProps) {
         {children}
       </div>
     </div>
+  )
+}
+
+/**
+ * Says so when a list shows only part of what there is (the API returns one
+ * capped page): otherwise the missing rows would simply not be there.
+ */
+export function PartialList({ page }: { page?: { items: unknown[]; total: number } }) {
+  const { tr } = useTr()
+  if (!page || page.total <= page.items.length) return null
+  return (
+    <p role="status" className="mb-3 rounded-lg bg-info-50 px-3 py-2 text-sm text-info-700">
+      {tr('Showing the first {shown} of {total}. Narrow the search or the filters to see the rest.', {
+        shown: page.items.length,
+        total: page.total,
+      })}
+    </p>
   )
 }

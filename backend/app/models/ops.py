@@ -26,6 +26,18 @@ class LoginAttempt(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class BackupNotice(Base):
+    """A backup problem the administrators have already been told about, so
+    the scheduler (which checks every few minutes, and restarts) tells them
+    once. `key` names the problem: "failure:<epoch>" or "stale:<day>"."""
+
+    __tablename__ = "backup_notices"
+
+    id: Mapped[intpk]
+    key: Mapped[str] = mapped_column(unique=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class IdempotencyKey(Base):
     """The response given to a request that carried an `Idempotency-Key`, so a
     retry of the same request gets the same answer instead of acting twice."""

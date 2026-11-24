@@ -20,11 +20,12 @@ import { EmptyState, LINK } from '@/features/reference/adminUi'
 import { locationLabel, useDepartments } from '@/features/reference/api'
 import { useDownload } from '@/features/reports/api'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 const TABS = [
-  { id: 'compliance', label: 'Compliance' },
-  { id: 'health', label: 'Area health' },
-  { id: 'accuracy', label: 'AI accuracy' },
+  { id: 'compliance', label: msg('Compliance') },
+  { id: 'health', label: msg('Area health') },
+  { id: 'accuracy', label: msg('AI accuracy') },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -45,40 +46,43 @@ function RateBar({ value }: { value: number | null }) {
           style={{ width: `${Math.round((value ?? 0) * 100)}%` }}
         />
       </div>
-      <span className="w-10 text-right text-sm font-medium tabular-nums">{rate(value)}</span>
+      <span dir="ltr" className="w-10 text-end text-sm font-medium tabular-nums">
+        {rate(value)}
+      </span>
     </div>
   )
 }
 
 function TallyTable({ title, rows, lead }: { title: string; rows: Tally[]; lead: string }) {
+  const { tr } = useTr()
   if (rows.length === 0) return null
   return (
     <section className="rounded-xl border border-neutral-200 bg-white">
       <h2 className="px-4 pt-4 font-semibold text-neutral-900">{title}</h2>
       <div className="overflow-x-auto p-4 pt-2">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="text-xs text-neutral-500">
             <tr>
-              <th className="py-2 pr-3 font-medium">{lead}</th>
-              <th className="px-3 py-2 text-right font-medium">Asked</th>
-              <th className="px-3 py-2 text-right font-medium">Sent</th>
-              <th className="px-3 py-2 text-right font-medium">Missed</th>
-              <th className="py-2 pl-3 font-medium">Rate</th>
+              <th className="py-2 pe-3 text-start font-medium">{lead}</th>
+              <th className="px-3 py-2 text-end font-medium">{tr('Asked')}</th>
+              <th className="px-3 py-2 text-end font-medium">{tr('Sent')}</th>
+              <th className="px-3 py-2 text-end font-medium">{tr('Missed')}</th>
+              <th className="py-2 ps-3 text-start font-medium">{tr('Rate')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
             {rows.map((row) => (
               <tr key={`${row.key ?? row.label}`}>
-                <td className="py-2 pr-3">
+                <td className="py-2 pe-3">
                   <span className="font-medium text-neutral-900">{row.label}</span>
                   {row.department && (
                     <span className="block text-xs text-neutral-500">{row.department}</span>
                   )}
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.asked}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.submitted}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{row.missed}</td>
-                <td className="py-2 pl-3">
+                <td className="px-3 py-2 text-end tabular-nums">{row.asked}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{row.submitted}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{row.missed}</td>
+                <td className="py-2 ps-3">
                   <RateBar value={row.rate} />
                 </td>
               </tr>
@@ -91,16 +95,26 @@ function TallyTable({ title, rows, lead }: { title: string; rows: Tally[]; lead:
 }
 
 function Trend({ days }: { days: Tally[] }) {
+  const { tr } = useTr()
   if (days.length < 2) return null
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-4">
-      <h2 className="font-semibold text-neutral-900">Submission rate by day</h2>
-      <div className="mt-3 flex h-32 items-end gap-1" role="img" aria-label="Submission rate by day">
+      <h2 className="font-semibold text-neutral-900">{tr('Submission rate by day')}</h2>
+      <div
+        className="mt-3 flex h-32 items-end gap-1"
+        role="img"
+        aria-label={tr('Submission rate by day')}
+      >
         {days.map((day) => (
           <div
             key={day.label}
             className="flex h-full min-w-0 flex-1 flex-col justify-end"
-            title={`${day.label}: ${rate(day.rate)} (${day.submitted} of ${day.asked})`}
+            title={tr('{day}: {rate} ({sent} of {asked})', {
+              day: day.label,
+              rate: rate(day.rate),
+              sent: day.submitted,
+              asked: day.asked,
+            })}
           >
             <div
               className={`rounded-t ${rateStyle(day.rate)}`}
@@ -118,6 +132,7 @@ function Trend({ days }: { days: Tally[] }) {
 }
 
 function ComplianceTab() {
+  const { tr } = useTr()
   const { can } = useAuth()
   const { data: departments = [] } = useDepartments()
   const [period, setPeriod] = useState<Period>({ from: daysAgo(29), to: daysAgo(0), department_id: '' })
@@ -129,25 +144,25 @@ function ComplianceTab() {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TextField
-          label="From"
+          label={tr('From')}
           type="date"
           value={period.from}
           max={period.to}
           onChange={(e) => setPeriod({ ...period, from: e.target.value })}
         />
         <TextField
-          label="To"
+          label={tr('To')}
           type="date"
           value={period.to}
           min={period.from}
           onChange={(e) => setPeriod({ ...period, to: e.target.value })}
         />
         <SelectField
-          label="Department"
+          label={tr('Department')}
           value={period.department_id}
           onChange={(e) => setPeriod({ ...period, department_id: e.target.value })}
         >
-          <option value="">Every department</option>
+          <option value="">{tr('Every department')}</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -181,19 +196,19 @@ function ComplianceTab() {
       </div>
       <ErrorNote>{downloadError}</ErrorNote>
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
 
       {data && data.total.asked === 0 && (
-        <EmptyState>No area checks were due in this period.</EmptyState>
+        <EmptyState>{tr('No area checks were due in this period.')}</EmptyState>
       )}
       {data && data.total.asked > 0 && (
         <>
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: 'Submission rate', value: rate(data.total.rate) },
-              { label: 'Checks asked for', value: data.total.asked },
-              { label: 'Sent', value: data.total.submitted },
-              { label: 'Missed', value: data.total.missed },
+              { label: tr('Submission rate'), value: rate(data.total.rate) },
+              { label: tr('Checks asked for'), value: data.total.asked },
+              { label: tr('Sent'), value: data.total.submitted },
+              { label: tr('Missed'), value: data.total.missed },
             ].map((figure) => (
               <div key={figure.label} className="rounded-xl border border-neutral-200 bg-white p-4">
                 <dt className="text-xs text-neutral-500">{figure.label}</dt>
@@ -205,14 +220,24 @@ function ComplianceTab() {
           </dl>
           <Trend days={data.trend} />
           <div className="grid gap-4 lg:grid-cols-2">
-            <TallyTable title="By shift" lead="Shift" rows={data.by_shift} />
-            <TallyTable title="By department" lead="Department" rows={data.by_department} />
+            <TallyTable title={tr('By shift')} lead={tr('Shift')} rows={data.by_shift} />
+            <TallyTable
+              title={tr('By department')}
+              lead={tr('Department')}
+              rows={data.by_department}
+            />
           </div>
-          <TallyTable title="By person (lowest rate first)" lead="Person" rows={data.by_person} />
+          <TallyTable
+            title={tr('By person (lowest rate first)')}
+            lead={tr('Person')}
+            rows={data.by_person}
+          />
           <section className="rounded-xl border border-neutral-200 bg-white p-4">
-            <h2 className="font-semibold text-neutral-900">Missed checks ({data.missed.length})</h2>
+            <h2 className="font-semibold text-neutral-900">
+              {tr('Missed checks ({count})', { count: data.missed.length })}
+            </h2>
             {data.missed.length === 0 ? (
-              <p className="mt-2 text-sm text-neutral-600">None in this period.</p>
+              <p className="mt-2 text-sm text-neutral-600">{tr('None in this period.')}</p>
             ) : (
               <ul className="mt-2 divide-y divide-neutral-100 text-sm">
                 {data.missed.slice(0, 100).map((missed, index) => (
@@ -227,15 +252,16 @@ function ComplianceTab() {
             )}
             {data.missed.length > 100 && (
               <p className="mt-2 text-xs text-neutral-500">
-                The first 100 are shown. The Excel export lists all of them.
+                {tr('The first 100 are shown. The Excel export lists all of them.')}
               </p>
             )}
           </section>
         </>
       )}
       <p className="text-xs text-neutral-500">
-        Only rounds whose window has closed are counted. People who were excused, on leave or not
-        on that shift were not asked and are not counted.
+        {tr(
+          'Only rounds whose window has closed are counted. People who were excused, on leave or not on that shift were not asked and are not counted.',
+        )}
       </p>
     </div>
   )
@@ -244,28 +270,29 @@ function ComplianceTab() {
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'] as const
 
 function HealthTab() {
+  const { tr, locale } = useTr()
   const { data: departments = [] } = useDepartments()
   const [departmentId, setDepartmentId] = useState('')
   const { data, isPending, isError, error } = useAreaHealth(departmentId)
   const when = (iso: string | null) =>
     iso
-      ? new Date(iso).toLocaleString(undefined, {
+      ? new Date(iso).toLocaleString(locale, {
           day: 'numeric',
           month: 'short',
           hour: '2-digit',
           minute: '2-digit',
         })
-      : 'Never'
+      : tr('Never')
 
   return (
     <div className="space-y-4">
       <div className="sm:w-72">
         <SelectField
-          label="Department"
+          label={tr('Department')}
           value={departmentId}
           onChange={(e) => setDepartmentId(e.target.value)}
         >
-          <option value="">Every department</option>
+          <option value="">{tr('Every department')}</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -274,8 +301,8 @@ function HealthTab() {
         </SelectField>
       </div>
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {data?.length === 0 && <EmptyState>No locations.</EmptyState>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {data?.length === 0 && <EmptyState>{tr('No locations.')}</EmptyState>}
       <ul className="grid gap-3 lg:grid-cols-2">
         {data?.map((row) => (
           <li key={row.location.id} className="rounded-xl border border-neutral-200 bg-white p-4">
@@ -286,7 +313,7 @@ function HealthTab() {
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               {row.open_total === 0 ? (
                 <span className="rounded-full bg-success-50 px-2 py-0.5 text-xs font-medium text-success-700">
-                  No open issues
+                  {tr('No open issues')}
                 </span>
               ) : (
                 <>
@@ -300,25 +327,27 @@ function HealthTab() {
                     className={LINK}
                     to={`/area-checks/issues?department_id=${row.location.department_id}`}
                   >
-                    See issues
+                    {tr('See issues')}
                   </Link>
                 </>
               )}
               {row.overdue > 0 && (
                 <span className="rounded-full bg-danger-100 px-2 py-0.5 text-xs font-medium text-danger-800">
-                  {row.overdue} overdue
+                  {tr('{count} overdue', { count: row.overdue })}
                 </span>
               )}
             </div>
             {row.recurring.length > 0 && (
               <div className="mt-2 text-sm text-neutral-700">
-                <span className="text-xs font-medium text-neutral-500">Keeps coming back: </span>
+                <span className="text-xs font-medium text-neutral-500">
+                  {tr('Keeps coming back:')}{' '}
+                </span>
                 {row.recurring.map((r) => `${r.title} (${r.times}×)`).join(' · ')}
               </div>
             )}
             <p className="mt-2 text-xs text-neutral-500">
-              Last checked: {when(row.last_check_at)}
-              {!row.location.area_type && ' · no area type set'}
+              {tr('Last checked: {when}', { when: when(row.last_check_at) })}
+              {!row.location.area_type && ` · ${tr('no area type set')}`}
             </p>
           </li>
         ))}
@@ -328,19 +357,20 @@ function HealthTab() {
 }
 
 function AccuracyTab() {
+  const { tr } = useTr()
   const [model, setModel] = useState('')
   const { data, isPending, isError, error } = useAccuracy(model)
   return (
     <div className="space-y-4">
       <p className="text-sm text-neutral-600">
-        Of the flags the model raised, how many an administrator confirmed as real. A low figure
-        means the item’s wording needs tuning, or the model is not good at it. This does not show
-        what the model missed.
+        {tr(
+          'Of the flags the model raised, how many an administrator confirmed as real. A low figure means the item’s wording needs tuning, or the model is not good at it. This does not show what the model missed.',
+        )}
       </p>
       {data && data.models.length > 1 && (
         <div className="sm:w-72">
-          <SelectField label="Model" value={model} onChange={(e) => setModel(e.target.value)}>
-            <option value="">Every model</option>
+          <SelectField label={tr('Model')} value={model} onChange={(e) => setModel(e.target.value)}>
+            <option value="">{tr('Every model')}</option>
             {data.models.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -350,42 +380,50 @@ function AccuracyTab() {
         </div>
       )}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {data?.items.length === 0 && <EmptyState>Nothing has been flagged yet.</EmptyState>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {data?.items.length === 0 && <EmptyState>{tr('Nothing has been flagged yet.')}</EmptyState>}
       {data && data.items.length > 0 && (
         <section className="overflow-x-auto rounded-xl border border-neutral-200 bg-white p-4">
           <p className="mb-2 text-sm text-neutral-700">
-            Overall: <strong>{data.precision === null ? '-' : percent(data.precision)}</strong> of{' '}
-            {data.confirmed + data.rejected} decided flags were real ({data.flagged} flagged).
+            {tr('Overall: {percent} of {decided} decided flags were real ({flagged} flagged).', {
+              percent: data.precision === null ? '-' : percent(data.precision),
+              decided: data.confirmed + data.rejected,
+              flagged: data.flagged,
+            })}
           </p>
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="text-xs text-neutral-500">
               <tr>
-                <th className="py-2 pr-3 font-medium">Checklist item</th>
-                <th className="px-3 py-2 text-right font-medium">Flagged</th>
-                <th className="px-3 py-2 text-right font-medium">Real</th>
-                <th className="px-3 py-2 text-right font-medium">False</th>
-                <th className="px-3 py-2 text-right font-medium">Waiting</th>
-                <th className="py-2 pl-3 font-medium">Precision</th>
+                <th className="py-2 pe-3 text-start font-medium">{tr('Checklist item')}</th>
+                <th className="px-3 py-2 text-end font-medium">{tr('Flagged')}</th>
+                <th className="px-3 py-2 text-end font-medium">{tr('Real')}</th>
+                <th className="px-3 py-2 text-end font-medium">{tr('False')}</th>
+                <th className="px-3 py-2 text-end font-medium">{tr('Waiting')}</th>
+                <th className="py-2 ps-3 text-start font-medium">{tr('Precision')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
               {data.items.map((item) => (
                 <tr key={item.checklist_item_id}>
-                  <td className="py-2 pr-3">
-                    <span className="font-mono text-xs text-neutral-500">{item.code}</span>{' '}
+                  <td className="py-2 pe-3">
+                    <span dir="ltr" className="font-mono text-xs text-neutral-500">
+                      {item.code}
+                    </span>{' '}
                     <span className="font-medium text-neutral-900">{item.title}</span>
                     <span className="block text-xs text-neutral-500">
-                      {domainLabel(item.domain)}
+                      {tr(domainLabel(item.domain))}
                       {item.low_confidence > 0 &&
-                        ` · ${item.low_confidence} low-confidence (${item.low_confidence_rejected} false)`}
+                        ` · ${tr('{count} low-confidence ({rejected} false)', {
+                          count: item.low_confidence,
+                          rejected: item.low_confidence_rejected,
+                        })}`}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{item.flagged}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{item.confirmed}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{item.rejected}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{item.pending}</td>
-                  <td className="py-2 pl-3">
+                  <td className="px-3 py-2 text-end tabular-nums">{item.flagged}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">{item.confirmed}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">{item.rejected}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">{item.pending}</td>
+                  <td className="py-2 ps-3">
                     <RateBar value={item.precision} />
                   </td>
                 </tr>
@@ -399,12 +437,15 @@ function AccuracyTab() {
 }
 
 export function CompliancePage() {
+  const { tr } = useTr()
   const [tab, setTab] = useState<TabId>('compliance')
   return (
     <>
       <PageHeader
-        title="Compliance"
-        description="Who is sending their checks, the state of each area, and how well the model is doing."
+        title={tr('Compliance')}
+        description={tr(
+          'Who is sending their checks, the state of each area, and how well the model is doing.',
+        )}
       />
       <div role="tablist" className="mb-6 flex gap-1 overflow-x-auto border-b border-neutral-200">
         {TABS.map(({ id, label }) => (
@@ -420,7 +461,7 @@ export function CompliancePage() {
                 : 'border-transparent text-neutral-600 hover:text-neutral-900'
             }`}
           >
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>

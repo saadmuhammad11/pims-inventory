@@ -13,7 +13,7 @@ from typing import Any
 
 import structlog
 from openpyxl import Workbook
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -32,6 +32,7 @@ from app.models import (
     User,
 )
 from app.models.enums import (
+    AnalysisStatus,
     AssignmentStatus,
     ChecklistDomain,
     FlagDecision,
@@ -504,6 +505,28 @@ def apply_retention(db: Session, storage: Storage, now: datetime | None = None) 
             last_closed = closed_at
         evidence[photo_id] = (still_open, last_closed)
 
+    # Checks the model has not looked at yet. One still on the queue keeps its
+    # photo; one kept as failed for want of an area type (it is analysed once
+    # the location gets one) keeps it for the longer of the two periods.
+    waiting: dict[int, AnalysisStatus] = dict(
+        db.execute(
+            select(AreaCheckPhoto.id, AreaCheckSubmission.analysis_status)
+            .join(AreaCheckSubmission, AreaCheckSubmission.id == AreaCheckPhoto.submission_id)
+            .where(
+                AreaCheckPhoto.purged_at.is_(None),
+                or_(
+                    AreaCheckSubmission.analysis_status.in_(
+                        [AnalysisStatus.QUEUED, AnalysisStatus.RUNNING]
+                    ),
+                    and_(
+                        AreaCheckSubmission.analysis_status == AnalysisStatus.FAILED,
+                        AreaCheckSubmission.area_type.is_(None),
+                    ),
+                ),
+            )
+        ).all()
+    )
+
     purged = 0
     for photo in db.scalars(
         select(AreaCheckPhoto).where(
@@ -514,6 +537,10 @@ def apply_retention(db: Session, storage: Storage, now: datetime | None = None) 
     ):
         if photo.id in undecided:
             continue
+        if photo.id in waiting:
+            unanalysed = waiting[photo.id] != AnalysisStatus.FAILED
+            if unanalysed or photo.created_at >= min(clean_before, issue_before):
+                continue
         if photo.id in evidence:
             still_open, last_closed = evidence[photo.id]
             if still_open or last_closed is None or last_closed >= issue_before:

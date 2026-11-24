@@ -27,6 +27,34 @@ told when new alerts are raised.
 | `frontend/` | React, Vite, TypeScript, Tailwind, TanStack Query, React Router |
 | Runtime | docker compose on an NVIDIA DGX Spark (ARM64) |
 
+## Roles
+
+Three roles. What each may do is defined in one place,
+`backend/app/core/permissions.py`.
+
+| | Staff | Manager | Admin |
+|---|---|---|---|
+| Sees | own department's items | own department's items | everything |
+| Register items, add photos, log repairs | yes | yes | yes |
+| Move an item between in use / in store / under repair | yes | yes | yes |
+| Approve status changes and transfers | no | own department only | yes |
+| Condemn or dispose of an item (and undo it) | request only | condemn: own department; **dispose: no** | yes |
+| User accounts | no | own department's staff: list, add, deactivate, reset password | all |
+| Dashboard | own department | own department | whole hospital |
+| Reports, exports, alerts, import, activity log, categories, departments | no | no | yes |
+| Area checks | sends them | sends them | reviews them, manages the checklist |
+| Scan a sticker (report a problem, "this item is here") | yes | yes, and approves from the scan | yes (opens the full item page) |
+| Stock-take of a room or ward | no | own department's locations | any location |
+
+**Managers** were added on 2026-11-17 at the owner's request (the first version
+had Admin and Staff only): one per department, to run that department's staff
+and requests without an administrator. A department has at most one active
+manager (the database enforces it). A manager **cannot** see or act on another
+department's items, change anyone's role or department, manage other managers
+or administrators, dispose of an item, or reach any administration screen.
+Disposal is the administration's alone - including registering an item as
+already disposed.
+
 ## Quick start: the whole system on one port
 
 ```bash

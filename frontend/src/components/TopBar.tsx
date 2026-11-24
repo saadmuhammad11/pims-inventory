@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
+import { LanguageToggle } from '@/components/LanguageToggle'
 import { NotificationBell } from '@/components/NotificationBell'
 import { MenuIcon } from '@/components/icons'
 import { useAuth } from '@/features/auth/useAuth'
 import { PimsLogo } from '@/components/PimsLogo'
+import { useShellText } from '@/lib/i18n/staffText'
 
 interface TopBarProps {
   onMenuClick: () => void
@@ -18,8 +20,9 @@ function initials(name: string): string {
     .join('')
 }
 
-function UserMenu() {
+function UserMenu({ isStaff }: { isStaff: boolean }) {
   const { user, logout } = useAuth()
+  const { t, language, dir } = useShellText(isStaff)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -58,6 +61,8 @@ function UserMenu() {
       {open && (
         <div
           role="menu"
+          lang={language}
+          dir={dir}
           className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-neutral-200 bg-white py-1 shadow-lg"
         >
           <div className="border-b border-neutral-100 px-4 py-2 sm:hidden">
@@ -70,7 +75,7 @@ function UserMenu() {
             onClick={() => setOpen(false)}
             className="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50"
           >
-            Notifications
+            {t.menuNotifications}
           </Link>
           <Link
             to="/account"
@@ -78,15 +83,15 @@ function UserMenu() {
             onClick={() => setOpen(false)}
             className="block px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50"
           >
-            Change password
+            {t.menuPassword}
           </Link>
           <button
             type="button"
             role="menuitem"
             onClick={() => void logout()}
-            className="block w-full px-4 py-2.5 text-left text-sm text-neutral-700 hover:bg-neutral-50"
+            className="block w-full px-4 py-2.5 text-start text-sm text-neutral-700 hover:bg-neutral-50"
           >
-            Sign out
+            {t.menuSignOut}
           </button>
         </div>
       )}
@@ -95,6 +100,11 @@ function UserMenu() {
 }
 
 export function TopBar({ onMenuClick }: TopBarProps) {
+  const { can } = useAuth()
+  // The language switch is here for every role, in reach on every page.
+  // Staff and managers start in Urdu, administrators in English.
+  const isStaff = can('area_checks:submit') && !can('area_checks:review')
+  const { t, language } = useShellText(isStaff)
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-4 sm:px-6">
       <button
@@ -107,11 +117,13 @@ export function TopBar({ onMenuClick }: TopBarProps) {
       </button>
       <span className="flex items-center gap-2 text-sm font-semibold text-neutral-900 lg:hidden">
         <PimsLogo className="size-7" />
-        PIMS Inventory
+        {/* On a phone the language switch needs the room. */}
+        <span className="hidden sm:inline">PIMS Inventory</span>
       </span>
       <div className="ml-auto flex items-center gap-1 sm:gap-3">
+        <LanguageToggle language={language} label={t.language} compact />
         <NotificationBell />
-        <UserMenu />
+        <UserMenu isStaff={isStaff} />
       </div>
     </header>
   )

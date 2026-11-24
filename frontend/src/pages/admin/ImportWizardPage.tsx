@@ -25,13 +25,16 @@ import {
 } from '@/features/imports/api'
 import { useDownload } from '@/features/reports/api'
 import { locationLabel, useDepartments, useLocations } from '@/features/reference/api'
+import { fill } from '@/features/reference/adminUi'
 import { errorMessage, errorMessages } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 const SELECT =
   'block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 focus:border-secondary-600 focus:outline-2 focus:outline-secondary-600/30 sm:text-sm'
 
 function Steps({ current }: { current: 1 | 2 | 3 }) {
-  const steps = ['Match columns', 'Check rows', 'Done']
+  const { tr } = useTr()
+  const steps = [tr('Match columns'), tr('Check rows'), tr('Done')]
   return (
     <ol className="mb-5 flex gap-2 text-xs font-medium">
       {steps.map((label, index) => {
@@ -71,6 +74,7 @@ function SaveTemplateForm({
 }) {
   const save = useSaveTemplate()
   const [name, setName] = useState('')
+  const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -93,20 +97,23 @@ function SaveTemplateForm({
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
           <TextField
-            label="Save this matching for next time"
-            placeholder="e.g. Radiology register"
+            label={tr('Save this matching for next time')}
+            placeholder={tr('e.g. Radiology register')}
             maxLength={80}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
         </div>
         <Button type="submit" variant="secondary" disabled={!name.trim() || save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save'}
+          {save.isPending ? tr('Saving…') : tr('Save')}
         </Button>
       </div>
       {save.isSuccess && !name && (
         <p className="text-xs text-success-700" role="status">
-          Saved as “{save.data.name}”. It will be offered for the next {batch.category.name} file.
+          {tr('Saved as “{name}”. It will be offered for the next {category} file.', {
+            name: save.data.name,
+            category: batch.category.name,
+          })}
         </p>
       )}
       <ErrorNote>{save.isError && errorMessage(save.error)}</ErrorNote>
@@ -164,16 +171,25 @@ function MapStep({
   const [templateId, setTemplateId] = useState('')
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const { tr, locale } = useTr()
 
   const { layout, chosen } = draft
-  const problems = mappingProblems(batch.targets, chosen, draft.departmentId ? Number(draft.departmentId) : null)
+  const problems = mappingProblems(
+    batch.targets,
+    chosen,
+    draft.departmentId ? Number(draft.departmentId) : null,
+    tr,
+  )
   const unmatched = layout.columns.filter(
     (column) => !(String(column.index) in layout.confidence),
   )
   const groups = [
-    { label: 'Standard details', targets: batch.targets.filter((t) => t.group === 'standard') },
-    { label: `${batch.category.name} fields`, targets: batch.targets.filter((t) => t.group === 'category') },
-    { label: 'Otherwise', targets: batch.targets.filter((t) => t.group === 'other') },
+    { label: tr('Standard details'), targets: batch.targets.filter((t) => t.group === 'standard') },
+    {
+      label: tr('{category} fields', { category: batch.category.name }),
+      targets: batch.targets.filter((t) => t.group === 'category'),
+    },
+    { label: tr('Otherwise'), targets: batch.targets.filter((t) => t.group === 'other') },
   ].filter((group) => group.targets.length > 0)
   const taken = new Set(Object.values(chosen))
 
@@ -210,37 +226,40 @@ function MapStep({
     <div className="space-y-4">
       <section className="grid gap-4 rounded-xl border border-neutral-200 bg-white p-4 sm:grid-cols-2 sm:p-5">
         <SelectField
-          label="The headings are in row"
+          label={tr('The headings are in row')}
           value={layout.header_row}
           disabled={loading}
-          hint={`${layout.data_rows.toLocaleString()} rows of data below it.`}
+          hint={tr('{count} rows of data below it.', {
+            count: layout.data_rows.toLocaleString(locale),
+          })}
           onChange={(e) => void reload({ headerRow: Number(e.target.value) })}
         >
           {batch.top_rows.map((row, index) => (
             <option key={index} value={index + 1}>
-              Row {index + 1}: {row.filter(Boolean).slice(0, 4).join(' | ').slice(0, 60) || '(empty)'}
+              {tr('Row {row}:', { row: index + 1 })}{' '}
+              {row.filter(Boolean).slice(0, 4).join(' | ').slice(0, 60) || tr('(empty)')}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="Dates like 03/04/2021 mean"
+          label={tr('Dates like 03/04/2021 mean')}
           value={draft.dateOrder}
           onChange={(e) =>
             setDraft((current) => ({ ...current, dateOrder: e.target.value as DateOrder }))
           }
         >
-          <option value="dmy">3 April 2021 (day first)</option>
-          <option value="mdy">4 March 2021 (month first)</option>
+          <option value="dmy">{tr('3 April 2021 (day first)')}</option>
+          <option value="mdy">{tr('4 March 2021 (month first)')}</option>
         </SelectField>
         <SelectField
-          label="Department"
+          label={tr('Department')}
           value={draft.departmentId}
-          hint="Used for every row, unless a column below is set to Department."
+          hint={tr('Used for every row, unless a column below is set to Department.')}
           onChange={(e) =>
             setDraft((current) => ({ ...current, departmentId: e.target.value, locationId: '' }))
           }
         >
-          <option value="">Taken from a column</option>
+          <option value="">{tr('Taken from a column')}</option>
           {departments?.map((department) => (
             <option key={department.id} value={department.id}>
               {department.name}
@@ -248,16 +267,16 @@ function MapStep({
           ))}
         </SelectField>
         <SelectField
-          label="Location"
+          label={tr('Location')}
           value={draft.locationId}
           disabled={!draft.departmentId}
-          hint="Optional. For rows with no location of their own."
+          hint={tr('Optional. For rows with no location of their own.')}
           onChange={(e) => setDraft((current) => ({ ...current, locationId: e.target.value }))}
         >
-          <option value="">Not set</option>
+          <option value="">{tr('Not set')}</option>
           {locations?.map((location) => (
             <option key={location.id} value={location.id}>
-              {locationLabel(location)}
+              {locationLabel(location, tr)}
             </option>
           ))}
         </SelectField>
@@ -267,7 +286,7 @@ function MapStep({
             <div className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
                 <SelectField
-                  label="Use a saved matching"
+                  label={tr('Use a saved matching')}
                   value={templateId}
                   disabled={loading}
                   onChange={(e) => {
@@ -275,7 +294,7 @@ function MapStep({
                     if (e.target.value) void reload({ templateId: Number(e.target.value) })
                   }}
                 >
-                  <option value="">Choose…</option>
+                  <option value="">{tr('Choose…')}</option>
                   {templates.data.map((template) => (
                     <option key={template.id} value={template.id}>
                       {template.name}
@@ -291,7 +310,7 @@ function MapStep({
                     removeTemplate.mutate(Number(templateId), { onSuccess: () => setTemplateId('') })
                   }
                 >
-                  Remove
+                  {tr('Remove')}
                 </Button>
               )}
             </div>
@@ -304,27 +323,27 @@ function MapStep({
         )}
       </section>
 
-      <section aria-label="Columns">
+      <section aria-label={tr('Columns')}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-neutral-900">
-            {layout.columns.length} columns in the file
+            {tr('{count} columns in the file', { count: layout.columns.length })}
           </h2>
           {unmatched.length > 0 && (
             <div className="flex items-center gap-2 text-xs text-neutral-600">
-              {unmatched.length} not recognised:
+              {tr('{count} not recognised:', { count: unmatched.length })}
               <button
                 type="button"
                 className="font-medium text-primary-600 hover:underline"
                 onClick={() => setAllUnmatched('notes_extra')}
               >
-                add all to notes
+                {tr('add all to notes')}
               </button>
               <button
                 type="button"
                 className="font-medium text-primary-600 hover:underline"
                 onClick={() => setAllUnmatched('ignore')}
               >
-                ignore all
+                {tr('ignore all')}
               </button>
             </div>
           )}
@@ -348,16 +367,18 @@ function MapStep({
                     </span>
                     {!matched && (
                       <span className="rounded-full bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-900">
-                        Not recognised
+                        {tr('Not recognised')}
                       </span>
                     )}
                   </div>
                   <div className="truncate text-xs text-neutral-500">
-                    {column.samples.length > 0 ? `e.g. ${column.samples.join(' · ')}` : 'No values'}
+                    {column.samples.length > 0
+                      ? tr('e.g. {samples}', { samples: column.samples.join(' · ') })
+                      : tr('No values')}
                   </div>
                 </div>
                 <select
-                  aria-label={`Where “${column.header}” goes`}
+                  aria-label={tr('Where “{column}” goes', { column: column.header })}
                   className={SELECT}
                   value={target}
                   onChange={(e) =>
@@ -406,10 +427,10 @@ function MapStep({
           to="/admin/import"
           className="inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
         >
-          Upload a different file
+          {tr('Upload a different file')}
         </Link>
         <Button disabled={problems.length > 0 || loading} onClick={onContinue}>
-          Check the rows
+          {tr('Check the rows')}
         </Button>
       </div>
     </div>
@@ -419,25 +440,28 @@ function MapStep({
 // --- step 2: check rows -----------------------------------------------------------------
 
 const ROW_STYLES: Record<RowStatus, { badge: string; label: string; border: string }> = {
-  valid: { badge: 'bg-success-50 text-success-700', label: 'Ready', border: 'border-neutral-200' },
-  warning: { badge: 'bg-warning-100 text-warning-900', label: 'Check', border: 'border-warning-300' },
-  error: { badge: 'bg-danger-50 text-danger-700', label: 'Cannot import', border: 'border-danger-300' },
+  valid: { badge: 'bg-success-50 text-success-700', label: msg('Ready'), border: 'border-neutral-200' },
+  warning: { badge: 'bg-warning-100 text-warning-900', label: msg('Check|import row'), border: 'border-warning-300' },
+  error: { badge: 'bg-danger-50 text-danger-700', label: msg('Cannot import'), border: 'border-danger-300' },
 }
 
 function RowCard({ row }: { row: ImportRow }) {
   const style = ROW_STYLES[row.status]
   const { 'Item name': name, ...rest } = row.values
+  const { tr } = useTr()
   return (
     <li className={`rounded-xl border bg-white p-3 ${style.border}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-sm font-medium break-words text-neutral-900">
-            {name ?? <span className="text-neutral-400">(no name)</span>}
+            {name ?? <span className="text-neutral-400">{tr('(no name)')}</span>}
           </div>
-          <div className="text-xs text-neutral-500">Row {row.row} of the file</div>
+          <div className="text-xs text-neutral-500">
+            {tr('Row {row} of the file', { row: row.row })}
+          </div>
         </div>
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${style.badge}`}>
-          {style.label}
+          {tr(style.label)}
         </span>
       </div>
 
@@ -445,7 +469,7 @@ function RowCard({ row }: { row: ImportRow }) {
         <ul className="mt-2 space-y-1 text-sm">
           {row.errors.map((message, index) => (
             <li key={`e${index}`} className="break-words text-danger-700">
-              <span className="font-medium">{message.column ?? 'Row'}:</span> {message.message}
+              <span className="font-medium">{message.column ?? tr('Row')}:</span> {message.message}
             </li>
           ))}
           {row.warnings.map((message, index) => (
@@ -462,10 +486,9 @@ function RowCard({ row }: { row: ImportRow }) {
             <Link
               key={duplicate.id}
               to={`/inventory/${duplicate.id}`}
-              target="_blank"
-              className="mr-3 font-medium text-primary-600 hover:underline"
+              className="me-3 font-medium text-primary-600 hover:underline"
             >
-              Open {duplicate.asset_id}
+              {tr('Open {asset}', { asset: duplicate.asset_id })}
             </Link>
           ))}
         </div>
@@ -504,6 +527,8 @@ function PreviewStep({
   const preview = usePreview(batch.id, mapping, status, page, true)
   const commit = useCommitImport(batch.id)
   const report = useDownload()
+  const { tr, locale } = useTr()
+  const n = (value: number) => value.toLocaleString(locale)
 
   const summary = preview.data?.summary
   const pages = Math.max(1, Math.ceil((preview.data?.matching ?? 0) / PREVIEW_PAGE_SIZE))
@@ -513,10 +538,10 @@ function PreviewStep({
       (includeWarnings ? summary.warnings - (skipDuplicates ? summary.duplicates : 0) : 0)
     : 0
   const tabs: { key: RowStatus | null; label: string; count: number | undefined }[] = [
-    { key: null, label: 'All', count: summary?.rows },
-    { key: 'valid', label: 'Ready', count: summary?.valid },
-    { key: 'warning', label: 'Check', count: summary?.warnings },
-    { key: 'error', label: 'Cannot import', count: summary?.errors },
+    { key: null, label: tr('All'), count: summary?.rows },
+    { key: 'valid', label: tr('Ready'), count: summary?.valid },
+    { key: 'warning', label: tr('Check|import row'), count: summary?.warnings },
+    { key: 'error', label: tr('Cannot import'), count: summary?.errors },
   ]
 
   if (preview.isError) {
@@ -530,7 +555,7 @@ function PreviewStep({
           ))}
         </ErrorNote>
         <Button variant="secondary" onClick={onBack}>
-          Back to the columns
+          {tr('Back to the columns')}
         </Button>
       </div>
     )
@@ -538,21 +563,27 @@ function PreviewStep({
 
   return (
     <div className="space-y-4">
-      {preview.isPending && <p className="text-sm text-neutral-500">Checking every row…</p>}
+      {preview.isPending && <p className="text-sm text-neutral-500">{tr('Checking every row…')}</p>}
 
       {summary && preview.data && (
         <>
           <div className="rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700">
-            <strong className="text-neutral-900">Nothing has been imported yet.</strong> Of{' '}
-            {summary.rows.toLocaleString()} rows, {summary.valid.toLocaleString()} are ready,{' '}
-            {summary.warnings.toLocaleString()} need a look and{' '}
-            {summary.errors.toLocaleString()} cannot be imported
+            <strong className="text-neutral-900">{tr('Nothing has been imported yet.')}</strong>{' '}
+            {tr(
+              'Of {rows} rows, {valid} are ready, {warnings} need a look and {errors} cannot be imported',
+              {
+                rows: n(summary.rows),
+                valid: n(summary.valid),
+                warnings: n(summary.warnings),
+                errors: n(summary.errors),
+              },
+            )}
             {summary.duplicates > 0 &&
-              `; ${summary.duplicates.toLocaleString()} match items already in the inventory`}
+              `; ${tr('{count} match items already in the inventory', { count: n(summary.duplicates) })}`}
             .
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Show rows">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Show rows')}>
             {tabs.map((tab) => (
               <button
                 key={tab.label}
@@ -568,14 +599,14 @@ function PreviewStep({
                     : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
                 }`}
               >
-                {tab.label} <span className="tabular-nums">({tab.count?.toLocaleString()})</span>
+                {tab.label} <span className="tabular-nums">({tab.count?.toLocaleString(locale)})</span>
               </button>
             ))}
           </div>
 
           {preview.data.rows.length === 0 && (
             <p className="rounded-xl border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-600">
-              No rows of this kind.
+              {tr('No rows of this kind.')}
             </p>
           )}
           <ul className={`space-y-2 ${preview.isPlaceholderData ? 'opacity-60' : ''}`}>
@@ -586,17 +617,17 @@ function PreviewStep({
           {pages > 1 && (
             <div className="flex items-center justify-between text-sm text-neutral-600">
               <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                Previous
+                {tr('Previous')}
               </Button>
               <span>
-                Page {page + 1} of {pages}
+                {tr('Page {page} of {pages}', { page: page + 1, pages })}
               </span>
               <Button
                 variant="secondary"
                 disabled={page >= pages - 1}
                 onClick={() => setPage(page + 1)}
               >
-                Next
+                {tr('Next')}
               </Button>
             </div>
           )}
@@ -610,9 +641,9 @@ function PreviewStep({
                 onChange={(e) => setIncludeWarnings(e.target.checked)}
               />
               <span>
-                <span className="font-medium">Import the rows marked “Check” as well</span>
+                <span className="font-medium">{tr('Import the rows marked “Check” as well')}</span>
                 <span className="block text-xs text-neutral-500">
-                  Their values were read, but something about them is unusual.
+                  {tr('Their values were read, but something about them is unusual.')}
                 </span>
               </span>
             </label>
@@ -625,10 +656,12 @@ function PreviewStep({
               />
               <span>
                 <span className="font-medium">
-                  Leave out rows that match an item already in the inventory
+                  {tr('Leave out rows that match an item already in the inventory')}
                 </span>
                 <span className="block text-xs text-neutral-500">
-                  Same manufacturer and serial number. Keeps a file uploaded twice from doubling up.
+                  {tr(
+                    'Same manufacturer and serial number. Keeps a file uploaded twice from doubling up.',
+                  )}
                 </span>
               </span>
             </label>
@@ -646,7 +679,11 @@ function PreviewStep({
                 }
               >
                 <DownloadIcon />
-                {report.busy ? 'Preparing…' : `Download the ${summary.errors} rows that cannot be imported`}
+                {report.busy
+                  ? tr('Preparing…')
+                  : tr('Download the {count} rows that cannot be imported', {
+                      count: summary.errors,
+                    })}
               </button>
             )}
             {report.error && <ErrorNote>{report.error}</ErrorNote>}
@@ -654,32 +691,41 @@ function PreviewStep({
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
             <Button variant="secondary" onClick={onBack}>
-              Back to the columns
+              {tr('Back to the columns')}
             </Button>
             <Button disabled={willImport === 0} onClick={() => setConfirming(true)}>
-              Import {willImport.toLocaleString()} {willImport === 1 ? 'item' : 'items'}
+              {willImport === 1
+                ? tr('Import 1 item')
+                : tr('Import {count} items', { count: n(willImport) })}
             </Button>
           </div>
         </>
       )}
 
       {confirming && summary && (
-        <Modal title="Import these items?" onClose={() => setConfirming(false)}>
+        <Modal title={tr('Import these items?')} onClose={() => setConfirming(false)}>
           <div className="space-y-4 text-sm text-neutral-600">
             <p>
-              <strong className="text-neutral-900">{willImport.toLocaleString()}</strong>{' '}
-              {willImport === 1 ? 'item' : 'items'} will be added to{' '}
-              <strong>{batch.category.name}</strong>, each with a new asset ID.{' '}
-              {(summary.rows - willImport).toLocaleString()} rows will be left out.
+              {fill(
+                willImport === 1
+                  ? tr('{count} item will be added to {category}, each with a new asset ID.')
+                  : tr('{count} items will be added to {category}, each with a new asset ID.'),
+                {
+                  count: <strong className="text-neutral-900">{n(willImport)}</strong>,
+                  category: <strong>{batch.category.name}</strong>,
+                },
+              )}{' '}
+              {tr('{count} rows will be left out.', { count: n(summary.rows - willImport) })}
             </p>
             <p className="rounded-lg bg-warning-50 px-3 py-2 text-warning-900">
-              This cannot be undone in one step: items are never deleted in bulk. Check a few rows
-              above first if you are unsure.
+              {tr(
+                'This cannot be undone in one step: items are never deleted in bulk. Check a few rows above first if you are unsure.',
+              )}
             </p>
             <ErrorNote>{commit.isError && errorMessage(commit.error)}</ErrorNote>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="secondary" onClick={() => setConfirming(false)}>
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button
                 disabled={commit.isPending}
@@ -687,7 +733,7 @@ function PreviewStep({
                   commit.mutate({ include_warnings: includeWarnings, skip_duplicates: skipDuplicates })
                 }
               >
-                {commit.isPending ? 'Importing…' : 'Import'}
+                {commit.isPending ? tr('Importing…') : tr('Import')}
               </Button>
             </div>
           </div>
@@ -699,34 +745,76 @@ function PreviewStep({
 
 // --- step 3: done -----------------------------------------------------------------------
 
+/**
+ * An import that stopped part way (a lost connection, a restart): the rows
+ * saved so far are in the inventory. Continuing imports the rest with the
+ * choices it was started with.
+ */
+function ContinueStep({ batch }: { batch: ImportBatch }) {
+  const { tr } = useTr()
+  const commit = useCommitImport(batch.id)
+  const done =
+    (batch.imported_count ?? 0) + (batch.skipped_count ?? 0) + (batch.failed_count ?? 0)
+  return (
+    <div className="space-y-4 lg:max-w-2xl">
+      <div className="rounded-xl border border-warning-200 bg-warning-50 p-4 sm:p-5">
+        <h2 className="text-lg font-semibold text-warning-900">{tr('Stopped part way')}</h2>
+        <p className="mt-1 text-sm text-warning-900">
+          {tr(
+            'The import stopped after {count} rows. Those rows are in the inventory; continue to import the rest.',
+            { count: done },
+          )}
+        </p>
+      </div>
+      <ErrorNote>{commit.isError && errorMessage(commit.error)}</ErrorNote>
+      <Button
+        disabled={commit.isPending}
+        onClick={() => commit.mutate({ include_warnings: false, skip_duplicates: true })}
+      >
+        {commit.isPending ? tr('Importing…') : tr('Continue importing')}
+      </Button>
+    </div>
+  )
+}
+
 function DoneStep({ batch }: { batch: ImportBatch }) {
   const report = useDownload()
   const left = (batch.failed_count ?? 0) + (batch.skipped_count ?? 0)
+  const { tr, locale } = useTr()
   const link =
     'inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium'
   return (
     <div className="space-y-4 lg:max-w-2xl">
       <div className="rounded-xl border border-success-200 bg-success-50 p-4 sm:p-5">
         <h2 className="text-lg font-semibold text-success-900">
-          {(batch.imported_count ?? 0).toLocaleString()}{' '}
-          {batch.imported_count === 1 ? 'item' : 'items'} imported
+          {batch.imported_count === 1
+            ? tr('1 item imported')
+            : tr('{count} items imported', {
+                count: (batch.imported_count ?? 0).toLocaleString(locale),
+              })}
         </h2>
         <p className="mt-1 text-sm text-success-900">
-          Each has its own asset ID and is marked as imported. They have no photos yet: staff can
-          find them under <strong>Inventory → Filters → Photos → No photo yet</strong>, or by
-          scanning the QR sticker, and add a photo from the item's page.
+          {fill(
+            tr(
+              "Each has its own asset ID and is marked as imported. They have no photos yet: staff can find them under {path}, or by scanning the QR sticker, and add a photo from the item's page.",
+            ),
+            { path: <strong>{tr('Inventory → Filters → Photos → No photo yet')}</strong> },
+          )}
         </p>
       </div>
 
       {left > 0 && (
         <div className="rounded-xl border border-warning-300 bg-white p-4 sm:p-5">
           <h2 className="text-sm font-semibold text-neutral-900">
-            {left.toLocaleString()} {left === 1 ? 'row was' : 'rows were'} left out
+            {left === 1
+              ? tr('1 row was left out')
+              : tr('{count} rows were left out', { count: left.toLocaleString(locale) })}
           </h2>
           <p className="mt-1 text-sm text-neutral-600">
-            {batch.failed_count} with errors, {batch.skipped_count} skipped (duplicates or held
-            back). The report lists each with the reason; correct the cells and upload that same
-            file.
+            {tr(
+              '{failed} with errors, {skipped} skipped (duplicates or held back). The report lists each with the reason; correct the cells and upload that same file.',
+              { failed: batch.failed_count ?? 0, skipped: batch.skipped_count ?? 0 },
+            )}
           </p>
           <Button
             variant="secondary"
@@ -741,7 +829,7 @@ function DoneStep({ batch }: { batch: ImportBatch }) {
             }
           >
             <DownloadIcon />
-            {report.busy ? 'Preparing…' : 'Download the error report'}
+            {report.busy ? tr('Preparing…') : tr('Download the error report')}
           </Button>
           {report.error && <ErrorNote>{report.error}</ErrorNote>}
         </div>
@@ -753,14 +841,14 @@ function DoneStep({ batch }: { batch: ImportBatch }) {
             to={`/inventory?import_batch_id=${batch.id}`}
             className={`${link} bg-primary-800 text-white hover:bg-primary-900`}
           >
-            See the imported items
+            {tr('See the imported items')}
           </Link>
         )}
         <Link
           to="/admin/import"
           className={`${link} border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50`}
         >
-          Import another file
+          {tr('Import another file')}
         </Link>
       </div>
     </div>
@@ -780,6 +868,14 @@ function Wizard({ batch }: { batch: ImportBatch }) {
       </>
     )
   }
+  if (batch.status === 'importing') {
+    return (
+      <>
+        <Steps current={3} />
+        <ContinueStep batch={batch} />
+      </>
+    )
+  }
   return checking ? (
     <>
       <Steps current={2} />
@@ -796,18 +892,21 @@ function Wizard({ batch }: { batch: ImportBatch }) {
 export function ImportWizardPage() {
   const { id } = useParams()
   const { data: batch, isPending, isError, error } = useImport(Number(id))
+  const { tr } = useTr()
   return (
     <>
       <Link to="/admin/import" className="mb-3 inline-block text-sm text-primary-600 hover:underline">
-        ← Import
+        <span className="inline-block rtl:rotate-180">←</span> {tr('Import')}
       </Link>
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {batch && (
         <>
           <PageHeader
             title={batch.filename}
-            description={`Into ${batch.category.name}${batch.sheet ? ` · sheet “${batch.sheet}”` : ''}`}
+            description={`${tr('Into {category}', { category: batch.category.name })}${
+              batch.sheet ? ` · ${tr('sheet “{sheet}”', { sheet: batch.sheet })}` : ''
+            }`}
           />
           <Wizard key={batch.id} batch={batch} />
         </>

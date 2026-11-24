@@ -38,6 +38,8 @@ export type Permission =
   | 'area_checks:review'
   /** Checklist, shifts and settings. */
   | 'area_checks:manage'
+  /** Run a stock-take of a location (administrators, managers). */
+  | 'verifications:manage'
 
 export interface Department {
   id: number
@@ -62,6 +64,11 @@ export interface User {
   area_check_exempt_until: string | null
   /** The shifts the person works; null = every shift. */
   area_check_shift_ids: number[] | null
+  /**
+   * Production only: signed in with a default or weak password, so nothing
+   * but choosing a new one is allowed (the API refuses everything else).
+   */
+  must_change_password?: boolean
 }
 
 export interface CurrentUser extends User {

@@ -28,14 +28,35 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-from sqlalchemy import select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import branding, clock
 from app.core.config import get_settings
-from app.models import Category, Department, Item, RepairLog, StatusHistory, User
+from app.models import (
+    AssetCounter,
+    Category,
+    Department,
+    Item,
+    RepairLog,
+    StatusHistory,
+    User,
+    VoidedAssetNumber,
+)
 from app.models.enums import ItemStatus
-from app.services.exports import location_label, status_label
+from app.schemas.scan import VerificationDetail
+from app.services import asset_id as asset_ids
+from app.services.exports import (
+    VERIFICATION_COLUMNS,
+    VERIFICATION_SHEETS,
+    TooManyRows,
+    local_time,
+    location_label,
+    place_label,
+    status_label,
+    verification_row,
+)
+from app.services.items import like_pattern
 
 PAGE = landscape(A4)
 PAGE_COMPRESSION = 1  # tests switch it off to read the text back
@@ -341,23 +362,100 @@ def _cost_footer(items: list[Item], label: str) -> list[Any]:
     return ["", "", f"{label}: {_count(len(items))}", "", "", "", "", "", "", "", cost, ""]
 
 
+def _ensure_fits(db: Session, query: Select[Any], noun: str = "items") -> None:
+    """A PDF is laid out whole, in memory: past EXPORT_PDF_MAX_ROWS rows it is
+    refused (`TooManyRows`) before anything is loaded."""
+    rows = db.scalar(query.order_by(None).with_only_columns(func.count())) or 0
+    limit = get_settings().export_pdf_max_rows
+    if rows > limit:
+        raise TooManyRows(rows, limit, noun)
+
+
 def asset_register(
     db: Session, *, department_id: int | None = None, category_id: int | None = None
 ) -> Report:
     """Every item on record (deleted ones excluded), in asset id order."""
     conditions, scope = _scope(db, department_id, category_id)
-    items = list(
-        db.scalars(select(Item).where(*conditions).options(*ITEM_OPTIONS).order_by(Item.asset_id))
-    )
+    query = select(Item).where(*conditions).options(*ITEM_OPTIONS).order_by(Item.asset_id)
+    _ensure_fits(db, query)
+    items = list(db.scalars(query))
     rows = [_register_row(n, item, department=True) for n, item in enumerate(items, start=1)]
+    sections = [Section(rows=rows, footer=_cost_footer(items, "Total"))]
+    summary = ["Purchase cost is totalled over the items that have one recorded."]
+    # A number series is per category, not per department: the account of
+    # missing numbers belongs to the register of every department.
+    if department_id is None:
+        category = db.get(Category, category_id) if category_id is not None else None
+        gaps, words = _numbers_not_listed(db, category.code if category else None)
+        if gaps:
+            sections.append(Section(rows=gaps, heading="Asset numbers not listed above, and why"))
+        summary.append(words)
     return Report(
         title="Asset Register",
         columns=REGISTER_COLUMNS,
-        sections=[Section(rows=rows, footer=_cost_footer(items, "Total"))],
+        sections=sections,
         scope=scope,
-        summary=["Purchase cost is totalled over the items that have one recorded."],
+        summary=summary,
         empty_message="No items match.",
     )
+
+
+def _numbers_not_listed(db: Session, category_code: str | None) -> tuple[list[list[Any]], str]:
+    """Every issued asset number missing from the register, with the reason:
+    a deleted item (its record is kept), a voided number, or - which should
+    never happen - none recorded. Auditors look for exactly these gaps."""
+    explained: list[tuple[str, str, str, Any]] = []
+    deleted = select(Item).where(Item.deleted_at.is_not(None)).options(*ITEM_OPTIONS)
+    voided = select(VoidedAssetNumber)
+    counters = select(AssetCounter)
+    if category_code is not None:
+        # By the number's series, not the item's category today: an asset id
+        # keeps its code when the item moves to another category.
+        series = like_pattern(f"PIMS-{category_code}-").removeprefix("%")
+        deleted = deleted.where(Item.asset_id.like(series))
+        voided = voided.where(VoidedAssetNumber.category_code == category_code)
+        counters = counters.where(AssetCounter.category_code == category_code)
+        moved = (
+            select(Item)
+            .join(Category)
+            .where(
+                Item.asset_id.like(series),
+                Item.deleted_at.is_(None),
+                Category.code != category_code,
+            )
+            .options(*ITEM_OPTIONS)
+        )
+        for item in db.scalars(moved):
+            explained.append(
+                (
+                    item.asset_id,
+                    "Now in another category",
+                    f"{item.name} - listed under {item.category.name}",
+                    None,
+                )
+            )
+    for item in db.scalars(deleted):
+        explained.append((item.asset_id, "Deleted", f"{item.name} - record kept", item.deleted_at))
+    for entry in db.scalars(voided):
+        explained.append((entry.asset_id, "Voided", entry.reason, entry.created_at))
+    unexplained = [
+        f"PIMS-{counter.category_code}-{counter.year}-{number:06d}"
+        for counter in db.scalars(counters)
+        for number in asset_ids.unaccounted(db, counter.category_code, counter.year)
+    ]
+    for asset_id in unexplained:
+        explained.append((asset_id, "NOT EXPLAINED", "No item and no voided entry", None))
+    explained.sort()
+    rows = [
+        [number, asset_id, f"{kind}: {why}", "", "", "", "", "", "", when, "", ""]
+        for number, (asset_id, kind, why, when) in enumerate(explained, start=1)
+    ]
+    words = (
+        "Every asset number issued is accounted for."
+        if not unexplained
+        else f"{len(unexplained)} asset number(s) issued with no item and no recorded reason."
+    )
+    return rows, words
 
 
 def department_inventory(
@@ -366,15 +464,15 @@ def department_inventory(
     """What each department holds: one section (and page) per department.
     Disposed items have left the hospital and are not listed."""
     conditions, scope = _scope(db, department_id, category_id)
-    items = list(
-        db.scalars(
-            select(Item)
-            .join(Item.department)
-            .where(*conditions, Item.status != ItemStatus.DISPOSED)
-            .options(*ITEM_OPTIONS)
-            .order_by(Department.name, Item.asset_id)
-        )
+    query = (
+        select(Item)
+        .join(Item.department)
+        .where(*conditions, Item.status != ItemStatus.DISPOSED)
+        .options(*ITEM_OPTIONS)
+        .order_by(Department.name, Item.asset_id)
     )
+    _ensure_fits(db, query)
+    items = list(db.scalars(query))
     groups: dict[int, list[Item]] = {}
     for item in items:
         groups.setdefault(item.department_id, []).append(item)
@@ -404,14 +502,14 @@ def condemned_disposed_register(
     the status history, which is never edited."""
     conditions, scope = _scope(db, department_id, category_id)
     retired = (ItemStatus.CONDEMNED, ItemStatus.DISPOSED)
-    items = list(
-        db.scalars(
-            select(Item)
-            .where(*conditions, Item.status.in_(retired))
-            .options(*ITEM_OPTIONS)
-            .order_by(Item.status, Item.asset_id)
-        )
+    query = (
+        select(Item)
+        .where(*conditions, Item.status.in_(retired))
+        .options(*ITEM_OPTIONS)
+        .order_by(Item.status, Item.asset_id)
     )
+    _ensure_fits(db, query)
+    items = list(db.scalars(query))
     # The latest move into each item's current status.
     history: dict[int, StatusHistory] = {}
     if items:
@@ -508,6 +606,7 @@ def repair_history(
         scope.append(
             f"Period: {_text(date_from) or 'the beginning'} to {_text(date_to) or 'today'}"
         )
+    _ensure_fits(db, query, noun="repairs")
     repairs = db.execute(query).all()
 
     rows = [
@@ -563,4 +662,43 @@ def repair_history(
             f"{sum(repair.closed_at is None for repair, _ in repairs)} repair(s) still open."
         ],
         empty_message="No repairs in this period.",
+    )
+
+
+def verification_report(verification: VerificationDetail) -> Report:
+    """A stock-take of one location, for audits: the three lists and the
+    counts, under the usual header and signature block."""
+    widths = [3, 15, 17, 10, 11, 15, 7, 9, 5, 14]
+    counts = verification.counts
+    scope = [
+        f"Location: {place_label(verification.location)}",
+        f"Department: {verification.department.name}",
+        f"Started {local_time(verification.started_at)} by {verification.started_by.full_name}",
+        (
+            f"Finished {local_time(verification.finished_at)}"
+            if verification.finished_at
+            else "Not finished - the lists may still change"
+        )
+        if verification.status.value != "cancelled"
+        else "Cancelled",
+    ]
+    sections = []
+    for key, _sheet, heading in VERIFICATION_SHEETS:
+        entries = getattr(verification, key)
+        rows = [verification_row(number, entry) for number, entry in enumerate(entries, start=1)]
+        sections.append(Section(rows=rows, heading=f"{heading} ({len(rows)})"))
+    return Report(
+        title="Physical Verification Report",
+        columns=[
+            Column(title, width)
+            for (title, _excel_width), width in zip(VERIFICATION_COLUMNS, widths, strict=True)
+        ],
+        sections=sections,
+        scope=scope,
+        summary=[
+            f"Registered at this location: {_count(counts.expected)}. "
+            f"Found: {counts.found}. Missing: {counts.missing}. "
+            f"Found here but registered elsewhere: {counts.elsewhere}."
+        ],
+        empty_message="Nothing was scanned and nothing is registered at this location.",
     )

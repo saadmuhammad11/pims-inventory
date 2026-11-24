@@ -24,6 +24,8 @@ from app.services import area_checks, area_schedule
 from tests.conftest import make_user
 
 KARACHI = ZoneInfo("Asia/Karachi")
+ASK = "تصویر لیں / Take a photo of your area"
+REMINDER = "یاد دہانی: تصویر لیں / Reminder: take a photo of your area"
 
 
 def local(hour: int, minute: int = 0, day: int = 20) -> datetime:
@@ -109,11 +111,11 @@ def test_a_round_opens_and_everyone_on_shift_is_told_once(
 
     note = inbox(db, staff)[0]
     assert note.kind == NotificationKind.AREA_CHECK
-    assert note.title == "Area check due"
-    assert note.body == "Take a photo of your surroundings. You have until 10:00."
-    assert note.url == "/area-checks/submit"
+    assert note.title == ASK
+    assert note.body == "10:00 تک / Before 10:00"
+    assert note.url == "/area-checks/submit?camera=1"
     # In-app for both, push to the one device.
-    assert [(user_id, m.title) for user_id, m in channel.sent] == [(staff.id, "Area check due")]
+    assert [(user_id, m.title) for user_id, m in channel.sent] == [(staff.id, ASK)]
 
     # Every later minute - or a restarted scheduler - repeats nothing.
     for minute in (1, 2, 30):
@@ -142,8 +144,8 @@ def test_reminder_goes_only_to_those_who_have_not_submitted(
     report = run(db, local(9, 0), channel)
     assert report.reminded == 1
     notes = inbox(db, staff)
-    assert [n.title for n in notes] == ["Area check due", "Reminder: area check due"]
-    assert notes[1].body == "Your morning check has not been sent yet. It closes at 10:00."
+    assert [n.title for n in notes] == [ASK, REMINDER]
+    assert notes[1].body == "10:00 تک / Before 10:00"
     assert len(inbox(db, manager)) == 1
     # Once.
     assert not run(db, local(9, 30), channel)
@@ -223,7 +225,7 @@ def test_a_scheduler_that_was_down_catches_up_or_records_the_gap(
     report = run(db, local(9, 30), channel)
     assert report.rounds_opened == 1 and report.notified == 1 and report.reminded == 0
     assert run(db, local(9, 31), channel).reminded == 0
-    assert [n.title for n in inbox(db, staff)] == ["Area check due"]
+    assert [n.title for n in inbox(db, staff)] == [ASK]
     assert run(db, local(10, 0), channel).missed == 1
 
     # Down for the whole of the evening window: no round at all. Nobody was
@@ -240,7 +242,7 @@ def test_the_midnight_shift_belongs_to_the_right_day(
     run(db, local(0, 5, day=21), channel)
     night = db.scalar(select(AreaCheckRound).where(AreaCheckRound.shift_name == "Night"))
     assert night.opens_at == local(0, 0, day=21)
-    assert inbox(db, staff)[0].body.endswith("You have until 02:00.")
+    assert inbox(db, staff)[0].body.endswith("Before 02:00")
 
 
 def test_changed_settings_apply_to_the_next_round(
@@ -281,6 +283,10 @@ def test_a_test_round_asks_only_the_people_chosen_and_runs_like_a_real_one(
         db, "excused", Role.STAFF, department_id=department.id, area_check_exempt=True
     )
     gone = make_user(db, "gone", Role.STAFF, department_id=department.id, is_active=False)
+    # This test runs on the real clock: with the shifts on, running it during
+    # a shift's window would open an ordinary round as well.
+    for shift in shifts.values():
+        shift.is_active = False
     db.commit()
 
     reply = client.post(
@@ -301,7 +307,7 @@ def test_a_test_round_asks_only_the_people_chosen_and_runs_like_a_real_one(
         excused.id: "excused from area checks",
         gone.id: "inactive",
     }
-    assert [n.title for n in inbox(db, chosen)] == ["Area check due (test)"]
+    assert [n.title for n in inbox(db, chosen)] == [ASK + " (test)"]
     assert inbox(db, excused) == [] and inbox(db, gone) == [] and inbox(db, bystander) == []
 
     current = db.scalar(select(AreaCheckRound).where(AreaCheckRound.is_test))
@@ -314,8 +320,8 @@ def test_a_test_round_asks_only_the_people_chosen_and_runs_like_a_real_one(
     run(db, opened + timedelta(minutes=4, seconds=5), channel)
     run(db, opened + timedelta(minutes=5), channel)
     assert [n.title for n in inbox(db, chosen)] == [
-        "Area check due (test)",
-        "Reminder: area check due (test)",
+        ASK + " (test)",
+        REMINDER + " (test)",
     ]
     # Missed once the window has closed.
     report = run(db, opened + timedelta(minutes=10, seconds=1), channel)
@@ -362,3 +368,32 @@ def test_test_round_rules(
     # Administrators review checks; they are never asked for one.
     nobody = client.post(url, headers=admin_headers, json={"user_ids": [admin.id]})
     assert nobody.status_code == 409 and "role does not send" in nobody.json()["detail"]
+
+
+def test_later_ticks_add_only_people_who_are_new_to_the_round(
+    db: Session, shifts: dict, staff: User, manager: User, department: Department, channel
+) -> None:
+    run(db, local(8), channel)
+    highest = max(a.id for a in assignments(db).values())
+    for minute in (1, 2, 3):
+        run(db, local(8, minute), channel)
+    # Asking for everybody again each minute used an id per person per tick.
+    newcomer = make_user(db, "newcomer", Role.STAFF, department_id=department.id)
+    db.commit()
+    run(db, local(8, 4), channel)
+    asked = assignments(db)
+    assert set(asked) == {staff.id, manager.id, newcomer.id}
+    assert asked[newcomer.id].id == highest + 1
+    assert len(inbox(db, newcomer)) == 1
+
+
+def test_someone_switched_off_during_the_window_is_not_reminded(
+    db: Session, shifts: dict, staff: User, manager: User, channel: FakeChannel
+) -> None:
+    run(db, local(8), channel)
+    staff.is_active = False
+    db.commit()
+    report = run(db, local(9, 0), channel)
+    assert report.reminded == 1  # the manager only
+    assert [n.title for n in inbox(db, staff)] == [ASK]
+    assert [n.title for n in inbox(db, manager)] == [ASK, REMINDER]

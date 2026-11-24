@@ -1,6 +1,6 @@
 """Repairs, status rules, transfers, approvals, timelines, replacement flag."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.config import get_settings
 from app.models import Category, ChangeRequest, Department, Location, RepairLog, User
 from app.models.enums import Role
@@ -15,7 +16,7 @@ from tests.conftest import auth_headers, make_user
 from tests.test_items import create, jpeg_bytes
 
 API = "/api/v1"
-TODAY = date.today()
+TODAY = clock.today()  # the hospital's day, as the code under test uses
 
 
 @pytest.fixture
@@ -634,3 +635,52 @@ def test_lifecycle_actions_need_a_signed_in_user_with_the_right_role(
     for name in ("repairs", "transfers", "status-history", "audit"):
         assert client.get(f"{item_url}/{name}").status_code == 401
     assert client.get(f"{API}/items/999999/repairs", headers=admin_headers).status_code == 404
+
+
+# --- audit fixes: removing a repair --------------------------------------------------------
+
+
+def test_removing_the_open_repair_brings_the_item_back(
+    client: TestClient, staff_headers: dict, admin_headers: dict, item: dict
+) -> None:
+    change_status(client, staff_headers, item, "in_store")
+    repair = log_repair(client, staff_headers, item, set_under_repair=True)
+    assert get_item(client, staff_headers, item)["status"] == "under_repair"
+
+    gone = client.delete(f"{API}/repairs/{repair['id']}", headers=admin_headers)
+    assert gone.status_code == 204, gone.text
+    assert get_item(client, staff_headers, item)["status"] == "in_store"
+    history = timeline(client, staff_headers, item, "status-history")
+    assert "Repair entry removed" in [entry["reason"] for entry in history]
+
+
+def test_a_disposed_items_repairs_cannot_be_removed(
+    client: TestClient, staff_headers: dict, admin_headers: dict, item: dict
+) -> None:
+    repair = log_repair(client, staff_headers, item, completed=True)
+    change_status(client, admin_headers, item, "disposed")
+    refused = client.delete(f"{API}/repairs/{repair['id']}", headers=admin_headers)
+    assert refused.status_code == 409, refused.text
+    assert get_item(client, admin_headers, item)["repair_count"] == 1
+
+
+def test_change_request_list_costs_the_same_however_long_it_is(
+    client: TestClient, db: Session, staff_headers: dict, admin_headers: dict, item: dict, icu
+) -> None:
+    from sqlalchemy import event
+
+    for target in ("in_store", "in_use", "in_store", "in_use"):
+        change_status(client, staff_headers, item, target)
+    transfer(client, admin_headers, item, icu)
+
+    statements: list[str] = []
+    listen = lambda conn, cursor, statement, *rest: statements.append(statement)  # noqa: E731
+    engine = db.get_bind().engine
+    event.listen(engine, "before_cursor_execute", listen)
+    try:
+        page = client.get(f"{API}/change-requests", headers=admin_headers).json()
+    finally:
+        event.remove(engine, "before_cursor_execute", listen)
+    assert page["total"] == 5
+    # One query per relationship for the page, not several per row.
+    assert len(statements) < 20, len(statements)

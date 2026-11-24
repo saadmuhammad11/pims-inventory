@@ -31,6 +31,11 @@ LABELS = {
     "category_fields": "category field",
     "alerts": "alert",
     "import_templates": "saved import matching",
+    "item_sightings": "sighting",
+    "problem_reports": "problem report",
+    "verifications": "stock-take",
+    "verification_entries": "stock-take entry",
+    "voided_asset_numbers": "voided asset number",
 }
 VERBS = {AuditAction.CREATE: "Added", AuditAction.UPDATE: "Changed", AuditAction.DELETE: "Deleted"}
 BOOKKEEPING = {"id", "created_at", "updated_at"}
@@ -42,6 +47,7 @@ REPORT_NAMES = {
     "repair-history": "the repair history",
     "qr-stickers": "a sheet of QR stickers",
     "area-check-compliance": "the area check compliance report",
+    "verification": "a stock-take report",
 }
 
 
@@ -65,8 +71,9 @@ def query(
         statement = statement.where(AuditLog.entity_type == entity_type)
     if item_id is not None:
         # The item's own record, and everything recorded against it.
-        about_item = AuditLog.after["item_id"].as_integer() == item_id
-        was_about_item = AuditLog.before["item_id"].as_integer() == item_id
+        # Compared as text, the way ix_audit_log_after/before_item_id hold it.
+        about_item = AuditLog.after["item_id"].astext == str(item_id)
+        was_about_item = AuditLog.before["item_id"].astext == str(item_id)
         own_record = (AuditLog.entity_type == "items") & (AuditLog.entity_id == item_id)
         statement = statement.where(own_record | about_item | was_about_item)
     if date_from is not None:
@@ -115,6 +122,8 @@ def _summary(row: AuditLog, item: Item | None, users: dict[int, User]) -> str:
         return "Asked ANA a question"
     if row.action == AuditAction.PHOTO_VIEW:
         return f"Viewed area-check photo #{row.entity_id}"
+    if row.action == AuditAction.SCAN:
+        return _scan_summary(details, item)
 
     label = LABELS.get(row.entity_type, row.entity_type.replace("_", " "))
     about = f" {item.asset_id} ({item.name})" if item is not None else ""
@@ -131,7 +140,12 @@ def _summary(row: AuditLog, item: Item | None, users: dict[int, User]) -> str:
         if row.action == AuditAction.CREATE:
             return f"Created user account{who}"
         changed = set(details) - BOOKKEEPING
-        if changed == {"password_hash"}:
+        # A password change also dates itself and settles "must change it".
+        if "password_hash" in changed and changed <= {
+            "password_hash",
+            "password_changed_at",
+            "must_change_password",
+        }:
             return f"Changed the password of{who}"
         if details.get("is_active") is False:
             return f"Deactivated user account{who}"
@@ -142,8 +156,23 @@ def _summary(row: AuditLog, item: Item | None, users: dict[int, User]) -> str:
         old, new = details.get("old_status"), details.get("new_status")
         change = f"{old} to {new}" if old else str(new)
         return f"Status of{about or ' an item'} set: {change}".replace("_", " ")
+    if row.entity_type == "voided_asset_numbers" and row.action == AuditAction.CREATE:
+        return f"Voided asset number {details.get('asset_id', '?')}: {details.get('reason', '')}"
     target = f" for{about}" if about else _named(row)
     return f"{VERBS[row.action]} {label}{target}"
+
+
+def _scan_summary(details: dict[str, Any], item: Item | None) -> str:
+    where = (
+        f" during stock-take #{details['verification_id']}" if "verification_id" in details else ""
+    )
+    if item is not None:
+        how = " (serial number)" if details.get("matched_by") == "serial" else ""
+        return f"Scanned {item.asset_id} ({item.name}){how}{where}"
+    matches = details.get("matches", 0)
+    if matches:
+        return f"Scanned serial number “{details.get('code', '?')}”: {matches} items{where}"
+    return f"Scanned “{details.get('code', '?')}”: no item found{where}"
 
 
 def _changes(row: AuditLog) -> list[AuditFieldChange]:

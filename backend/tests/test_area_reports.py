@@ -348,3 +348,44 @@ def test_retention_deletes_files_but_keeps_what_is_still_needed(
         photo.created_at = datetime.now(UTC) - timedelta(days=2)
     db.commit()
     assert area_reports.apply_retention(db, storage) == 1
+
+
+def test_retention_keeps_the_photo_of_a_check_that_is_still_to_be_analysed(
+    db: Session, storage: LocalStorage, staff: User, ward: Location
+) -> None:
+    from app.models.enums import AnalysisStatus
+
+    queued = analysed(db, storage, staff, ward)
+    awaiting_type = analysed(db, storage, staff, ward)
+    awaiting_long = analysed(db, storage, staff, ward)
+    done = analysed(db, storage, staff, ward)
+    queued.analysis_status = AnalysisStatus.QUEUED
+    for submission in (awaiting_type, awaiting_long):
+        submission.analysis_status = AnalysisStatus.FAILED
+        submission.area_type = None
+    settings_row = area_checks.get_settings_row(db)
+    settings_row.retention_issue_days = settings_row.retention_clean_days + 60
+    clean, longest = settings_row.retention_clean_days, settings_row.retention_issue_days
+    now = datetime.now(UTC)
+    for submission, age in (
+        (queued, longest + 30),
+        (awaiting_type, clean + 1),
+        (awaiting_long, longest + 1),
+        (done, clean + 1),
+    ):
+        for photo in submission.photos:
+            photo.created_at = now - timedelta(days=age)
+    db.commit()
+
+    assert area_reports.apply_retention(db, storage) == 2
+    db.commit()
+
+    def kept(submission) -> bool:
+        photo = db.get(AreaCheckPhoto, submission.photos[0].id)
+        db.refresh(photo)
+        return photo.purged_at is None
+
+    assert kept(queued)  # on the queue: the model still needs the picture
+    assert kept(awaiting_type)  # analysed once the location gets its area type
+    assert not kept(awaiting_long)  # ... but not kept for ever
+    assert not kept(done)

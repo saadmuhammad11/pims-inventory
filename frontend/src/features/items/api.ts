@@ -64,6 +64,40 @@ export function useCreateItem() {
   })
 }
 
+/** PATCH /items/{id}: only the fields in `body` change. */
+export function useUpdateItem(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: object) => api.patch<ItemSaved>(`/items/${id}`, body),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['items', 'detail', id], saved)
+      return queryClient.invalidateQueries({ queryKey: ['items'] })
+    },
+  })
+}
+
+/** Soft delete: the record, its photos and its history are kept. */
+export function useDeleteItem(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.delete<void>(`/items/${id}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['items'] }),
+  })
+}
+
+/** Lock (true) or unlock (false) a record against edits by the person who registered it. */
+export function useLockItem(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (lock: boolean) =>
+      api.post<ItemDetail>(`/items/${id}/${lock ? 'lock' : 'unlock'}`),
+    onSuccess: (item) => {
+      queryClient.setQueryData(['items', 'detail', id], item)
+      return queryClient.invalidateQueries({ queryKey: ['items', 'list'] })
+    },
+  })
+}
+
 /** Other items with the same manufacturer + serial. A warning, never a block. */
 export function useDuplicateCheck(manufacturer: string, serialNumber: string) {
   const serial = serialNumber.trim()

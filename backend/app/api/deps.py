@@ -15,7 +15,7 @@ Protecting a route:
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -23,15 +23,21 @@ from app.core import security
 from app.core.permissions import Permission, has_permission
 from app.db.session import get_db
 from app.models.user import User
-from app.services.errors import Conflict, Forbidden, ValidationFailed
+from app.services.errors import Conflict, Forbidden, NotFound, ValidationFailed
 from app.storage import Storage, get_storage
 
 DbSession = Annotated[Session, Depends(get_db)]
 
 _bearer = HTTPBearer(auto_error=False, description="Access token from POST /api/v1/auth/login")
 
+# What somebody who must change their password can still reach: who they are,
+# and the way to change it. (Login, refresh and logout take no access token.)
+PASSWORD_CHANGE_ROUTES = ("/auth/me", "/auth/change-password")
+MUST_CHANGE_PASSWORD = "Change your password to continue."
+
 
 def get_current_user(
+    request: Request,
     db: DbSession,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> User:
@@ -51,6 +57,15 @@ def get_current_user(
     user = db.get(User, claims.user_id)
     if user is None or not user.is_active:
         raise unauthorized
+    # A token from before the password changed belongs to whoever knew the old one.
+    if (
+        user.password_changed_at is not None
+        and claims.issued_at is not None
+        and claims.issued_at < user.password_changed_at
+    ):
+        raise unauthorized
+    if user.must_change_password and not request.url.path.endswith(PASSWORD_CHANGE_ROUTES):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=MUST_CHANGE_PASSWORD)
 
     db.info["actor_id"] = user.id  # attributes audit_log rows (see app.db.audit)
     return user
@@ -87,3 +102,5 @@ def run_service[T](action: Callable[[], T]) -> T:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=str(exc)) from None
     except Conflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from None
+    except NotFound as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from None

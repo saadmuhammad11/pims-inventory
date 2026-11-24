@@ -103,7 +103,7 @@ def test_downloads_user_changes_and_assistant_use_are_recorded(
     everything = str(rows)
     assert "a-brand-new-password" not in everything and "admin password" not in everything
     password = next(row for row in rows if row["summary"].startswith("Changed the password"))
-    assert password["changes"][0]["after"] == "[redacted]"
+    assert "[redacted]" in [change["after"] for change in password["changes"]]
 
 
 def test_the_log_can_be_filtered_by_day_and_cannot_be_altered(

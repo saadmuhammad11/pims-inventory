@@ -1,88 +1,56 @@
-import { AuthImage } from '@/components/AuthImage'
-import { PageHeader } from '@/components/PageHeader'
-import { ErrorNote } from '@/components/ui'
-import { type Submission, useMySubmissions } from '@/features/areaChecks/capture'
-import { EmptyState } from '@/features/reference/adminUi'
-import { locationLabel } from '@/features/reference/api'
-import { errorMessage } from '@/lib/api/client'
+import { useState } from 'react'
+import { Link } from 'react-router'
 
-function outcome(submission: Submission): { text: string; style: string } {
-  if (submission.analysis_status === 'failed') {
-    return { text: 'Could not be analysed', style: 'bg-neutral-200 text-neutral-700' }
-  }
-  if (submission.analysis_status !== 'completed') {
-    return { text: 'Being analysed', style: 'bg-info-50 text-info-700' }
-  }
-  if (submission.issues_raised > 0) {
-    return { text: 'Issue raised', style: 'bg-warning-100 text-warning-800' }
-  }
-  if (submission.flags_pending > 0) {
-    return { text: 'Being reviewed', style: 'bg-info-50 text-info-700' }
-  }
-  return { text: 'No issues', style: 'bg-success-50 text-success-700' }
-}
+import { HistoryRows } from '@/features/areaChecks/HistoryRows'
+import { useMyHistory } from '@/features/areaChecks/capture'
+import { useStaffText } from '@/lib/i18n/staffText'
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+const PAGE = 30
+const MOST = 100 // the API's largest page
 
+/**
+ * The person's own checks: photo, date and time, one coloured mark. Nothing
+ * else on purpose - what was found and where is the administrator's screen.
+ */
 export function MyHistoryPage() {
-  const { data, isPending, isError, error } = useMySubmissions()
+  const { t, language, dir } = useStaffText()
+  const [limit, setLimit] = useState(PAGE)
+  const { data, isPending, isError, isFetching } = useMyHistory(limit)
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title="My history" description="The area checks you have sent, newest first." />
-      {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {data?.items.length === 0 && <EmptyState>You have not sent an area check yet.</EmptyState>}
+    <div lang={language} dir={dir} className="mx-auto max-w-xl">
+      <h1 className="mb-4 text-2xl font-semibold text-neutral-900">{t.historyTitle}</h1>
 
-      <ul className="space-y-3">
-        {data?.items.map((submission) => {
-          const result = outcome(submission)
-          return (
-            <li key={submission.id} className="rounded-xl border border-neutral-200 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-sm font-medium text-neutral-900">
-                    {locationLabel(submission.location)}
-                  </div>
-                  <div className="text-xs text-neutral-500">
-                    {when(submission.created_at)}
-                    {submission.round_id === null && ' · extra check'}
-                  </div>
-                </div>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${result.style}`}>
-                  {result.text}
-                </span>
-              </div>
-              <ul className="mt-3 flex gap-2 overflow-x-auto">
-                {submission.photos.map((photo, index) =>
-                  photo.purged_at ? (
-                    <li
-                      key={photo.id}
-                      className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-center text-[11px] text-neutral-500"
-                    >
-                      Photo deleted
-                    </li>
-                  ) : (
-                    <li key={photo.id} className="shrink-0">
-                      <AuthImage
-                        path={`/area-checks/photos/${photo.id}/thumbnail`}
-                        alt={`Photo ${index + 1}`}
-                        className="size-20 rounded-lg object-cover"
-                      />
-                    </li>
-                  ),
-                )}
-              </ul>
-            </li>
-          )
-        })}
-      </ul>
+      {isError && (
+        <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-base text-danger-700">
+          {t.historyFailed}
+        </p>
+      )}
+      {isPending && <p className="text-base text-neutral-500">{t.loading}</p>}
+      {data?.items.length === 0 && (
+        <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-10 text-center text-lg text-neutral-600">
+          {t.historyEmpty}
+        </p>
+      )}
+      {data && <HistoryRows entries={data.items} />}
+
+      {data && data.total > data.items.length && limit < MOST && (
+        <button
+          type="button"
+          disabled={isFetching}
+          onClick={() => setLimit((current) => Math.min(current + PAGE, MOST))}
+          className="mt-4 w-full rounded-2xl border border-neutral-300 bg-white py-4 text-lg font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
+        >
+          {t.showMore}
+        </button>
+      )}
+
+      <Link
+        to="/area-checks/submit"
+        className="mt-4 block rounded-2xl border border-neutral-300 bg-white py-4 text-center text-lg font-medium text-neutral-800 hover:bg-neutral-50"
+      >
+        {t.back}
+      </Link>
     </div>
   )
 }

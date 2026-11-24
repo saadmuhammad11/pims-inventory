@@ -20,8 +20,10 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from pydantic import ValidationError
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.models import Category, Department, ImportBatch, ImportTemplate, Item, Location, User
 from app.models.enums import FieldType, ImportStatus
 from app.schemas.imports import (
@@ -36,6 +38,7 @@ from app.schemas.imports import (
     RowMessage,
 )
 from app.schemas.item import ItemCreate
+from app.services import asset_id as asset_ids
 from app.services import import_parsing as parsing
 from app.services import import_values as values
 from app.services import items as item_service
@@ -571,51 +574,120 @@ def _messages(row: CheckedRow) -> list[str]:
     ]
 
 
+# Rows saved per transaction. Each chunk holds the category's asset-number
+# lock only from its first new item until its commit - a moment - so people
+# registering items by hand are never held up for the length of an import.
+IMPORT_CHUNK_ROWS = 100
+
+
+def _outcome(
+    db: Session,
+    batch: ImportBatch,
+    user: User,
+    row: CheckedRow,
+    options: dict[str, Any],
+) -> dict[str, Any]:
+    outcome, messages, asset_id = "imported", _messages(row), None
+    duplicate = bool(row.duplicates) and options["skip_duplicates"]
+    if row.payload is None:
+        outcome = "failed"
+    elif duplicate or (row.status == "warning" and not options["include_warnings"]):
+        outcome = "skipped"
+    else:
+        # A savepoint per row: whatever goes wrong with this row is undone -
+        # its asset number included - and the rest of the chunk carries on.
+        try:
+            with db.begin_nested():
+                item = item_service.create_item(db, row.payload, user, complete=False)
+                item.import_batch_id = batch.id
+        except ValidationFailed as problem:
+            outcome = "failed"
+            messages += [str(error["msg"]) for error in problem.errors]
+        except IntegrityError:
+            outcome = "failed"
+            messages.append("The database refused this row; nothing was saved for it.")
+        else:
+            asset_id = item.asset_id
+    return {"row": row.row, "outcome": outcome, "messages": messages, "asset_id": asset_id}
+
+
+def _tally(batch: ImportBatch) -> None:
+    outcomes = batch.outcomes or []
+    for name in ("imported", "skipped", "failed"):
+        setattr(batch, f"{name}_count", sum(entry["outcome"] == name for entry in outcomes))
+
+
+def _import_chunk(db: Session, batch: ImportBatch, user: User, chunk: list[CheckedRow]) -> None:
+    # One importer at a time per chunk; rows another request has done since
+    # are left alone (two people pressing Import work through the file together).
+    db.refresh(batch, with_for_update=True)
+    if batch.status != ImportStatus.IMPORTING:
+        return
+    done = {entry["row"] for entry in batch.outcomes or []}
+    todo = [row for row in chunk if row.row not in done]
+    if not todo:
+        return
+    # Where this import's asset numbers start, per series (read before this
+    # chunk takes any): everything above it is accounted for at the end.
+    code, year = batch.category.code, clock.today().year
+    starts = dict(batch.asset_numbers_from or {})
+    key = asset_ids.series_key(code, year)
+    if key not in starts:
+        starts[key] = asset_ids.last_issued(db, code, year)
+        batch.asset_numbers_from = starts
+    options = batch.import_options or {"include_warnings": False, "skip_duplicates": True}
+    added = [_outcome(db, batch, user, row, options) for row in todo]
+    batch.outcomes = [*(batch.outcomes or []), *added]  # reassigned: the change is seen
+    _tally(batch)
+
+
 def commit(
     db: Session, batch: ImportBatch, user: User, *, include_warnings: bool, skip_duplicates: bool
 ) -> None:
     """Creates an item for every row that passes, using the mapping of the
-    last dry run. The caller commits: it is one transaction, so an import
-    either happens completely or not at all."""
-    if batch.status != ImportStatus.UPLOADED:
+    last dry run, `IMPORT_CHUNK_ROWS` rows per transaction - this function
+    commits. If it stops part way, the rows done stay imported, the batch is
+    left `importing`, and calling it again carries on where it stopped with
+    the choices it was started with. At the end every asset number issued
+    during the import belongs to an item, or is voided with the reason."""
+    if batch.status == ImportStatus.IMPORTED:
         raise Conflict("This file has already been imported")
     if batch.mapping is None:
         raise Conflict("Run the preview first, so the import uses a mapping you have seen")
-    # Two admins pressing Import on the same file must not both get through.
     db.refresh(batch, with_for_update=True)
-    if batch.status != ImportStatus.UPLOADED:
+    if batch.status == ImportStatus.IMPORTED:
         raise Conflict("This file has already been imported")
+    if batch.status == ImportStatus.UPLOADED:
+        batch.status = ImportStatus.IMPORTING
+        batch.import_options = {
+            "include_warnings": include_warnings,
+            "skip_duplicates": skip_duplicates,
+        }
+        batch.outcomes = []
+    db.commit()
 
-    outcomes: list[dict[str, Any]] = []
-    counts = {"imported": 0, "skipped": 0, "failed": 0}
-    for row in validate(db, batch, ImportMapping.model_validate(batch.mapping)):
-        outcome, messages, asset_id = "imported", _messages(row), None
-        duplicate = bool(row.duplicates) and skip_duplicates
-        if row.payload is None:
-            outcome = "failed"
-        elif duplicate or (row.status == "warning" and not include_warnings):
-            outcome = "skipped"
-        else:
-            try:
-                item = item_service.create_item(db, row.payload, user, complete=False)
-            except ValidationFailed as problem:
-                outcome = "failed"
-                messages += [str(error["msg"]) for error in problem.errors]
-            else:
-                item.import_batch_id = batch.id
-                asset_id = item.asset_id
-        counts[outcome] += 1
-        outcomes.append(
-            {"row": row.row, "outcome": outcome, "messages": messages, "asset_id": asset_id}
+    rows = validate(db, batch, ImportMapping.model_validate(batch.mapping))
+    for start in range(0, len(rows), IMPORT_CHUNK_ROWS):
+        _import_chunk(db, batch, user, rows[start : start + IMPORT_CHUNK_ROWS])
+        db.commit()
+
+    db.refresh(batch, with_for_update=True)
+    if batch.status != ImportStatus.IMPORTING:
+        return  # someone else's request finished it
+    for key, after in (batch.asset_numbers_from or {}).items():
+        code, year = key.split(":")
+        asset_ids.void_gaps(
+            db,
+            code,
+            int(year),
+            after=after,
+            reason=f"Issued during import #{batch.id} ({batch.filename}) but no item was saved",
+            import_batch_id=batch.id,
         )
-
+    _tally(batch)
     batch.status = ImportStatus.IMPORTED
     batch.imported_at = datetime.now(UTC)
-    batch.imported_count = counts["imported"]
-    batch.skipped_count = counts["skipped"]
-    batch.failed_count = counts["failed"]
-    batch.outcomes = outcomes
-    db.flush()
+    db.commit()
 
 
 # --- files: error report and blank template ---------------------------------------------
@@ -703,7 +775,10 @@ def blank_template(category: Category, departments: list[Department]) -> bytes:
     targets = [t for t in targets_for(category) if t.group != "other"]
     workbook = Workbook()
     sheet = workbook.active
-    sheet.title = category.name[:31]
+    # Excel refuses \ / ? * [ ] : in a sheet name (and openpyxl raises), and a
+    # name may not start or end with an apostrophe or be the guide's name.
+    title = re.sub(r"[\\/?*\[\]:]", "-", category.name).strip("' ")[:31] or "Items"
+    sheet.title = "Items" if title == "How to fill this in" else title
     for column, target in enumerate(targets, start=1):
         _head(sheet, column, target.label, GREEN if target.required else SLATE, 22)
     sheet.row_dimensions[1].height = 30

@@ -4,9 +4,25 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 export function AccountPage() {
+  const { tr } = useTr()
+  return (
+    <>
+      <PageHeader
+        title={tr('Change password')}
+        description={tr('Changing your password signs you out on your other devices.')}
+      />
+      <ChangePasswordForm />
+    </>
+  )
+}
+
+/** Current password, new one twice. Used on the Account page and by the gate below. */
+export function ChangePasswordForm() {
   const { changePassword } = useAuth()
+  const { tr, language } = useTr()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -18,7 +34,7 @@ export function AccountPage() {
     event.preventDefault()
     setDone(false)
     if (next !== confirm) {
-      setError('The new passwords do not match.')
+      setError(tr('The new passwords do not match.'))
       return
     }
     setError(null)
@@ -30,7 +46,7 @@ export function AccountPage() {
       setConfirm('')
       setDone(true)
     } catch (e) {
-      setError(errorMessage(e))
+      setError(errorMessage(e, undefined, language))
     } finally {
       setSubmitting(false)
     }
@@ -38,16 +54,12 @@ export function AccountPage() {
 
   return (
     <>
-      <PageHeader
-        title="Change password"
-        description="Changing your password signs you out on your other devices."
-      />
       <form
         onSubmit={onSubmit}
         className="max-w-md space-y-4 rounded-xl border border-neutral-200 bg-white p-5"
       >
         <TextField
-          label="Current password"
+          label={tr('Current password')}
           type="password"
           autoComplete="current-password"
           required
@@ -55,17 +67,17 @@ export function AccountPage() {
           onChange={(e) => setCurrent(e.target.value)}
         />
         <TextField
-          label="New password"
+          label={tr('New password')}
           type="password"
           autoComplete="new-password"
           required
           minLength={8}
-          hint="At least 8 characters."
+          hint={tr('At least 8 characters.')}
           value={next}
           onChange={(e) => setNext(e.target.value)}
         />
         <TextField
-          label="Confirm new password"
+          label={tr('Confirm new password')}
           type="password"
           autoComplete="new-password"
           required
@@ -76,13 +88,43 @@ export function AccountPage() {
         <ErrorNote>{error}</ErrorNote>
         {done && (
           <p role="status" className="rounded-lg bg-success-50 px-3 py-2 text-sm text-success-800">
-            Password changed.
+            {tr('Password changed.')}
           </p>
         )}
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Saving…' : 'Change password'}
+          {submitting ? tr('Saving…') : tr('Change password')}
         </Button>
       </form>
     </>
+  )
+}
+
+/**
+ * What someone sees after signing in with a default or weak password in
+ * production: only this, outside the app shell (whose every request the API
+ * would refuse), until a new password is chosen.
+ */
+export function ForcedPasswordChange() {
+  const { tr, language, dir } = useTr()
+  const { logout } = useAuth()
+  return (
+    <div lang={language} dir={dir} className="min-h-dvh bg-neutral-50 px-4 py-10">
+      <div className="mx-auto max-w-md space-y-5">
+        <PageHeader
+          title={tr('Choose a new password')}
+          description={tr(
+            'You signed in with a default or weak password. Choose a new one to continue.',
+          )}
+        />
+        <ChangePasswordForm />
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="text-sm font-medium text-primary-700 underline"
+        >
+          {tr('Sign out')}
+        </button>
+      </div>
+    </div>
   )
 }

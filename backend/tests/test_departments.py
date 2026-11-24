@@ -270,3 +270,67 @@ def test_the_assistant_only_reads_the_users_department(
     fake = use_model(call("search_items"), say("Ok."))
     ask(client, admin_headers, "What do we have?")
     assert tool_result(fake)["total_matches"] == 2
+
+
+# --- every item route, found from the app itself ----------------------------------------
+
+
+def _item_routes(client: TestClient) -> list[tuple[str, str, object]]:
+    """(method, path, example body) for every operation with an item id in its
+    path. Read from the OpenAPI document, so a route added later is covered
+    without editing this."""
+    schema = client.app.openapi()
+    components = schema["components"]["schemas"]
+    found = []
+    for path, operations in schema["paths"].items():
+        if not path.startswith(f"{API}/items/{{item_id}}"):
+            continue
+        for method, operation in operations.items():
+            body = None
+            content = operation.get("requestBody", {}).get("content", {})
+            if "application/json" in content:
+                ref = content["application/json"]["schema"]["$ref"].rsplit("/", 1)[-1]
+                # Its documented example, or {} (a partial update). A body that
+                # fails validation shows up below as a 422 naming the route:
+                # then give its request model an example.
+                body = components[ref].get("example", {})
+            found.append((method.upper(), path, body))
+    return found
+
+
+@pytest.mark.parametrize("who", ["staff", "manager"])
+def test_every_item_route_answers_404_for_another_departments_item(
+    client: TestClient,
+    staff_headers: dict,
+    manager_headers: dict,
+    ours: dict,
+    theirs: dict,
+    who: str,
+) -> None:
+    """Hard rule 8, for every route that takes an item id - including ones
+    added after this test was written. 404, never 403 or a validation error
+    (that would mean the body was checked before the item's scope)."""
+    headers = staff_headers if who == "staff" else manager_headers
+    routes = _item_routes(client)
+    assert len(routes) >= 15  # the route table was read
+    for method, path, body in routes:
+        url = path.replace("{item_id}", str(theirs["id"]))
+        response = client.request(method, url, json=body, headers=headers)
+        if response.status_code == 403:
+            # Allowed only when the role may not do this to any item (deleting,
+            # locking): the same answer for their own item reveals nothing.
+            own = client.request(
+                method, path.replace("{item_id}", str(ours["id"])), json=body, headers=headers
+            )
+            assert own.status_code == 403, f"{method} {path}: 403 for another department's item"
+            continue
+        assert response.status_code == 404, f"{method} {path}: {response.status_code}"
+
+    # Photos take the item id in the form, not the path.
+    photo = client.post(
+        f"{API}/photos",
+        data={"item_id": str(theirs["id"])},
+        files={"files": ("a.jpg", b"\xff\xd8\xff", "image/jpeg")},
+        headers=headers,
+    )
+    assert photo.status_code == 404

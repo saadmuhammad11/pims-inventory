@@ -2,19 +2,28 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
-import { Button, ErrorNote } from '@/components/ui'
+import { Button, ErrorNote, PartialList } from '@/components/ui'
 import { formatDate } from '@/features/items/format'
 import type { ChangeRequest } from '@/features/items/types'
 import { useChangeRequests } from '@/features/lifecycle/api'
 import { requestFrom, requestTitle } from '@/features/lifecycle/describe'
 import { DecisionDialog } from '@/features/lifecycle/dialogs'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 const STATUS_STYLES: Record<ChangeRequest['status'], string> = {
   pending: 'bg-warning-50 text-warning-800',
   approved: 'bg-success-50 text-success-700',
   rejected: 'bg-danger-50 text-danger-700',
   cancelled: 'bg-neutral-100 text-neutral-600',
+}
+
+// What the server calls each state, in words (English keys for `tr`).
+const STATUS_WORDS: Record<ChangeRequest['status'], string> = {
+  pending: msg('pending'),
+  approved: msg('approved'),
+  rejected: msg('rejected'),
+  cancelled: msg('cancelled'),
 }
 
 const TYPE_STYLES = {
@@ -24,13 +33,14 @@ const TYPE_STYLES = {
 }
 
 function typeBadge(request: ChangeRequest): { label: string; style: string } {
-  if (request.request_type === 'transfer') return { label: 'Transfer', style: TYPE_STYLES.transfer }
-  if (request.target_status === 'condemned') return { label: 'Condemn', style: TYPE_STYLES.condemn }
-  if (request.target_status === 'disposed') return { label: 'Dispose', style: TYPE_STYLES.condemn }
-  return { label: 'Status', style: TYPE_STYLES.status }
+  if (request.request_type === 'transfer') return { label: msg('Transfer|request type'), style: TYPE_STYLES.transfer }
+  if (request.target_status === 'condemned') return { label: msg('Condemn'), style: TYPE_STYLES.condemn }
+  if (request.target_status === 'disposed') return { label: msg('Dispose'), style: TYPE_STYLES.condemn }
+  return { label: msg('Status'), style: TYPE_STYLES.status }
 }
 
 export function ApprovalsPage() {
+  const { tr, language, locale } = useTr()
   const [show, setShow] = useState<'pending' | 'all'>('pending')
   const { data, isPending, isError, error } = useChangeRequests(show)
   const [deciding, setDeciding] = useState<{
@@ -43,8 +53,8 @@ export function ApprovalsPage() {
   return (
     <>
       <PageHeader
-        title="Approvals"
-        description="Requests to condemn, dispose of or transfer items."
+        title={tr('Approvals')}
+        description={tr('Requests to condemn, dispose of or transfer items.')}
       />
 
       <div className="mb-4 inline-flex rounded-lg border border-neutral-300 bg-white p-0.5" role="group">
@@ -58,16 +68,17 @@ export function ApprovalsPage() {
               show === option ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
             }`}
           >
-            {option === 'pending' ? 'Waiting for you' : 'All requests'}
+            {option === 'pending' ? tr('Waiting for you') : tr('All requests')}
           </button>
         ))}
       </div>
 
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {isError && <ErrorNote>{errorMessage(error, undefined, language)}</ErrorNote>}
+      <PartialList page={data} />
       {data && requests.length === 0 && (
         <div className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-600">
-          {show === 'pending' ? 'Nothing is waiting for approval.' : 'No requests yet.'}
+          {show === 'pending' ? tr('Nothing is waiting for approval.') : tr('No requests yet.')}
         </div>
       )}
 
@@ -80,34 +91,43 @@ export function ApprovalsPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge.style}`}>
-                      {badge.label}
+                      {tr(badge.label)}
                     </span>
                     {show === 'all' && (
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS_STYLES[request.status]}`}
                       >
-                        {request.status}
+                        {tr(STATUS_WORDS[request.status])}
                       </span>
                     )}
                   </div>
-                  <div className="mt-2 font-medium text-neutral-900">{requestTitle(request)}</div>
+                  <div className="mt-2 font-medium text-neutral-900">{requestTitle(request, tr)}</div>
                   <Link
                     to={`/inventory/${request.item.id}`}
                     className="text-sm text-primary-600 hover:underline"
                   >
-                    {request.item.name} · <span className="font-mono">{request.item.asset_id}</span>
+                    {request.item.name} ·{' '}
+                    <span className="font-mono" dir="ltr">
+                      {request.item.asset_id}
+                    </span>
                   </Link>
-                  <div className="text-sm text-neutral-500">{requestFrom(request)}</div>
+                  <div className="text-sm text-neutral-500">{requestFrom(request, tr)}</div>
                   <p className="mt-2 text-sm break-words text-neutral-700">“{request.reason}”</p>
                   <div className="mt-1 text-xs text-neutral-500">
-                    Requested by {request.requested_by.full_name} on{' '}
-                    {formatDate(request.requested_at)}
+                    {tr('Requested by {name} on {date}', {
+                      name: request.requested_by.full_name,
+                      date: formatDate(request.requested_at, locale),
+                    })}
                   </div>
                   {request.decided_at && request.status !== 'pending' && (
                     <div className="mt-1 text-xs text-neutral-500">
-                      <span className="capitalize">{request.status}</span>
-                      {request.decided_by && ` by ${request.decided_by.full_name}`} on{' '}
-                      {formatDate(request.decided_at)}
+                      <span className="capitalize">{tr(STATUS_WORDS[request.status])}</span>{' '}
+                      {request.decided_by
+                        ? tr('by {name} on {date}', {
+                            name: request.decided_by.full_name,
+                            date: formatDate(request.decided_at, locale),
+                          })
+                        : tr('on {date}', { date: formatDate(request.decided_at, locale) })}
                       {request.decision_remarks && ` — “${request.decision_remarks}”`}
                     </div>
                   )}
@@ -118,14 +138,14 @@ export function ApprovalsPage() {
                       className="flex-1 sm:flex-none"
                       onClick={() => setDeciding({ request, decision: 'approve' })}
                     >
-                      Approve
+                      {tr('Approve')}
                     </Button>
                     <Button
                       variant="secondary"
                       className="flex-1 sm:flex-none"
                       onClick={() => setDeciding({ request, decision: 'reject' })}
                     >
-                      Reject
+                      {tr('Reject')}
                     </Button>
                   </div>
                 )}

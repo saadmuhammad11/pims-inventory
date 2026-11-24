@@ -46,6 +46,9 @@ class UserRead(BaseModel):
     department: DepartmentRead | None
     is_active: bool
     created_at: datetime
+    # True = this person must choose a new password before anything else:
+    # every other request is answered 403 until they have (see /auth/me).
+    must_change_password: bool = False
     # Area checks: where the person normally works, whether they are excused
     # (always, or until a date - leave), and the shifts they work (null = all).
     location_id: int | None = None

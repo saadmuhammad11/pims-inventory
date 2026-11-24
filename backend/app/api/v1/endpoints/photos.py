@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, StorageDep, require, run_service
@@ -38,21 +38,34 @@ def _visible_photo(db: Session, photo_id: int, user: User) -> ItemPhoto:
     # A photo of another department's item is as hidden as the item itself.
     if photo.item_id is not None:
         item = db.get(Item, photo.item_id)
-        if item is None or not can_view_item(user, item):
+        # ... and a deleted item's photos go with it, for everyone who cannot
+        # open deleted items (the rule of GET /items/{id}).
+        gone = item is not None and item.deleted_at is not None
+        if (
+            item is None
+            or not can_view_item(user, item)
+            or (gone and not has_permission(user, Permission.ITEMS_DELETE))
+        ):
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo not found")
     return photo
 
 
-def _image_response(storage: StorageDep, key: str) -> Response:
+def _image_response(storage: StorageDep, key: str, request: Request) -> Response:
+    """Stored images never change (a new photo gets a new key), so the key is
+    the ETag. `no-cache` = the browser may keep a copy but must ask before
+    each use: on a shared ward phone the next person's request still goes
+    through the permission check above (and gets a cheap 304 if allowed),
+    instead of being answered from the cache for a week."""
+    etag = f'"{key}"'
+    headers = {"Cache-Control": "private, no-cache", "ETag": etag}
+    if etag in request.headers.get("if-none-match", ""):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
     try:
         with storage.open(key) as file:
             content = file.read()
     except StorageError:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Photo file is missing") from None
-    # Stored images never change, so clients may cache them.
-    return Response(
-        content, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=604800"}
-    )
+    return Response(content, media_type="image/jpeg", headers=headers)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, summary="Upload one or more photos")
@@ -94,42 +107,55 @@ def upload_photos(
         first_photo = not item.photos
 
     photos: list[ItemPhoto] = []
-    for upload in files:
-        label = upload.filename or "file"
-        data = upload.file.read(max_bytes + 1)
-        if len(data) > max_bytes:
-            raise HTTPException(
-                status.HTTP_413_CONTENT_TOO_LARGE,
-                detail=f"{label}: larger than {settings.photo_max_upload_mb} MB",
-            )
-        try:
-            photo = photo_service.store_photo(
-                db, storage, data, kind=kind, uploaded_by_id=user.id, item_id=item_id
-            )
-        except photo_service.InvalidImage as exc:
-            raise HTTPException(
-                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=f"{label}: {exc}"
-            ) from None
-        photos.append(photo)
+    try:
+        for upload in files:
+            label = upload.filename or "file"
+            data = upload.file.read(max_bytes + 1)
+            if len(data) > max_bytes:
+                raise HTTPException(
+                    status.HTTP_413_CONTENT_TOO_LARGE,
+                    detail=f"{label}: larger than {settings.photo_max_upload_mb} MB",
+                )
+            try:
+                photo = photo_service.store_photo(
+                    db, storage, data, kind=kind, uploaded_by_id=user.id, item_id=item_id
+                )
+            except photo_service.InvalidImage as exc:
+                raise HTTPException(
+                    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=f"{label}: {exc}"
+                ) from None
+            photos.append(photo)
 
-    if first_photo:
-        photos[0].is_primary = True
-    db.commit()
+        if first_photo:
+            photos[0].is_primary = True
+        db.commit()
+    except BaseException:
+        # All or nothing: the files of the photos already stored in this
+        # request have no row now, so nothing (not even housekeeping, which
+        # works from rows) would ever remove them.
+        db.rollback()
+        for photo in photos:
+            for key in (photo.storage_key, photo.thumbnail_key):
+                if storage.exists(key):
+                    storage.delete(key)
+        raise
     return photos
 
 
 @router.get("/{photo_id}/file", summary="Full-size photo", response_class=Response, responses=JPEG)
-def get_photo_file(photo_id: int, user: Viewer, db: DbSession, storage: StorageDep) -> Response:
-    return _image_response(storage, _visible_photo(db, photo_id, user).storage_key)
+def get_photo_file(
+    photo_id: int, user: Viewer, db: DbSession, storage: StorageDep, request: Request
+) -> Response:
+    return _image_response(storage, _visible_photo(db, photo_id, user).storage_key, request)
 
 
 @router.get(
     "/{photo_id}/thumbnail", summary="Photo thumbnail", response_class=Response, responses=JPEG
 )
 def get_photo_thumbnail(
-    photo_id: int, user: Viewer, db: DbSession, storage: StorageDep
+    photo_id: int, user: Viewer, db: DbSession, storage: StorageDep, request: Request
 ) -> Response:
-    return _image_response(storage, _visible_photo(db, photo_id, user).thumbnail_key)
+    return _image_response(storage, _visible_photo(db, photo_id, user).thumbnail_key, request)
 
 
 @router.delete(

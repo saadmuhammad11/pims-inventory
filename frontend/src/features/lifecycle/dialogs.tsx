@@ -14,6 +14,7 @@ import {
 import { requestFrom, requestTitle } from '@/features/lifecycle/describe'
 import { locationLabel, useDepartments, useLocations } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 interface DialogProps {
   onClose: () => void
@@ -32,13 +33,14 @@ function Actions({
   pending: boolean
   danger?: boolean
 }) {
+  const { tr } = useTr()
   return (
     <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
       <Button variant="secondary" onClick={onClose}>
-        Cancel
+        {tr('Cancel')}
       </Button>
       <Button type="submit" variant={danger ? 'danger' : 'primary'} disabled={pending}>
-        {pending ? 'Saving…' : label}
+        {pending ? tr('Saving…') : label}
       </Button>
     </div>
   )
@@ -64,6 +66,7 @@ const RESTRICTED: ItemStatus[] = ['condemned', 'disposed']
 
 export function StatusDialog({ item, onClose, onDone }: DialogProps & { item: ItemDetail }) {
   const { can } = useAuth()
+  const { tr, language } = useTr()
   const changeStatus = useChangeStatus(item.id)
   const options = (Object.keys(STATUS_LABELS) as ItemStatus[]).filter((s) => s !== item.status)
   const [status, setStatus] = useState<ItemStatus>(options[0])
@@ -86,45 +89,49 @@ export function StatusDialog({ item, onClose, onDone }: DialogProps & { item: It
   }
 
   return (
-    <Modal title="Change status" onClose={onClose}>
+    <Modal title={tr('Change status')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-600">
-          Currently <strong>{STATUS_LABELS[item.status]}</strong>.
+          {tr('Currently')} <strong>{tr(STATUS_LABELS[item.status])}</strong>
+          {tr('.')}
         </p>
         <SelectField
-          label="New status"
+          label={tr('New status')}
           value={status}
           onChange={(e) => setStatus(e.target.value as ItemStatus)}
         >
           {options.map((option) => (
             <option key={option} value={option}>
-              {STATUS_LABELS[option]}
+              {tr(STATUS_LABELS[option])}
             </option>
           ))}
         </SelectField>
         <TextAreaField
-          label="Reason *"
+          label={tr('Reason *')}
           required
           minLength={3}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          hint="Recorded in the item's status history."
+          hint={tr("Recorded in the item's status history.")}
         />
         {needsApproval && (
           <Note tone="info">
-            This needs an administrator's approval. The status will not change until they approve.
+            {tr(
+              "This needs an administrator's approval. The status will not change until they approve.",
+            )}
           </Note>
         )}
         {status === 'disposed' && (
           <Note tone="warn">
-            Disposal is permanent. Once disposed, the item's record becomes read-only and cannot be
-            changed again.
+            {tr(
+              "Disposal is permanent. Once disposed, the item's record becomes read-only and cannot be changed again.",
+            )}
           </Note>
         )}
-        <ErrorNote>{changeStatus.isError && errorMessage(changeStatus.error)}</ErrorNote>
+        <ErrorNote>{changeStatus.isError && errorMessage(changeStatus.error, undefined, language)}</ErrorNote>
         <Actions
           onClose={onClose}
-          label={needsApproval ? 'Send for approval' : 'Change status'}
+          label={needsApproval ? tr('Send for approval') : tr('Change status')}
           pending={changeStatus.isPending}
           danger={status === 'disposed' && !needsApproval}
         />
@@ -136,6 +143,7 @@ export function StatusDialog({ item, onClose, onDone }: DialogProps & { item: It
 // --- transfer -------------------------------------------------------------------
 
 export function TransferDialog({ item, onClose, onDone }: DialogProps & { item: ItemDetail }) {
+  const { tr, language } = useTr()
   const transfer = useTransferItem(item.id)
   const { data: departments } = useDepartments()
   const [departmentId, setDepartmentId] = useState(String(item.department.id))
@@ -161,14 +169,15 @@ export function TransferDialog({ item, onClose, onDone }: DialogProps & { item: 
   }
 
   return (
-    <Modal title="Transfer item" onClose={onClose}>
+    <Modal title={tr('Transfer item')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-600">
-          Currently at <strong>{item.department.name}</strong>
-          {item.location && `, ${locationLabel(item.location)}`}.
+          {tr('Currently at')} <strong>{item.department.name}</strong>
+          {item.location && `, ${locationLabel(item.location)}`}
+          {tr('.')}
         </p>
         <SelectField
-          label="To department"
+          label={tr('To department')}
           value={departmentId}
           onChange={(e) => {
             setDepartmentId(e.target.value)
@@ -182,11 +191,11 @@ export function TransferDialog({ item, onClose, onDone }: DialogProps & { item: 
           ))}
         </SelectField>
         <SelectField
-          label="To location"
+          label={tr('To location')}
           value={locationId}
           onChange={(e) => setLocationId(e.target.value)}
         >
-          <option value="">Not specified</option>
+          <option value="">{tr('Not specified')}</option>
           {locations?.map((location) => (
             <option key={location.id} value={location.id}>
               {locationLabel(location)}
@@ -194,14 +203,14 @@ export function TransferDialog({ item, onClose, onDone }: DialogProps & { item: 
           ))}
         </SelectField>
         <TextAreaField
-          label="Reason *"
+          label={tr('Reason *')}
           required
           minLength={3}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
-        <ErrorNote>{transfer.isError && errorMessage(transfer.error)}</ErrorNote>
-        <Actions onClose={onClose} label="Transfer" pending={transfer.isPending} />
+        <ErrorNote>{transfer.isError && errorMessage(transfer.error, undefined, language)}</ErrorNote>
+        <Actions onClose={onClose} label={tr('Transfer')} pending={transfer.isPending} />
       </form>
     </Modal>
   )
@@ -230,21 +239,22 @@ function RepairDetails({
   setDowntime: (value: string) => void
   downtimeHint?: string
 }) {
+  const { tr } = useTr()
   return (
     <>
       <TextAreaField
-        label="Action taken"
+        label={tr('Action taken')}
         value={action}
         onChange={(e) => setAction(e.target.value)}
       />
       <TextField
-        label="Vendor / technician"
+        label={tr('Vendor / technician')}
         value={technician}
         onChange={(e) => setTechnician(e.target.value)}
       />
       <div className="grid grid-cols-2 gap-4">
         <TextField
-          label="Cost (PKR)"
+          label={tr('Cost (PKR)')}
           type="number"
           min="0"
           step="0.01"
@@ -253,7 +263,7 @@ function RepairDetails({
           onChange={(e) => setCost(e.target.value)}
         />
         <TextField
-          label="Downtime (days)"
+          label={tr('Downtime (days)')}
           type="number"
           min="0"
           step="1"
@@ -268,6 +278,7 @@ function RepairDetails({
 }
 
 export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail }) {
+  const { tr, language } = useTr()
   const logRepair = useLogRepair(item.id)
   const [date, setDate] = useState(today)
   const [issue, setIssue] = useState('')
@@ -297,10 +308,10 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
   }
 
   return (
-    <Modal title="Log repair" onClose={onClose}>
+    <Modal title={tr('Log repair')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <TextField
-          label="Date *"
+          label={tr('Date *')}
           type="date"
           required
           max={today()}
@@ -308,10 +319,10 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
           onChange={(e) => setDate(e.target.value)}
         />
         <TextAreaField
-          label="Issue *"
+          label={tr('Issue *')}
           required
           minLength={3}
-          placeholder="What is wrong with the item?"
+          placeholder={tr('What is wrong with the item?')}
           value={issue}
           onChange={(e) => setIssue(e.target.value)}
         />
@@ -322,7 +333,7 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
             checked={completed}
             onChange={(e) => setCompleted(e.target.checked)}
           />
-          The repair is already finished
+          {tr('The repair is already finished')}
         </label>
         {canMove && !completed && (
           <label className="flex min-h-11 items-center gap-3 text-sm text-neutral-700">
@@ -333,9 +344,11 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
               onChange={(e) => setMoveToRepair(e.target.checked)}
             />
             <span>
-              Mark the item as <strong>Under repair</strong>
+              {tr('Mark the item as')} <strong>{tr('Under repair')}</strong>
               <span className="block text-xs text-neutral-500">
-                It returns to {STATUS_LABELS[item.status]} when the repair is closed.
+                {tr('It returns to {status} when the repair is closed.', {
+                  status: tr(STATUS_LABELS[item.status]),
+                })}
               </span>
             </span>
           </label>
@@ -349,16 +362,17 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
           setCost={setCost}
           downtime={downtime}
           setDowntime={setDowntime}
-          downtimeHint={completed ? undefined : 'Can be filled in when closing.'}
+          downtimeHint={completed ? undefined : tr('Can be filled in when closing.')}
         />
-        <ErrorNote>{logRepair.isError && errorMessage(logRepair.error)}</ErrorNote>
-        <Actions onClose={onClose} label="Log repair" pending={logRepair.isPending} />
+        <ErrorNote>{logRepair.isError && errorMessage(logRepair.error, undefined, language)}</ErrorNote>
+        <Actions onClose={onClose} label={tr('Log repair')} pending={logRepair.isPending} />
       </form>
     </Modal>
   )
 }
 
 export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: Repair }) {
+  const { tr, language } = useTr()
   const closeRepair = useCloseRepair()
   const [action, setAction] = useState(repair.action_taken ?? '')
   const [technician, setTechnician] = useState(repair.technician ?? '')
@@ -382,7 +396,7 @@ export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: R
   }
 
   return (
-    <Modal title="Close repair" onClose={onClose}>
+    <Modal title={tr('Close repair')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-600">{repair.issue}</p>
         <RepairDetails
@@ -394,13 +408,13 @@ export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: R
           setCost={setCost}
           downtime={downtime}
           setDowntime={setDowntime}
-          downtimeHint="Leave empty to count the days since the repair date."
+          downtimeHint={tr('Leave empty to count the days since the repair date.')}
         />
         <Note tone="info">
-          If this repair put the item under repair, it goes back to its earlier status.
+          {tr('If this repair put the item under repair, it goes back to its earlier status.')}
         </Note>
-        <ErrorNote>{closeRepair.isError && errorMessage(closeRepair.error)}</ErrorNote>
-        <Actions onClose={onClose} label="Close repair" pending={closeRepair.isPending} />
+        <ErrorNote>{closeRepair.isError && errorMessage(closeRepair.error, undefined, language)}</ErrorNote>
+        <Actions onClose={onClose} label={tr('Close repair')} pending={closeRepair.isPending} />
       </form>
     </Modal>
   )
@@ -417,6 +431,7 @@ export function DecisionDialog({
   decision: 'approve' | 'reject'
   onClose: () => void
 }) {
+  const { tr, language } = useTr()
   const decide = useDecideRequest()
   const [remarks, setRemarks] = useState('')
   const approving = decision === 'approve'
@@ -428,32 +443,35 @@ export function DecisionDialog({
   }
 
   return (
-    <Modal title={approving ? 'Approve request' : 'Reject request'} onClose={onClose}>
+    <Modal title={approving ? tr('Approve request') : tr('Reject request')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="rounded-lg bg-neutral-50 p-3 text-sm">
-          <div className="font-medium text-neutral-900">{requestTitle(request)}</div>
+          <div className="font-medium text-neutral-900">{requestTitle(request, tr)}</div>
           <div className="text-neutral-600">
-            {request.item.name} · <span className="font-mono">{request.item.asset_id}</span>
+            {request.item.name} ·{' '}
+            <span className="font-mono" dir="ltr">
+              {request.item.asset_id}
+            </span>
           </div>
-          <div className="text-neutral-600">{requestFrom(request)}</div>
+          <div className="text-neutral-600">{requestFrom(request, tr)}</div>
           <div className="mt-2 text-neutral-700">“{request.reason}”</div>
           <div className="text-xs text-neutral-500">— {request.requested_by.full_name}</div>
         </div>
         <TextAreaField
-          label={approving ? 'Remarks (optional)' : 'Reason for rejecting *'}
+          label={approving ? tr('Remarks (optional)') : tr('Reason for rejecting *')}
           required={!approving}
           value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
         />
         {disposing && (
           <Note tone="warn">
-            Approving disposes the item permanently. Its record becomes read-only.
+            {tr('Approving disposes the item permanently. Its record becomes read-only.')}
           </Note>
         )}
-        <ErrorNote>{decide.isError && errorMessage(decide.error)}</ErrorNote>
+        <ErrorNote>{decide.isError && errorMessage(decide.error, undefined, language)}</ErrorNote>
         <Actions
           onClose={onClose}
-          label={approving ? 'Approve' : 'Reject'}
+          label={approving ? tr('Approve') : tr('Reject')}
           pending={decide.isPending}
           danger={!approving || disposing}
         />

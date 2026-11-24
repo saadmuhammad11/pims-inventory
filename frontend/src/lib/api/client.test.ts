@@ -123,3 +123,19 @@ test('errorMessage reads validation errors and network failures', () => {
   expect(errorMessage(validation)).toBe('new password: String should have at least 8 characters')
   expect(errorMessage(new TypeError('fetch failed'))).toMatch(/Cannot reach the server/)
 })
+
+test('a refresh lost to another tab waits for that tab to store the new tokens', async () => {
+  setTokens('expired', 'refresh-1')
+  fetchMock.mockImplementation(async (input, init) => {
+    if (input === '/api/v1/auth/refresh') {
+      // The other tab won the single-use token; its new pair lands a moment later.
+      setTimeout(() => setTokens('access-2', 'refresh-2'), 50)
+      return jsonResponse(401, { detail: 'Invalid or expired refresh token' })
+    }
+    const auth = new Headers(init?.headers).get('Authorization')
+    return auth === 'Bearer access-2' ? jsonResponse(200, []) : jsonResponse(401, { detail: 'x' })
+  })
+
+  await expect(api.get('/users')).resolves.toEqual([])
+  expect(getRefreshToken()).toBe('refresh-2')
+})

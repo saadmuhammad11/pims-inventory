@@ -2,23 +2,25 @@
 then one column per custom field of the categories that appear in it."""
 
 import io
-from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
 from openpyxl import Workbook
-from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+from openpyxl.cell import WriteOnlyCell
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE, Cell
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet._write_only import WriteOnlyWorksheet
 from openpyxl.worksheet.worksheet import Worksheet
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import branding, clock
 from app.core.config import get_settings
 from app.models import Category, CategoryField, Item, RepairLog, User
 from app.models.enums import FieldType
+from app.schemas.scan import VerificationDetail, VerificationEntryRead
 
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -37,6 +39,8 @@ HEADER_FILL = PatternFill("solid", fgColor=branding.PRIMARY.lstrip("#"))
 CUSTOM_FILL = PatternFill("solid", fgColor=branding.SECONDARY.lstrip("#"))
 DATE_FORMAT = "dd mmm yyyy"
 MONEY_FORMAT = "#,##0.00"
+# Items read from the database, and written to the sheet, at a time.
+EXPORT_BATCH = 500
 
 
 def status_label(value: str) -> str:
@@ -44,10 +48,19 @@ def status_label(value: str) -> str:
 
 
 def location_label(item: Item) -> str | None:
-    location = item.location
+    return place_label(item.location)
+
+
+def place_label(location: Any) -> str | None:
+    """ "Block A, Floor 2, Room 14" for a location (model or schema)."""
     if location is None:
         return None
     return ", ".join(filter(None, [location.block, f"Floor {location.floor}", location.room]))
+
+
+def _local_date(moment: datetime | None) -> date | None:
+    """The hospital's calendar day (containers run in UTC)."""
+    return moment.astimezone(get_settings().timezone).date() if moment else None
 
 
 def _core_columns() -> list[tuple[str, float, Any]]:
@@ -79,17 +92,33 @@ def _core_columns() -> list[tuple[str, float, Any]]:
         ("Repairs", 9, lambda i, r: r[0]),
         ("Total repair cost (PKR)", 16, lambda i, r: r[1]),
         ("Notes", 30, lambda i, r: i.notes),
-        ("Registered on", 14, lambda i, r: i.created_at.astimezone(get_settings().timezone).date()),
+        ("Registered on", 14, lambda i, r: _local_date(i.created_at)),
         ("Registered by", 20, lambda i, r: i.created_by.full_name),
         ("Locked", 8, lambda i, r: "Yes" if i.locked_at else None),
-        ("Deleted on", 14, lambda i, r: i.deleted_at.date() if i.deleted_at else None),
+        ("Deleted on", 14, lambda i, r: _local_date(i.deleted_at)),
     ]
 
 
-def _write(sheet: Worksheet, row: int, column: int, value: Any) -> None:
+class TooManyRows(Exception):
+    """An export that would hold more rows than the configured limit. The
+    answer to the client is "narrow the filter", not a file built in memory
+    until the worker runs out of it."""
+
+    def __init__(self, rows: int, limit: int, noun: str = "items") -> None:
+        self.rows, self.limit = rows, limit
+        self.message = (
+            f"This export would hold {rows:,} {noun}; the most one file may hold is "
+            f"{limit:,}. Narrow the filter (a department, a category, a period) and try again."
+        )
+        super().__init__(self.message)
+
+
+def _cell(sheet: WriteOnlyWorksheet, value: Any) -> Cell | None:
+    """One cell of a streamed sheet; None = leave it empty. Every text goes
+    through here - headings too - so none of it can ever be a formula."""
     if value is None or value == "":
-        return
-    cell = sheet.cell(row=row, column=column)
+        return None
+    cell = WriteOnlyCell(sheet)
     if isinstance(value, bool):
         cell.value = "Yes" if value else "No"
     elif isinstance(value, str):
@@ -108,14 +137,15 @@ def _write(sheet: Worksheet, row: int, column: int, value: Any) -> None:
         cell.number_format = DATE_FORMAT
     else:
         cell.value = value
+    return cell
 
 
-def _custom_columns(db: Session, items: list[Item]) -> list[tuple[str, str, set[int]]]:
+def _custom_columns(
+    db: Session, category_ids: set[int], used: set[str]
+) -> list[tuple[str, str, set[int]]]:
     """(key, header, ids of categories where the field is a date). One column
     per key, in category then form order. Fields that are switched off still
-    get a column if any exported item holds a value."""
-    category_ids = {item.category_id for item in items}
-    used = {key for item in items for key in item.custom_fields}
+    get a column if any exported item holds a value (`used`)."""
     fields = db.execute(
         select(CategoryField, Category.name)
         .join(Category, Category.id == CategoryField.category_id)
@@ -161,41 +191,111 @@ def _repair_totals(db: Session, item_ids: list[int]) -> dict[int, tuple[int, Dec
     return totals
 
 
+def _write(sheet: Worksheet, row: int, column: int, value: Any) -> None:
+    """One cell of an ordinary (not streamed) sheet - the small reports that
+    are built whole. The same rule as `_cell`: text is never a formula."""
+    if value is None or value == "":
+        return
+    cell = sheet.cell(row=row, column=column)
+    if isinstance(value, bool):
+        cell.value = "Yes" if value else "No"
+    elif isinstance(value, str):
+        cell.value = ILLEGAL_CHARACTERS_RE.sub("", value)
+        cell.data_type = "s"
+    elif isinstance(value, Decimal):
+        cell.value = float(value)
+        cell.number_format = MONEY_FORMAT
+    elif isinstance(value, datetime):
+        cell.value = value.date()
+        cell.number_format = DATE_FORMAT
+    elif isinstance(value, date):
+        cell.value = value
+        cell.number_format = DATE_FORMAT
+    else:
+        cell.value = value
+
+
 def _header(sheet: Worksheet, column: int, title: str, width: float, fill: PatternFill) -> None:
-    cell = sheet.cell(row=1, column=column, value=title)
+    # Through `_write`: a heading can come from data (a custom field's label,
+    # a shift's name) and must be as inert as any other text.
+    _write(sheet, 1, column, title)
+    cell = sheet.cell(row=1, column=column)
     cell.font = HEADER_FONT
     cell.fill = fill
     cell.alignment = Alignment(vertical="center", wrap_text=True)
     sheet.column_dimensions[get_column_letter(column)].width = width
 
 
+def _heading(sheet: WriteOnlyWorksheet, title: str, fill: PatternFill) -> Cell | None:
+    cell = _cell(sheet, title)
+    if cell is not None:
+        cell.font = HEADER_FONT
+        cell.fill = fill
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    return cell
+
+
 def items_workbook(
-    db: Session, items: Iterable[Item], *, generated_by: User, filters: list[str]
-) -> bytes:
-    """`items` must be loaded with EXPORT_LOAD_OPTIONS."""
-    items = list(items)
-    repairs = _repair_totals(db, [item.id for item in items])
+    db: Session, statement: Select[tuple[Item]], *, generated_by: User, filters: list[str]
+) -> tuple[bytes, int]:
+    """The workbook for the items `statement` selects (filtered and ordered),
+    and how many there were. Raises `TooManyRows` above EXPORT_EXCEL_MAX_ROWS.
+
+    Streamed: the items are read from the database a batch at a time and
+    written straight into a write-only workbook, so memory does not grow with
+    the size of the inventory."""
+    plain = statement.order_by(None)
+    total = db.scalar(plain.with_only_columns(func.count())) or 0
+    limit = get_settings().export_excel_max_rows
+    if total > limit:
+        raise TooManyRows(total, limit)
+
+    # Which custom-field columns there will be has to be known before the
+    # first row is written: ask the database rather than reading every item.
+    ids = plain.with_only_columns(Item.id)
+    category_ids = set(db.scalars(select(Item.category_id).where(Item.id.in_(ids)).distinct()))
+    used = set(
+        db.scalars(
+            select(func.jsonb_object_keys(Item.custom_fields)).where(Item.id.in_(ids)).distinct()
+        )
+    )
     core = _core_columns()
-    custom = _custom_columns(db, items)
+    custom = _custom_columns(db, category_ids, used)
 
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = "Inventory"
-    for column, (title, width, _getter) in enumerate(core, start=1):
-        _header(sheet, column, title, width, HEADER_FILL)
-    for offset, (_key, title, _dates) in enumerate(custom):
-        _header(sheet, len(core) + 1 + offset, title, 20, CUSTOM_FILL)
-    sheet.row_dimensions[1].height = 32
+    workbook = Workbook(write_only=True)
+    sheet = workbook.create_sheet("Inventory")
+    # In a streamed sheet, widths and panes come before the first row.
+    for column, (_title, width, _getter) in enumerate(core, start=1):
+        sheet.column_dimensions[get_column_letter(column)].width = width
+    for offset in range(len(custom)):
+        sheet.column_dimensions[get_column_letter(len(core) + 1 + offset)].width = 20
     sheet.freeze_panes = "C2"
+    sheet.row_dimensions[1].height = 32
+    sheet.append(
+        [_heading(sheet, title, HEADER_FILL) for title, _width, _getter in core]
+        + [_heading(sheet, title, CUSTOM_FILL) for _key, title, _dates in custom]
+    )
 
-    for row, item in enumerate(items, start=2):
-        totals = repairs.get(item.id, (0, Decimal(0)))
-        for column, (_title, _width, getter) in enumerate(core, start=1):
-            _write(sheet, row, column, getter(item, totals))
-        for offset, (key, _title, date_categories) in enumerate(custom):
-            _write(sheet, row, len(core) + 1 + offset, _custom_value(item, key, date_categories))
+    written = 0
+    rows = db.scalars(
+        statement.options(*EXPORT_LOAD_OPTIONS).execution_options(yield_per=EXPORT_BATCH)
+    )
+    for batch in rows.partitions():
+        repairs = _repair_totals(db, [item.id for item in batch])
+        for item in batch:
+            totals = repairs.get(item.id, (0, Decimal(0)))
+            sheet.append(
+                [_cell(sheet, getter(item, totals)) for _title, _width, getter in core]
+                + [
+                    _cell(sheet, _custom_value(item, key, date_categories))
+                    for key, _title, date_categories in custom
+                ]
+            )
+            # Done with it: do not let the session keep every item alive.
+            db.expunge(item)
+        written += len(batch)
     last_column = get_column_letter(len(core) + len(custom))
-    sheet.auto_filter.ref = f"A1:{last_column}{max(len(items) + 1, 2)}"
+    sheet.auto_filter.ref = f"A1:{last_column}{max(written + 1, 2)}"
 
     about = workbook.create_sheet("About this export")
     about.column_dimensions["A"].width = 18
@@ -205,15 +305,107 @@ def items_workbook(
         ("Report", "Inventory export"),
         ("Generated on", f"{clock.now():%d %b %Y %H:%M} ({get_settings().app_timezone})"),
         ("Generated by", f"{generated_by.full_name} ({generated_by.username})"),
-        ("Items", len(items)),
+        ("Items", written),
         ("Filters", "\n".join(filters) or "None - the whole inventory"),
         ("Columns", "Grey headings are category-specific fields; blank where they do not apply."),
     ]
-    for row, (label, value) in enumerate(lines, start=1):
-        about.cell(row=row, column=1, value=label).font = Font(bold=True)
-        _write(about, row, 2, value)
-        about.cell(row=row, column=2).alignment = Alignment(wrap_text=True, vertical="top")
+    for label, value in lines:
+        name, detail = _cell(about, label), _cell(about, value)
+        if name is not None:
+            name.font = Font(bold=True)
+        if detail is not None:
+            detail.alignment = Alignment(wrap_text=True, vertical="top")
+        about.append([name, detail])
 
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue(), written
+
+
+# --- physical verification ------------------------------------------------------------
+
+VERIFICATION_SHEETS = (
+    ("found", "Found", "Found in the right place"),
+    ("elsewhere", "Registered elsewhere", "Found here but registered elsewhere"),
+    ("missing", "Missing", "Registered here but not found"),
+)
+VERIFICATION_COLUMNS = (
+    ("#", 5),
+    ("Asset ID", 22),
+    ("Item", 30),
+    ("Category", 18),
+    ("Owning department", 20),
+    ("Registered location", 28),
+    ("Status", 13),
+    ("Scanned at", 18),
+    ("Flagged", 9),
+    ("Flag note", 30),
+)
+
+
+def local_time(moment: datetime | None) -> str | None:
+    if moment is None:
+        return None
+    return f"{moment.astimezone(get_settings().timezone):%d %b %Y %H:%M}"
+
+
+def verification_row(number: int, entry: VerificationEntryRead) -> list[Any]:
+    return [
+        number,
+        entry.item.asset_id,
+        entry.item.name,
+        entry.item.category.name,
+        entry.item.department.name,
+        place_label(entry.registered_location) or "No location",
+        status_label(entry.item.status.value),
+        local_time(entry.scanned_at),
+        "Yes" if entry.flagged else None,
+        entry.flag_note,
+    ]
+
+
+def verification_workbook(verification: VerificationDetail, generated_by: User) -> bytes:
+    """One sheet per list, then who counted what, where and when. Small (one
+    room), so built whole."""
+    workbook = Workbook()
+    workbook.remove(workbook.active)  # type: ignore[arg-type]
+    for key, title, _heading_text in VERIFICATION_SHEETS:
+        sheet = workbook.create_sheet(title)
+        for column, (name, width) in enumerate(VERIFICATION_COLUMNS, start=1):
+            _header(sheet, column, name, width, HEADER_FILL)
+        sheet.freeze_panes = "C2"
+        entries: list[VerificationEntryRead] = getattr(verification, key)
+        for number, entry in enumerate(entries, start=1):
+            for column, value in enumerate(verification_row(number, entry), start=1):
+                _write(sheet, number + 1, column, value)
+        last = get_column_letter(len(VERIFICATION_COLUMNS))
+        sheet.auto_filter.ref = f"A1:{last}{len(entries) + 1}"
+
+    about = workbook.create_sheet("About this report")
+    about.column_dimensions["A"].width = 22
+    about.column_dimensions["B"].width = 60
+    counts = verification.counts
+    settings = get_settings()
+    lines: list[tuple[str, Any]] = [
+        ("Organisation", settings.organisation_name),
+        ("Report", "Physical verification (stock-take)"),
+        ("Location", place_label(verification.location)),
+        ("Department", verification.department.name),
+        ("Status", verification.status.value.capitalize()),
+        ("Started", local_time(verification.started_at)),
+        ("Started by", verification.started_by.full_name),
+        ("Finished", local_time(verification.finished_at) or "Not finished"),
+        ("Registered here", counts.expected),
+        ("Found", counts.found),
+        ("Registered elsewhere", counts.elsewhere),
+        ("Missing", counts.missing),
+        ("Generated on", f"{clock.now():%d %b %Y %H:%M} ({settings.app_timezone})"),
+        ("Generated by", f"{generated_by.full_name} ({generated_by.username})"),
+    ]
+    for row, (label, value) in enumerate(lines, start=1):
+        _write(about, row, 1, label)
+        about.cell(row=row, column=1).font = Font(bold=True)
+        _write(about, row, 2, value)
     buffer = io.BytesIO()
     workbook.save(buffer)
     return buffer.getvalue()

@@ -14,14 +14,73 @@ name: pims
 # Same project name and volumes as docker-compose.yml (development), so both
 # see the same data. Run one or the other, not both.
 # All images are multi-arch and run natively on ARM64 (NVIDIA DGX Spark).
+
+# Every service: logs are rotated (5 files of 20 MB), and no process inside a
+# container can gain privileges it did not start with.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+x-hardening: &hardening
+  - no-new-privileges:true
+# The Python services (backend, scheduler, worker): the image's files cannot
+# be changed from inside (code that got in could otherwise rewrite the app
+# until the container is recreated), and they hold no Linux capabilities.
+# Writable: /tmp (in memory) and the photos volume.
+x-python-hardening: &python-hardening
+  read_only: true
+  tmpfs:
+    - /tmp:size=256m
+  cap_drop:
+    - ALL
+# Database connections per process: pool + overflow. Four processes (2 API
+# workers, scheduler, worker) x 20 = 80, under Postgres's limit of 100 with
+# room for backups, psql and the tests. These override .env.
+x-pool: &pool
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "10"
+
+# Memory: every container has a limit, so one that runs away is stopped
+# instead of taking the machine (shared with the model servers) with it. If
+# the machine itself runs out, the kernel picks by oom_score_adj: the worker
+# first (its jobs are simply redone), the database last.
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
     restart: unless-stopped
+    logging: *logging
+    security_opt: *hardening
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    # Sized for this machine instead of Postgres's small defaults.
+    # - idle_in_transaction_session_timeout: a session left open in a
+    #   transaction is dropped after 15 minutes. The longest legitimate one is
+    #   the area-check worker waiting for the model
+    #   (AREA_CHECK_ANALYSIS_TIMEOUT_SECONDS, 5 minutes by default): keep this
+    #   well above that.
+    # - log_min_duration_statement: statements slower than half a second are
+    #   logged, so a slow query can be found.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=4GB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - idle_in_transaction_session_timeout=15min
+      - -c
+      - log_min_duration_statement=500ms
+    shm_size: 256m
+    mem_limit: 4g
+    # The database must never be the one the kernel kills.
+    oom_score_adj: -500
+    # Time to finish what it is writing before it is stopped.
+    stop_grace_period: 1m
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -40,10 +99,24 @@ services:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
     restart: unless-stopped
+    logging: *logging
+    security_opt: *hardening
+    <<: *python-hardening
+    # Generous: face blurring loads the detector models and works on several
+    # photos at once.
+    mem_limit: 8g
     env_file: .env
     environment:
+      <<: *pool
       # Behind nginx: take the client address from X-Forwarded-For.
       TRUST_PROXY_HEADERS: "true"
+      # The web app is served from the same address as the API: no other
+      # origin may call it.
+      CORS_ORIGINS: "[]"
+      # The interactive docs page loads Swagger UI from a public CDN, onto the
+      # origin that holds everyone's tokens (hard rule 2). Never in production;
+      # /api/v1/openapi.json stays for the mobile developer.
+      API_DOCS_ENABLED: "false"
     # Lets the backend reach model servers (vLLM, Ollama) running on this host
     # as http://host.docker.internal:<port>.
     extra_hosts:
@@ -78,11 +151,21 @@ services:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
     restart: unless-stopped
+    logging: *logging
+    security_opt: *hardening
+    <<: *python-hardening
+    mem_limit: 2g
     env_file: .env
+    environment:
+      <<: *pool
+      # Where the backup container leaves last-success / last-failure: the
+      # scheduler tells the administrators when a backup fails.
+      BACKUP_STATE_DIR: /backups
     command: python -m app.scheduler
     volumes:
       # Housekeeping removes photos that were uploaded but never attached.
       - photos:/data/photos
+      - ./backups:/backups:ro
     depends_on:
       backend:
         condition: service_healthy
@@ -99,7 +182,16 @@ services:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
     restart: unless-stopped
+    logging: *logging
+    security_opt: *hardening
+    <<: *python-hardening
+    mem_limit: 4g
+    # First to go if the machine runs out of memory: a photo it was analysing
+    # is put back on the queue and done again.
+    oom_score_adj: 300
     env_file: .env
+    environment:
+      <<: *pool
     extra_hosts:
       # The vision model server runs on the host (AI_VLM_BASE_URL).
       - "host.docker.internal:host-gateway"
@@ -116,8 +208,11 @@ services:
   # ./run.sh backup makes one now; ./run.sh restore <file> restores one.
   # ./backups is on the same disk as the data: copy it somewhere else too.
   backup:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
     restart: unless-stopped
+    logging: *logging
+    security_opt: *hardening
+    mem_limit: 1g
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -132,17 +227,37 @@ services:
       - ./backups:/backups
       - photos:/data/photos:ro
       # The local certificate authority: losing it means every phone and PC
-      # has to install a new root certificate.
-      - ./certs:/certs:ro
+      # has to install a new root certificate. Only that folder - the web
+      # server's own key (certs/live) is none of this container's business.
+      - ./certs/ca:/certs/ca:ro
     depends_on:
       db:
         condition: service_healthy
+    # Unhealthy when the last backup that succeeded is more than 26 hours old
+    # (backup.sh writes ./backups/last-success, and ./backups/last-failure
+    # with the reason when one fails). `./run.sh status` shows it.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - '[ -f /backups/last-success ] && [ $$(( $$(date +%s) - $$(cat /backups/last-success) )) -lt 93600 ]'
+      interval: 5m
+      timeout: 5s
+      retries: 1
+      start_period: 1m
 
   web:
     build:
       context: ./frontend
       dockerfile: Dockerfile.prod
     restart: unless-stopped
+    logging: *logging
+    security_opt: *hardening
+    # nginx's master runs as root only to bind 443, read the TLS key (owned by
+    # the operator, mode 600) and start its workers as "nginx": it keeps the
+    # capabilities for exactly that and nothing else.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, NET_BIND_SERVICE, DAC_OVERRIDE]
+    mem_limit: 512m
     environment:
       # Strict-Transport-Security value; empty = header not sent (see run.sh).
       NGINX_HSTS: ${NGINX_HSTS:-}

@@ -307,3 +307,51 @@ def test_summary_is_short_and_details_are_separate_sections(
     fake = use_model(call("inventory_summary", section="repairs"), say("Done."))
     ask(client, staff_headers, "Repair costs?")
     assert "administrators" in tool_result(fake)["error"]
+
+
+def test_asset_ids_of_other_departments_and_deleted_items_count_as_invented(
+    db, admin, staff, department
+):
+    from datetime import UTC, datetime
+
+    from app.models import Category, Department, Item
+    from app.models.enums import ItemStatus
+    from app.services.assistant import _invented
+
+    elsewhere = Department(name="Stores", code="STO")
+    category = Category(name="Pumps", code="PMP")
+    db.add_all([elsewhere, category])
+    db.flush()
+
+    def item(number: int, owner: Department) -> Item:
+        row = Item(
+            asset_id=f"PIMS-PMP-2026-{number:06d}",
+            name="Pump",
+            category_id=category.id,
+            department_id=owner.id,
+            status=ItemStatus.IN_USE,
+            created_by_id=admin.id,
+        )
+        db.add(row)
+        return row
+
+    mine, theirs = item(1, department), item(2, elsewhere)
+    db.flush()
+    text = f"See {mine.asset_id} and {theirs.asset_id}."
+    assert _invented(db, admin, text) == []
+    assert _invented(db, staff, text) == [theirs.asset_id]
+    mine.deleted_at = datetime.now(UTC)
+    db.flush()
+    assert _invented(db, admin, text) == [mine.asset_id]
+
+
+def test_wild_numbers_from_the_model_are_a_narrower_search_not_an_error(db, admin):
+    """The model writes tool arguments: an absurd offset or day count must not
+    reach the database or date arithmetic as it is."""
+    from app.services import assistant
+
+    run = assistant._Run(db, admin)
+    result = assistant._search_items(
+        run, {"offset": 10**30, "warranty_expiring_days": 10**30, "condition_max": -5}
+    )
+    assert "error" not in result and result["showing_rows"] == "none"

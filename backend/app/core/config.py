@@ -1,12 +1,26 @@
 import ipaddress
+import re
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
+
+OBVIOUS_SECRETS = frozenset({"1234", "12345678", "123456789", "password", "admin", "changeme"})
+
+
+def _is_weak_secret(value: str) -> bool:
+    lowered = value.lower()
+    return lowered.startswith("change-me") or len(value) < 8 or lowered in OBVIOUS_SECRETS
+
+
+def is_weak_password(value: str) -> bool:
+    """The same test production applies to its secrets, for a person's
+    password: a placeholder, shorter than 8, or an obvious default."""
+    return _is_weak_secret(value)
 
 
 class Settings(BaseSettings):
@@ -55,6 +69,9 @@ class Settings(BaseSettings):
     # about 10 at once in all is the most the processor gives (1.1 photos a
     # second); 40 at once was three times slower than that, not faster.
     area_check_blur_concurrency: int = Field(default=5, ge=1, le=64)
+    # Area-check uploads held in memory at once per API process (each up to
+    # PHOTO_MAX_UPLOAD_MB) while they wait for the blur; past this, 503.
+    area_check_upload_queue_max: int = Field(default=40, ge=1, le=1000)
     # The `worker` service: how many checks are sent to the vision model at once.
     # Measured on the DGX Spark on 2026-11-20 with qwen3-vl-30b, a burst of 200
     # checks of 2 photos each (about 31 checklist items a photo), the GPU at 96%
@@ -198,6 +215,12 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 14
+    # A session not used for this many hours ends (0 = never): on a ward phone
+    # shared by a shift, the next person cannot carry on as the last one.
+    refresh_token_idle_hours: int = Field(default=12, ge=0, le=24 * 365)
+    # Scan: another department's items one person may be shown per hour
+    # (read-only, as the sticker says). Stops a script reading the inventory.
+    scan_other_department_per_hour: int = Field(default=30, ge=0, le=10000)
 
     # Only read by `make seed`.
     seed_admin_username: str | None = None
@@ -221,8 +244,10 @@ class Settings(BaseSettings):
         except ValueError:
             # Not an IP: allow localhost, the docker host alias and bare
             # (dot-less) names such as compose services; refuse internet names.
-            local = host in {"localhost", "host.docker.internal"} or (
-                bool(host) and "." not in host
+            # A bare name must look like one: a number such as 134744072 is
+            # an internet address written another way.
+            local = host in {"localhost", "host.docker.internal"} or bool(
+                re.fullmatch(r"[a-z][a-z0-9-]*", host)
             )
         if not local:
             raise ValueError(
@@ -230,6 +255,32 @@ class Settings(BaseSettings):
                 "or its private network - hospital photos must not be sent elsewhere."
             )
         return url.rstrip("/")
+
+    @model_validator(mode="after")
+    def _no_weak_secrets_in_production(self) -> "Settings":
+        """Development and test start with anything, placeholders included.
+        Production refuses the values from .env.example (they are public: with
+        that JWT_SECRET anyone could sign their own administrator token) and
+        passwords that are short or obvious. The error names the setting, never
+        its value."""
+        if self.app_env != "production":
+            return self
+        secrets = {
+            "JWT_SECRET": self.jwt_secret,
+            "POSTGRES_PASSWORD": self.postgres_password,
+            "SEED_ADMIN_PASSWORD": self.seed_admin_password,
+            "SEED_STAFF1_PASSWORD": self.seed_staff1_password,
+            "SEED_STAFF2_PASSWORD": self.seed_staff2_password,
+        }
+        weak = [name for name, value in secrets.items() if value and _is_weak_secret(value)]
+        if weak:
+            raise ValueError(
+                f"{', '.join(weak)}: placeholder or weak value(s). APP_ENV=production "
+                "needs real secrets: at least 8 characters, not starting with "
+                '"change-me" and not an obvious default. Generate one with: '
+                "openssl rand -hex 32"
+            )
+        return self
 
     @field_validator("vapid_subject")
     @classmethod
@@ -303,6 +354,22 @@ class Settings(BaseSettings):
             port=self.postgres_port,
             database=self.postgres_db,
         )
+
+    # --- limits added 2026-11-23 (audit) -------------------------------------------
+    # Pushes of one batch go out side by side, at most this many at once ...
+    push_concurrency: int = Field(default=8, ge=1, le=64)
+    # ... and the whole batch is given this long. What has not gone out by
+    # then is dropped: the notification is already in the person's inbox.
+    push_delivery_deadline_seconds: int = Field(default=20, ge=1, le=600)
+    # Most rows one export may hold; a larger one is refused (narrow the filter).
+    export_excel_max_rows: int = Field(default=100_000, ge=1)
+    export_pdf_max_rows: int = Field(default=5_000, ge=1)
+    # Rotated and expired sign-in tokens are forgotten this long after they expired.
+    refresh_token_keep_days: int = Field(default=30, ge=1)
+
+    # Where the backup container leaves `last-success` / `last-failure`
+    # (scripts/backup.sh). Empty = the scheduler does not watch backups.
+    backup_state_dir: str = ""
 
 
 @lru_cache

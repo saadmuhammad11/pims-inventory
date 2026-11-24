@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import type { ItemStatus, Page } from '@/features/items/types'
 import { api } from '@/lib/api/client'
+import { type Tr, trNow } from '@/lib/i18n/tr'
 
 // Mirrors the OpenAPI schemas ImportBatchRead, ImportLayout, ImportMapping,
 // ImportPreview, ImportTemplateRead.
@@ -49,7 +50,8 @@ export interface ImportBatchBrief {
   id: number
   filename: string
   category: { id: number; name: string; code: string }
-  status: 'uploaded' | 'imported'
+  /** importing = stopped part way: the rows done are in; commit again to continue. */
+  status: 'uploaded' | 'importing' | 'imported'
   created_by: { id: number; full_name: string }
   created_at: string
   imported_at: string | null
@@ -177,6 +179,11 @@ export function useCommitImport(id: number) {
       void queryClient.invalidateQueries({ queryKey: ['items'] })
       void queryClient.invalidateQueries({ queryKey: ['reports'] })
     },
+    // Stopped part way: the rows done are in, and the batch now says so.
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: ['imports'] })
+      void queryClient.invalidateQueries({ queryKey: ['items'] })
+    },
   })
 }
 
@@ -221,16 +228,17 @@ export function mappingProblems(
   targets: ImportTarget[],
   chosen: ColumnTargets,
   defaultDepartmentId: number | null,
+  tr: Tr = trNow,
 ): string[] {
   const used = Object.values(chosen)
   const problems: string[] = []
-  if (!used.includes('name')) problems.push('Choose the column that holds the item name.')
+  if (!used.includes('name')) problems.push(tr('Choose the column that holds the item name.'))
   if (!used.includes('department') && defaultDepartmentId === null) {
-    problems.push('Choose a department column, or a department for all rows.')
+    problems.push(tr('Choose a department column, or a department for all rows.'))
   }
   for (const target of targets) {
     if (!target.repeatable && used.filter((key) => key === target.key).length > 1) {
-      problems.push(`More than one column is set to “${target.label}”.`)
+      problems.push(tr('More than one column is set to “{label}”.', { label: target.label }))
     }
   }
   return problems

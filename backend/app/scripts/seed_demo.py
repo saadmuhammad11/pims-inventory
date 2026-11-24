@@ -33,8 +33,10 @@ from app.core.security import hash_password
 from app.db.session import get_sessionmaker
 from app.models import Category, Department, Item, Location, StatusHistory, User
 from app.models.enums import ItemStatus, Role
+from app.schemas.auth import password_min_length
 from app.schemas.item import ItemCreate
 from app.schemas.lifecycle import RepairCreate
+from app.scripts.seed import DEV_PASSWORD
 from app.services import alerts as alert_service
 from app.services import items as item_service
 from app.services import lifecycle
@@ -350,7 +352,9 @@ def main() -> None:
     settings = get_settings()
     configure_logging(level=settings.log_level, json_logs=settings.log_json)
     password = os.environ.get("DEMO_PASSWORD", "")
-    if len(password) < 8:
+    if settings.app_env == "development":
+        password = DEV_PASSWORD  # every account is created with it in development
+    if len(password) < password_min_length():
         sys.exit("Set DEMO_PASSWORD (at least 8 characters): the password for every demo account.")
     with get_sessionmaker()() as db:
         admin = db.scalar(

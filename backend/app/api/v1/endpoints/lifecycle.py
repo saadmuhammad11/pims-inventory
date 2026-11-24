@@ -1,10 +1,9 @@
 """Repairs, status changes, transfers, approvals and the item timelines."""
 
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, require, run_service
@@ -60,10 +59,16 @@ def _request(db: Session, request_id: int, user: User) -> ChangeRequest:
     """A request is visible to whoever made it, and to approvers for items
     they may see (a manager: their own department's; an administrator: all)."""
     request = db.get(ChangeRequest, request_id)
-    mine = request is not None and request.requested_by_id == user.id
-    for_me_to_decide = (
-        request is not None and _is_approver(user) and can_view_item(user, request.item)
+    # Only while the item is still one this user may see (hard rule 8): once
+    # it belongs to another department, so does its paperwork.
+    # A deleted item is for administrators only, and so is its paperwork.
+    visible = (
+        request is not None
+        and can_view_item(user, request.item)
+        and (request.item.deleted_at is None or department_scope(user) is None)
     )
+    mine = visible and request is not None and request.requested_by_id == user.id
+    for_me_to_decide = visible and _is_approver(user)
     if request is None or not (mine or for_me_to_decide):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Request not found")
     return request
@@ -141,9 +146,11 @@ def delete_repair(
     db: DbSession,
 ) -> None:
     """For entries logged by mistake. The row is kept; it stops counting
-    towards the item's repair count and cost."""
+    towards the item's repair count and cost. Removing the open repair that
+    put the item under repair returns the item to its earlier status. Not
+    possible on a disposed item (409)."""
     repair = _repair(db, repair_id, user)
-    repair.deleted_at = datetime.now(UTC)
+    run_service(lambda: lifecycle.delete_repair(db, repair, user))
     db.commit()
 
 
@@ -216,17 +223,15 @@ def list_change_requests(
     department's items. Staff see only the requests they made."""
     query = select(ChangeRequest)
     scope = department_scope(user)
-    if not _is_approver(user):
-        query = query.where(ChangeRequest.requested_by_id == user.id)
-    elif scope is not None:
-        # A manager: their department's items, plus anything they asked for themselves.
-        in_my_department = select(Item.id).where(Item.department_id == scope)
+    if scope is not None:
+        # Only requests for items this user may see today (hard rule 8).
         query = query.where(
-            or_(
-                ChangeRequest.item_id.in_(in_my_department),
-                ChangeRequest.requested_by_id == user.id,
+            ChangeRequest.item_id.in_(
+                select(Item.id).where(Item.department_id == scope, Item.deleted_at.is_(None))
             )
         )
+    if not _is_approver(user):
+        query = query.where(ChangeRequest.requested_by_id == user.id)
     if status is not None:
         query = query.where(ChangeRequest.status == status)
     if request_type is not None:
@@ -237,7 +242,22 @@ def list_change_requests(
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     # The queue is worked oldest first; history reads newest first.
     order = ChangeRequest.id.asc() if status == RequestStatus.PENDING else ChangeRequest.id.desc()
-    requests = db.scalars(query.order_by(order).limit(limit).offset(offset)).all()
+    requests = db.scalars(
+        query.options(
+            # Everything ChangeRequestRead shows, in a handful of queries
+            # instead of several per row.
+            selectinload(ChangeRequest.item),
+            selectinload(ChangeRequest.requested_by),
+            selectinload(ChangeRequest.decided_by),
+            selectinload(ChangeRequest.from_department),
+            selectinload(ChangeRequest.to_department),
+            selectinload(ChangeRequest.from_location),
+            selectinload(ChangeRequest.to_location),
+        )
+        .order_by(order)
+        .limit(limit)
+        .offset(offset)
+    ).all()
     return Page(items=requests, total=total, limit=limit, offset=offset)
 
 

@@ -56,6 +56,7 @@ class AuditAction(StrEnum):
     DOWNLOAD = "download"  # a report, export or sticker sheet
     ASSISTANT = "assistant"  # asked ANA a question (the question itself is not kept)
     PHOTO_VIEW = "photo_view"  # opened someone else's area-check photo at full size
+    SCAN = "scan"  # scanned a QR code or barcode (what was read, what it matched)
 
 
 class AlertType(StrEnum):
@@ -79,6 +80,8 @@ class NotificationKind(StrEnum):
     ALERTS = "alerts"  # the daily check raised new alerts
     AREA_CHECK = "area_check"  # an area check is due (or a reminder of one)
     AREA_ISSUE = "area_issue"  # something flagged, assigned or overdue in area checks
+    BACKUP = "backup"  # the nightly backup failed, or none has completed for a day
+    PROBLEM_REPORT = "problem_report"  # someone reported a problem with an item (Scan)
 
 
 class PushChannelName(StrEnum):
@@ -111,6 +114,9 @@ class ExtractionStatus(StrEnum):
 
 class ImportStatus(StrEnum):
     UPLOADED = "uploaded"  # being mapped / dry-run; nothing in the inventory yet
+    # Being imported, a chunk at a time. If it stops part way (a lost
+    # connection), the rows done so far are in; importing again continues.
+    IMPORTING = "importing"
     IMPORTED = "imported"
 
 
@@ -206,3 +212,28 @@ class IssueEventKind(StrEnum):
     ITEM_LINKED = "item_linked"
     AFTER_PHOTO = "after_photo"
     COMMENT = "comment"
+
+
+# --- scanning and stock-take ------------------------------------------------------
+
+
+class ProblemType(StrEnum):
+    """What a person reports from the Scan screen. One icon each on the screen."""
+
+    BROKEN = "broken"
+    NOT_WORKING = "not_working"
+    DAMAGED = "damaged"
+    MISSING_PARTS = "missing_parts"
+    OTHER = "other"
+
+
+class VerificationStatus(StrEnum):
+    OPEN = "open"  # items are being scanned
+    FINISHED = "finished"  # the lists are final; "missing" rows were written
+    CANCELLED = "cancelled"  # abandoned; kept, but counts for nothing
+
+
+class VerificationOutcome(StrEnum):
+    FOUND = "found"  # scanned here, and registered here
+    ELSEWHERE = "elsewhere"  # scanned here, registered somewhere else (or nowhere)
+    MISSING = "missing"  # registered here, not scanned before the session finished

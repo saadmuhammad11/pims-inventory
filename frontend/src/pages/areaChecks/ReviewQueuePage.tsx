@@ -24,9 +24,10 @@ import { EmptyState, FormActions, LINK } from '@/features/reference/adminUi'
 import { locationLabel, useDepartments } from '@/features/reference/api'
 import { useUsers } from '@/features/users/api'
 import { api, errorMessage } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, {
+const when = (iso: string, locale: string) =>
+  new Date(iso).toLocaleString(locale, {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -34,26 +35,30 @@ const when = (iso: string) =>
   })
 
 function QueuePanel({ queue }: { queue: Queue }) {
+  const { tr, locale } = useTr()
   const failed = useFailedSubmissions()
   const reanalyse = useReanalyse()
   const [open, setOpen] = useState(false)
   const figures = [
-    { label: 'Waiting', value: queue.queued },
-    { label: 'Being analysed', value: queue.running },
-    { label: 'Done in the last hour', value: queue.analysed_last_hour },
+    { label: tr('Waiting'), value: queue.queued },
+    { label: tr('Being analysed'), value: queue.running },
+    { label: tr('Done in the last hour'), value: queue.analysed_last_hour },
     {
-      label: 'Average time',
-      value: queue.average_seconds === null ? '-' : `${queue.average_seconds} s`,
+      label: tr('Average time'),
+      value: queue.average_seconds === null ? '-' : tr('{seconds} s', { seconds: queue.average_seconds }),
     },
   ]
   return (
     <section className="mb-6 rounded-xl border border-neutral-200 bg-white p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold text-neutral-900">Analysis queue</h2>
+        <h2 className="font-semibold text-neutral-900">{tr('Analysis queue')}</h2>
         <p className="text-xs text-neutral-500">
           {queue.ai_enabled
-            ? `${queue.model} · ${queue.workers} at a time`
-            : 'No vision model is configured: photos cannot be analysed.'}
+            ? tr('{model} · {workers} at a time', {
+                model: queue.model ?? '',
+                workers: queue.workers,
+              })
+            : tr('No vision model is configured: photos cannot be analysed.')}
         </p>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -66,9 +71,11 @@ function QueuePanel({ queue }: { queue: Queue }) {
       </dl>
       {queue.failed > 0 && (
         <div className="mt-3 rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-900">
-          {queue.failed} check{queue.failed === 1 ? '' : 's'} could not be analysed.{' '}
+          {queue.failed === 1
+            ? tr('1 check could not be analysed.')
+            : tr('{count} checks could not be analysed.', { count: queue.failed })}{' '}
           <button type="button" className={LINK} onClick={() => setOpen(!open)}>
-            {open ? 'Hide' : 'Show'}
+            {open ? tr('Hide') : tr('Show')}
           </button>
           {open && (
             <ul className="mt-2 space-y-2">
@@ -76,7 +83,7 @@ function QueuePanel({ queue }: { queue: Queue }) {
               {failed.data?.map((submission) => (
                 <li key={submission.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-medium">{locationLabel(submission.location)}</span>
-                  <span className="text-xs">{when(submission.created_at)}</span>
+                  <span className="text-xs">{when(submission.created_at, locale)}</span>
                   <span className="flex-1 text-xs">{submission.error}</span>
                   <button
                     type="button"
@@ -84,7 +91,7 @@ function QueuePanel({ queue }: { queue: Queue }) {
                     disabled={reanalyse.isPending}
                     onClick={() => reanalyse.mutate(submission.id)}
                   >
-                    Run again
+                    {tr('Run again')}
                   </button>
                 </li>
               ))}
@@ -103,6 +110,7 @@ interface FoundItem {
 }
 
 function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
+  const { tr } = useTr()
   const confirm = useConfirmFlag()
   const { data: users } = useUsers('')
   const [severity, setSeverity] = useState<Severity>(flag.severity)
@@ -123,7 +131,7 @@ function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
         await api.get<FoundItem>(`/items/by-asset-id/${encodeURIComponent(assetId.trim())}`),
       )
     } catch (caught) {
-      setItemError(errorMessage(caught, 'No item has that asset id.'))
+      setItemError(errorMessage(caught, tr('No item has that asset id.')))
     }
   }
 
@@ -143,37 +151,52 @@ function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
   }
 
   return (
-    <Modal title={attaching ? 'Add to the open issue' : 'Confirm: raise an issue'} onClose={onClose}>
+    <Modal
+      title={attaching ? tr('Add to the open issue') : tr('Confirm: raise an issue')}
+      onClose={onClose}
+    >
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-600">
-          <span className="font-mono font-medium text-neutral-900">{flag.checklist_item.code}</span>{' '}
-          {flag.checklist_item.title} at <strong>{locationLabel(flag.location)}</strong>.
+          <span dir="ltr" className="font-mono font-medium text-neutral-900">
+            {flag.checklist_item.code}
+          </span>{' '}
+          {flag.checklist_item.title} {tr('at')} <strong>{locationLabel(flag.location)}</strong>.
         </p>
         {attaching ? (
           <p className="rounded-lg bg-info-50 px-3 py-2 text-sm text-info-800">
-            This problem is already issue #{flag.open_issue_id} at this location. The photo will be
-            added to it as more evidence; no second issue is opened.
+            {tr(
+              'This problem is already issue #{id} at this location. The photo will be added to it as more evidence; no second issue is opened.',
+              { id: flag.open_issue_id ?? '' },
+            )}
           </p>
         ) : (
           <>
             <SelectField
-              label="Severity"
+              label={tr('Severity')}
               value={severity}
               onChange={(e) => setSeverity(e.target.value as Severity)}
-              hint="Sets how long there is to resolve it."
+              hint={tr('Sets how long there is to resolve it.')}
             >
               {SEVERITIES.map((s) => (
                 <option key={s.value} value={s.value}>
-                  {s.label}
+                  {tr(s.label)}
                 </option>
               ))}
             </SelectField>
             <SelectField
-              label="Assign to"
+              label={tr('Assign to')}
+              hint={
+                users && users.total > users.items.length
+                  ? tr('Only the first {shown} of {total} people are listed.', {
+                      shown: users.items.length,
+                      total: users.total,
+                    })
+                  : undefined
+              }
               value={assignee}
               onChange={(e) => setAssignee(e.target.value)}
             >
-              <option value="">Nobody yet</option>
+              <option value="">{tr('Nobody yet')}</option>
               {users?.items
                 .filter((u) => u.is_active)
                 .map((u) => (
@@ -190,21 +213,24 @@ function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
             <div className="flex items-end gap-2">
               <div className="flex-1">
                 <TextField
-                  label="Inventory item (asset id)"
+                  label={tr('Inventory item (asset id)')}
                   placeholder="PIMS-MED-2026-000123"
                   value={assetId}
                   onChange={(e) => setAssetId(e.target.value)}
                 />
               </div>
               <Button variant="secondary" onClick={findItem} disabled={!assetId.trim()}>
-                Find
+                {tr('Find')}
               </Button>
             </div>
             <ErrorNote>{itemError}</ErrorNote>
             {item && (
               <>
                 <p className="text-sm text-neutral-800">
-                  <span className="font-mono">{item.asset_id}</span> · {item.name}
+                  <span dir="ltr" className="font-mono">
+                    {item.asset_id}
+                  </span>{' '}
+                  · {item.name}
                 </p>
                 <label className="flex items-center gap-2 text-sm text-neutral-800">
                   <input
@@ -213,14 +239,14 @@ function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
                     checked={repair}
                     onChange={(e) => setRepair(e.target.checked)}
                   />
-                  Also log a repair for this item
+                  {tr('Also log a repair for this item')}
                 </label>
               </>
             )}
           </div>
         )}
         <TextAreaField
-          label="Note (optional)"
+          label={tr('Note (optional)')}
           maxLength={1000}
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -228,7 +254,7 @@ function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
         <ErrorNote>{confirm.isError && errorMessage(confirm.error)}</ErrorNote>
         <FormActions
           onCancel={onClose}
-          submitLabel={attaching ? 'Add as evidence' : 'Raise issue'}
+          submitLabel={attaching ? tr('Add as evidence') : tr('Raise issue')}
           pending={confirm.isPending}
         />
       </form>
@@ -237,6 +263,7 @@ function ConfirmDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
 }
 
 function RejectDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
+  const { tr } = useTr()
   const reject = useRejectFlag()
   const [note, setNote] = useState('')
   function onSubmit(event: FormEvent) {
@@ -244,24 +271,24 @@ function RejectDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
     reject.mutate({ id: flag.id, note: note.trim() || null }, { onSuccess: onClose })
   }
   return (
-    <Modal title="Reject as a false positive" onClose={onClose}>
+    <Modal title={tr('Reject as a false positive')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-600">
-          The model was wrong about{' '}
+          {tr('The model was wrong about this in the photo:')}{' '}
           <strong>
-            {flag.checklist_item.code} {flag.checklist_item.title}
-          </strong>{' '}
-          in this photo. Your decision is recorded and counts in the accuracy report.
+            <span dir="ltr">{flag.checklist_item.code}</span> {flag.checklist_item.title}
+          </strong>
+          . {tr('Your decision is recorded and counts in the accuracy report.')}
         </p>
         <TextAreaField
-          label="What did it get wrong? (optional)"
+          label={tr('What did it get wrong? (optional)')}
           maxLength={1000}
-          hint="Helps when the wording of the checklist item is tuned later."
+          hint={tr('Helps when the wording of the checklist item is tuned later.')}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
         <ErrorNote>{reject.isError && errorMessage(reject.error)}</ErrorNote>
-        <FormActions onCancel={onClose} submitLabel="Reject" pending={reject.isPending} danger />
+        <FormActions onCancel={onClose} submitLabel={tr('Reject')} pending={reject.isPending} danger />
       </form>
     </Modal>
   )
@@ -271,6 +298,7 @@ type Dialog = { kind: 'confirm' | 'reject' | 'move'; flag: Flag }
 
 /** The person was somewhere else: record the check for the right place. */
 function MoveDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
+  const { tr } = useTr()
   const move = useCorrectLocation()
   const { data: locations = [] } = useAllLocations()
   const { data: departments = [] } = useDepartments()
@@ -285,21 +313,22 @@ function MoveDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
   }
 
   return (
-    <Modal title="Change location" onClose={onClose}>
+    <Modal title={tr('Change location')} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-700">
-          This check from {flag.submitted_by.full_name} is recorded for{' '}
-          <strong>{locationLabel(flag.location)}</strong>. Choose where it was really taken. If
-          that is a different kind of area, the photo is analysed again against that area’s
-          checklist and these flags are replaced.
+          {tr('This check from {name} is recorded for:', { name: flag.submitted_by.full_name })}{' '}
+          <strong>{locationLabel(flag.location)}</strong>.{' '}
+          {tr(
+            'Choose where it was really taken. If that is a different kind of area, the photo is analysed again against that area’s checklist and these flags are replaced.',
+          )}
         </p>
         <SelectField
-          label="Taken at *"
+          label={tr('Taken at *')}
           required
           value={locationId}
           onChange={(e) => setLocationId(e.target.value)}
         >
-          <option value="">Choose a location</option>
+          <option value="">{tr('Choose a location')}</option>
           {departments.map((department) => {
             const rows = locations.filter(
               (l) => l.department_id === department.id && l.id !== flag.location.id,
@@ -317,13 +346,14 @@ function MoveDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
           })}
         </SelectField>
         <ErrorNote>{move.isError && errorMessage(move.error)}</ErrorNote>
-        <FormActions onCancel={onClose} submitLabel="Change location" pending={move.isPending} />
+        <FormActions onCancel={onClose} submitLabel={tr('Change location')} pending={move.isPending} />
       </form>
     </Modal>
   )
 }
 
 function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => void }) {
+  const { tr, locale } = useTr()
   const [active, setActive] = useState<number | null>(null)
   const first = flags[0]
   const photos = [...new Map(flags.map((flag) => [flag.photo.id, flag.photo])).values()]
@@ -334,8 +364,13 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold text-neutral-900">{locationLabel(first.location)}</h3>
         <p className="text-xs text-neutral-500">
-          {when(first.created_at)} · {photos.length} photo{photos.length === 1 ? '' : 's'} from{' '}
-          {people.join(', ')}
+          {when(first.created_at, locale)} ·{' '}
+          {photos.length === 1
+            ? tr('1 photo from {people}', { people: people.join(', ') })
+            : tr('{count} photos from {people}', {
+                count: photos.length,
+                people: people.join(', '),
+              })}
         </p>
       </div>
       <div className="space-y-5">
@@ -345,7 +380,7 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
             <div key={photo.id} className="grid gap-4 lg:grid-cols-2">
               <PhotoWithBoxes
                 photoId={photo.id}
-                alt={`Photo of ${locationLabel(first.location)}`}
+                alt={tr('Photo of {place}', { place: locationLabel(first.location) })}
                 purged={photo.purged_at !== null}
                 regions={own.map((flag) => ({
                   box: flag.box,
@@ -357,13 +392,13 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
               />
               <ul className="space-y-3">
                 <li className="text-xs text-neutral-500">
-                  From {own[0].submitted_by.full_name}.{' '}
+                  {tr('From {name}.', { name: own[0].submitted_by.full_name })}{' '}
                   <button
                     type="button"
                     className={LINK}
                     onClick={() => onAct({ kind: 'move', flag: own[0] })}
                   >
-                    Wrong place? Change location
+                    {tr('Wrong place? Change location')}
                   </button>
                 </li>
                 {own.map((flag) => (
@@ -374,7 +409,7 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
                     onMouseLeave={() => setActive(null)}
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-medium text-neutral-500">
+                      <span dir="ltr" className="font-mono text-xs font-medium text-neutral-500">
                         {flag.checklist_item.code}
                       </span>
                       <span className="text-sm font-medium text-neutral-900">
@@ -385,23 +420,23 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
                     <p className="mt-1 text-sm text-neutral-700">{flag.description}</p>
                     {flag.checklist_item.source_reference && (
                       <p className="mt-1 text-xs text-neutral-500">
-                        <span className="font-medium text-neutral-600">Standard:</span>{' '}
+                        <span className="font-medium text-neutral-600">{tr('Standard:')}</span>{' '}
                         {flag.checklist_item.source_reference}
                       </p>
                     )}
                     <p className="mt-1 text-xs text-neutral-500">
-                      Confidence {percent(flag.confidence)}
+                      {tr('Confidence {percent}', { percent: percent(flag.confidence) })}
                       {flag.low_confidence && (
-                        <span className="ml-2 rounded-full bg-neutral-200 px-2 py-0.5 font-medium text-neutral-700">
-                          Low confidence
+                        <span className="ms-2 rounded-full bg-neutral-200 px-2 py-0.5 font-medium text-neutral-700">
+                          {tr('Low confidence')}
                         </span>
                       )}
                     </p>
                     {flag.open_issue_id !== null && (
                       <p className="mt-1 text-xs text-info-700">
-                        Already open as{' '}
+                        {tr('Already open as')}{' '}
                         <Link className="underline" to={`/area-checks/issues/${flag.open_issue_id}`}>
-                          issue #{flag.open_issue_id}
+                          {tr('issue #{id}', { id: flag.open_issue_id })}
                         </Link>
                       </p>
                     )}
@@ -410,14 +445,14 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
                         className="px-3 py-1.5"
                         onClick={() => onAct({ kind: 'confirm', flag })}
                       >
-                        {flag.open_issue_id !== null ? 'Add to issue' : 'Confirm'}
+                        {flag.open_issue_id !== null ? tr('Add to issue') : tr('Confirm')}
                       </Button>
                       <Button
                         variant="secondary"
                         className="px-3 py-1.5"
                         onClick={() => onAct({ kind: 'reject', flag })}
                       >
-                        False positive
+                        {tr('False positive')}
                       </Button>
                     </div>
                   </li>
@@ -432,6 +467,7 @@ function Group({ flags, onAct }: { flags: Flag[]; onAct: (dialog: Dialog) => voi
 }
 
 export function ReviewQueuePage() {
+  const { tr } = useTr()
   const [filters, setFilters] = useState<FlagFilters>({})
   const { data: summary } = useReviewSummary()
   const { data, isPending, isError, error } = useFlags(filters)
@@ -444,59 +480,70 @@ export function ReviewQueuePage() {
   return (
     <>
       <PageHeader
-        title="Review queue"
-        description="What the model flagged in area-check photos. Confirm what is real; reject what is not."
+        title={tr('Review queue')}
+        description={tr(
+          'What the model flagged in area-check photos. Confirm what is real; reject what is not.',
+        )}
       />
       {summary && summary.locations_without_area_type > 0 && (
         <p className="mb-4 rounded-xl bg-warning-50 px-4 py-3 text-sm text-warning-900">
-          {summary.locations_without_area_type} location
-          {summary.locations_without_area_type === 1 ? ' has' : 's have'} no area type, so photos
-          taken there cannot be analysed.{' '}
+          {summary.locations_without_area_type === 1
+            ? tr('1 location has no area type, so photos taken there cannot be analysed.')
+            : tr('{count} locations have no area type, so photos taken there cannot be analysed.', {
+                count: summary.locations_without_area_type,
+              })}{' '}
           <Link to="/area-checks/settings?tab=areas" className={LINK}>
-            Set area types
+            {tr('Set area types')}
           </Link>{' '}
-          - checks already sent from those places are then analysed automatically.
+          {tr('- checks already sent from those places are then analysed automatically.')}
         </p>
       )}
       {summary && <QueuePanel queue={summary.queue} />}
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <SelectField label="Severity" value={filters.severity ?? ''} onChange={set('severity')}>
-          <option value="">Any</option>
+        <SelectField
+          label={tr('Severity')}
+          value={filters.severity ?? ''}
+          onChange={set('severity')}
+        >
+          <option value="">{tr('Any')}</option>
           {SEVERITIES.map((s) => (
             <option key={s.value} value={s.value}>
-              {s.label}
+              {tr(s.label)}
             </option>
           ))}
         </SelectField>
         <SelectField
-          label="Department"
+          label={tr('Department')}
           value={filters.department_id ?? ''}
           onChange={set('department_id')}
         >
-          <option value="">Any</option>
+          <option value="">{tr('Any')}</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Group" value={filters.domain ?? ''} onChange={set('domain')}>
-          <option value="">Any</option>
+        <SelectField label={tr('Group')} value={filters.domain ?? ''} onChange={set('domain')}>
+          <option value="">{tr('Any')}</option>
           {DOMAINS.map((d) => (
             <option key={d.value} value={d.value}>
-              {d.label}
+              {tr(d.label)}
             </option>
           ))}
         </SelectField>
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {data && data.total === 0 && <EmptyState>Nothing is waiting for review.</EmptyState>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {data && data.total === 0 && <EmptyState>{tr('Nothing is waiting for review.')}</EmptyState>}
       {data && data.total > data.items.length && (
         <p className="mb-3 text-sm text-neutral-600">
-          Showing the first {data.items.length} of {data.total} flags.
+          {tr('Showing the first {shown} of {total} flags.', {
+            shown: data.items.length,
+            total: data.total,
+          })}
         </p>
       )}
       <ul className="space-y-4">

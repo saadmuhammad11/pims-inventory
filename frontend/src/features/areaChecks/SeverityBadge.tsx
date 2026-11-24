@@ -1,4 +1,5 @@
 import type { Severity } from '@/features/areaChecks/api'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 // Status colours only - never a brand colour (see CLAUDE.md).
 const STYLES: Record<Severity, string> = {
@@ -9,18 +10,19 @@ const STYLES: Record<Severity, string> = {
 }
 
 const LABELS: Record<Severity, string> = {
-  critical: 'Critical',
-  high: 'High',
-  medium: 'Medium',
-  low: 'Low',
+  critical: msg('Critical'),
+  high: msg('High'),
+  medium: msg('Medium'),
+  low: msg('Low'),
 }
 
 export function SeverityBadge({ severity }: { severity: Severity }) {
+  const { tr } = useTr()
   return (
     <span
       className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[severity]}`}
     >
-      {LABELS[severity]}
+      {tr(LABELS[severity])}
     </span>
   )
 }

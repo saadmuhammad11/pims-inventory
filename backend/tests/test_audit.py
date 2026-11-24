@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
@@ -54,8 +54,9 @@ def test_password_hashes_never_reach_the_audit_log(
     )
     rows = audit_rows(db, "users", staff.id)
     assert rows[0].after["password_hash"] == "[redacted]"  # the create
-    assert rows[-1].before == {"password_hash": "[redacted]"}
-    assert rows[-1].after == {"password_hash": "[redacted]"}
+    assert rows[-1].before == {"password_hash": "[redacted]", "password_changed_at": None}
+    assert rows[-1].after["password_hash"] == "[redacted]"
+    assert set(rows[-1].after) == {"password_hash", "password_changed_at"}
 
 
 def test_unauthenticated_login_is_not_attributed_to_previous_actor(
@@ -98,8 +99,8 @@ def test_rolled_back_change_leaves_no_audit_row(db: Session) -> None:
 
 @pytest.mark.parametrize(
     "statement",
-    [update(AuditLog).values(entity_type="tampered"), delete(AuditLog)],
-    ids=["update", "delete"],
+    [update(AuditLog).values(entity_type="tampered"), delete(AuditLog), text("TRUNCATE audit_log")],
+    ids=["update", "delete", "truncate"],
 )
 def test_audit_log_is_append_only(db: Session, statement: object) -> None:
     db.add(Department(name="Oncology", code="ONC"))

@@ -9,6 +9,7 @@ import {
   EmptyState,
   FormActions,
   LINK,
+  fill,
 } from '@/features/reference/adminUi'
 import {
   type Location,
@@ -21,6 +22,7 @@ import {
   useUpdateLocation,
 } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
 type Dialog =
   | { kind: 'create' }
@@ -34,6 +36,7 @@ function DepartmentForm({ department, onClose }: { department?: Department; onCl
   const mutation = department ? update : create
   const [name, setName] = useState(department?.name ?? '')
   const [code, setCode] = useState(department?.code ?? '')
+  const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -44,30 +47,30 @@ function DepartmentForm({ department, onClose }: { department?: Department; onCl
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <TextField
-        label="Name *"
+        label={tr('Name *')}
         required
         maxLength={120}
-        placeholder="e.g. Radiology"
+        placeholder={tr('e.g. Radiology')}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <TextField
-        label="Code *"
+        label={tr('Code *')}
         required
         pattern="[A-Za-z0-9\-]{2,10}"
         maxLength={10}
         autoCapitalize="characters"
         autoCorrect="off"
         spellCheck={false}
-        hint="A short code, 2-10 letters, digits or dashes."
-        placeholder="e.g. RAD"
+        hint={tr('A short code, 2-10 letters, digits or dashes.')}
+        placeholder={tr('e.g. RAD')}
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase())}
       />
       <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
       <FormActions
         onCancel={onClose}
-        submitLabel={department ? 'Save changes' : 'Create department'}
+        submitLabel={department ? tr('Save changes') : tr('Create department')}
         pending={mutation.isPending}
       />
     </form>
@@ -89,6 +92,7 @@ function LocationForm({
   const [block, setBlock] = useState(location?.block ?? '')
   const [floor, setFloor] = useState(location?.floor ?? '')
   const [room, setRoom] = useState(location?.room ?? '')
+  const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -100,36 +104,36 @@ function LocationForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <p className="text-sm text-neutral-600">
-        In <strong>{department.name}</strong>.
+        {fill(tr('In {name}.'), { name: <strong>{department.name}</strong> })}
       </p>
       <TextField
-        label="Block / building *"
+        label={tr('Block / building *')}
         required
         maxLength={80}
-        placeholder="e.g. Block A"
+        placeholder={tr('e.g. Block A')}
         value={block}
         onChange={(e) => setBlock(e.target.value)}
       />
       <TextField
-        label="Floor *"
+        label={tr('Floor *')}
         required
         maxLength={80}
-        placeholder="e.g. Ground, 1, 2"
+        placeholder={tr('e.g. Ground, 1, 2')}
         value={floor}
         onChange={(e) => setFloor(e.target.value)}
       />
       <TextField
-        label="Room"
+        label={tr('Room')}
         maxLength={80}
-        placeholder="e.g. X-Ray Room 1"
-        hint="Leave empty for the floor as a whole (corridors, open wards)."
+        placeholder={tr('e.g. X-Ray Room 1')}
+        hint={tr('Leave empty for the floor as a whole (corridors, open wards).')}
         value={room}
         onChange={(e) => setRoom(e.target.value)}
       />
       <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
       <FormActions
         onCancel={onClose}
-        submitLabel={location ? 'Save changes' : 'Add location'}
+        submitLabel={location ? tr('Save changes') : tr('Add location')}
         pending={mutation.isPending}
       />
     </form>
@@ -139,10 +143,12 @@ function LocationForm({
 function ToggleDepartment({ department, onClose }: { department: Department; onClose: () => void }) {
   const update = useUpdateDepartment()
   const deactivating = department.is_active
+  const { tr } = useTr()
+  const name = { name: <strong>{department.name}</strong> }
   return (
     <ConfirmDialog
-      title={deactivating ? 'Deactivate department' : 'Reactivate department'}
-      submitLabel={deactivating ? 'Deactivate' : 'Reactivate'}
+      title={deactivating ? tr('Deactivate department') : tr('Reactivate department')}
+      submitLabel={deactivating ? tr('Deactivate') : tr('Reactivate')}
       danger={deactivating}
       mutation={update}
       onClose={onClose}
@@ -152,12 +158,16 @@ function ToggleDepartment({ department, onClose }: { department: Department; onC
     >
       {deactivating ? (
         <p>
-          <strong>{department.name}</strong> can no longer be chosen for new items, transfers or
-          users. Items and users already in it stay as they are. You can reactivate it at any time.
+          {fill(
+            tr(
+              '{name} can no longer be chosen for new items, transfers or users. Items and users already in it stay as they are. You can reactivate it at any time.',
+            ),
+            name,
+          )}
         </p>
       ) : (
         <p>
-          <strong>{department.name}</strong> can be chosen again.
+          {fill(tr('{name} can be chosen again.'), name)}
         </p>
       )}
     </ConfirmDialog>
@@ -167,10 +177,12 @@ function ToggleDepartment({ department, onClose }: { department: Department; onC
 function ToggleLocation({ location, onClose }: { location: Location; onClose: () => void }) {
   const update = useUpdateLocation()
   const deactivating = location.is_active
+  const { tr } = useTr()
+  const name = { name: <strong>{locationLabel(location)}</strong> }
   return (
     <ConfirmDialog
-      title={deactivating ? 'Deactivate location' : 'Reactivate location'}
-      submitLabel={deactivating ? 'Deactivate' : 'Reactivate'}
+      title={deactivating ? tr('Deactivate location') : tr('Reactivate location')}
+      submitLabel={deactivating ? tr('Deactivate') : tr('Reactivate')}
       danger={deactivating}
       mutation={update}
       onClose={onClose}
@@ -180,12 +192,16 @@ function ToggleLocation({ location, onClose }: { location: Location; onClose: ()
     >
       {deactivating ? (
         <p>
-          <strong>{locationLabel(location)}</strong> can no longer be chosen. Items recorded there
-          keep their location. You can reactivate it at any time.
+          {fill(
+            tr(
+              '{name} can no longer be chosen. Items recorded there keep their location. You can reactivate it at any time.',
+            ),
+            name,
+          )}
         </p>
       ) : (
         <p>
-          <strong>{locationLabel(location)}</strong> can be chosen again.
+          {fill(tr('{name} can be chosen again.'), name)}
         </p>
       )}
     </ConfirmDialog>
@@ -200,12 +216,13 @@ function Locations({
   open: (dialog: Dialog) => void
 }) {
   const { data: locations, isPending, isError, error } = useAdminLocations(department.id)
+  const { tr } = useTr()
   return (
     <div className="mt-3 border-t border-neutral-100 pt-3">
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {locations?.length === 0 && (
-        <p className="text-sm text-neutral-500">No locations yet for this department.</p>
+        <p className="text-sm text-neutral-500">{tr('No locations yet for this department.')}</p>
       )}
       <ul className="divide-y divide-neutral-100">
         {locations?.map((location) => (
@@ -229,14 +246,14 @@ function Locations({
                 className={LINK}
                 onClick={() => open({ kind: 'edit-location', department, location })}
               >
-                Edit
+                {tr('Edit')}
               </button>
               <button
                 type="button"
                 className={LINK}
                 onClick={() => open({ kind: 'toggle-location', department, location })}
               >
-                {location.is_active ? 'Deactivate' : 'Reactivate'}
+                {location.is_active ? tr('Deactivate') : tr('Reactivate')}
               </button>
             </div>
           </li>
@@ -247,17 +264,17 @@ function Locations({
         className="mt-3 w-full sm:w-auto"
         onClick={() => open({ kind: 'add-location', department })}
       >
-        Add location
+        {tr('Add location')}
       </Button>
     </div>
   )
 }
 
 const DIALOG_TITLES = {
-  create: 'Add department',
-  edit: 'Edit department',
-  'add-location': 'Add location',
-  'edit-location': 'Edit location',
+  create: msg('Add department'),
+  edit: msg('Edit department'),
+  'add-location': msg('Add location'),
+  'edit-location': msg('Edit location'),
 } as const
 
 export function DepartmentsPage() {
@@ -265,6 +282,7 @@ export function DepartmentsPage() {
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set())
   const close = () => setDialog(null)
+  const { tr } = useTr()
 
   function toggleExpanded(id: number) {
     setExpanded((current) => {
@@ -277,18 +295,20 @@ export function DepartmentsPage() {
   return (
     <>
       <PageHeader
-        title="Departments & locations"
-        description="Who owns items, and the blocks, floors and rooms where items can be."
+        title={tr('Departments & locations')}
+        description={tr('Who owns items, and the blocks, floors and rooms where items can be.')}
       />
       <div className="mb-4 flex justify-end">
         <Button className="w-full sm:w-auto" onClick={() => setDialog({ kind: 'create' })}>
-          Add department
+          {tr('Add department')}
         </Button>
       </div>
 
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {isPending && <p className="text-sm text-neutral-500">Loading…</p>}
-      {departments?.length === 0 && <EmptyState>No departments yet. Add the first one.</EmptyState>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
+      {departments?.length === 0 && <EmptyState>
+          {tr('No departments yet. Add the first one.')}
+        </EmptyState>}
 
       <ul className="space-y-3">
         {departments?.map((department) => {
@@ -316,21 +336,21 @@ export function DepartmentsPage() {
                   aria-expanded={isOpen}
                   onClick={() => toggleExpanded(department.id)}
                 >
-                  {isOpen ? 'Hide locations' : 'Locations'}
+                  {isOpen ? tr('Hide locations') : tr('Locations')}
                 </button>
                 <button
                   type="button"
                   className={LINK}
                   onClick={() => setDialog({ kind: 'edit', department })}
                 >
-                  Edit
+                  {tr('Edit')}
                 </button>
                 <button
                   type="button"
                   className={LINK}
                   onClick={() => setDialog({ kind: 'toggle', department })}
                 >
-                  {department.is_active ? 'Deactivate' : 'Reactivate'}
+                  {department.is_active ? tr('Deactivate') : tr('Reactivate')}
                 </button>
               </div>
               {isOpen && <Locations department={department} open={setDialog} />}
@@ -346,7 +366,7 @@ export function DepartmentsPage() {
         <ToggleLocation location={dialog.location} onClose={close} />
       )}
       {dialog && dialog.kind !== 'toggle' && dialog.kind !== 'toggle-location' && (
-        <Modal title={DIALOG_TITLES[dialog.kind]} onClose={close}>
+        <Modal title={tr(DIALOG_TITLES[dialog.kind])} onClose={close}>
           {dialog.kind === 'create' && <DepartmentForm onClose={close} />}
           {dialog.kind === 'edit' && (
             <DepartmentForm department={dialog.department} onClose={close} />

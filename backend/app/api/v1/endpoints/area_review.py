@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, require, run_service
@@ -166,7 +167,7 @@ def list_area_check_flags(
 @router.patch("/flags/{flag_id}", summary="Adjust a flag's severity")
 def update_area_check_flag(flag_id: int, body: FlagUpdate, _: Reviewer, db: DbSession) -> FlagRead:
     flag = _flag(db, flag_id)
-    run_service(lambda: area_review.set_severity(flag, body.severity))
+    run_service(lambda: area_review.set_severity(db, flag, body.severity))
     db.commit()
     return _flag_read(flag, area_review.open_issues_by_flag(db, [flag]).get(flag.id))
 
@@ -234,35 +235,55 @@ def get_area_check_accuracy(
 # --- issues -----------------------------------------------------------------------
 
 
-def _item_link(db: Session, issue: AreaIssue) -> ItemLink | None:
-    if issue.item_id is None:
-        return None
-    item = db.get(Item, issue.item_id)
+def _item_link(db: Session, issue: AreaIssue, user: User) -> ItemLink | None:
+    # Hard rule 8: an assignee from another department sees the issue, not the item.
+    item = area_issues.visible_item(db, issue, user)
     return ItemLink(id=item.id, asset_id=item.asset_id, name=item.name) if item else None
 
 
-def _issue_fields(db: Session, issue: AreaIssue) -> dict:
+def _issue_fields(
+    db: Session, issue: AreaIssue, user: User, evidence_count: int | None = None
+) -> dict:
     return {
         **{c.key: getattr(issue, c.key) for c in issue.__table__.columns},
+        # The link itself is not shown to someone who may not see the item.
+        "item_id": issue.item_id if area_issues.visible_item(db, issue, user) else None,
         "checklist_item": issue.checklist_item,
         "location": issue.location,
         "assignee": issue.assignee,
         "is_overdue": area_issues.is_overdue(issue),
-        "item": _item_link(db, issue),
-        "evidence_count": len(issue.evidence),
+        "item": _item_link(db, issue, user),
+        "evidence_count": len(issue.evidence) if evidence_count is None else evidence_count,
     }
 
 
-def _issue_read(db: Session, issue: AreaIssue) -> IssueRead:
-    return IssueRead.model_validate(_issue_fields(db, issue))
+def _issue_page(
+    db: Session, rows: list[AreaIssue], user: User, total: int, limit: int, offset: int
+) -> Page[IssueRead]:
+    """A page of issues without a query per row: evidence is counted in one
+    statement and the linked items are loaded together."""
+    counts = area_issues.evidence_counts(db, [issue.id for issue in rows])
+    linked = {issue.item_id for issue in rows if issue.item_id is not None}
+    if linked:
+        # Into the session, so the per-row lookups below cost nothing.
+        _ = db.scalars(select(Item).where(Item.id.in_(linked))).all()
+    return Page(
+        items=[
+            IssueRead.model_validate(_issue_fields(db, issue, user, counts.get(issue.id, 0)))
+            for issue in rows
+        ],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
-def _issue_detail(db: Session, issue: AreaIssue) -> IssueDetail:
+def _issue_detail(db: Session, issue: AreaIssue, user: User) -> IssueDetail:
     db.refresh(issue)
     result = area_issues.after_result(db, issue)
     return IssueDetail.model_validate(
         {
-            **_issue_fields(db, issue),
+            **_issue_fields(db, issue, user),
             "evidence": [
                 EvidenceRead(
                     id=e.id,
@@ -273,7 +294,7 @@ def _issue_detail(db: Session, issue: AreaIssue) -> IssueDetail:
                 )
                 for e in issue.evidence
             ],
-            "events": issue.events,
+            "events": area_issues.events_for(db, issue, user),
             "after_result": AfterResultRead(**result) if result else None,
         }
     )
@@ -288,7 +309,7 @@ def _issue(db: Session, issue_id: int, user: User) -> AreaIssue:
 
 @router.get("/issues", summary="List issues")
 def list_area_issues(
-    _: Reviewer,
+    user: Reviewer,
     db: DbSession,
     status_: Annotated[IssueStatus | None, Query(alias="status")] = None,
     active: Annotated[bool, Query(description="Everything not closed")] = False,
@@ -315,9 +336,7 @@ def list_area_issues(
         assignee_id=assignee_id,
         overdue=overdue,
     )
-    return Page(
-        items=[_issue_read(db, issue) for issue in rows], total=total, limit=limit, offset=offset
-    )
+    return _issue_page(db, rows, user, total, limit, offset)
 
 
 @router.get("/my/issues", summary="List the issues assigned to me")
@@ -331,16 +350,14 @@ def list_my_area_issues(
     rows, total = area_issues.list_issues(
         db, limit=limit, offset=offset, assignee_id=user.id, active_only=active
     )
-    return Page(
-        items=[_issue_read(db, issue) for issue in rows], total=total, limit=limit, offset=offset
-    )
+    return _issue_page(db, rows, user, total, limit, offset)
 
 
 @router.get("/issues/{issue_id}", summary="Get an issue with its photos and history")
 def get_area_issue(issue_id: int, user: Submitter, db: DbSession) -> IssueDetail:
     """A reviewer, or the person it is assigned to. `after_result` is what the
     model made of the latest "after" photo - read it before closing."""
-    return _issue_detail(db, _issue(db, issue_id, user))
+    return _issue_detail(db, _issue(db, issue_id, user), user)
 
 
 @router.patch("/issues/{issue_id}", summary="Assign an issue, or change its severity or due date")
@@ -367,7 +384,7 @@ def update_area_issue(
     run_service(apply)
     db.commit()
     notifications.deliver(db, saved)
-    return _issue_detail(db, issue)
+    return _issue_detail(db, issue, user)
 
 
 @router.post("/issues/{issue_id}/status", summary="Start work on, reopen or close an issue")
@@ -377,7 +394,7 @@ def change_area_issue_status(
     issue = _issue(db, issue_id, user)
     run_service(lambda: area_issues.change_status(db, issue, body.status, user, body.comment))
     db.commit()
-    return _issue_detail(db, issue)
+    return _issue_detail(db, issue, user)
 
 
 @router.post("/issues/{issue_id}/comments", summary="Comment on an issue")
@@ -387,7 +404,7 @@ def comment_on_area_issue(
     issue = _issue(db, issue_id, user)
     area_issues.comment(db, issue, body.comment, user)
     db.commit()
-    return _issue_detail(db, issue)
+    return _issue_detail(db, issue, user)
 
 
 @router.post("/issues/{issue_id}/resolve", summary='Resolve an issue with an "after" photo')
@@ -400,4 +417,4 @@ def resolve_area_issue(
     issue = _issue(db, issue_id, user)
     run_service(lambda: area_issues.resolve_with_photos(db, issue, body.photo_ids, user))
     db.commit()
-    return _issue_detail(db, issue)
+    return _issue_detail(db, issue, user)

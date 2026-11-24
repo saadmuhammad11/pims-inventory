@@ -12,10 +12,10 @@ from datetime import UTC, date, datetime, timedelta
 
 import structlog
 from sqlalchemy import case, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
-from app.core.permissions import Permission, has_permission
+from app.core.permissions import Permission, can_view_item, department_scope, has_permission
 from app.models import (
     AreaCheckFlag,
     AreaCheckSubmission,
@@ -42,6 +42,13 @@ from app.services.custom_fields import field_error
 from app.services.errors import Conflict, Forbidden, ValidationFailed
 
 log = structlog.get_logger(__name__)
+
+# What the person an issue is given to reads - on the lock screen too, and
+# many of them read little English. Urdu first, then English, both short;
+# never what or where (hard rule 2).
+ASSIGNED_TITLE = "آپ کو ایک کام دیا گیا ہے / An issue was assigned to you"
+ASSIGNED_BODY = "کھول کر دیکھیں کہ کیا ٹھیک کرنا ہے اور کہاں۔ / Open it to see what and where."
+OVERDUE_TITLE = "کام کا وقت گزر گیا / Area check issue overdue"
 
 ACTIVE = (IssueStatus.OPEN, IssueStatus.ASSIGNED, IssueStatus.IN_PROGRESS)
 NOT_CLOSED = (*ACTIVE, IssueStatus.RESOLVED)
@@ -74,6 +81,68 @@ def _event(
             to_value=None if new is None else str(new),
             comment=comment,
         )
+    )
+
+
+REPAIR_LOGGED = "Repair logged for "
+HIDDEN_ITEM = "an item of another department"
+
+
+def visible_item(db: Session, issue: AreaIssue, user: User) -> Item | None:
+    """The inventory item the issue is tied to - if this person may see that
+    item. An assignee sees the issue, not another department's inventory."""
+    if issue.item_id is None:
+        return None
+    item = db.get(Item, issue.item_id)
+    return item if item is not None and can_view_item(user, item) else None
+
+
+def events_for(db: Session, issue: AreaIssue, user: User) -> list[dict]:
+    """The issue's history as this person may read it: where an entry names
+    an item of a department that is not theirs, the item is not named."""
+    everything = department_scope(user) is None
+    seen: dict[str, bool] = {}
+
+    def hidden(reference: str | None) -> bool:
+        if everything or not reference:
+            return False
+        if reference not in seen:
+            by = Item.id == int(reference) if reference.isdigit() else Item.asset_id == reference
+            item = db.scalar(select(Item).where(by))
+            seen[reference] = item is None or not can_view_item(user, item)
+        return seen[reference]
+
+    rows = []
+    for event in issue.events:
+        old, new, text = event.from_value, event.to_value, event.comment
+        if event.kind == IssueEventKind.ITEM_LINKED:
+            old = HIDDEN_ITEM if hidden(old) else old
+            new = HIDDEN_ITEM if hidden(new) else new
+        elif text and text.startswith(REPAIR_LOGGED) and hidden(text[len(REPAIR_LOGGED) :]):
+            text = f"{REPAIR_LOGGED}{HIDDEN_ITEM}"
+        rows.append(
+            {
+                "id": event.id,
+                "created_at": event.created_at,
+                "kind": event.kind,
+                "user": event.user,
+                "from_value": old,
+                "to_value": new,
+                "comment": text,
+            }
+        )
+    return rows
+
+
+def evidence_counts(db: Session, issue_ids: list[int]) -> dict[int, int]:
+    if not issue_ids:
+        return {}
+    return dict(
+        db.execute(
+            select(AreaIssueEvidence.issue_id, func.count())
+            .where(AreaIssueEvidence.issue_id.in_(issue_ids))
+            .group_by(AreaIssueEvidence.issue_id)
+        ).all()
     )
 
 
@@ -207,8 +276,8 @@ def assign(
         db,
         [assignee.id],
         kind=NotificationKind.AREA_ISSUE,
-        title="An issue was assigned to you",
-        body="An area check issue needs your attention. Open it to see what and where.",
+        title=ASSIGNED_TITLE,
+        body=ASSIGNED_BODY,
         url=issue_url(issue.id),
     )
 
@@ -348,9 +417,7 @@ def link_item(
         )
         db.flush()
         issue.repair_log_id = repair.id
-        _event(
-            db, issue, IssueEventKind.COMMENT, user, comment=f"Repair logged for {item.asset_id}"
-        )
+        _event(db, issue, IssueEventKind.COMMENT, user, comment=f"{REPAIR_LOGGED}{item.asset_id}")
 
 
 def comment(db: Session, issue: AreaIssue, text: str, user: User) -> None:
@@ -450,6 +517,12 @@ def list_issues(
     rows = db.scalars(
         select(AreaIssue)
         .where(*where)
+        # What a list row shows, loaded for the page at once.
+        .options(
+            selectinload(AreaIssue.checklist_item),
+            selectinload(AreaIssue.location),
+            selectinload(AreaIssue.assignee),
+        )
         .order_by(
             (AreaIssue.status == IssueStatus.CLOSED),
             SEVERITY_RANK,  # critical first
@@ -467,6 +540,15 @@ def is_overdue(issue: AreaIssue) -> bool:
 
 
 # --- the clock --------------------------------------------------------------------
+
+
+def overdue_body(count: int) -> str:
+    """For the person the issues are assigned to: Urdu first, then English."""
+    english = (
+        f"{count} issue{'' if count == 1 else 's'} assigned to you "
+        f"{'is' if count == 1 else 'are'} past the due date."
+    )
+    return f"آپ کے ذمے {count} کام کا وقت گزر چکا ہے۔ / {english}"
 
 
 def notify_overdue(db: Session) -> list[Notification]:
@@ -498,9 +580,8 @@ def notify_overdue(db: Session) -> list[Notification]:
             db,
             [user_id],
             kind=NotificationKind.AREA_ISSUE,
-            title="Area check issue overdue",
-            body=f"{count} issue{'' if count == 1 else 's'} assigned to you "
-            f"{'is' if count == 1 else 'are'} past the due date.",
+            title=OVERDUE_TITLE,
+            body=overdue_body(count),
             url="/area-checks/my-issues",
         )
     count = len(late)

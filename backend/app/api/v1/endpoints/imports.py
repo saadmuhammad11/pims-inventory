@@ -16,7 +16,7 @@ from typing import Annotated, Literal
 import structlog
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, require, run_service
@@ -232,6 +232,9 @@ def preview_import(
       manufacturer + serial number as an existing item or an earlier row.
     - **valid**: nothing to report."""
     batch = _batch(db, import_id)
+    # Locked until this answer is saved: an Import pressed meanwhile waits,
+    # and one already under way is seen here - it must not get a new mapping.
+    db.refresh(batch, with_for_update=True)
     if batch.status != "uploaded":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="This file has already been imported")
     rows = run_service(lambda: import_service.validate(db, batch, mapping))
@@ -253,7 +256,12 @@ def commit_import(
     with a new asset id, marked as imported (`is_imported`) and without photos
     - find them later with `GET /items?has_photo=false`. Rows with errors are
     left out; get them with the error report. An import cannot be undone as a
-    whole, and a file can be imported only once."""
+    whole, and a file can be imported only once.
+
+    Rows are saved 100 at a time. If the import stops part way (409, saying
+    how far it got), the batch is `importing`: the rows done are in the
+    inventory, and calling this again continues with the rest, using the
+    choices it was started with."""
     batch = _batch(db, import_id)
     try:
         run_service(
@@ -265,12 +273,17 @@ def commit_import(
                 skip_duplicates=body.skip_duplicates,
             )
         )
-        db.commit()
-    except IntegrityError:
+    except SQLAlchemyError:
         db.rollback()
+        log.exception("import_stopped", import_id=import_id, user_id=user.id)
+        stopped = _batch(db, import_id)
+        done = len(stopped.outcomes or [])
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            detail="The import could not be completed and nothing was imported. Try again.",
+            detail=(
+                f"The import stopped after {done} rows. Those rows are in the inventory; "
+                "press Import again to continue with the rest."
+            ),
         ) from None
     log.info(
         "import_committed",

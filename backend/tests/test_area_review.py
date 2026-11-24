@@ -331,7 +331,7 @@ def test_assigning_an_issue_tells_the_assignee(
 
     note = db.scalar(select(Notification).where(Notification.user_id == staff.id))
     assert (
-        note.title == "An issue was assigned to you"
+        note.title == "آپ کو ایک کام دیا گیا ہے / An issue was assigned to you"
         and note.url == f"/area-checks/issues/{issue_id}"
     )
     # Nothing about what or where leaves the machine in a push.
@@ -579,8 +579,10 @@ def test_overdue_issues_notify_the_assignee_and_admins_once(
     db.commit()
     assert area_schedule.tick(db, channels=channels).overdue == 2
     notes = {n.user_id: n for n in db.scalars(select(Notification))}
-    assert notes[staff.id].title == "Area check issue overdue"
-    assert notes[staff.id].body == "1 issue assigned to you is past the due date."
+    assert notes[staff.id].title == "کام کا وقت گزر گیا / Area check issue overdue"
+    assert notes[staff.id].body == (
+        "آپ کے ذمے 1 کام کا وقت گزر چکا ہے۔ / 1 issue assigned to you is past the due date."
+    )
     assert notes[admin.id].title == "Area check issues overdue"
     assert notes[admin.id].url == "/area-checks/issues?overdue=true"
     # Once - until the due date is moved and passes again.
@@ -640,3 +642,82 @@ def test_accuracy_report_counts_decisions_per_item(
         db.scalar(select(AreaCheckFlag.decision).where(AreaCheckFlag.id == bins[1]["id"]))
         == FlagDecision.ATTACHED
     )
+
+
+# --- audit fixes -------------------------------------------------------------------------
+
+
+def test_an_assignee_from_another_department_does_not_see_the_linked_item(
+    client: TestClient,
+    db: Session,
+    storage: LocalStorage,
+    staff: User,
+    admin_headers: dict,
+    ward: Location,
+    department: Department,
+) -> None:
+    from tests.conftest import auth_headers, make_user
+
+    elsewhere = Department(name="Stores", code="STO")
+    category = Category(name="Medical", code="MED")
+    db.add_all([elsewhere, category])
+    db.flush()
+    item = Item(
+        asset_id="PIMS-MED-2026-000007",
+        name="Infusion pump",
+        category_id=category.id,
+        department_id=elsewhere.id,
+        status=ItemStatus.IN_USE,
+        created_by_id=staff.id,
+    )
+    db.add(item)
+    db.commit()
+
+    analysed(db, storage, staff, ward, EQP_01={"status": "issue", "seen": "Cracked casing."})
+    flag = flags(client, admin_headers)[0]
+    issue_id = confirm(
+        client,
+        admin_headers,
+        flag["id"],
+        item_id=item.id,
+        create_repair=True,
+        assignee_id=staff.id,
+    )["issue_id"]
+
+    full = client.get(f"{BASE}/issues/{issue_id}", headers=admin_headers).json()
+    assert full["item"]["asset_id"] == item.asset_id
+    assert item.asset_id in str(full["events"])
+
+    staff_headers = auth_headers(client, staff)
+    mine = client.get(f"{BASE}/issues/{issue_id}", headers=staff_headers)
+    assert mine.status_code == 200, mine.text
+    assert mine.json()["item"] is None and mine.json().get("item_id") is None
+    assert item.asset_id not in mine.text and "Infusion pump" not in mine.text
+    assert "an item of another department" in mine.text
+    listed = client.get(f"{BASE}/my/issues", headers=staff_headers).json()["items"][0]
+    assert listed["item"] is None and listed["evidence_count"] == 1
+
+    # Someone of the item's own department, given the issue, does see it.
+    colleague = make_user(db, "storekeeper", Role.STAFF, department_id=elsewhere.id)
+    client.patch(
+        f"{BASE}/issues/{issue_id}", json={"assignee_id": colleague.id}, headers=admin_headers
+    )
+    theirs = client.get(f"{BASE}/issues/{issue_id}", headers=auth_headers(client, colleague))
+    assert theirs.json()["item"]["asset_id"] == item.asset_id
+
+
+def test_a_flag_is_decided_once(
+    client: TestClient,
+    db: Session,
+    storage: LocalStorage,
+    staff: User,
+    admin_headers: dict,
+    ward: Location,
+) -> None:
+    analysed(db, storage, staff, ward, SAF_06={"status": "issue", "seen": "Bare wires."})
+    flag_id = flags(client, admin_headers)[0]["id"]
+    confirm(client, admin_headers, flag_id)
+    late = client.post(f"{BASE}/flags/{flag_id}/reject", json={}, headers=admin_headers)
+    assert late.status_code == 409
+    again = client.post(f"{BASE}/flags/{flag_id}/confirm", json={}, headers=admin_headers)
+    assert again.status_code == 409

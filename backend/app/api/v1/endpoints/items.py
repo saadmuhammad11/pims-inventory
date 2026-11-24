@@ -235,9 +235,9 @@ def get_item_by_asset_id(
     `PIMS-MED-2026-000123`); this resolves a scan to the item. Letter case and
     surrounding spaces are ignored. 404 if no item has that asset id - which
     is also what a QR code from somewhere else produces."""
-    item_id = db.scalar(
-        select(Item.id).where(func.upper(Item.asset_id) == asset_id.strip().upper())
-    )
+    # Asset ids are always stored in capitals, so the scan is put in capitals
+    # and compared as it is: that is what lets the unique index answer it.
+    item_id = db.scalar(select(Item.id).where(Item.asset_id == asset_id.strip().upper()))
     if item_id is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
     return _detail(db, _load(db, item_id, user), user)
@@ -325,8 +325,7 @@ def delete_item(
     and its history are kept and stay visible to administrators."""
     item = _load(db, item_id, user)
     if item.deleted_at is None:
-        _run(lambda: lifecycle.ensure_mutable(item))
-        item.deleted_at = datetime.now(UTC)
+        _run(lambda: lifecycle.delete_item(db, item))
         db.commit()
 
 

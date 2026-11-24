@@ -15,8 +15,17 @@ self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
 /** Only ever a path inside this app - never wherever a message says to go. */
+// The web app has the same check in src/lib/appPath.ts - keep them in step.
 function appPath(url) {
-  return typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') ? url : '/'
+  if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return '/'
+  if (url.includes('\\')) return '/'
+  try {
+    const parsed = new URL(url, self.location.origin)
+    if (parsed.origin !== self.location.origin) return '/'
+    return parsed.pathname + parsed.search + parsed.hash
+  } catch {
+    return '/'
+  }
 }
 
 function windows() {

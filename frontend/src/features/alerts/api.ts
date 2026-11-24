@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { msg, type Tr, trNow } from '@/lib/i18n/tr'
 
 import type { Department } from '@/features/auth/types'
 import type { Page } from '@/features/items/types'
@@ -42,12 +43,21 @@ export interface AlertSummary {
   overdue: number
 }
 
+// English keys: show them with `tr(ALERT_LABELS[type])`.
 export const ALERT_LABELS: Record<AlertType, string> = {
-  warranty_expiry: 'Warranty expiring',
-  calibration_due: 'Calibration due',
-  amc_expiry: 'AMC expiring',
-  service_due: 'Service due',
+  warranty_expiry: msg('Warranty expiring'),
+  calibration_due: msg('Calibration due'),
+  amc_expiry: msg('AMC expiring'),
+  service_due: msg('Service due'),
 }
+const EXPIRED_LABELS: Partial<Record<AlertType, string>> = {
+  warranty_expiry: msg('Warranty expired'),
+  amc_expiry: msg('AMC expired'),
+}
+
+// Callers outside a component (and the tests) get the English.
+// Callers that hand in no `tr` get the language in force.
+const EN: Tr = trNow
 
 /** Whole days from today (local) to a YYYY-MM-DD date; negative = past. */
 export function daysUntil(isoDate: string, now = new Date()): number {
@@ -59,19 +69,20 @@ export function daysUntil(isoDate: string, now = new Date()): number {
 
 /** Warranties and contracts lapse; calibrations and services fall overdue. */
 const EXPIRES: AlertType[] = ['warranty_expiry', 'amc_expiry']
+export const isExpiry = (type: AlertType) => EXPIRES.includes(type)
 
 /** "Warranty expiring" before the date, "Warranty expired" after it. */
-export function alertTitle(type: AlertType, days: number): string {
-  if (days < 0 && EXPIRES.includes(type)) return ALERT_LABELS[type].replace('expiring', 'expired')
-  return ALERT_LABELS[type]
+export function alertTitle(type: AlertType, days: number, tr: Tr = EN): string {
+  return tr((days < 0 && EXPIRED_LABELS[type]) || ALERT_LABELS[type])
 }
 
 /** "in 5 days", "today", "3 days overdue" (or "3 days ago" for an expiry). */
-export function dueText(days: number, type?: AlertType): string {
-  if (days === 0) return 'today'
-  const count = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}`
-  if (days > 0) return `in ${count}`
-  return type && EXPIRES.includes(type) ? `${count} ago` : `${count} overdue`
+export function dueText(days: number, type?: AlertType, tr: Tr = EN): string {
+  if (days === 0) return tr('today')
+  const count = Math.abs(days)
+  if (days > 0) return count === 1 ? tr('in 1 day') : tr('in {count} days', { count })
+  if (type && isExpiry(type)) return count === 1 ? tr('1 day ago') : tr('{count} days ago', { count })
+  return count === 1 ? tr('1 day overdue') : tr('{count} days overdue', { count })
 }
 
 export interface AlertFilters {

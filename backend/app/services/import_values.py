@@ -9,6 +9,7 @@ import re
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
+from app.core import clock
 from app.models.enums import ItemStatus
 
 Cell = str | int | float | bool | None
@@ -142,7 +143,7 @@ def _year(text: str) -> int:
     year = int(text)
     if len(text) <= 2:
         # 25 -> 2025, 98 -> 1998: no register lists items bought far in the future.
-        year += 2000 if year <= (date.today().year % 100) + 10 else 1900
+        year += 2000 if year <= (clock.today().year % 100) + 10 else 1900
     return year
 
 

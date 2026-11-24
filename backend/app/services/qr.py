@@ -16,9 +16,12 @@ from app.core import branding
 
 
 def _qr(text: str) -> segno.QRCode:
-    # Level M survives a scuffed sticker while keeping modules large; micro
-    # QR is disabled because many phone scanners cannot read it.
-    return segno.make(text, error="m", micro=False)
+    # Level H: up to 30% of the code can be scratched off or dirty and it still
+    # reads (stickers on ward equipment get scrubbed). An asset id still fits a
+    # small code (version 2, 25 x 25 modules). Level M, used for stickers
+    # printed before 2026-11-23, recovers half as much. Micro QR is disabled
+    # because many phone scanners cannot read it.
+    return segno.make(text, error="h", micro=False)
 
 
 def qr_png(text: str, *, scale: int = 10) -> bytes:

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
 import { NavLink } from 'react-router'
 
 import {
@@ -12,6 +12,8 @@ import {
   DashboardIcon,
   InventoryIcon,
   PlusIcon,
+  ScanIcon,
+  StockTakeIcon,
   ReportIcon,
   UploadIcon,
   HistoryIcon,
@@ -26,10 +28,13 @@ import { useChangeRequests } from '@/features/lifecycle/api'
 import { useMaintenanceSummary } from '@/features/maintenance/api'
 import { PimsLogo } from '@/components/PimsLogo'
 import { PoweredBy } from '@/components/PoweredBy'
+import { type StaffText, useShellText } from '@/lib/i18n/staffText'
 
 interface NavItem {
   to: string
   label: string
+  /** The label staff and managers see, in their language (see staffText). */
+  text?: keyof StaffText
   icon: ReactNode
   end?: boolean
   /** Hidden unless the user holds this permission. */
@@ -42,24 +47,47 @@ interface NavItem {
 
 interface NavSection {
   title?: string
+  text?: keyof StaffText
   items: NavItem[]
 }
 
 const NAV: NavSection[] = [
   {
     items: [
-      { to: '/', label: 'Dashboard', icon: <DashboardIcon />, end: true },
+      { to: '/', label: 'Dashboard', text: 'navDashboard', icon: <DashboardIcon />, end: true },
+      {
+        to: '/scan',
+        label: 'Scan',
+        text: 'navScan',
+        icon: <ScanIcon />,
+        permission: 'inventory:view',
+      },
+      {
+        to: '/verifications',
+        label: 'Stock-take',
+        text: 'navStockTake',
+        icon: <StockTakeIcon />,
+        permission: 'verifications:manage',
+      },
       {
         to: '/inventory',
         label: 'Inventory',
+        text: 'navInventory',
         icon: <InventoryIcon />,
         end: true,
         permission: 'inventory:view',
       },
-      { to: '/inventory/new', label: 'Add item', icon: <PlusIcon />, permission: 'items:create' },
+      {
+        to: '/inventory/new',
+        label: 'Add item',
+        text: 'navAddItem',
+        icon: <PlusIcon />,
+        permission: 'items:create',
+      },
       {
         to: '/maintenance',
         label: 'Maintenance records',
+        text: 'navMaintenance',
         icon: <WrenchIcon />,
         permission: 'inventory:view',
         badge: 'maintenance',
@@ -68,11 +96,13 @@ const NAV: NavSection[] = [
   },
   {
     title: 'Area Checks',
+    text: 'navAreaChecks',
     items: [
       // Administrators review checks; they are not asked to send them.
       {
         to: '/area-checks/submit',
         label: 'Submit check',
+        text: 'navSubmitCheck',
         icon: <CameraIcon />,
         permission: 'area_checks:submit',
         unless: 'area_checks:review',
@@ -80,6 +110,7 @@ const NAV: NavSection[] = [
       {
         to: '/area-checks/history',
         label: 'My history',
+        text: 'navMyHistory',
         icon: <HistoryIcon />,
         permission: 'area_checks:submit',
         unless: 'area_checks:review',
@@ -87,6 +118,7 @@ const NAV: NavSection[] = [
       {
         to: '/area-checks/my-issues',
         label: 'My issues',
+        text: 'navMyIssues',
         icon: <WrenchIcon />,
         permission: 'area_checks:submit',
         unless: 'area_checks:review',
@@ -95,6 +127,7 @@ const NAV: NavSection[] = [
       {
         to: '/area-checks/review',
         label: 'Review queue',
+        text: 'navReviewQueue',
         icon: <ApprovalIcon />,
         permission: 'area_checks:review',
         badge: 'review',
@@ -102,18 +135,21 @@ const NAV: NavSection[] = [
       {
         to: '/area-checks/issues',
         label: 'Issues',
+        text: 'navIssues',
         icon: <WrenchIcon />,
         permission: 'area_checks:review',
       },
       {
         to: '/area-checks/compliance',
         label: 'Compliance',
+        text: 'navCompliance',
         icon: <ReportIcon />,
         permission: 'area_checks:review',
       },
       {
         to: '/area-checks/settings',
         label: 'Checklist settings',
+        text: 'navChecklistSettings',
         icon: <ChecklistIcon />,
         permission: 'area_checks:manage',
       },
@@ -121,10 +157,12 @@ const NAV: NavSection[] = [
   },
   {
     title: 'Administration',
+    text: 'navAdministration',
     items: [
       {
         to: '/admin/approvals',
         label: 'Approvals',
+        text: 'navApprovals',
         icon: <ApprovalIcon />,
         permission: 'status:approve',
         badge: 'approvals',
@@ -132,6 +170,7 @@ const NAV: NavSection[] = [
       {
         to: '/alerts',
         label: 'Alerts',
+        text: 'navAlerts',
         icon: <BellIcon />,
         permission: 'alerts:manage',
         badge: 'alerts',
@@ -139,25 +178,35 @@ const NAV: NavSection[] = [
       {
         to: '/admin/reports',
         label: 'Reports',
+        text: 'navReports',
         icon: <ReportIcon />,
         permission: 'exports:create',
       },
       {
         to: '/admin/import',
         label: 'Import',
+        text: 'navImport',
         icon: <UploadIcon />,
         permission: 'items:import',
       },
       {
         to: '/admin/activity',
         label: 'Activity log',
+        text: 'navActivityLog',
         icon: <HistoryIcon />,
         permission: 'audit:view',
       },
-      { to: '/admin/users', label: 'Users', icon: <UsersIcon />, permission: 'users:manage' },
+      {
+        to: '/admin/users',
+        label: 'Users',
+        text: 'navUsers',
+        icon: <UsersIcon />,
+        permission: 'users:manage',
+      },
       {
         to: '/admin/users',
         label: 'My team',
+        text: 'navMyTeam',
         icon: <UsersIcon />,
         permission: 'users:manage_department',
         unless: 'users:manage',
@@ -165,12 +214,14 @@ const NAV: NavSection[] = [
       {
         to: '/admin/categories',
         label: 'Categories & fields',
+        text: 'navCategories',
         icon: <CategoryIcon />,
         permission: 'reference:manage',
       },
       {
         to: '/admin/departments',
         label: 'Departments & locations',
+        text: 'navDepartments',
         icon: <BuildingIcon />,
         permission: 'reference:manage',
       },
@@ -199,17 +250,32 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     useMyIssues(can('area_checks:submit') && !can('area_checks:review')).data?.total ?? 0
   const badges = { approvals, alerts, maintenance, review, myIssues }
 
-  const sections = NAV.map((section) => ({
-    ...section,
+  // The menu in the language chosen in the top bar.
+  const { t, language, dir } = useShellText(
+    can('area_checks:submit') && !can('area_checks:review'),
+  )
+  const sections = NAV.map((section) => {
     // A department manager's section is about their department, not the hospital.
-    title:
-      section.title === 'Administration' && !can('inventory:view_all')
-        ? 'My department'
-        : section.title,
-    items: section.items.filter(
-      (item) => (!item.permission || can(item.permission)) && !(item.unless && can(item.unless)),
-    ),
-  })).filter((section) => section.items.length > 0)
+    const mine = section.title === 'Administration' && !can('inventory:view_all')
+    return {
+      key: section.title ?? 'main',
+      title: mine ? t.navMyDepartment : section.text ? t[section.text] : section.title,
+      items: section.items
+        .filter(
+          (item) =>
+            (!item.permission || can(item.permission)) && !(item.unless && can(item.unless)),
+        )
+        .map((item) => ({ ...item, label: item.text ? t[item.text] : item.label })),
+    }
+  }).filter((section) => section.items.length > 0)
+
+  // Escape closes the drawer.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
   return (
     <>
@@ -222,8 +288,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-primary-800 text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-primary-800 text-white transition-[transform,visibility] duration-200 lg:visible lg:static lg:translate-x-0 ${
+          // Closed, the drawer is off screen: `invisible` also keeps the
+          // keyboard and screen readers out of it.
+          open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
@@ -232,7 +300,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             <div className="min-w-0">
               <div className="text-base font-semibold tracking-tight">PIMS Inventory</div>
               <div className="text-[11px] leading-tight text-primary-200">
-                Pakistan Institute of Medical Sciences
+                {t.hospitalName}
               </div>
             </div>
           </div>
@@ -240,15 +308,20 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             type="button"
             onClick={onClose}
             className="-mr-2 rounded-md p-2 text-primary-100 hover:bg-primary-700 lg:hidden"
-            aria-label="Close menu"
+            aria-label={t.navClose}
           >
             <CloseIcon />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="Main">
+        <nav
+          className="flex-1 space-y-6 overflow-y-auto px-3 py-4"
+          aria-label={t.navMain}
+          lang={language}
+          dir={dir}
+        >
           {sections.map((section) => (
-            <div key={section.title ?? 'main'} className="space-y-1">
+            <div key={section.key} className="space-y-1">
               {section.title && (
                 <div className="px-3 pb-1 text-xs font-semibold tracking-wider text-accent/80 uppercase">
                   {section.title}
@@ -271,7 +344,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   {item.icon}
                   {item.label}
                   {item.badge && badges[item.badge] > 0 && (
-                    <span className="ml-auto rounded-full bg-warning-400 px-2 py-0.5 text-xs font-semibold text-warning-950">
+                    <span className="ms-auto rounded-full bg-warning-400 px-2 py-0.5 text-xs font-semibold text-warning-950">
                       {badges[item.badge]}
                     </span>
                   )}

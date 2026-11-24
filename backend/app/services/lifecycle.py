@@ -8,12 +8,13 @@ transaction. Callers commit.
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, inspect, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, object_session
 
 from app.core import clock
 from app.core.config import get_settings
-from app.core.permissions import can_approve_status, can_approve_transfer
+from app.core.permissions import can_approve_status, can_approve_transfer, can_view_item
 from app.models import (
     ChangeRequest,
     Department,
@@ -27,18 +28,34 @@ from app.models import (
 from app.models.enums import ItemStatus, RequestStatus, RequestType
 from app.schemas.lifecycle import RepairClose, RepairCreate
 from app.services.custom_fields import field_error
-from app.services.errors import Conflict, Forbidden, ValidationFailed
+from app.services.errors import Conflict, Forbidden, NotFound, ValidationFailed
 
 # Entering or leaving these needs an administrator.
 RESTRICTED_STATUSES = {ItemStatus.CONDEMNED, ItemStatus.DISPOSED}
 
 
-def ensure_mutable(item: Item) -> None:
-    """Deleted and disposed items are read-only, for everyone."""
+def ensure_mutable(item: Item, viewer: User | None = None) -> None:
+    """Deleted and disposed items are read-only, for everyone.
+
+    `viewer`: the person acting. Their right to see the item was checked when
+    it was loaded; it is checked again on the fresh copy, so an item that
+    moved to another department in between is not changed by its old one
+    (raises NotFound - another department's item is a 404).
+
+    Also locks the item's row until the transaction ends, and reads it afresh
+    first: every write path calls this before changing anything, so two
+    changes to one item happen one after the other, each seeing the other's
+    result - a status change saved at the moment of a disposal cannot write
+    the item back to "in use". Call it before modifying the item."""
+    session = object_session(item)
+    if session is not None and inspect(item).persistent:
+        session.refresh(item, with_for_update=True)
     if item.deleted_at is not None:
         raise Conflict("This item has been deleted")
     if item.status == ItemStatus.DISPOSED:
         raise Conflict("This item has been disposed and is read-only")
+    if viewer is not None and not can_view_item(viewer, item):
+        raise NotFound("Item not found")
 
 
 # --- applying changes ------------------------------------------------------------
@@ -65,16 +82,34 @@ def _apply_status(
     item.status = new_status
     if new_status == ItemStatus.DISPOSED:
         # Nothing further can happen to a disposed item.
-        others = db.scalars(
-            select(ChangeRequest).where(
-                ChangeRequest.item_id == item.id, ChangeRequest.status == RequestStatus.PENDING
-            )
+        _cancel_pending(db, item, "Cancelled automatically: the item was disposed", keep=request)
+
+
+def _cancel_pending(
+    db: Session, item: Item, remarks: str, keep: ChangeRequest | None = None
+) -> None:
+    others = db.scalars(
+        select(ChangeRequest).where(
+            ChangeRequest.item_id == item.id, ChangeRequest.status == RequestStatus.PENDING
         )
-        for other in others:
-            if other is not request:
-                other.status = RequestStatus.CANCELLED
-                other.decided_at = datetime.now(UTC)
-                other.decision_remarks = "Cancelled automatically: the item was disposed"
+    )
+    for other in others:
+        if other is not keep:
+            other.status = RequestStatus.CANCELLED
+            other.decided_at = datetime.now(UTC)
+            other.decision_remarks = remarks
+
+
+def delete_item(db: Session, item: Item) -> None:
+    """Soft-deletes an item. Like disposal, nothing can happen to it any more:
+    its pending requests are cancelled (they could never be approved) and its
+    active alerts closed. The caller commits."""
+    from app.services import alerts  # alerts -> notifications -> ...: import late
+
+    ensure_mutable(item)
+    item.deleted_at = datetime.now(UTC)
+    _cancel_pending(db, item, "Cancelled automatically: the item was deleted")
+    alerts.check_item(db, item)
 
 
 def _apply_transfer(
@@ -109,6 +144,8 @@ def _new_request(
     flush. Only a request that will actually wait is refused when one of the
     same kind is already waiting."""
     request_type = values["request_type"]
+    kind = "status change" if request_type == RequestType.STATUS_CHANGE else "transfer"
+    waiting = Conflict(f"A {kind} request for this item is already waiting for approval")
     if not apply_now:
         already_pending = db.scalar(
             select(ChangeRequest.id).where(
@@ -118,8 +155,7 @@ def _new_request(
             )
         )
         if already_pending:
-            kind = "status change" if request_type == RequestType.STATUS_CHANGE else "transfer"
-            raise Conflict(f"A {kind} request for this item is already waiting for approval")
+            raise waiting
     request = ChangeRequest(
         item_id=item.id,
         requested_by_id=user.id,
@@ -129,6 +165,17 @@ def _new_request(
         **values,
     )
     db.add(request)
+    if not apply_now:
+        # Two people asking at the same moment both pass the check above; the
+        # unique index lets one through. The other is told the same thing.
+        try:
+            with db.begin_nested():
+                db.flush()
+        except IntegrityError as exc:
+            if "uq_change_requests_one_pending_per_item_type" not in str(exc.orig):
+                raise
+            db.expunge(request)
+            raise waiting from None
     return request
 
 
@@ -147,7 +194,7 @@ def request_status_change(
 ) -> ChangeRequest:
     """Applied at once when the user may make this change themselves (the
     request is then recorded as approved); otherwise left pending."""
-    ensure_mutable(item)
+    ensure_mutable(item, viewer=user)
     if target == item.status:
         raise Conflict(f"The item is already {target.value.replace('_', ' ')}")
 
@@ -179,7 +226,7 @@ def request_transfer(
     reason: str,
     user: User,
 ) -> ChangeRequest:
-    ensure_mutable(item)
+    ensure_mutable(item, viewer=user)
     errors = []
     department = db.get(Department, department_id)
     if department is None or not department.is_active:
@@ -213,6 +260,16 @@ def request_transfer(
 # --- decisions -------------------------------------------------------------------------
 
 
+def _lock(db: Session, request: ChangeRequest) -> None:
+    """The item and then the request, locked and read afresh: two people
+    deciding (or one deciding while the requester cancels) go one after the
+    other, and the second is told it has already been decided. Always the
+    item first - the order every other write takes - so no two can deadlock
+    (a disposal cancels the item's other requests while holding the item)."""
+    db.refresh(request.item, with_for_update=True)
+    db.refresh(request, with_for_update=True)
+
+
 def _check_can_decide(request: ChangeRequest, user: User) -> None:
     item = request.item
     if request.request_type == RequestType.STATUS_CHANGE:
@@ -227,9 +284,10 @@ def _check_can_decide(request: ChangeRequest, user: User) -> None:
 
 
 def approve_request(db: Session, request: ChangeRequest, user: User, remarks: str | None) -> None:
+    _lock(db, request)
     _check_can_decide(request, user)
     item = request.item
-    ensure_mutable(item)
+    ensure_mutable(item, viewer=user)
     if request.request_type == RequestType.STATUS_CHANGE:
         assert request.target_status is not None
         if item.status == request.target_status:
@@ -237,6 +295,16 @@ def approve_request(db: Session, request: ChangeRequest, user: User, remarks: st
         _apply_status(db, item, request.target_status, request.reason, user, request)
     else:
         assert request.to_department_id is not None
+        # Checked when the request was made; it may have waited weeks since.
+        department = db.get(Department, request.to_department_id)
+        if department is None or not department.is_active:
+            raise Conflict("The department this transfer is to has been closed; reject it instead")
+        if request.to_location_id is not None:
+            location = db.get(Location, request.to_location_id)
+            if location is None or not location.is_active:
+                raise Conflict(
+                    "The location this transfer is to has been closed; reject it instead"
+                )
         _apply_transfer(
             db, item, request.to_department_id, request.to_location_id, request.reason, user,
             request,
@@ -245,6 +313,7 @@ def approve_request(db: Session, request: ChangeRequest, user: User, remarks: st
 
 
 def reject_request(db: Session, request: ChangeRequest, user: User, remarks: str | None) -> None:
+    _lock(db, request)
     _check_can_decide(request, user)
     if not remarks:
         raise ValidationFailed([field_error("remarks", "Say why the request is rejected")])
@@ -256,6 +325,7 @@ def reject_request(db: Session, request: ChangeRequest, user: User, remarks: str
 
 def cancel_request(db: Session, request: ChangeRequest, user: User) -> None:
     """The person who made a request can withdraw it while it is pending."""
+    _lock(db, request)
     if request.requested_by_id != user.id:
         raise Forbidden("Only the person who made the request can cancel it")
     if request.status != RequestStatus.PENDING:
@@ -268,7 +338,7 @@ def cancel_request(db: Session, request: ChangeRequest, user: User) -> None:
 
 
 def log_repair(db: Session, item: Item, body: RepairCreate, user: User) -> RepairLog:
-    ensure_mutable(item)
+    ensure_mutable(item, viewer=user)
     repair = RepairLog(
         item_id=item.id,
         logged_by_id=user.id,
@@ -292,11 +362,14 @@ def close_repair(db: Session, repair: RepairLog, body: RepairClose, user: User) 
     """Closes the repair and, if this repair is what put the item under
     repair and no other repair is still open, returns the item to its
     earlier status."""
-    if repair.deleted_at is not None or not repair.is_open:
-        raise Conflict("This repair is already closed")
     item = db.get(Item, repair.item_id)
     assert item is not None
-    ensure_mutable(item)
+    ensure_mutable(item, viewer=user)
+    # Re-read under the item's lock: a close or a removal that finished while
+    # this one waited must be seen, not overwritten.
+    db.refresh(repair, with_for_update=True)
+    if repair.deleted_at is not None or not repair.is_open:
+        raise Conflict("This repair is already closed")
 
     for field, value in body.model_dump(exclude_unset=True).items():
         if value is not None:
@@ -306,18 +379,47 @@ def close_repair(db: Session, repair: RepairLog, body: RepairClose, user: User) 
     if repair.downtime_days is None:
         repair.downtime_days = max((clock.today() - repair.repair_date).days, 0)
 
-    other_open = db.scalar(
-        select(func.count())
-        .select_from(RepairLog)
-        .where(
-            RepairLog.item_id == item.id,
-            RepairLog.id != repair.id,
-            RepairLog.closed_at.is_(None),
-            RepairLog.deleted_at.is_(None),
-        )
-    )
+    other_open = _other_open_repairs(db, item, repair)
     if repair.previous_status and item.status == ItemStatus.UNDER_REPAIR and not other_open:
         _apply_status(db, item, repair.previous_status, "Repair completed", user)
+
+
+def _other_open_repairs(db: Session, item: Item, repair: RepairLog) -> int:
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(RepairLog)
+            .where(
+                RepairLog.item_id == item.id,
+                RepairLog.id != repair.id,
+                RepairLog.closed_at.is_(None),
+                RepairLog.deleted_at.is_(None),
+            )
+        )
+        or 0
+    )
+
+
+def delete_repair(db: Session, repair: RepairLog, user: User) -> None:
+    """Removes a repair logged by mistake (soft delete). If it is the open
+    repair that put the item under repair, the item goes back to its earlier
+    status, exactly as when a repair is closed - otherwise nothing would ever
+    bring it back."""
+    item = db.get(Item, repair.item_id)
+    assert item is not None
+    ensure_mutable(item, viewer=user)
+    db.refresh(repair, with_for_update=True)  # see close_repair
+    if repair.deleted_at is not None:
+        raise Conflict("This repair has already been removed")
+    was_open = repair.is_open
+    repair.deleted_at = datetime.now(UTC)
+    if (
+        was_open
+        and repair.previous_status
+        and item.status == ItemStatus.UNDER_REPAIR
+        and not _other_open_repairs(db, item, repair)
+    ):
+        _apply_status(db, item, repair.previous_status, "Repair entry removed", user)
 
 
 def repair_totals(db: Session, item_id: int) -> tuple[int, int, Decimal]:

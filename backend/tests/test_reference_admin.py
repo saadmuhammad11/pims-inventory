@@ -547,3 +547,17 @@ def test_reference_changes_are_audited(
     rows = db.query(AuditLog).filter_by(entity_type="category_fields", entity_id=field["id"]).all()
     assert [(r.action, r.user_id) for r in rows] == [("create", admin.id), ("update", admin.id)]
     assert rows[1].after == {"is_active": False}
+
+
+def test_hospital_wide_item_counts_are_for_those_who_manage_categories(
+    client: TestClient,
+    admin_headers: dict,
+    staff_headers: dict,
+    category: dict,
+    department: Department,
+) -> None:
+    register(client, admin_headers, category, department)
+    seen_by_admin = categories(client, admin_headers)[0]
+    seen_by_staff = categories(client, staff_headers)[0]
+    assert seen_by_admin["item_count"] == 1
+    assert seen_by_staff["item_count"] == 0 and seen_by_staff["code_locked"] is True

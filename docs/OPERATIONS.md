@@ -34,6 +34,15 @@ Two things live in the project folder, not in a volume, and matter as much:
   `certs/ca/rootCA-key.pem` is a secret: anyone holding it can impersonate any
   website to those devices. Never copy it off the server except in a backup.
 - **`.env`** - passwords, `JWT_SECRET`, and the push keys (`VAPID_*`).
+  `./run.sh` keeps it readable by its owner only (mode 600).
+
+Every container has a memory limit and rotated logs (5 files of 20 MB each,
+so `./run.sh logs` reaches back that far and no further). The limits are in
+`docker-compose.prod.yml` (`mem_limit`): backend 8 GB, database 4 GB, worker
+4 GB, scheduler 2 GB, backup 1 GB, web 512 MB - far above what each uses
+(`docker stats`), there only to stop a runaway. The machine is shared with
+the model servers; if it runs out of memory altogether the worker is the
+first PIMS container the kernel stops and the database the last.
 
 HTTPS itself - the local certificate authority, setting up devices, and
 moving to a real domain - is described in the README, section "HTTPS".
@@ -43,9 +52,12 @@ moving to a real domain - is described in the README, section "HTTPS".
 
 ## Before real use
 
-1. **Change the placeholder secrets in `.env`.** `./run.sh` warns while they are
-   still there.
-   - `JWT_SECRET`: `openssl rand -hex 32`. Changing it signs everyone out.
+1. **Change the placeholder passwords in `.env`.** `./run.sh` warns while they
+   are still there. It never prints a password: at the end it lists the
+   seeded user names and points at `.env`.
+   - `JWT_SECRET`: nothing to do. `./run.sh` generates one the first time
+     (when it is missing or still the placeholder) and never replaces a real
+     one. To change it yourself: `openssl rand -hex 32`; that signs everyone out.
    - `SEED_*_PASSWORD`: only used when the database is first created. If the
      system has already been started, change the passwords in the app instead
      (Users -> Reset password, or the user menu -> Change password).
@@ -85,14 +97,28 @@ moving to a real domain - is described in the README, section "HTTPS".
 ## Backups
 
 The `backup` container makes a backup every day at `BACKUP_HOUR_UTC`
-(default 21 = 02:00 in Pakistan), and catches up if the machine was off:
+(default 21 = 02:00 in Pakistan), and catches up if the machine was off. A
+backup made by hand during the day does not replace the night's one. Each
+dump is read back (`pg_restore --list`) before it counts.
 
 ```
 backups/
   db/pims-YYYYMMDD-HHMMSS.dump    the whole database (kept BACKUP_KEEP_DAYS, default 30)
   photos/                         a mirror of every item photo
   certs/ca/                       the local certificate authority (CERT_MODE=mkcert)
+  last-success                    when a backup last succeeded (seconds since 1970, UTC)
+  last-failure                    only while the latest attempt failed: when, and why
 ```
+
+**Is it working?** `./run.sh status` shows the `backup` container as
+`healthy` while the last successful backup is less than 26 hours old, and
+`unhealthy` after that. A failed attempt is tried again every half hour, its
+reason is in `backups/last-failure` and in `./run.sh logs backup`, and
+`./run.sh` prints a warning while that file is there. Look at the status
+after the first night, and from time to time.
+
+The mirror in `photos/` only ever gains files: a photo removed from the live
+store (an upload that was never attached to an item) stays in the mirror.
 
 Area-check photos are **not** in the backup, on purpose: they are deleted on
 a retention schedule and a copy here would outlive it. The records about them
@@ -102,6 +128,19 @@ a retention schedule and a copy here would outlive it. The records about them
 Keep your own copy: without its `VAPID_*` keys every device has to turn
 notifications on again, and without `backups/certs/ca` every device has to
 install a new root certificate.
+
+**`backups/certs/ca/rootCA-key.pem` is as secret as the original.** Whoever
+holds it can make a certificate for any website that every phone and PC
+which trusted PIMS's certificate will accept - including real banking or
+email sites. On this machine it is readable by you only (mode 600). When you
+copy `./backups` to another disk or machine, as you should:
+
+- copy it to a disk or machine only trusted people can read - never a shared
+  folder, a USB stick that goes around, or a cloud drive;
+- or copy everything **except** `backups/certs/`, and keep the certificate
+  authority on its own, more carefully held copy (an encrypted USB stick in a
+  locked drawer). Without it, a rebuilt server needs every device to install
+  a new root certificate - inconvenient, not a disaster.
 
 ```
 ./run.sh backup                   make one now
@@ -134,7 +173,8 @@ but shows "No image" where the pictures were - back up both.
 
 It asks you to type `RESTORE`, takes a backup of the current state first,
 replaces the database with the file, brings an older backup up to the current
-schema, and copies back any photos that are missing. Everything recorded after
+schema, and copies the item photos in `backups/photos` back into the photo
+store (area-check photos are never copied back). Everything recorded after
 that backup was made is gone from the live system (it is still in the backup
 taken just before the restore).
 
@@ -151,8 +191,13 @@ has never been restored is a hope, not a backup.
 ## Updating
 
 After changing code or pulling a new version: `./run.sh`. It rebuilds the
-images, restarts what changed and applies database migrations. Take
-`./run.sh backup` first.
+images, applies database migrations **before** the new code starts (in a
+one-off container, while the old version keeps serving), then restarts what
+changed. The `backup` container is restarted every time, so it always runs
+the current `scripts/backup.sh`. Take `./run.sh backup` first.
+
+A migration that fails stops `./run.sh` there: the old version is still
+running on the old schema. Fix the cause and run it again.
 
 ## When something is wrong
 
@@ -173,7 +218,10 @@ images, restarts what changed and applies database migrations. Take
 | "Could not be analysed" | *Review queue > Analysis queue > Show* gives the reason; fix it (often: the location has no area type) and tap **Run again** |
 | The camera does not open on a phone | The device must trust the certificate (`/setup`): browsers only allow the camera on a trusted HTTPS page. Then allow the camera for the site |
 | A photo is refused: "could not be checked for faces" | `./run.sh logs backend` - `area_photo_refused`. The photo is never stored when this happens; that is intended |
-| No new files in `backups/db` | `./run.sh logs backup` |
+| No new files in `backups/db`, or `backup` shows `unhealthy` | `cat backups/last-failure` gives the reason of the last failed attempt; `./run.sh logs backup` the rest. `./run.sh backup` tries one now |
+| A container keeps restarting, `docker inspect` shows `OOMKilled` | It reached its memory limit (`mem_limit` in `docker-compose.prod.yml`). Raise it there and `./run.sh`; check `free -h` - the model servers share this machine |
+| Requests fail with "idle-in-transaction timeout" in `./run.sh logs db` | Something held a database transaction open for 15 minutes without using it (the limit is set on the `db` service). If it is the area-check worker, `AREA_CHECK_ANALYSIS_TIMEOUT_SECONDS` was raised near that limit: raise the limit too |
+| A slow page | `./run.sh logs db` lists every statement that took more than half a second |
 | `./run.sh` spends a long time building | The link limits each connection to a few kB/s. `./run.sh` fetches the largest Python packages itself, in many pieces at once (step "Fetching large Python packages", into `backend/wheelhouse`); if that step failed, run `make wheels` and then `./run.sh` again - it carries on where it stopped |
 | Disk filling up | `docker system df`; old images: `docker image prune` |
 
@@ -183,6 +231,12 @@ lines in `./run.sh logs backend`.
 ## Settings
 
 All in `.env`, documented in `.env.example`. After changing one: `./run.sh`.
+
+Three are fixed by `docker-compose.prod.yml` for production and ignore
+`.env`: `TRUST_PROXY_HEADERS=true`, `CORS_ORIGINS=[]` (the web app and the
+API share one address), and the database connections per process
+(`DB_POOL_SIZE=10`, `DB_MAX_OVERFLOW=10`: four processes, 80 connections at
+most, under Postgres's 100). Change those in the compose file.
 
 ## Known limits
 

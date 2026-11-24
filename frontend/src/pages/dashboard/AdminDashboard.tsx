@@ -19,15 +19,18 @@ import type { ItemStatus } from '@/features/items/types'
 import { useCategories, useDepartments } from '@/features/reference/api'
 import { type Dashboard, queryString, type ReportScope, useDashboard } from '@/features/reports/api'
 import { errorMessage } from '@/lib/api/client'
+import { msg, useTr } from '@/lib/i18n/tr'
 
-const LONG_DATE = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
-const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short' })
-const MONTH_LONG = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
+const longDate = (locale: string) =>
+  new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+const monthShort = (locale: string) => new Intl.DateTimeFormat(locale, { month: 'short' })
+const monthLong = (locale: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
 
 // Status colours carry meaning; they are the semantic tokens, never brand ones.
 const STATUS_COLOURS: Record<ItemStatus, { stroke: string; dot: string }> = {
@@ -46,7 +49,7 @@ function firstName(fullName: string): string {
 
 function greeting(now = new Date()): string {
   const hour = now.getHours()
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  return hour < 12 ? msg('Good morning') : hour < 17 ? msg('Good afternoon') : msg('Good evening')
 }
 
 // --- hero ---------------------------------------------------------------------------
@@ -63,15 +66,18 @@ function Change({
   since: string | undefined
   worseWhenUp?: boolean
 }) {
-  if (before === undefined || !since) return <span className="text-primary-300">No earlier figure</span>
+  const { tr } = useTr()
+  if (before === undefined || !since)
+    return <span className="text-primary-300">{tr('No earlier figure')}</span>
   const difference = now - before
-  if (difference === 0) return <span className="text-primary-200">No change since {since}</span>
+  if (difference === 0)
+    return <span className="text-primary-200">{tr('No change since {since}', { since })}</span>
   const up = difference > 0
   return (
     <span className={up && worseWhenUp ? 'text-warning-300' : 'text-accent'}>
       <span aria-hidden="true">{up ? '↑' : '↓'}</span>{' '}
-      <span className="sr-only">{up ? 'up' : 'down'}</span>
-      {Math.abs(difference).toLocaleString()} since {since}
+      <span className="sr-only">{up ? tr('up') : tr('down')}</span>
+      {tr('{count} since {since}', { count: Math.abs(difference).toLocaleString(), since })}
     </span>
   )
 }
@@ -148,7 +154,8 @@ function Empty({ children }: { children: ReactNode }) {
 
 /** A small coloured badge: red 1-3, amber 4-6, green 7-10. */
 function ConditionBadge({ rating }: { rating: number | null }) {
-  if (rating === null) return <span className="text-xs text-neutral-400">Not rated</span>
+  const { tr } = useTr()
+  if (rating === null) return <span className="text-xs text-neutral-400">{tr('Not rated')}</span>
   const style =
     rating >= 7
       ? 'bg-success-50 text-success-800'
@@ -163,20 +170,24 @@ function ConditionBadge({ rating }: { rating: number | null }) {
 }
 
 function StatusCard({ data, inventory }: { data: Dashboard; inventory: (extra: Record<string, string>) => string }) {
+  const { tr } = useTr()
   const [highlight, setHighlight] = useState<string | null>(null)
   const slices: DonutSlice[] = data.by_status.map((row) => ({
     key: row.status,
-    label: STATUS_LABELS[row.status],
+    label: tr(STATUS_LABELS[row.status]),
     value: row.count,
     ...STATUS_COLOURS[row.status],
   }))
   return (
-    <Card title="Assets by status" description="Where every item on record stands today.">
+    <Card
+      title={tr('Assets by status')}
+      description={tr('Where every item on record stands today.')}
+    >
       {data.total_items === 0 ? (
-        <Empty>No items yet. Register the first one from Add item.</Empty>
+        <Empty>{tr('No items yet. Register the first one from Add item.')}</Empty>
       ) : (
         <div className="flex flex-col items-center gap-5 sm:flex-row">
-          <Donut slices={slices} total={data.total_items} caption="assets" highlight={highlight} />
+          <Donut slices={slices} total={data.total_items} caption={tr('assets')} highlight={highlight} />
           <ul className="w-full min-w-0 flex-1 divide-y divide-neutral-100" onPointerLeave={() => setHighlight(null)}>
             {slices.map((slice) => (
               <li key={slice.key}>
@@ -190,7 +201,7 @@ function StatusCard({ data, inventory }: { data: Dashboard; inventory: (extra: R
                   <span className={`size-2.5 shrink-0 rounded-full ${slice.dot}`} />
                   <span className="flex-1 text-neutral-700">{slice.label}</span>
                   <span className="font-semibold text-neutral-900 tabular-nums">{slice.value.toLocaleString()}</span>
-                  <span className="w-10 text-right text-xs text-neutral-500 tabular-nums">
+                  <span className="w-10 text-end text-xs text-neutral-500 tabular-nums">
                     {Math.round((slice.value / data.total_items) * 100)}%
                   </span>
                 </Link>
@@ -204,13 +215,17 @@ function StatusCard({ data, inventory }: { data: Dashboard; inventory: (extra: R
 }
 
 function ConditionCard({ data, inventory }: { data: Dashboard; inventory: (extra: Record<string, string>) => string }) {
+  const { tr } = useTr()
   const navigate = useNavigate()
   const { by_rating, average, unrated } = data.condition
   const rated = by_rating.reduce((sum, row) => sum + row.count, 0)
   return (
-    <Card title="Condition overview" description="Items in service by condition rating, worst to best.">
+    <Card
+      title={tr('Condition overview')}
+      description={tr('Items in service by condition rating, worst to best.')}
+    >
       {rated === 0 ? (
-        <Empty>No items have a condition rating yet. Rate them when registering.</Empty>
+        <Empty>{tr('No items have a condition rating yet. Rate them when registering.')}</Empty>
       ) : (
         <>
           <HeatStrip
@@ -221,18 +236,20 @@ function ConditionCard({ data, inventory }: { data: Dashboard; inventory: (extra
           />
           <div className="mt-3 flex items-end justify-between gap-4 border-t border-neutral-100 pt-3">
             <div>
-              <div className="text-xs text-neutral-500">Average condition</div>
+              <div className="text-xs text-neutral-500">{tr('Average condition')}</div>
               <div className="text-2xl font-semibold text-neutral-900 tabular-nums">
                 {average?.toFixed(1)}
                 <span className="text-sm font-normal text-neutral-500"> / 10</span>
               </div>
             </div>
-            <p className="text-right text-xs text-neutral-500">
-              {rated.toLocaleString()} rated
+            <p className="text-end text-xs text-neutral-500">
+              {tr('{count} rated', { count: rated.toLocaleString() })}
               {unrated > 0 && (
                 <>
                   {' · '}
-                  <span className="text-neutral-700">{unrated.toLocaleString()} not rated</span>
+                  <span className="text-neutral-700">
+                    {tr('{count} not rated', { count: unrated.toLocaleString() })}
+                  </span>
                 </>
               )}
             </p>
@@ -256,26 +273,29 @@ function AttentionCard({
   /** The Alerts page is the administration's; others just get the list. */
   alertsPage: boolean
 }) {
+  const { tr } = useTr()
   const edge = (days: number) =>
-    days < 0 ? 'border-l-danger-500' : days <= 30 ? 'border-l-warning-500' : 'border-l-info-500'
+    days < 0 ? 'border-s-danger-500' : days <= 30 ? 'border-s-warning-500' : 'border-s-info-500'
   const when = (days: number) =>
     days < 0 ? 'text-danger-700' : days <= 30 ? 'text-warning-800' : 'text-info-700'
   return (
     <Card
       id="attention"
-      title="Needs attention"
-      description="Warranty, calibration, maintenance contract and service dates, most urgent first."
+      title={tr('Needs attention')}
+      description={tr(
+        'Warranty, calibration, maintenance contract and service dates, most urgent first.',
+      )}
       action={
         alertsPage ? (
           <Link to="/alerts" className={MORE}>
-            All alerts
+            {tr('All alerts')}
           </Link>
         ) : undefined
       }
       className="lg:row-span-2"
     >
       {data.due_items.length === 0 ? (
-        <Empty>Nothing is due in the next 90 days.</Empty>
+        <Empty>{tr('Nothing is due in the next 90 days.')}</Empty>
       ) : (
         <>
           <ul className="space-y-2">
@@ -283,15 +303,18 @@ function AttentionCard({
               <li key={`${due.item.id}-${due.alert_type}-${due.due_date}`}>
                 <Link
                   to={`/inventory/${due.item.id}`}
-                  className={`grid gap-x-3 gap-y-1 rounded-lg border border-l-4 border-neutral-200 py-2 pr-3 pl-3 hover:bg-neutral-50 sm:grid-cols-[1fr_auto] ${edge(due.days_left)}`}
+                  className={`grid gap-x-3 gap-y-1 rounded-lg border border-s-4 border-neutral-200 py-2 pe-3 ps-3 hover:bg-neutral-50 sm:grid-cols-[1fr_auto] ${edge(due.days_left)}`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-neutral-900">{due.item.name}</span>
                     <span className="block truncate text-xs text-neutral-500">
-                      <span className="font-mono">{due.item.asset_id}</span> · {due.item.department.name}
+                      <span className="font-mono" dir="ltr">
+                        {due.item.asset_id}
+                      </span>{' '}
+                      · {due.item.department.name}
                     </span>
                   </span>
-                  <span className="flex flex-wrap items-baseline gap-x-2 sm:block sm:text-right">
+                  <span className="flex flex-wrap items-baseline gap-x-2 sm:block sm:text-end">
                     <span className={`block text-sm font-semibold ${when(due.days_left)}`}>
                       {dueText(due.days_left, due.alert_type)}
                     </span>
@@ -306,20 +329,24 @@ function AttentionCard({
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500">
             {waiting > ATTENTION_ROWS &&
               (alertsPage ? (
-                <Link to="/alerts" className="mr-auto font-medium text-primary-600 hover:underline">
-                  {(waiting - ATTENTION_ROWS).toLocaleString()} more in Alerts
+                <Link to="/alerts" className="me-auto font-medium text-primary-600 hover:underline">
+                  {tr('{count} more in Alerts', {
+                    count: (waiting - ATTENTION_ROWS).toLocaleString(),
+                  })}
                 </Link>
               ) : (
-                <span className="mr-auto">{(waiting - ATTENTION_ROWS).toLocaleString()} more due</span>
+                <span className="me-auto">
+                  {tr('{count} more due', { count: (waiting - ATTENTION_ROWS).toLocaleString() })}
+                </span>
               ))}
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-1 rounded bg-danger-500" /> Overdue
+              <span className="h-3 w-1 rounded bg-danger-500" /> {tr('Overdue')}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-1 rounded bg-warning-500" /> Within 30 days
+              <span className="h-3 w-1 rounded bg-warning-500" /> {tr('Within 30 days')}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-3 w-1 rounded bg-info-500" /> Within 90 days
+              <span className="h-3 w-1 rounded bg-info-500" /> {tr('Within 90 days')}
             </span>
           </p>
         </>
@@ -329,31 +356,34 @@ function AttentionCard({
 }
 
 function RepairCostCard({ repairs }: { repairs: Dashboard['repairs'] }) {
+  const { tr, locale } = useTr()
   const points = repairs.months.map((row) => {
     const date = new Date(`${row.month}-01T00:00:00`)
     return {
       key: row.month,
-      label: MONTH.format(date),
-      title: MONTH_LONG.format(date),
+      label: monthShort(locale).format(date),
+      title: monthLong(locale).format(date),
       value: Number(row.cost),
-      detail: `${row.repairs} ${row.repairs === 1 ? 'repair' : 'repairs'}`,
+      detail: row.repairs === 1 ? tr('1 repair') : tr('{count} repairs', { count: row.repairs }),
     }
   })
   return (
     <Card
-      title="Repair cost over time"
-      description="What repairs cost each month, last 12 months."
+      title={tr('Repair cost over time')}
+      description={tr('What repairs cost each month, last 12 months.')}
       action={
         repairs.total_repairs > 0 ? (
-          <div className="shrink-0 text-right whitespace-nowrap">
+          <div className="shrink-0 text-end whitespace-nowrap">
             <div className="text-sm font-semibold text-neutral-900">{formatMoneyCompact(Number(repairs.total_cost))}</div>
-            <div className="text-xs text-neutral-500">{repairs.total_repairs.toLocaleString()} repairs</div>
+            <div className="text-xs text-neutral-500">
+              {tr('{count} repairs', { count: repairs.total_repairs.toLocaleString() })}
+            </div>
           </div>
         ) : undefined
       }
     >
       {repairs.total_repairs === 0 ? (
-        <Empty>No repairs logged yet. Use Log repair on an item when something breaks.</Empty>
+        <Empty>{tr('No repairs logged yet. Use Log repair on an item when something breaks.')}</Empty>
       ) : (
         <AreaChart points={points} format={(value) => formatMoney(String(value))} formatAxis={(value) => formatMoneyCompact(value).replace('PKR ', '')} />
       )}
@@ -389,7 +419,7 @@ function watchList(data: Dashboard): WatchRow[] {
       condition: candidate.condition_rating,
       reasons: [],
     }
-    row.reasons = candidate.reasons.map((reason) => (reason === 'frequent_repairs' ? 'Repaired often' : 'Poor condition'))
+    row.reasons = candidate.reasons.map((reason) => (reason === 'frequent_repairs' ? msg('Repaired often') : msg('Poor condition')))
     rows.set(candidate.item.id, row)
   }
   return [...rows.values()]
@@ -398,49 +428,55 @@ function watchList(data: Dashboard): WatchRow[] {
 }
 
 function WatchCard({ data }: { data: Dashboard }) {
+  const { tr } = useTr()
   const rows = watchList(data)
   return (
     <Card
       id="replacement"
-      title="Costly repairs and replacement candidates"
-      description={`Items costing the most to keep running, and the ${data.replacement.total} flagged for replacement.`}
+      title={tr('Costly repairs and replacement candidates')}
+      description={tr(
+        'Items costing the most to keep running, and the {count} flagged for replacement.',
+        { count: data.replacement.total },
+      )}
     >
       {rows.length === 0 ? (
-        <Empty>No repairs logged and nothing flagged for replacement yet.</Empty>
+        <Empty>{tr('No repairs logged and nothing flagged for replacement yet.')}</Empty>
       ) : (
         <div className="-mx-5 overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-left text-sm">
+          <table className="w-full min-w-[34rem] text-start text-sm">
             <thead>
               <tr className="border-y border-neutral-200 bg-neutral-50 text-xs text-neutral-500">
-                <th className="py-2 pr-3 pl-5 font-medium">Item</th>
-                <th className="px-3 py-2 font-medium">Department</th>
-                <th className="px-3 py-2 text-right font-medium">Repairs</th>
-                <th className="px-3 py-2 text-right font-medium">Repair cost</th>
-                <th className="px-3 py-2 font-medium">Condition</th>
-                <th className="py-2 pr-5 pl-3 font-medium">Flag</th>
+                <th className="py-2 ps-5 pe-3 font-medium">{tr('Item')}</th>
+                <th className="px-3 py-2 font-medium">{tr('Department')}</th>
+                <th className="px-3 py-2 text-end font-medium">{tr('Repairs')}</th>
+                <th className="px-3 py-2 text-end font-medium">{tr('Repair cost')}</th>
+                <th className="px-3 py-2 font-medium">{tr('Condition')}</th>
+                <th className="py-2 ps-3 pe-5 font-medium">{tr('Flag')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
               {rows.map((row) => (
                 <tr key={row.item.id} className="hover:bg-neutral-50">
-                  <td className="min-w-44 py-2 pr-3 pl-5">
+                  <td className="min-w-44 py-2 ps-5 pe-3">
                     <Link to={`/inventory/${row.item.id}`} className="font-medium text-neutral-900 hover:underline">
                       {row.item.name}
                     </Link>
-                    <div className="font-mono text-xs text-neutral-500">{row.item.asset_id}</div>
+                    <div className="font-mono text-xs text-neutral-500">
+                      <span dir="ltr">{row.item.asset_id}</span>
+                    </div>
                   </td>
                   <td className="px-3 py-2 text-neutral-700">{row.item.department.name}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{row.repairs}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td className="px-3 py-2 text-end tabular-nums">{row.repairs}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">
                     {Number.isNaN(row.cost) ? '–' : formatMoney(String(row.cost))}
                   </td>
                   <td className="px-3 py-2">
                     <ConditionBadge rating={row.condition} />
                   </td>
-                  <td className="py-2 pr-5 pl-3">
+                  <td className="py-2 ps-3 pe-5">
                     {row.reasons.length > 0 ? (
                       <span className="rounded-full bg-attention-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-attention-800">
-                        {row.reasons.join(' · ')}
+                        {row.reasons.map((reason) => tr(reason)).join(' · ')}
                       </span>
                     ) : (
                       <span className="text-xs text-neutral-400">–</span>
@@ -457,18 +493,19 @@ function WatchCard({ data }: { data: Dashboard }) {
 }
 
 function RecentCard({ data, to }: { data: Dashboard; to: string }) {
+  const { tr } = useTr()
   return (
     <Card
-      title="Recently added"
-      description="The newest items on record."
+      title={tr('Recently added')}
+      description={tr('The newest items on record.')}
       action={
         <Link to={to} className={MORE}>
-          Inventory
+          {tr('Inventory')}
         </Link>
       }
     >
       {data.recent_items.length === 0 ? (
-        <Empty>No items yet. Register the first one from Add item.</Empty>
+        <Empty>{tr('No items yet. Register the first one from Add item.')}</Empty>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {data.recent_items.slice(0, 6).map((item) => (
@@ -484,14 +521,16 @@ function RecentCard({ data, to }: { data: Dashboard; to: string }) {
                   ) : (
                     <div className="flex size-full flex-col items-center justify-center text-primary-400">
                       <span className="text-lg font-semibold">{item.category.code}</span>
-                      <span className="text-[11px]">No photo yet</span>
+                      <span className="text-[11px]">{tr('No photo yet')}</span>
                     </div>
                   )}
                 </div>
                 <div className="mt-1.5 truncate text-sm font-medium text-neutral-900 group-hover:underline">
                   {item.name}
                 </div>
-                <div className="truncate font-mono text-[11px] text-neutral-500">{item.asset_id}</div>
+                <div className="truncate font-mono text-[11px] text-neutral-500">
+                  <span dir="ltr">{item.asset_id}</span>
+                </div>
                 <div className="truncate text-xs text-neutral-500">{item.category.name}</div>
               </Link>
             </li>
@@ -510,6 +549,7 @@ function RecentCard({ data, to }: { data: Dashboard; to: string }) {
  * department (the API decides - this page only hides what would not work).
  */
 export function AdminDashboard() {
+  const { tr, locale } = useTr()
   const { user, can } = useAuth()
   const everyDepartment = can('inventory:view_all')
   const ownDepartment = user?.department ?? null
@@ -543,9 +583,13 @@ export function AdminDashboard() {
   const since = before ? formatDate(before.as_of).replace(/\s\d{4}$/, '') : undefined
   const department = departments?.find((row) => String(row.id) === scope.department_id)
   const category = categories?.find((row) => String(row.id) === scope.category_id)
+  // The department's name goes in the middle, in bold.
+  const belongs = tr('You belong to the {name} department', { name: '\u0000' }).split('\u0000')
   const scopeText = [
-    everyDepartment ? (department?.name ?? 'All departments') : (ownDepartment?.name ?? 'No department'),
-    category?.name ?? 'All categories',
+    everyDepartment
+      ? (department?.name ?? tr('All departments'))
+      : (ownDepartment?.name ?? tr('No department')),
+    category?.name ?? tr('All categories'),
   ].join(' · ')
 
   return (
@@ -557,31 +601,36 @@ export function AdminDashboard() {
             <div>
               {/* Staff and managers: say plainly which department they belong to. */}
               {!everyDepartment && (
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-primary-900 py-1 pr-3.5 pl-1.5 text-sm">
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-primary-900 py-1 ps-1.5 pe-3.5 text-sm">
                   <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold tracking-wide text-accent-ink uppercase">
-                    {can('users:manage_department') ? 'Manager' : 'Staff'}
+                    {can('users:manage_department') ? tr('Manager') : tr('Staff')}
                   </span>
                   {ownDepartment ? (
                     <span className="text-primary-100">
-                      You belong to the <strong className="font-semibold text-white">{ownDepartment.name}</strong>{' '}
-                      department
+                      {belongs[0]}
+                      <strong className="font-semibold text-white">{ownDepartment.name}</strong>
+                      {belongs[1]}
                     </span>
                   ) : (
                     <span className="text-warning-300">
-                      You are not assigned to a department yet. Ask an administrator.
+                      {tr('You are not assigned to a department yet. Ask an administrator.')}
                     </span>
                   )}
                 </p>
               )}
               <h1 className="text-2xl font-semibold tracking-tight">
-                {greeting()}
+                {tr(greeting())}
                 {user ? `, ${firstName(user.full_name)}` : ''}
               </h1>
               <p className="mt-1 text-sm text-primary-200">
-                {LONG_DATE.format(new Date())} ·{' '}
+                {longDate(locale).format(new Date())} ·{' '}
                 {everyDepartment
                   ? scopeText
-                  : `Showing ${ownDepartment?.name ?? 'no'} items only${category ? ` · ${category.name}` : ''}`}
+                  : `${
+                      ownDepartment
+                        ? tr('Showing {name} items only', { name: ownDepartment.name })
+                        : tr('Showing no items only')
+                    }${category ? ` · ${category.name}` : ''}`}
               </p>
             </div>
             <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
@@ -590,17 +639,17 @@ export function AdminDashboard() {
                   to="/inventory/new"
                   className="rounded-lg bg-accent px-4 py-2 text-center text-sm font-semibold whitespace-nowrap text-accent-ink hover:bg-secondary-300"
                 >
-                  Add item
+                  {tr('Add item')}
                 </Link>
               )}
               <select
                 hidden={!everyDepartment}
-                aria-label="Department"
+                aria-label={tr('Department')}
                 className={HERO_SELECT}
                 value={scope.department_id ?? ''}
                 onChange={(event) => setScope('department_id', event.target.value)}
               >
-                <option value="">All departments</option>
+                <option value="">{tr('All departments')}</option>
                 {departments?.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.name}
@@ -608,12 +657,12 @@ export function AdminDashboard() {
                 ))}
               </select>
               <select
-                aria-label="Category"
+                aria-label={tr('Category')}
                 className={HERO_SELECT}
                 value={scope.category_id ?? ''}
                 onChange={(event) => setScope('category_id', event.target.value)}
               >
-                <option value="">All categories</option>
+                <option value="">{tr('All categories')}</option>
                 {categories?.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.name}
@@ -625,24 +674,40 @@ export function AdminDashboard() {
 
           {data && (
             <div className="mt-5 -mx-3 grid grid-cols-2 gap-x-1 gap-y-2 sm:-mx-4 md:grid-cols-3 lg:grid-cols-5">
-              <Figure label="Total assets" value={data.total_items} to={inventory({})}>
+              <Figure label={tr('Total assets')} value={data.total_items} to={inventory({})}>
                 <Change now={data.total_items} before={before?.total_items} since={since} />
               </Figure>
-              <Figure label="In use" value={count('in_use')} to={inventory({ status: 'in_use' })}>
+              <Figure label={tr('In use')} value={count('in_use')} to={inventory({ status: 'in_use' })}>
                 <Change now={count('in_use')} before={before?.in_use} since={since} />
               </Figure>
-              <Figure label="Under repair" value={count('under_repair')} to={inventory({ status: 'under_repair' })}>
+              <Figure
+                label={tr('Under repair')}
+                value={count('under_repair')}
+                to={inventory({ status: 'under_repair' })}
+              >
                 <Change now={count('under_repair')} before={before?.under_repair} since={since} worseWhenUp />
               </Figure>
-              <Figure label="Due in 30 days" value={dueSoon} to={can('alerts:manage') ? '/alerts' : '#attention'}>
+              <Figure
+                label={tr('Due in 30 days')}
+                value={dueSoon}
+                to={can('alerts:manage') ? '/alerts' : '#attention'}
+              >
                 {overdue > 0 ? (
-                  <span className="text-warning-300">plus {overdue.toLocaleString()} overdue</span>
+                  <span className="text-warning-300">
+                    {tr('plus {count} overdue', { count: overdue.toLocaleString() })}
+                  </span>
                 ) : (
-                  <span className="text-primary-200">Nothing overdue</span>
+                  <span className="text-primary-200">{tr('Nothing overdue')}</span>
                 )}
               </Figure>
-              <Figure label="Replacement candidates" value={data.replacement.total} to="#replacement">
-                <span className="text-primary-200">Repaired often or in poor condition</span>
+              <Figure
+                label={tr('Replacement candidates')}
+                value={data.replacement.total}
+                to="#replacement"
+              >
+                <span className="text-primary-200">
+                  {tr('Repaired often or in poor condition')}
+                </span>
               </Figure>
             </div>
           )}
@@ -651,7 +716,7 @@ export function AdminDashboard() {
 
       <div className="mt-5 space-y-4">
         {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-        {isPending && <p className="text-sm text-neutral-500">Loading the dashboard…</p>}
+        {isPending && <p className="text-sm text-neutral-500">{tr('Loading the dashboard…')}</p>}
 
         {data && (
           <>
@@ -675,9 +740,12 @@ export function AdminDashboard() {
               </div>
               <div className="lg:col-span-4 lg:grid">
                 {everyDepartment && !scope.department_id ? (
-                  <Card title="Assets by department" description="Which departments hold the most.">
+                  <Card
+                    title={tr('Assets by department')}
+                    description={tr('Which departments hold the most.')}
+                  >
                     {data.by_department.length === 0 ? (
-                      <Empty>No items yet.</Empty>
+                      <Empty>{tr('No items yet.')}</Empty>
                     ) : (
                       <RankedBars
                         rows={data.by_department.slice(0, 9).map((row) => ({
@@ -690,9 +758,12 @@ export function AdminDashboard() {
                   </Card>
                 ) : (
                   // One department: comparing departments says nothing, so show what it holds.
-                  <Card title="Assets by category" description="What this department holds.">
+                  <Card
+                    title={tr('Assets by category')}
+                    description={tr('What this department holds.')}
+                  >
                     {data.by_category.length === 0 ? (
-                      <Empty>No items yet.</Empty>
+                      <Empty>{tr('No items yet.')}</Empty>
                     ) : (
                       <RankedBars
                         rows={data.by_category.slice(0, 9).map((row) => ({
@@ -711,10 +782,12 @@ export function AdminDashboard() {
             <RecentCard data={data} to={inventory({})} />
 
             <p className="text-xs text-neutral-500">
-              Deleted items are never counted. Figures as of {formatDate(data.generated_at)}.{' '}
+              {tr('Deleted items are never counted. Figures as of {date}.', {
+                date: formatDate(data.generated_at),
+              })}{' '}
               {can('exports:create') && (
                 <Link to={`/admin/reports${scopeQuery}`} className="font-medium text-primary-600 hover:underline">
-                  Export or print reports
+                  {tr('Export or print reports')}
                 </Link>
               )}
             </p>

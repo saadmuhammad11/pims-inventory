@@ -4,6 +4,7 @@ import type { Domain, Severity } from '@/features/areaChecks/api'
 import type { AnalysisStatus, AreaPhoto, Submission } from '@/features/areaChecks/capture'
 import type { Location } from '@/features/reference/api'
 import { api } from '@/lib/api/client'
+import { msg } from '@/lib/i18n/tr'
 
 // Mirrors the OpenAPI schemas FlagRead, ReviewSummaryRead, IssueRead, IssueDetail,
 // AccuracyRead.
@@ -79,12 +80,13 @@ export interface ReviewSummary {
 
 export type IssueStatus = 'open' | 'assigned' | 'in_progress' | 'resolved' | 'closed'
 
+/** English keys: show them with tr(). */
 export const ISSUE_STATUS_LABELS: Record<IssueStatus, string> = {
-  open: 'Open',
-  assigned: 'Assigned',
-  in_progress: 'In progress',
-  resolved: 'Resolved - to check',
-  closed: 'Closed',
+  open: msg('Open'),
+  assigned: msg('Assigned'),
+  in_progress: msg('In progress'),
+  resolved: msg('Resolved - to check'),
+  closed: msg('Closed'),
 }
 
 export interface Issue {

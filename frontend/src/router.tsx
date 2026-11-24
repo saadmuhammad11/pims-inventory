@@ -1,39 +1,74 @@
+import { type ComponentType, lazy, Suspense } from 'react'
 import { createBrowserRouter } from 'react-router'
 
+import { PageLoading } from '@/components/PageLoading'
 import { RequireAuth } from '@/components/RequireAuth'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AccountPage } from '@/pages/AccountPage'
-import { AlertsPage } from '@/pages/AlertsPage'
-import { ApprovalsPage } from '@/pages/admin/ApprovalsPage'
-import { CategoriesPage } from '@/pages/admin/CategoriesPage'
-import { CategoryFieldsPage } from '@/pages/admin/CategoryFieldsPage'
-import { DepartmentsPage } from '@/pages/admin/DepartmentsPage'
-import { ImportPage } from '@/pages/admin/ImportPage'
-import { ImportWizardPage } from '@/pages/admin/ImportWizardPage'
-import { ActivityLogPage } from '@/pages/admin/ActivityLogPage'
-import { MaintenancePage } from '@/pages/MaintenancePage'
-import { ReportsPage } from '@/pages/admin/ReportsPage'
-import { UsersPage } from '@/pages/admin/UsersPage'
-import { AreaCheckSettingsPage } from '@/pages/areaChecks/AreaCheckSettingsPage'
-import { CompliancePage } from '@/pages/areaChecks/CompliancePage'
-import { IssueDetailPage } from '@/pages/areaChecks/IssueDetailPage'
-import { IssuesPage, MyIssuesPage } from '@/pages/areaChecks/IssuesPage'
-import { ReviewQueuePage } from '@/pages/areaChecks/ReviewQueuePage'
 import { MyHistoryPage } from '@/pages/areaChecks/MyHistoryPage'
 import { SubmitCheckPage } from '@/pages/areaChecks/SubmitCheckPage'
-import { DashboardPage } from '@/pages/DashboardPage'
 import { InventoryPage } from '@/pages/InventoryPage'
-import { AddItemPage } from '@/pages/items/AddItemPage'
 import { ItemDetailPage } from '@/pages/items/ItemDetailPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
-import { SetupPage } from '@/pages/SetupPage'
+import { ScanPage } from '@/pages/scan/ScanPage'
+
+/**
+ * A screen whose code is fetched the first time it is opened, so a ward phone
+ * does not download the administration screens to take a photo. What stays in
+ * the main file: sign-in, the shell, the staff area-check screens (camera and
+ * history), Scan (its bundled barcode reader is loaded separately, only on a
+ * phone without the browser's own), the inventory list and an item's page.
+ */
+function page<Name extends string>(load: () => Promise<Record<Name, ComponentType>>, name: Name) {
+  return lazy(async () => ({ default: (await load())[name] as ComponentType }))
+}
+
+const ActivityLogPage = page(() => import('@/pages/admin/ActivityLogPage'), 'ActivityLogPage')
+const AddItemPage = page(() => import('@/pages/items/AddItemPage'), 'AddItemPage')
+const AlertsPage = page(() => import('@/pages/AlertsPage'), 'AlertsPage')
+const ApprovalsPage = page(() => import('@/pages/admin/ApprovalsPage'), 'ApprovalsPage')
+const AreaCheckSettingsPage = page(
+  () => import('@/pages/areaChecks/AreaCheckSettingsPage'),
+  'AreaCheckSettingsPage',
+)
+const CategoriesPage = page(() => import('@/pages/admin/CategoriesPage'), 'CategoriesPage')
+const CategoryFieldsPage = page(
+  () => import('@/pages/admin/CategoryFieldsPage'),
+  'CategoryFieldsPage',
+)
+const CompliancePage = page(() => import('@/pages/areaChecks/CompliancePage'), 'CompliancePage')
+const DashboardPage = page(() => import('@/pages/DashboardPage'), 'DashboardPage')
+const EditItemPage = page(() => import('@/pages/items/EditItemPage'), 'EditItemPage')
+const DepartmentsPage = page(() => import('@/pages/admin/DepartmentsPage'), 'DepartmentsPage')
+const ImportPage = page(() => import('@/pages/admin/ImportPage'), 'ImportPage')
+const ImportWizardPage = page(() => import('@/pages/admin/ImportWizardPage'), 'ImportWizardPage')
+const IssueDetailPage = page(() => import('@/pages/areaChecks/IssueDetailPage'), 'IssueDetailPage')
+const IssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'IssuesPage')
+const MaintenancePage = page(() => import('@/pages/MaintenancePage'), 'MaintenancePage')
+const MyIssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'MyIssuesPage')
+const ReportsPage = page(() => import('@/pages/admin/ReportsPage'), 'ReportsPage')
+const ReviewQueuePage = page(() => import('@/pages/areaChecks/ReviewQueuePage'), 'ReviewQueuePage')
+const SetupPage = page(() => import('@/pages/SetupPage'), 'SetupPage')
+const UsersPage = page(() => import('@/pages/admin/UsersPage'), 'UsersPage')
+const VerificationPage = page(() => import('@/pages/scan/VerificationPage'), 'VerificationPage')
+const VerificationsPage = page(
+  () => import('@/pages/scan/VerificationsPage'),
+  'VerificationsPage',
+)
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   // Public: a device has to get the certificate before it can sign in comfortably.
-  { path: '/setup', element: <SetupPage /> },
+  {
+    path: '/setup',
+    element: (
+      <Suspense fallback={<PageLoading />}>
+        <SetupPage />
+      </Suspense>
+    ),
+  },
   {
     // Everything inside the app shell requires a signed-in user.
     element: (
@@ -60,10 +95,42 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'inventory/:id/edit',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <EditItemPage />
+          </RequireAuth>
+        ),
+      },
+      {
         path: 'inventory/:id',
         element: (
           <RequireAuth permission="inventory:view">
             <ItemDetailPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'scan',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <ScanPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'verifications',
+        element: (
+          <RequireAuth permission="verifications:manage">
+            <VerificationsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'verifications/:id',
+        element: (
+          <RequireAuth permission="verifications:manage">
+            <VerificationPage />
           </RequireAuth>
         ),
       },

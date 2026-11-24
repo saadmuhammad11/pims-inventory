@@ -47,14 +47,16 @@ def list_maintenance(
     (`next_calibration_due`, `next_service_due`, `amc_expiry`).
 
     Managers and staff see their own department only."""
-    rows = maintenance.due(
+    rows, total = maintenance.due_page(
         db,
         department_id=_department(user, department_id),
         kind=kind,
         within_days=within_days,
         overdue_only=overdue_only,
+        limit=limit,
+        offset=offset,
     )
-    return Page(items=rows[offset : offset + limit], total=len(rows), limit=limit, offset=offset)
+    return Page(items=rows, total=total, limit=limit, offset=offset)
 
 
 @router.get("/maintenance/summary", summary="How much maintenance is overdue and coming due")
@@ -81,7 +83,9 @@ def record_maintenance(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
     run_service(lambda: maintenance.record(db, item, body))
     db.flush()
-    alert_service.check(db)  # closes the alert the old date had raised
+    # Closes the alert the old date had raised (and raises the new date's, if
+    # it is already inside its lead time) - for this item only, not the whole
+    # daily check.
+    alert_service.check_item(db, item)
     db.commit()
-    rows = maintenance.due(db, department_id=item.department_id, kind=body.kind)
-    return next((row for row in rows if row.item.id == item.id), None)
+    return maintenance.entry_for(item, body.kind)

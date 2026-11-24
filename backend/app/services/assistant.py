@@ -43,6 +43,7 @@ NAME = "ANA"
 MAX_TURNS = 12  # conversation messages sent to the model
 MAX_TOOL_ROUNDS = 5
 MAX_ROWS = 15
+MAX_OFFSET = 100_000  # far past any inventory this hospital has
 MAX_SECONDS = 90  # for one whole answer, however many steps it takes
 ASSET_ID = re.compile(r"\bPIMS-[A-Z0-9]{2,8}-\d{4}-\d{6}\b")
 
@@ -259,9 +260,11 @@ def _search_items(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
             filters[f"{key}_id"] = match.id
     if args.get("status"):
         filters["statuses"] = [ItemStatus(args["status"])]
-    for key in ("condition_max", "warranty_expiring_days"):
+    # The model writes these numbers: kept within sense, so a wild value is a
+    # narrower search, not a database or date error.
+    for key, top in (("condition_max", 10), ("warranty_expiring_days", 3650)):
         if args.get(key) is not None:
-            filters[key] = int(args[key])
+            filters[key] = max(0, min(int(args[key]), top))
     for key in ("replacement_candidate", "has_photo"):
         if args.get(key) is not None:
             filters[key] = bool(args[key])
@@ -271,7 +274,7 @@ def _search_items(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
         query = query.where(Item.department_id == scope)
     total = run.db.scalar(select(func.count()).select_from(query.subquery())) or 0
     limit = max(1, min(int(args.get("limit") or 10), MAX_ROWS))
-    offset = max(0, int(args.get("offset") or 0))
+    offset = max(0, min(int(args.get("offset") or 0), MAX_OFFSET))
     order = Item.warranty_expiry if "warranty_expiring_days" in filters else Item.asset_id
     items = list(
         run.db.scalars(
@@ -308,7 +311,8 @@ def _item_facts(run: _Run, item: Item) -> dict[str, Any]:
     repairs, open_repairs, cost = lifecycle.repair_totals(run.db, item.id)
     recent = run.db.scalars(
         select(RepairLog)
-        .where(RepairLog.item_id == item.id)
+        # Entries removed as mistakes are not repairs.
+        .where(RepairLog.item_id == item.id, RepairLog.deleted_at.is_(None))
         .order_by(RepairLog.repair_date.desc(), RepairLog.id.desc())
         .limit(5)
     )
@@ -409,7 +413,10 @@ def _list_alerts(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
     query = (
         select(Alert)
         .join(Item, Item.id == Alert.item_id)
-        .where(Alert.status.in_([AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED]))
+        .where(
+            Alert.status.in_([AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED]),
+            Item.deleted_at.is_(None),
+        )
     )
     if args.get("kind"):
         query = query.where(Alert.alert_type == AlertType(args["kind"]))
@@ -500,11 +507,18 @@ def _parse_step(raw: str, partial: str = "") -> dict[str, Any]:
     return step
 
 
-def _invented(db: Session, text: str, shown: set[str] = frozenset()) -> list[str]:
+def _invented(db: Session, user: User, text: str, shown: set[str] = frozenset()) -> list[str]:
+    """Asset ids in the answer that are not items this person may see. An id
+    of another department (or of a deleted item) counts as invented: accepting
+    it would tell them that it exists."""
     cited = {match.upper() for match in ASSET_ID.findall(text)} - shown
     if not cited:
         return []
-    real = set(db.scalars(select(Item.asset_id).where(Item.asset_id.in_(cited))))
+    known = select(Item.asset_id).where(Item.asset_id.in_(cited), Item.deleted_at.is_(None))
+    scope = department_scope(user)
+    if scope is not None:
+        known = known.where(Item.department_id == scope)
+    real = set(db.scalars(known))
     return sorted(cited - real)
 
 
@@ -672,7 +686,7 @@ def events(
             )
             continue
         if tool == "answer":
-            invented = _invented(db, text, run.shown)
+            invented = _invented(db, user, text, run.shown)
             if invented and not corrected:
                 corrected = True
                 if sent:
@@ -711,7 +725,7 @@ def events(
         if call in asked:
             # It already has this result. Small models sometimes put the finished
             # answer beside a repeated tool call: take it rather than loop.
-            if text and not _invented(db, text, run.shown) and not _unguided(text, asked):
+            if text and not _invented(db, user, text, run.shown) and not _unguided(text, asked):
                 yield from finish(text, "")
                 return
             send_back(
@@ -728,7 +742,7 @@ def events(
         else:
             try:
                 result = TOOLS[tool](run, step.get("args") or {})
-            except (ValueError, TypeError, KeyError) as exc:  # bad arguments: let it retry
+            except (ValueError, TypeError, KeyError, OverflowError) as exc:  # bad arguments: retry
                 result = {"error": f"Bad arguments: {exc}"}
         shown = _dump(result)[:12000]
         if tool == "read_guide":

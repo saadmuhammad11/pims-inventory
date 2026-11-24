@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type ImgHTMLAttributes, useEffect, useState } from 'react'
 
 import { apiBlob } from '@/lib/api/client'
+import { useTr } from '@/lib/i18n/tr'
 
 interface AuthImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   /** API path, e.g. `/photos/12/thumbnail` or `/items/5/qr`. */
@@ -20,12 +21,17 @@ export function AuthImage({ path, alt, className = '', ...props }: AuthImageProp
     gcTime: 5 * 60_000,
   })
   const [url, setUrl] = useState<string | null>(null)
+  const { tr } = useTr()
 
   useEffect(() => {
     if (!blob) return
     const objectUrl = URL.createObjectURL(blob)
     setUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
+    return () => {
+      // Another picture is on its way: do not keep showing this one.
+      setUrl(null)
+      URL.revokeObjectURL(objectUrl)
+    }
   }, [blob])
 
   if (isError) {
@@ -35,7 +41,7 @@ export function AuthImage({ path, alt, className = '', ...props }: AuthImageProp
         aria-label={alt}
         className={`flex items-center justify-center bg-neutral-100 text-xs text-neutral-400 ${className}`}
       >
-        No image
+        {tr('No image')}
       </div>
     )
   }

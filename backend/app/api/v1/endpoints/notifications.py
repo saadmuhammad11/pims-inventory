@@ -66,6 +66,18 @@ def mark_all_notifications_read(user: CurrentUser, db: DbSession) -> Notificatio
     return NotificationSummary(unread=0)
 
 
+# Anyone can receive this one, so it is in both languages: Urdu first.
+TEST_TITLE = "آزمائشی پیغام / Test notification"
+TEST_BODY_SELF = (
+    "اگر آپ یہ پڑھ سکتے ہیں تو اس فون پر پیغام آ رہے ہیں۔ / "
+    "If you can read this, notifications reach this device."
+)
+TEST_BODY_OTHER = (
+    "ایڈمن نے یہ دیکھنے کے لیے بھیجا ہے کہ پیغام آپ تک پہنچتے ہیں۔ / "
+    "Sent by an administrator to check that notifications reach you."
+)
+
+
 @router.post("/notifications/test", summary="Send a test notification")
 def send_test_notification(
     body: TestNotificationRequest, user: CurrentUser, db: DbSession
@@ -86,16 +98,12 @@ def send_test_notification(
         if found is None or not found.is_active:
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
         target = found
-    text = (
-        "If you can read this, notifications reach this device."
-        if target.id == user.id
-        else "Sent by an administrator to check that notifications reach you."
-    )
+    text = TEST_BODY_SELF if target.id == user.id else TEST_BODY_OTHER
     rows, report = notification_service.send(
         db,
         [target.id],
         kind=NotificationKind.TEST,
-        title="Test notification",
+        title=TEST_TITLE,
         body=text,
         url="/notifications",
     )

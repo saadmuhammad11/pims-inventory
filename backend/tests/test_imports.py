@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from openpyxl import Workbook, load_workbook
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.models import AuditLog, Category, CategoryField, Department, Item, Location, StatusHistory
 from app.models.enums import FieldType, ItemStatus
 from app.services import import_parsing as parsing
@@ -644,7 +645,7 @@ def test_import_creates_items_with_asset_ids_and_marks_them_imported(
         headers=admin_headers,
     ).json()["items"]  # fmt: skip
     assert [i["name"] for i in items] == ["Patient monitor", "ECG machine", "Suction unit"]
-    year = date.today().year
+    year = clock.today().year
     assert [i["asset_id"] for i in items] == [f"PIMS-MED-{year}-00000{n}" for n in (2, 3, 4)]
     assert all(i["is_imported"] and i["primary_photo_id"] is None for i in items)
 
@@ -826,6 +827,19 @@ def test_error_report_includes_skipped_duplicates(
     assert report[1][:2] == [2, "Skipped"] and "already recorded" in report[1][2]
 
 
+def test_blank_template_for_a_category_name_excel_would_refuse(
+    client: TestClient, db: Session, admin_headers: dict, med: Category
+) -> None:
+    med.name = "Furniture/Fixtures [old]: misc?"
+    db.commit()
+    response = client.get(
+        f"{API}/imports/template", params={"category_id": med.id}, headers=admin_headers
+    )
+    assert response.status_code == 200
+    sheet = load_workbook(io.BytesIO(response.content)).worksheets[0]
+    assert sheet.title == "Furniture-Fixtures -old-- misc-"
+
+
 def test_blank_template_maps_itself(
     client: TestClient, admin_headers: dict, med: Category, department: Department
 ) -> None:
@@ -934,3 +948,21 @@ def test_save_and_reuse_a_mapping(
         headers=admin_headers,
     )
     assert gone.status_code == 404
+
+
+# --- audit fixes: oversized workbooks ------------------------------------------------------
+
+
+def test_a_workbook_that_unpacks_too_large_or_too_wide_is_refused(monkeypatch) -> None:
+    from app.services import import_parsing
+
+    data = xlsx([["Name", "Make", "Model", "Serial"], ["Bed", "Hill-Rom", "P1900", "S1"]])
+    assert len(import_parsing.read_file("register.xlsx", data, max_rows=100).rows) == 2
+
+    monkeypatch.setattr(import_parsing, "MAX_COLUMNS", 3)
+    with pytest.raises(import_parsing.ImportFileError, match="more than 3 columns"):
+        import_parsing.read_file("register.xlsx", data, max_rows=100)
+
+    monkeypatch.setattr(import_parsing, "MAX_UNPACKED_BYTES", 1000)
+    with pytest.raises(import_parsing.ImportFileError, match="too large"):
+        import_parsing.read_file("register.xlsx", data, max_rows=100)
