@@ -19,6 +19,7 @@ from app.schemas.lifecycle import (
     RepairClose,
     RepairCreate,
     RepairRead,
+    RepairUpdate,
     StatusChangeCreate,
     StatusHistoryRead,
     TransferCreate,
@@ -131,6 +132,23 @@ def close_repair(
     run_service(lambda: lifecycle.close_repair(db, repair, body, user))
     db.commit()
     db.refresh(repair)  # database-formatted values (e.g. cost to 2 decimals)
+    return repair
+
+
+@router.patch("/repairs/{repair_id}", tags=["repairs"], summary="Update a repair's vendor details")
+def update_repair(
+    repair_id: int,
+    body: RepairUpdate,
+    user: Annotated[User, Depends(require(Permission.REPAIRS_LOG))],
+    db: DbSession,
+) -> RepairRead:
+    """The vendor responsible and the days it was called and came - the
+    downtime report's turnaround. Open or closed repairs; only the fields
+    sent change (null clears one). Not on a disposed or deleted item (409)."""
+    repair = _repair(db, repair_id, user)
+    run_service(lambda: lifecycle.update_repair(db, repair, body, user))
+    db.commit()
+    db.refresh(repair)
     return repair
 
 

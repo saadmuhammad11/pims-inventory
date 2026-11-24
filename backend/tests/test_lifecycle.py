@@ -684,3 +684,61 @@ def test_change_request_list_costs_the_same_however_long_it_is(
     assert page["total"] == 5
     # One query per relationship for the page, not several per row.
     assert len(statements) < 20, len(statements)
+
+
+def test_a_repair_records_the_vendor_and_its_turnaround(
+    client: TestClient, staff_headers: dict, item: dict, icu: Department, admin_headers: dict
+) -> None:
+    today = clock.today()
+    logged = post(
+        client, staff_headers, f"/items/{item['id']}/repairs",
+        {"repair_date": str(today - timedelta(days=10)), "issue": "Tube failure",
+         "vendor": "Siemens", "vendor_called_on": str(today - timedelta(days=9))},
+        expect=201,
+    )  # fmt: skip
+    assert (logged["vendor"], logged["vendor_called_on"]) == (
+        "Siemens",
+        str(today - timedelta(days=9)),
+    )
+    url = f"{API}/repairs/{logged['id']}"
+    # The vendor comes while the repair is still open.
+    came = client.patch(
+        url, json={"vendor_attended_on": str(today - timedelta(days=4))}, headers=staff_headers
+    )
+    assert came.status_code == 200, came.text
+    assert came.json()["vendor_attended_on"] == str(today - timedelta(days=4))
+    assert came.json()["is_open"] is True and came.json()["vendor"] == "Siemens"
+    # Came before it was called, or in the future: refused.
+    for bad in (
+        {"vendor_attended_on": str(today - timedelta(days=20))},
+        {"vendor_called_on": str(today + timedelta(days=1))},
+    ):
+        assert client.patch(url, json=bad, headers=staff_headers).status_code == 422
+    assert client.patch(url, json={"technician": "x"}, headers=staff_headers).status_code == 422
+    # Another department cannot see it.
+    other = client.post(f"{API}/items/{item['id']}/transfers", headers=admin_headers,
+                        json={"to_department_id": icu.id, "reason": "Moved to ICU"})  # fmt: skip
+    assert other.status_code == 200
+    assert client.patch(url, json={"vendor": "X"}, headers=staff_headers).status_code == 404
+
+
+def test_a_category_carries_its_planning_details(
+    client: TestClient, admin_headers: dict, staff_headers: dict
+) -> None:
+    created = client.post(
+        f"{API}/categories",
+        json={"name": "CT Scanners", "code": "CT", "is_critical": True,
+              "useful_life_years": 10, "replacement_cost": "250000000.00"},
+        headers=admin_headers,
+    )  # fmt: skip
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["is_critical"] is True and body["useful_life_years"] == 10
+    assert body["replacement_cost"] == "250000000.00"
+    url = f"{API}/categories/{body['id']}"
+    cleared = client.patch(url, json={"replacement_cost": None}, headers=admin_headers).json()
+    assert cleared["replacement_cost"] is None and cleared["is_critical"] is True
+    for bad in ({"useful_life_years": 0}, {"useful_life_years": 99}, {"replacement_cost": "-1"},
+                {"is_critical": None}):  # fmt: skip
+        assert client.patch(url, json=bad, headers=admin_headers).status_code in (400, 422), bad
+    assert client.patch(url, json={"is_critical": False}, headers=staff_headers).status_code == 403

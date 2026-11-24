@@ -229,6 +229,9 @@ class RepairLog(TimestampMixin, SoftDeleteMixin, Base):
     __table_args__ = (
         CheckConstraint("cost >= 0", name="cost_non_negative"),
         CheckConstraint("downtime_days >= 0", name="downtime_days_non_negative"),
+        CheckConstraint(
+            "vendor_attended_on >= vendor_called_on", name="vendor_attended_after_called"
+        ),
         Index("ix_repair_logs_item_id_repair_date", "item_id", "repair_date"),
     )
 
@@ -237,7 +240,12 @@ class RepairLog(TimestampMixin, SoftDeleteMixin, Base):
     repair_date: Mapped[date]
     issue: Mapped[str]
     action_taken: Mapped[str | None]
-    technician: Mapped[str | None]  # vendor or person
+    technician: Mapped[str | None]  # who did the work: vendor or person
+    # The company responsible for the repair, and when it was called and
+    # came: the downtime report's vendor turnaround (response and fix time).
+    vendor: Mapped[str | None]
+    vendor_called_on: Mapped[date | None]
+    vendor_attended_on: Mapped[date | None]
     cost: Mapped[Decimal | None] = mapped_column(Money)
     downtime_days: Mapped[int | None]
     logged_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))

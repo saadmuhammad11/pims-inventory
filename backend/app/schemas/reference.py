@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
@@ -44,6 +45,12 @@ class CategoryBrief(BaseModel):
 class CategoryRead(CategoryBrief):
     description: str | None
     is_active: bool
+    # Critical medical equipment: tracked in the downtime report.
+    is_critical: bool = False
+    # Replacement planning: expected years of service, and what one new unit
+    # costs today in PKR (null = purchase price raised by inflation).
+    useful_life_years: int | None = None
+    replacement_cost: Decimal | None = None
     fields: list[CategoryFieldRead]
     # Items ever registered in this category (deleted ones included).
     item_count: int = 0
@@ -79,10 +86,17 @@ FieldKey = Annotated[
 PlaceText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 
 
+UsefulLife = Annotated[int, Field(ge=1, le=50)]
+ReplacementCost = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2)]
+
+
 class CategoryCreate(BaseModel):
     name: Name
     code: CategoryCode
     description: OptionalText = None
+    is_critical: bool = False
+    useful_life_years: UsefulLife | None = None
+    replacement_cost: ReplacementCost | None = None
 
 
 class CategoryUpdate(BaseModel):
@@ -96,6 +110,10 @@ class CategoryUpdate(BaseModel):
     code: CategoryCode | None = None
     description: OptionalText = None
     is_active: bool | None = None
+    is_critical: bool | None = None
+    # null clears it.
+    useful_life_years: UsefulLife | None = None
+    replacement_cost: ReplacementCost | None = None
 
 
 class CategoryFieldCreate(BaseModel):

@@ -2,7 +2,14 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 from app.models.enums import AuditAction, ItemStatus, RequestStatus, RequestType
 from app.schemas.common import PersonBrief
@@ -26,14 +33,35 @@ Days = Annotated[int, Field(ge=0, le=36500)]
 
 # --- repairs -------------------------------------------------------------------
 
+VendorName = Annotated[
+    Annotated[str, StringConstraints(max_length=200)] | None, BeforeValidator(_blank_to_none)
+]
 
-class RepairCreate(BaseModel):
+
+class _VendorDates(BaseModel):
+    """The vendor's turnaround: called on one day, came on (or after) it."""
+
+    vendor: VendorName = None
+    vendor_called_on: date | None = None
+    vendor_attended_on: date | None = None
+
+    @model_validator(mode="after")
+    def _attended_after_called(self) -> "_VendorDates":
+        called, attended = self.vendor_called_on, self.vendor_attended_on
+        if called and attended and attended < called:
+            raise ValueError("vendor_attended_on cannot be before vendor_called_on")
+        return self
+
+
+class RepairCreate(_VendorDates):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
                 "repair_date": "2026-11-17",
                 "issue": "Battery not charging",
                 "technician": "Biomed Services",
+                "vendor": "Siemens Healthineers",
+                "vendor_called_on": "2026-11-17",
                 "cost": "4500.00",
                 "set_under_repair": True,
             }
@@ -52,7 +80,7 @@ class RepairCreate(BaseModel):
     completed: bool = False
 
 
-class RepairClose(BaseModel):
+class RepairClose(_VendorDates):
     """Details usually only known once the work is done; each is optional and,
     if given, replaces what was logged."""
 
@@ -60,6 +88,19 @@ class RepairClose(BaseModel):
     technician: OptionalText = None
     cost: Cost | None = None
     downtime_days: Days | None = None
+
+
+class RepairUpdate(_VendorDates):
+    """The vendor's details, open or closed: often the vendor is called on
+    one day and comes days later, while the repair is still open. Only the
+    fields sent change; send null to clear one."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "example": {"vendor": "Siemens Healthineers", "vendor_attended_on": "2026-11-20"}
+        },
+    )
 
 
 class RepairRead(BaseModel):
@@ -71,6 +112,9 @@ class RepairRead(BaseModel):
     issue: str
     action_taken: str | None
     technician: str | None
+    vendor: str | None = None
+    vendor_called_on: date | None = None
+    vendor_attended_on: date | None = None
     cost: Decimal | None
     downtime_days: int | None
     is_open: bool

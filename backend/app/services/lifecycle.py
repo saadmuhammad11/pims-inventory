@@ -5,7 +5,7 @@ after registration. Every change writes its history row here, in the same
 transaction. Callers commit.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from sqlalchemy import func, inspect, select
@@ -26,7 +26,7 @@ from app.models import (
     User,
 )
 from app.models.enums import ItemStatus, RequestStatus, RequestType
-from app.schemas.lifecycle import RepairClose, RepairCreate
+from app.schemas.lifecycle import RepairClose, RepairCreate, RepairUpdate
 from app.services.custom_fields import field_error
 from app.services.errors import Conflict, Forbidden, NotFound, ValidationFailed
 
@@ -344,6 +344,7 @@ def log_repair(db: Session, item: Item, body: RepairCreate, user: User) -> Repai
         logged_by_id=user.id,
         **body.model_dump(exclude={"set_under_repair", "completed"}),
     )
+    _check_vendor_dates(repair)
     if body.completed:
         repair.closed_at = datetime.now(UTC)
         repair.closed_by_id = user.id
@@ -371,9 +372,10 @@ def close_repair(db: Session, repair: RepairLog, body: RepairClose, user: User) 
     if repair.deleted_at is not None or not repair.is_open:
         raise Conflict("This repair is already closed")
 
-    for field, value in body.model_dump(exclude_unset=True).items():
-        if value is not None:
-            setattr(repair, field, value)
+    changes = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
+    _check_vendor_dates(repair, changes)
+    for field, value in changes.items():
+        setattr(repair, field, value)
     repair.closed_at = datetime.now(UTC)
     repair.closed_by_id = user.id
     if repair.downtime_days is None:
@@ -398,6 +400,42 @@ def _other_open_repairs(db: Session, item: Item, repair: RepairLog) -> int:
         )
         or 0
     )
+
+
+def _check_vendor_dates(repair: RepairLog, changes: dict | None = None) -> None:
+    """Before a (partial) change is applied: the vendor came on or after the
+    day it was called, and neither date is in the future. Checked on the
+    values the repair would have, so a refused change leaves it untouched."""
+    changes = changes or {}
+
+    def value(name: str) -> date | None:
+        return changes[name] if name in changes else getattr(repair, name)
+
+    today = clock.today()
+    errors = [
+        field_error(name, "Cannot be in the future")
+        for name in ("vendor_called_on", "vendor_attended_on")
+        if (value(name) or today) > today
+    ]
+    called, attended = value("vendor_called_on"), value("vendor_attended_on")
+    if called and attended and attended < called:
+        errors.append(field_error("vendor_attended_on", "Cannot be before the day it was called"))
+    if errors:
+        raise ValidationFailed(errors)
+
+
+def update_repair(db: Session, repair: RepairLog, body: RepairUpdate, user: User) -> None:
+    """The vendor's details of a repair, open or closed (only what was sent)."""
+    item = db.get(Item, repair.item_id)
+    assert item is not None
+    ensure_mutable(item, viewer=user)
+    db.refresh(repair, with_for_update=True)  # see close_repair
+    if repair.deleted_at is not None:
+        raise Conflict("This repair has been removed")
+    changes = body.model_dump(exclude_unset=True)
+    _check_vendor_dates(repair, changes)
+    for field, value in changes.items():
+        setattr(repair, field, value)
 
 
 def delete_repair(db: Session, repair: RepairLog, user: User) -> None:

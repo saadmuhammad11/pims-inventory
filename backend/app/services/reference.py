@@ -49,7 +49,7 @@ def item_counts(db: Session) -> dict[int, int]:
 
 def update_category(db: Session, category: Category, body: CategoryUpdate) -> None:
     changes = body.model_dump(exclude_unset=True)
-    for required in ("name", "code", "is_active"):
+    for required in ("name", "code", "is_active", "is_critical"):
         if required in changes and changes[required] is None:
             raise ValidationFailed([field_error(required, "Cannot be null")])
 
