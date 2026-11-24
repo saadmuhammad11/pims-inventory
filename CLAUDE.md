@@ -721,7 +721,7 @@ service module; keep them apart.
   an hour (counted as items shown - `revealed` in the scan rows - under a
   per-person advisory lock, so parallel scans cannot all pass), then 429. A
   read-only card carries no condition, photo, requests or actions.
-- **Report a problem** opens an open `repair_logs` row through
+- **Report a problem** (also a fault ticket - see "Fault tickets") opens an open `repair_logs` row through
   `lifecycle.log_repair` (the status does not change), keeps a
   `problem_reports` row, claims the photo (fresh, own, unattached - never
   primary) and notifies the department's manager and the administrators
@@ -860,6 +860,33 @@ The owner's choices, 2026-11-24: tasks per category with per-item override.
 - **Frontend:** `features/pm/` (api, components: `ItemPmSection`,
   `PmRecordsTimeline`, `PmTasksDialog`), `pages/PlannedMaintenancePage`.
   ANA: `planned-maintenance.md`.
+
+## Fault tickets
+
+The owner, 2026-11-24: tickets go to the item's department manager and the
+administrators. No new role and no exception to hard rule 8.
+
+- **Tables** (`models/tickets.py`): `tickets` (one per problem report and its
+  repair; status open / assigned / in_progress / waiting_vendor / resolved /
+  cancelled; assignee; `closed_at`), `ticket_events` (append-only history:
+  created, assigned, status, comment, resolved, cancelled).
+- **Rules** (`services/tickets.py`): `scan.report_problem` creates the ticket
+  in the same transaction. `tickets:manage` (managers - own department via
+  `can_view_item` - and administrators) assigns (to an active person of the
+  item's department or an administrator) and cancels (removes the repair via
+  `lifecycle.delete_repair`). The assignee or a manager changes status and
+  resolves (closes the repair via `lifecycle.close_repair`; the ticket is
+  marked resolved first so the repair's hook does nothing more). Closing or
+  removing a repair elsewhere resolves / cancels its ticket
+  (`on_repair_closed`, `on_repair_removed`, called from `lifecycle`).
+  Anyone who can see it comments. Visibility = can see the item and is the
+  reporter, the assignee or manages it; anything else is a 404.
+- **Notifications** (kind `ticket`, no item names): the assignee when
+  assigned; reporter and assignee when it changes. The problem-report
+  notification links to `/tickets/{id}`.
+- **Frontend:** `features/tickets/api.ts`, `pages/TicketsPage` (reported by
+  me / assigned to me / to handle), `pages/TicketPage`; the scan screen's
+  "Follow it: T-000123". ANA: `fault-tickets.md`.
 
 ## Service contracts (AMC / CMC / warranty)
 

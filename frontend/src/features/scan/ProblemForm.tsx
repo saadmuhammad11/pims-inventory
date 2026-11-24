@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 
 import { FullScreenCamera } from '@/features/areaChecks/FullScreenCamera'
@@ -82,6 +83,7 @@ export function ProblemForm({
   const [camera, setCamera] = useState(false)
   const [failed, setFailed] = useState(false)
   const [sent, setSent] = useState(false)
+  const [ticketId, setTicketId] = useState<number | null>(null)
   const closeCamera = useCallback(() => setCamera(false), [])
   // The same picture sent twice (after a failure) is uploaded once.
   const uploaded = useRef(new WeakMap<Blob, number>())
@@ -97,11 +99,12 @@ export function ProblemForm({
     if (!type) return
     setFailed(false)
     try {
-      await report.mutateAsync({
+      const saved = await report.mutateAsync({
         problem_type: type,
         note: note.trim() || undefined,
         photo_id: photoId ?? undefined,
       })
+      setTicketId(saved.ticket_id)
       setSent(true)
     } catch {
       setFailed(true)
@@ -117,6 +120,11 @@ export function ProblemForm({
         <p role="status" className="text-xl font-semibold text-neutral-900">
           {t.reportSent}
         </p>
+        {ticketId !== null && (
+          <Link to={`/tickets/${ticketId}`} className="text-lg font-medium text-primary-700 underline">
+            {t.followTicket.replace('{number}', `T-${String(ticketId).padStart(6, '0')}`)}
+          </Link>
+        )}
         <button type="button" onClick={onDone} className={`${BIG_BUTTON} bg-primary-800 text-white`}>
           {t.scanNext}
         </button>

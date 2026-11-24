@@ -27,6 +27,7 @@ import { useAuth } from '@/features/auth/useAuth'
 import { useChangeRequests } from '@/features/lifecycle/api'
 import { useMaintenanceSummary } from '@/features/maintenance/api'
 import { usePmSummary } from '@/features/pm/api'
+import { useTicketSummary } from '@/features/tickets/api'
 import { PimsLogo } from '@/components/PimsLogo'
 import { PoweredBy } from '@/components/PoweredBy'
 import { type StaffText, useShellText } from '@/lib/i18n/staffText'
@@ -43,7 +44,7 @@ interface NavItem {
   /** Hidden when the user holds this one (a wider version of the page exists). */
   unless?: Permission
   /** Shows a count next to the label. */
-  badge?: 'approvals' | 'alerts' | 'maintenance' | 'pm' | 'review' | 'myIssues'
+  badge?: 'approvals' | 'alerts' | 'maintenance' | 'pm' | 'tickets' | 'review' | 'myIssues'
 }
 
 interface NavSection {
@@ -93,6 +94,14 @@ const NAV: NavSection[] = [
         icon: <WrenchIcon />,
         permission: 'inventory:view',
         badge: 'maintenance',
+      },
+      {
+        to: '/tickets',
+        label: 'Fault tickets',
+        text: 'navTickets',
+        icon: <WrenchIcon />,
+        permission: 'inventory:view',
+        badge: 'tickets',
       },
       {
         to: '/maintenance/planned',
@@ -280,7 +289,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const myIssues =
     useMyIssues(can('area_checks:submit') && !can('area_checks:review')).data?.total ?? 0
   const pm = usePmSummary(can('inventory:view')).data?.overdue ?? 0
-  const badges = { approvals, alerts, maintenance, pm, review, myIssues }
+  const ticketCounts = useTicketSummary(can('inventory:view')).data
+  const tickets = (ticketCounts?.unassigned ?? 0) + (ticketCounts?.assigned_to_me ?? 0)
+  const badges = { approvals, alerts, maintenance, pm, tickets, review, myIssues }
 
   // The menu in the language chosen in the top bar.
   const { t, language, dir } = useShellText(

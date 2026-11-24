@@ -41,6 +41,7 @@ export type Permission =
   /** Run a stock-take of a location (administrators, managers). */
   | 'verifications:manage'
   | 'contracts:manage'
+  | 'tickets:manage'
 
 export interface Department {
   id: number

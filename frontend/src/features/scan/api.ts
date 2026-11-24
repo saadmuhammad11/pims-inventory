@@ -75,7 +75,7 @@ export function useReportProblem(itemId: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: { problem_type: ProblemType; note?: string; photo_id?: number }) =>
-      api.post<{ id: number }>(`/items/${itemId}/problems`, body),
+      api.post<{ id: number; ticket_id: number | null }>(`/items/${itemId}/problems`, body),
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['items'] }),

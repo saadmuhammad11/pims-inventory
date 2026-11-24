@@ -55,6 +55,8 @@ const MyIssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'MyIssu
 const ReportsPage = page(() => import('@/pages/admin/ReportsPage'), 'ReportsPage')
 const DowntimePage = page(() => import('@/pages/admin/DowntimePage'), 'DowntimePage')
 const ContractsPage = page(() => import('@/pages/admin/ContractsPage'), 'ContractsPage')
+const TicketsPage = page(() => import('@/pages/TicketsPage'), 'TicketsPage')
+const TicketPage = page(() => import('@/pages/TicketPage'), 'TicketPage')
 const ContractPage = page(() => import('@/pages/admin/ContractPage'), 'ContractPage')
 const ReplacementPlanPage = page(
   () => import('@/pages/admin/ReplacementPlanPage'),
@@ -147,6 +149,22 @@ export const router = createBrowserRouter([
       },
       { path: 'account', element: <AccountPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
+      {
+        path: 'tickets',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <TicketsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'tickets/:id',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <TicketPage />
+          </RequireAuth>
+        ),
+      },
       {
         path: 'maintenance/planned',
         element: (

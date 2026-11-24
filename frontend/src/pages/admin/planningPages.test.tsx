@@ -12,6 +12,7 @@ import { DowntimePage } from '@/pages/admin/DowntimePage'
 import { ReplacementPlanPage } from '@/pages/admin/ReplacementPlanPage'
 import { PlannedMaintenancePage } from '@/pages/PlannedMaintenancePage'
 import { ContractPage } from '@/pages/admin/ContractPage'
+import { TicketPage } from '@/pages/TicketPage'
 
 const ADMIN = {
   id: 1,
@@ -153,6 +154,35 @@ const CONTRACT = {
   },
 }
 
+const TICKET = {
+  id: 12,
+  number: 'T-000012',
+  status: 'open',
+  item: CT,
+  problem_type: 'not_working',
+  note: 'No display',
+  photo_id: null,
+  repair_id: 40,
+  reported_by: { id: 7, full_name: 'Staff User' },
+  assignee: null,
+  created_at: '2026-11-24T05:00:00Z',
+  updated_at: '2026-11-24T05:00:00Z',
+  closed_at: null,
+  events: [
+    {
+      id: 1,
+      kind: 'created',
+      status: 'open',
+      assignee: null,
+      text: null,
+      actor: { id: 7, full_name: 'Staff User' },
+      created_at: '2026-11-24T05:00:00Z',
+    },
+  ],
+  can_manage: true,
+  can_work: true,
+}
+
 let requested: string[] = []
 
 beforeEach(() => {
@@ -173,7 +203,9 @@ beforeEach(() => {
               ? PM_COMPLIANCE
               : url.pathname.endsWith('/contracts/5')
                 ? CONTRACT
-                : []
+                : url.pathname.endsWith('/tickets/12')
+                  ? TICKET
+                  : []
       return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
     }),
   )
@@ -195,6 +227,7 @@ function renderAt(path: string) {
           <Route path="/admin/replacement-plan" element={<ReplacementPlanPage />} />
           <Route path="/maintenance/planned" element={<PlannedMaintenancePage />} />
           <Route path="/admin/contracts/:id" element={<ContractPage />} />
+          <Route path="/tickets/:id" element={<TicketPage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -247,4 +280,14 @@ test('a contract shows whether the vendor kept its promises', async () => {
   expect(screen.getByText('Promise broken')).toBeTruthy()
   expect(screen.getByText('Broken')).toBeTruthy() // CT below 95% uptime
   expect(screen.getByText('87.8%')).toBeTruthy()
+})
+
+test('a ticket shows the problem, its history and what this user may do', async () => {
+  renderAt('/tickets/12')
+  expect(await screen.findByRole('heading', { name: /T-000012 · Not working/ })).toBeTruthy()
+  expect(screen.getByText('Nobody yet')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Assign' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Resolve' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Cancel ticket' })).toBeTruthy()
+  expect(screen.getByText('Reported')).toBeTruthy()
 })

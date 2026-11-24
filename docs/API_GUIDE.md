@@ -413,6 +413,15 @@ The same token model; these need admin permissions:
   (ranked list with estimated costs and totals); `/exports/replacement-plan/pdf`
   and `/xlsx`.
 
+**Fault tickets:** reporting a problem (`POST /items/{id}/problems`) returns
+`ticket_id`. `GET /tickets?view=reported|assigned|queue&status=active|closed|...`
+(paged), `GET /tickets/summary` (badge), `GET /tickets/{id}` (with its
+history, `can_manage`, `can_work`), `POST /tickets/{id}/comments`
+`{ "text": "..." }`, `/status` `{ "status": "in_progress" | "waiting_vendor" }`,
+`/resolve` `{ "action_taken", "cost" }`; managers and administrators:
+`GET /tickets/{id}/assignees`, `/assign` `{ "assignee_id" }`, `/cancel`
+`{ "reason" }`.
+
 **Service contracts:** `GET /items/{id}/contracts` (who covers an item and
 what they promised) for everyone who can see the item. Administrators:
 `GET|POST /contracts`, `GET|PATCH /contracts/{id}` (with `performance`:
