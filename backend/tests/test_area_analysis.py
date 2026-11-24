@@ -563,7 +563,10 @@ def test_results_that_are_already_there_are_not_written_twice(
     db.commit()
 
     vision = FakeVision(ward_answer(db, SAF_06="issue"))
-    # Not a crash and not "failed": the job is left as the first run has it.
-    assert area_analysis.process(db, storage, job, vision) == AnalysisStatus.RUNNING
+    # Not a crash, not "failed" and not a second flag: the flag that is there
+    # stays as it is (a check analysed again after its location was corrected
+    # goes the same way), and the run completes.
+    assert area_analysis.process(db, storage, job, vision) == AnalysisStatus.COMPLETED
     db.expire_all()
     assert [flag.description for flag in flags_of(db, submission)] == ["Bare wires."]
+    assert db.get(AreaCheckSubmission, submission.id).outcome == "flagged"

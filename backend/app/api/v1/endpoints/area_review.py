@@ -80,11 +80,11 @@ def correct_area_check_location(
     submission_id: int, body: SubmissionLocationUpdate, _: Reviewer, db: DbSession
 ) -> SubmissionRead:
     """A check is recorded for the person's assigned location; use this when
-    they were somewhere else. Its flags move with it. If the new location is
-    a different kind of area, the photo is analysed again against that
-    area's checklist (`analysis_status` goes back to `queued`) and the old
-    flags are discarded. Refused with 409 once any of its flags has been
-    decided."""
+    they were somewhere else. Its flags move with it and are kept - nothing
+    is deleted. If the new location is a different kind of area, the photo
+    is analysed again against that area's checklist (`analysis_status` goes
+    back to `queued`): flags it already has stay as they are, new ones are
+    added. Refused with 409 once any of its flags has been decided."""
     submission = db.get(AreaCheckSubmission, submission_id)
     if submission is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Area check not found")

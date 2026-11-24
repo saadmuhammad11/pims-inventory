@@ -233,9 +233,12 @@ def correct_location(
 ) -> AreaCheckSubmission:
     """An administrator says where a check was really taken. Allowed until
     one of its flags has been decided (an issue then already rests on it).
-    The flags move with it; if the new place is a different kind of area the
-    checklist is different, so what the model flagged is discarded and the
-    photo is analysed again."""
+
+    Nothing is deleted or reset (the owner, 2026-11-24): every flag moves to
+    the new location and stays pending, and the model's verdicts are kept.
+    If the new place is a different kind of area its checklist is different,
+    so the photo is analysed again against it - the worker only adds flags
+    the check does not already have, and merges the new verdicts in."""
     location = db.get(Location, location_id)
     if location is None or not location.is_active:
         raise ValidationFailed([field_error("location_id", "Location not found")])
@@ -260,34 +263,32 @@ def correct_location(
     )
     if any(flag.decision != FlagDecision.PENDING for flag in flags):
         raise Conflict("A flag from this check has already been decided; its location is settled")
-    same_kind = location.area_type is not None and location.area_type == submission.area_type
+    previous_location_id = submission.location_id
     submission.location_id = location.id
-    if same_kind and submission.analysis_status == AnalysisStatus.COMPLETED:
-        for flag in flags:
-            flag.location_id = location.id
-            flag.department_id = location.department_id
-    else:
-        for flag in flags:
-            db.delete(flag)
-        for photo in submission.photos:
-            photo.results = None
+    for flag in flags:  # audited: each flag row records the move
+        flag.location_id = location.id
+        flag.department_id = location.department_id
+    # Analysed again when the new place has a checklist the check was not yet
+    # judged against (another kind of area, or none before). A place with no
+    # kind of area has no checklist: what was found stands as it is.
+    reanalyse = location.area_type is not None and (
+        location.area_type != submission.area_type
+        or submission.analysis_status == AnalysisStatus.FAILED
+    )
+    if reanalyse:
         submission.area_type = location.area_type
-        submission.outcome = None
-        submission.analysed_at = None
+        submission.analysis_status = AnalysisStatus.QUEUED
         submission.attempts = 0
         submission.locked_at = None
-        if location.area_type is None:
-            submission.analysis_status = AnalysisStatus.FAILED
-            submission.error = NO_AREA_TYPE
-        else:
-            submission.analysis_status = AnalysisStatus.QUEUED
-            submission.error = None
+        submission.error = None
     db.flush()
     log.info(
         "area_check_location_corrected",
         submission_id=submission.id,
-        location_id=location.id,
-        reanalysed=not same_kind,
+        from_location_id=previous_location_id,
+        to_location_id=location.id,
+        flags_moved=len(flags),
+        reanalysed=reanalyse,
     )
     return submission
 

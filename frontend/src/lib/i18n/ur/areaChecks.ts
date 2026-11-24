@@ -186,8 +186,8 @@ export const areaChecks: Record<string, string> = {
   Reject: 'رد کریں',
   'Change location': 'جگہ بدلیں',
   'This check from {name} is recorded for:': '{name} کی یہ تصویر اس جگہ کے نام درج ہے:',
-  'Choose where it was really taken. If that is a different kind of area, the photo is analysed again against that area’s checklist and these flags are replaced.':
-    'چنیں کہ تصویر اصل میں کہاں لی گئی تھی۔ اگر وہ جگہ کسی اور قسم کی ہے تو تصویر اس قسم کی چیک لسٹ سے دوبارہ دیکھی جائے گی اور یہ نشان بدل جائیں گے۔',
+  'Choose where it was really taken. These flags move with it and are kept. If that is a different kind of area, the photo is also checked against that area’s checklist, and anything new is added.':
+    'چنیں کہ تصویر اصل میں کہاں لی گئی تھی۔ یہ نشان ساتھ منتقل ہوں گے اور باقی رہیں گے۔ اگر وہ جگہ کسی اور قسم کی ہے تو تصویر اس قسم کی چیک لسٹ سے بھی دیکھی جائے گی اور جو نیا ملے وہ شامل ہو جائے گا۔',
   'Taken at *': 'کہاں لی گئی *',
   'Choose a location': 'جگہ چنیں',
   '1 photo from {people}': '1 تصویر، بھیجنے والا: {people}',

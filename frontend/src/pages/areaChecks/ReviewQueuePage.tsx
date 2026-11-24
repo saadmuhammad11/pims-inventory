@@ -319,7 +319,7 @@ function MoveDialog({ flag, onClose }: { flag: Flag; onClose: () => void }) {
           {tr('This check from {name} is recorded for:', { name: flag.submitted_by.full_name })}{' '}
           <strong>{locationLabel(flag.location)}</strong>.{' '}
           {tr(
-            'Choose where it was really taken. If that is a different kind of area, the photo is analysed again against that area’s checklist and these flags are replaced.',
+            'Choose where it was really taken. These flags move with it and are kept. If that is a different kind of area, the photo is also checked against that area’s checklist, and anything new is added.',
           )}
         </p>
         <SelectField

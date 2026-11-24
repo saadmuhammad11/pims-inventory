@@ -16,7 +16,7 @@ A check is recorded for the person's usual location. If they were somewhere else
 1. Open **Review queue** and find the photo.
 2. Tap **Wrong place? Change location** beside it.
 3. Under **Taken at**, choose the right location and tap **Change location**.
-4. If that is a different kind of area, the photo is analysed again and its flags are replaced. This cannot be done once one of its flags has been confirmed or rejected.
+4. Its flags move to the new location and are kept. If that is a different kind of area, the photo is also checked against that area's checklist and anything new is added. This cannot be done once one of its flags has been confirmed or rejected.
 
 ## Manage an issue
 1. Open **Issues** and tap an issue.

@@ -30,6 +30,7 @@ from app.models import (
 )
 from app.models.enums import AreaType, AssignmentStatus, AuditAction, Role
 from app.services import area_capture
+from app.storage import get_storage
 from app.storage.local import LocalStorage
 from app.vision import privacy
 from tests.conftest import auth_headers, make_user
@@ -731,30 +732,42 @@ def test_an_administrator_corrects_where_a_check_was_taken(
     db.refresh(flag)
     assert flag.location_id == same_kind.id
 
-    # Another kind of area has another checklist: analysed again, old flag gone.
+    # Another kind of area has another checklist: analysed again - and
+    # nothing is lost (the owner, 2026-11-24). The flag moves and stays
+    # pending; the earlier verdicts stay; only what is new is added.
+    from app.models import AreaCheckPhoto
+    from app.services import area_analysis
+    from tests.test_area_analysis import FakeVision, answer
+
+    stored = db.get(AreaCheckPhoto, photo)
+    stored.results = {"WARD-ONLY": {"status": "ok", "confidence": 0.9}}
+    db.commit()
     again = client.patch(url, json={"location_id": other_kind.id}, headers=admin_headers).json()
     assert again["analysis_status"] == "queued" and again["area_type"] == "laboratory"
-    assert (
-        db.scalars(select(AreaCheckFlag).where(AreaCheckFlag.submission_id == submission.id)).all()
-        == []
-    )
+    db.refresh(flag)
+    assert (flag.location_id, flag.decision) == (other_kind.id, FlagDecision.PENDING)
+
+    lab_codes = [i.code for i in area_checks.list_checklist(db, area_type=AreaType.LABORATORY)]
+    assert "SAF-06" in lab_codes
+    new_code = next(code for code in lab_codes if code != "SAF-06")
+    reply = answer(codes=lab_codes, SAF_06="issue", **{new_code.replace("-", "_"): "issue"})
+    job = area_analysis.claim_next(db)
+    assert job == submission.id
+    assert area_analysis.process(db, client.app.dependency_overrides[get_storage](), job,
+                                 FakeVision(reply)) == AnalysisStatus.COMPLETED  # fmt: skip
+    flags = db.scalars(
+        select(AreaCheckFlag).where(AreaCheckFlag.submission_id == submission.id)
+    ).all()
+    codes = sorted(db.get(ChecklistItem, f.checklist_item_id).code for f in flags)
+    assert codes == sorted(["SAF-06", new_code])  # the old flag kept, not raised twice
+    assert flag.id in {f.id for f in flags}
+    db.refresh(stored)
+    assert "WARD-ONLY" in stored.results and new_code in stored.results  # merged
+    db.refresh(submission)
+    assert submission.outcome == "flagged"
 
     # Once a flag has been decided, the location is settled.
-    submission.analysis_status = AnalysisStatus.COMPLETED
-    db.add(
-        AreaCheckFlag(
-            submission_id=submission.id,
-            photo_id=photo,
-            checklist_item_id=item.id,
-            location_id=other_kind.id,
-            department_id=department.id,
-            severity=Severity.CRITICAL,
-            confidence=0.9,
-            description="Bare wires.",
-            box={"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2},
-            decision=FlagDecision.REJECTED,
-        )
-    )
+    flag.decision = FlagDecision.REJECTED
     db.commit()
     late = client.patch(url, json={"location_id": location.id}, headers=admin_headers)
     assert late.status_code == 409

@@ -357,9 +357,11 @@ service module; keep them apart.
   to the person's assigned location (`area_capture.assigned_location`; with
   none set, the first location of their department rather than a refusal). A
   reviewer corrects it with `PATCH /area-checks/submissions/{id}`
-  (`correct_location`: flags move with it; another kind of area means another
-  checklist, so pending flags are discarded and the photo is analysed again;
-  refused once a flag has been decided). The staff screen is a card saying whether a photo is due
+  (`correct_location`: flags move with it and are **never deleted** - the
+  owner, 2026-11-24; another kind of area means another checklist, so the
+  photo is analysed again and the worker adds only flags the check does not
+  already have and merges the verdicts into `results`; refused once a flag
+  has been decided; the move is in the audit log and the app log). The staff screen is a card saying whether a photo is due
   (`/my/status`), the Take Photo button, the last three checks, and a
   full-screen camera (`pages/areaChecks/SubmitCheckPage`, `FullScreenCamera`). Live camera only
   is a rule of the web app (`CameraCapture`: `getUserMedia`, no file input);

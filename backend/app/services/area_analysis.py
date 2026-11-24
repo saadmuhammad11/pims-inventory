@@ -429,14 +429,29 @@ def _process(
         log.warning("area_analysis_claim_lost", submission_id=submission_id)
         return None
     flags: list[AreaCheckFlag] = []
+    # A check analysed again (its location was corrected to another kind of
+    # area) keeps everything from before: flags already raised stay as they
+    # are and are not raised twice, and earlier verdicts are merged, not lost.
+    already_flagged = set(
+        db.execute(
+            select(AreaCheckFlag.photo_id, AreaCheckFlag.checklist_item_id).where(
+                AreaCheckFlag.submission_id == submission.id
+            )
+        ).all()
+    )
     for photo, analysis in analysed:
-        photo.results = {code: result.as_dict() for code, result in analysis.results.items()}
+        photo.results = {
+            **(photo.results or {}),
+            **{code: result.as_dict() for code, result in analysis.results.items()},
+        }
         if submission.purpose == SubmissionPurpose.AFTER:
             continue  # shown on the issue; an "after" photo raises no new flags
         for code, result in analysis.results.items():
             if result.status != "issue" or result.box is None:
                 continue
             item = by_code[code]
+            if (photo.id, item.id) in already_flagged:
+                continue
             flags.append(
                 AreaCheckFlag(
                     submission_id=submission.id,
@@ -469,7 +484,9 @@ def _process(
             )
         )
     submission.analysis_status = AnalysisStatus.COMPLETED
-    submission.outcome = SubmissionOutcome.FLAGGED if flags else SubmissionOutcome.NO_ISSUES
+    submission.outcome = (
+        SubmissionOutcome.FLAGGED if flags or already_flagged else SubmissionOutcome.NO_ISSUES
+    )
     submission.analysed_at = _now()
     submission.model = vision.model
     submission.duration_ms = int((time.monotonic() - started) * 1000)
