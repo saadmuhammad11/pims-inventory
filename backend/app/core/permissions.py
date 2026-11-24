@@ -45,6 +45,8 @@ class Permission(StrEnum):
     # Physical verification (stock-take) of a location: a manager, their own
     # department's locations only (`can_verify_location`).
     VERIFICATIONS_MANAGE = "verifications:manage"
+    # Service contracts (AMC / CMC / warranty) with vendors: administrators.
+    CONTRACTS_MANAGE = "contracts:manage"
 
 
 STAFF_PERMISSIONS = frozenset(

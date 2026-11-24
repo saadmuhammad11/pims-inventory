@@ -83,6 +83,13 @@ class NotificationKind(StrEnum):
     BACKUP = "backup"  # the nightly backup failed, or none has completed for a day
     PROBLEM_REPORT = "problem_report"  # someone reported a problem with an item (Scan)
     MAINTENANCE = "maintenance"  # planned maintenance became due soon or overdue
+    CONTRACT = "contract"  # a service contract expires soon, or has expired
+
+
+class ContractType(StrEnum):
+    AMC = "amc"  # annual maintenance contract: service visits, labour
+    CMC = "cmc"  # comprehensive: also parts
+    WARRANTY = "warranty"  # the maker's warranty, treated as a contract
 
 
 class PushChannelName(StrEnum):

@@ -21,6 +21,7 @@ from app.models.area_checks import (
 )
 from app.models.audit import AuditLog
 from app.models.category import Category, CategoryField
+from app.models.contracts import Contract, ContractItem, ContractNotice
 from app.models.imports import ImportBatch, ImportTemplate
 from app.models.item import (
     Alert,
@@ -42,6 +43,9 @@ from app.models.scan import ItemSighting, ProblemReport, Verification, Verificat
 from app.models.user import RefreshToken, User
 
 __all__ = [
+    "Contract",
+    "ContractItem",
+    "ContractNotice",
     "PmDueNotice",
     "PmItemSetting",
     "PmRecord",
