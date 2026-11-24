@@ -15,7 +15,9 @@ The item lifecycle is built: repairs, status changes, transfers, admin approvals
 history timelines, replacement-candidate flag.
 Admin screens for categories, custom fields, departments and locations are built.
 Reporting is built: the administration dashboard, Excel export, PDF reports, and
-alerts (daily check in the `scheduler` service, notification panel, alerts page).
+alerts (daily check in the `scheduler` service, notification panel, alerts page),
+equipment downtime and the replacement plan (see "Downtime and replacement
+planning").
 Bulk import from Excel/CSV is built (column mapping, dry run, error report,
 saved mappings); imported items are flagged until they are photographed.
 Production setup is built: `./run.sh` (everything behind nginx on port 5000),
@@ -824,6 +826,46 @@ service module; keep them apart.
   hooks in `features/reports/api.ts` and `features/alerts/api.ts`. Files are
   downloaded with `useDownload` (they need the bearer token, so never a plain
   link). Charts are `components/charts.tsx` - hand-drawn, no chart library.
+
+## Downtime and replacement planning
+
+Both for the administration (`reports:view` to see, `exports:create` for the
+PDF / Excel); the owner chose each rule on 2026-11-24.
+
+- **Critical equipment = a category flag** (`categories.is_critical`), set in
+  Categories & fields. Not per item.
+- **Downtime** (`services/downtime.py`, `GET /reports/downtime`,
+  `/exports/downtime/{pdf,xlsx}`, `pages/admin/DowntimePage`): days out of
+  service **come from the repair log**, not status history: a repair runs
+  `[repair_date, repair_date + downtime_days)` once closed (closing fills
+  `downtime_days`; the day it was closed if missing), to today while open;
+  one item's overlapping repairs are merged (`merged_days`), clipped to the
+  period (default 1 January to today). Availability = share of the period not
+  down. Vendor turnaround from `repair_logs.vendor`, `vendor_called_on`,
+  `vendor_attended_on` (CHECK: came >= called; neither in the future):
+  response = called -> came, fix = called -> fixed; vendors grouped
+  case-insensitively. `PATCH /repairs/{id}` changes only those three fields,
+  open or closed (the vendor usually comes while the repair is open).
+- **Replacement plan** (`services/replacement_plan.py`,
+  `GET /reports/replacement-plan`, `/exports/replacement-plan/{pdf,xlsx}`,
+  `pages/admin/ReplacementPlanPage`): items in service listed for
+  past_useful_life (age at 31 Dec of the budget year >= the category's
+  `useful_life_years`; age from purchase date, else manufacture date),
+  poor_condition (`REPLACEMENT_CONDITION_MAX`), frequent_repairs (the
+  dashboard's rule), costly_repairs (3-year repair cost >= half the purchase
+  cost). Score 0-100 = `WEIGHTS` (life 35, condition 30, repair cost 15,
+  frequency 10, critical 10); **missing data scores 0 and is listed in
+  `missing`** - do not rescale (rescaling made an item with no data score
+  100). Estimate: the category's `replacement_cost` (today's price of one
+  unit), else `purchase_cost * (1 + BUDGET_INFLATION_PERCENT/100) ^ (budget
+  year - purchase year)` (the page can try another rate), else "needs an
+  estimate", left out of the total.
+- **PDF / Excel:** a `pdf_reports.Section` may carry its own `columns` and an
+  `empty_message`; `exports.report_workbook` turns any `Report` into a
+  workbook (one sheet per section, numbers stay numbers, text via `_write`).
+  Keep row values raw (numbers, Decimals, dates) in report rows so both
+  formats work.
+- ANA: `equipment-downtime.md`, `replacement-plan.md`.
 
 ## Bulk import (Excel / CSV)
 

@@ -365,6 +365,7 @@ From the item you can also:
 | Add photos (e.g. an imported item with none) | `POST /photos` with `item_id` |
 | Log a repair | `POST /items/{id}/repairs` |
 | Close a repair | `POST /repairs/{repair_id}/close` |
+| The vendor came (repair still open) | `PATCH /repairs/{repair_id}` `{ "vendor_attended_on": "2026-11-20" }` |
 | Change status | `POST /items/{id}/status-changes` `{ "status": "under_repair", "reason": "..." }` |
 | Transfer | `POST /items/{id}/transfers` `{ "to_department_id": 4, "to_location_id": 12, "reason": "..." }` |
 | History | `GET /items/{id}/repairs`, `/transfers`, `/status-history` |
@@ -405,6 +406,18 @@ The same token model; these need admin permissions:
 - **Dashboard:** `GET /reports/dashboard?department_id=&category_id=`.
 - **Files:** `GET /exports/items` (Excel, same filters as `GET /items`) and
   `GET /exports/asset-register` etc. (PDF) return the file itself.
+- **Equipment downtime:** `GET /reports/downtime?date_from=&date_to=&critical_only=`
+  (days out of service per item, worst first, and vendor turnaround);
+  `/exports/downtime/pdf` and `/xlsx`.
+- **Replacement plan:** `GET /reports/replacement-plan?budget_year=&inflation_percent=`
+  (ranked list with estimated costs and totals); `/exports/replacement-plan/pdf`
+  and `/xlsx`.
+
+A repair carries the vendor responsible and when it was called and came
+(`vendor`, `vendor_called_on`, `vendor_attended_on` - optional, on
+`POST /items/{id}/repairs`, on close, and with `PATCH /repairs/{id}`); the
+downtime report's turnaround comes from them. Categories carry `is_critical`,
+`useful_life_years` and `replacement_cost`.
 
 ## 6. The assistant (ANA)
 

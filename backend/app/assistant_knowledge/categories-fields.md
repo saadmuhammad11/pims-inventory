@@ -4,6 +4,7 @@
 ## Add a category
 1. Open **Categories & fields** and tap **Add category**.
 2. Give it a **Name** and a short **Code** (the code appears in asset ids, e.g. MED).
+3. Under **Downtime and replacement planning**, optionally tick **Critical equipment** (MRI, CT, ventilators, dialysis machines - its items appear in the **Equipment downtime** report), and fill in **Useful life (years)** and **Replacement cost (PKR)** (what one new unit costs today) for the **Replacement plan**. These can be changed later with **Edit**.
 
 ## Add or change fields
 1. On the category tap **Fields & form preview**.
