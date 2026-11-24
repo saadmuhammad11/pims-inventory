@@ -38,6 +38,13 @@ Not built yet: restoring a deleted item (no API for it); email/SMS delivery; pus
 channel layer is ready for it); a screen for the audit log beyond one item's
 history.
 
+## TODO
+
+- **Pin `uv` in `backend/Dockerfile`** (`pip install uv==<version>`; 0.13.8 is
+  what the image has now). Left for a planned rebuild on purpose: changing
+  that line invalidates the build cache from there on, and every Python
+  package is downloaded again over this site's slow link.
+
 ## Hard rules
 
 These are not style preferences. Do not break them without the user's explicit say-so.
