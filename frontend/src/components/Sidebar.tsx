@@ -26,6 +26,7 @@ import { useMyIssues, useReviewSummary } from '@/features/areaChecks/review'
 import { useAuth } from '@/features/auth/useAuth'
 import { useChangeRequests } from '@/features/lifecycle/api'
 import { useMaintenanceSummary } from '@/features/maintenance/api'
+import { usePmSummary } from '@/features/pm/api'
 import { PimsLogo } from '@/components/PimsLogo'
 import { PoweredBy } from '@/components/PoweredBy'
 import { type StaffText, useShellText } from '@/lib/i18n/staffText'
@@ -42,7 +43,7 @@ interface NavItem {
   /** Hidden when the user holds this one (a wider version of the page exists). */
   unless?: Permission
   /** Shows a count next to the label. */
-  badge?: 'approvals' | 'alerts' | 'maintenance' | 'review' | 'myIssues'
+  badge?: 'approvals' | 'alerts' | 'maintenance' | 'pm' | 'review' | 'myIssues'
 }
 
 interface NavSection {
@@ -86,11 +87,20 @@ const NAV: NavSection[] = [
       },
       {
         to: '/maintenance',
+        end: true,
         label: 'Maintenance records',
         text: 'navMaintenance',
         icon: <WrenchIcon />,
         permission: 'inventory:view',
         badge: 'maintenance',
+      },
+      {
+        to: '/maintenance/planned',
+        label: 'Planned maintenance',
+        text: 'navPlannedMaintenance',
+        icon: <ChecklistIcon />,
+        permission: 'inventory:view',
+        badge: 'pm',
       },
     ],
   },
@@ -262,7 +272,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const review = useReviewSummary(can('area_checks:review')).data?.pending ?? 0
   const myIssues =
     useMyIssues(can('area_checks:submit') && !can('area_checks:review')).data?.total ?? 0
-  const badges = { approvals, alerts, maintenance, review, myIssues }
+  const pm = usePmSummary(can('inventory:view')).data?.overdue ?? 0
+  const badges = { approvals, alerts, maintenance, pm, review, myIssues }
 
   // The menu in the language chosen in the top bar.
   const { t, language, dir } = useShellText(

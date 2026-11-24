@@ -413,6 +413,14 @@ The same token model; these need admin permissions:
   (ranked list with estimated costs and totals); `/exports/replacement-plan/pdf`
   and `/xlsx`.
 
+**Planned maintenance:** `GET /items/{id}/pm` (the item's tasks, next due
+and status), `POST /items/{id}/pm/{task_id}/records`
+`{ "done_on": "2026-11-20", "notes": "...", "vendor": "...", "cost": "..." }`,
+`GET /items/{id}/pm/records`, `GET /pm/due?status=overdue|due_soon` (paged,
+department-scoped) and `GET /pm/summary` for a badge. Administrators:
+`GET|POST /categories/{id}/pm-tasks`, `PATCH /pm-tasks/{id}`,
+`PUT /items/{id}/pm/{task_id}`, `GET /reports/pm-compliance`.
+
 A repair carries the vendor responsible and when it was called and came
 (`vendor`, `vendor_called_on`, `vendor_attended_on` - optional, on
 `POST /items/{id}/repairs`, on close, and with `PATCH /repairs/{id}`); the

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal, TextAreaField, TextField } from '@/components/ui'
+import { PmTasksDialog } from '@/features/pm/components'
 import { Check } from '@/features/reference/FieldForm'
 import {
   ActiveBadge,
@@ -21,7 +22,7 @@ import {
 import { errorMessage } from '@/lib/api/client'
 import { useTr } from '@/lib/i18n/tr'
 
-type Dialog = { kind: 'create' } | { kind: 'edit' | 'toggle'; category: Category }
+type Dialog = { kind: 'create' } | { kind: 'edit' | 'toggle' | 'pm'; category: Category }
 
 function CategoryForm({ category, onClose }: { category?: Category; onClose: () => void }) {
   const create = useCreateCategory()
@@ -258,6 +259,13 @@ export function CategoriesPage() {
                 <button
                   type="button"
                   className={LINK}
+                  onClick={() => setDialog({ kind: 'pm', category })}
+                >
+                  {tr('Maintenance schedule')}
+                </button>
+                <button
+                  type="button"
+                  className={LINK}
                   onClick={() => setDialog({ kind: 'toggle', category })}
                 >
                   {category.is_active ? tr('Deactivate') : tr('Reactivate')}
@@ -279,6 +287,7 @@ export function CategoriesPage() {
         </Modal>
       )}
       {dialog?.kind === 'toggle' && <ToggleCategory category={dialog.category} onClose={close} />}
+      {dialog?.kind === 'pm' && <PmTasksDialog category={dialog.category} onClose={close} />}
     </>
   )
 }

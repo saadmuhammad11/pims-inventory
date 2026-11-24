@@ -19,6 +19,8 @@ import { StatusBadge } from '@/features/items/StatusBadge'
 import type { ChangeRequest, ItemDetail } from '@/features/items/types'
 import type { SavedNotice } from '@/pages/items/EditItemPage'
 import { RepairDialog, StatusDialog, TransferDialog } from '@/features/lifecycle/dialogs'
+import { ItemPmSection, PmRecordsTimeline } from '@/features/pm/components'
+import { useItemPm } from '@/features/pm/api'
 import { PendingRequests } from '@/features/lifecycle/PendingRequests'
 import {
   AuditTimeline,
@@ -29,6 +31,18 @@ import {
 import { locationLabel, useCategories } from '@/features/reference/api'
 import { ApiError, errorMessage } from '@/lib/api/client'
 import { msg, type Tr, useTr } from '@/lib/i18n/tr'
+
+/** Shown only when the item's category has maintenance tasks. */
+function PlannedMaintenance({ item }: { item: ItemDetail }) {
+  const { tr } = useTr()
+  const schedule = useItemPm(item.id)
+  if (!schedule.data?.length) return null
+  return (
+    <Section title={tr('Planned maintenance')}>
+      <ItemPmSection item={item} />
+    </Section>
+  )
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -148,6 +162,7 @@ function Gallery({ item }: { item: ItemDetail }) {
 
 const TABS = [
   { key: 'repairs', label: msg('Repairs'), Panel: RepairsTimeline },
+  { key: 'pm', label: msg('Maintenance done'), Panel: PmRecordsTimeline },
   { key: 'transfers', label: msg('Transfers'), Panel: TransfersTimeline },
   { key: 'status', label: msg('Status history'), Panel: StatusTimeline },
   { key: 'audit', label: msg('Audit history'), Panel: AuditTimeline },
@@ -516,6 +531,8 @@ export function ItemDetailPage() {
               </p>
             )}
           </Section>
+
+          <PlannedMaintenance item={item} />
         </div>
       </div>
 

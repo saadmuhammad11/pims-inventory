@@ -47,6 +47,10 @@ const ImportWizardPage = page(() => import('@/pages/admin/ImportWizardPage'), 'I
 const IssueDetailPage = page(() => import('@/pages/areaChecks/IssueDetailPage'), 'IssueDetailPage')
 const IssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'IssuesPage')
 const MaintenancePage = page(() => import('@/pages/MaintenancePage'), 'MaintenancePage')
+const PlannedMaintenancePage = page(
+  () => import('@/pages/PlannedMaintenancePage'),
+  'PlannedMaintenancePage',
+)
 const MyIssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'MyIssuesPage')
 const ReportsPage = page(() => import('@/pages/admin/ReportsPage'), 'ReportsPage')
 const DowntimePage = page(() => import('@/pages/admin/DowntimePage'), 'DowntimePage')
@@ -141,6 +145,14 @@ export const router = createBrowserRouter([
       },
       { path: 'account', element: <AccountPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
+      {
+        path: 'maintenance/planned',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <PlannedMaintenancePage />
+          </RequireAuth>
+        ),
+      },
       {
         path: 'maintenance',
         element: (

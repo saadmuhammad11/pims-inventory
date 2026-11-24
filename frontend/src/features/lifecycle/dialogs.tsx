@@ -23,7 +23,7 @@ interface DialogProps {
   onDone?: (request: ChangeRequest) => void
 }
 
-function Actions({
+export function Actions({
   onClose,
   label,
   pending,

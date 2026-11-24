@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { setTokens } from '@/lib/auth/tokenStore'
 import { DowntimePage } from '@/pages/admin/DowntimePage'
 import { ReplacementPlanPage } from '@/pages/admin/ReplacementPlanPage'
+import { PlannedMaintenancePage } from '@/pages/PlannedMaintenancePage'
 
 const ADMIN = {
   id: 1,
@@ -89,6 +90,34 @@ const PLAN = {
   ],
 }
 
+const PM_DUE = {
+  items: [
+    {
+      item: CT,
+      task_id: 4,
+      task_name: 'Preventive service',
+      interval_months: 6,
+      last_done_on: null,
+      next_due_on: '2026-10-01',
+      status: 'overdue',
+      days_left: -54,
+      never_done: true,
+    },
+  ],
+  total: 1,
+  limit: 200,
+  offset: 0,
+}
+const row = { name: 'CT Scanners', done: 3, on_time: 2, late: 1, overdue_now: 1, compliance_percent: 50 }
+const PM_COMPLIANCE = {
+  period_start: '2025-11-25',
+  period_end: '2026-11-24',
+  grace_days: 7,
+  totals: { ...row, name: 'All' },
+  by_category: [row],
+  by_department: [{ ...row, name: 'Radiology' }],
+}
+
 let requested: string[] = []
 
 beforeEach(() => {
@@ -103,7 +132,11 @@ beforeEach(() => {
         ? DOWNTIME
         : url.pathname.endsWith('/reports/replacement-plan')
           ? PLAN
-          : []
+          : url.pathname.endsWith('/pm/due')
+            ? PM_DUE
+            : url.pathname.endsWith('/reports/pm-compliance')
+              ? PM_COMPLIANCE
+              : []
       return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
     }),
   )
@@ -123,6 +156,7 @@ function renderAt(path: string) {
         <Routes>
           <Route path="/admin/downtime" element={<DowntimePage />} />
           <Route path="/admin/replacement-plan" element={<ReplacementPlanPage />} />
+          <Route path="/maintenance/planned" element={<PlannedMaintenancePage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -156,4 +190,14 @@ test('the replacement plan lists the item, why, and the estimated total', async 
   expect(screen.getByText('Category estimate')).toBeTruthy()
   expect(screen.getAllByText(/250,000,000/).length).toBeGreaterThan(0)
   expect(screen.getByText(/Score out of 100/)).toBeTruthy()
+})
+
+test('planned maintenance lists what is overdue and, for administrators, compliance', async () => {
+  renderAt('/maintenance/planned')
+  expect(await screen.findByRole('link', { name: 'CT scanner' })).toBeTruthy()
+  expect(screen.getByText(/Preventive service · 54 days overdue/)).toBeTruthy()
+  expect(screen.getByText(/never recorded/)).toBeTruthy()
+  expect(await screen.findByText('50.0%', { selector: 'div' })).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Overdue' }))
+  await waitFor(() => expect(requested.some((path) => path.includes('status=overdue'))).toBe(true))
 })

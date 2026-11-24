@@ -830,6 +830,37 @@ service module; keep them apart.
   downloaded with `useDownload` (they need the bearer token, so never a plain
   link). Charts are `components/charts.tsx` - hand-drawn, no chart library.
 
+## Planned maintenance (preventive schedules)
+
+The owner's choices, 2026-11-24: tasks per category with per-item override.
+
+- **Tables** (`models/pm.py`): `pm_tasks` (category, name - unique per
+  category case-insensitively, `interval_months` 1-120, `is_active`; never
+  deleted), `pm_item_settings` (one item's own interval or task switched
+  off), `pm_records` (done_on, **due_on kept with it**, notes, vendor, cost;
+  removed only with `deleted_at`), `pm_due_notices` (unaudited; one row per
+  item/task/due date/level so the daily check notifies once).
+- **Rules** (`services/pm.py`): next due = last done + interval
+  (`add_months`, end-of-month safe); never done = from the purchase date,
+  else the registration date (old machines with nothing recorded show as
+  overdue - deliberate). Due soon = within `PM_DUE_SOON_DAYS` (30); on time
+  = done within `PM_GRACE_DAYS` (7) of `due_on`. Items in service only.
+  A record cannot be in the future or before the last one.
+- **API** (`endpoints/pm.py`): category tasks (`reference:manage`), an
+  item's schedule (`GET /items/{id}/pm`), its own setting
+  (`PUT /items/{id}/pm/{task_id}`, `items:edit_any`), records
+  (`POST .../records`, `repairs:log`, through `ensure_mutable(viewer=)`),
+  the department-scoped `GET /pm/due` and `/pm/summary`, and
+  `GET /reports/pm-compliance` (`reports:view`).
+- **Notifications:** `notify_due` runs after the daily alert check; kind
+  `maintenance`, counts only, to the department's manager and the
+  administrators, link `/maintenance/planned`.
+- It is separate from "Maintenance records" (`services/maintenance.py`,
+  dates held in custom fields); both are kept.
+- **Frontend:** `features/pm/` (api, components: `ItemPmSection`,
+  `PmRecordsTimeline`, `PmTasksDialog`), `pages/PlannedMaintenancePage`.
+  ANA: `planned-maintenance.md`.
+
 ## Downtime and replacement planning
 
 Both for the administration (`reports:view` to see, `exports:create` for the
