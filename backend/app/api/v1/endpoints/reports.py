@@ -18,7 +18,9 @@ from app.core.permissions import Permission, department_scope
 from app.db.audit import record_event
 from app.models import Item, User
 from app.models.enums import AuditAction
+from app.schemas.planning import DowntimeReport
 from app.schemas.reports import DashboardRead
+from app.services import downtime as downtime_service
 from app.services import exports as export_service
 from app.services import pdf_reports
 from app.services import reports as report_service
@@ -56,6 +58,44 @@ def get_dashboard(
         department_id = scope
     return report_service.dashboard(
         db, department_id=department_id, category_id=category_id, months=months
+    )
+
+
+Reporter = Annotated[User, Depends(require(Permission.REPORTS_VIEW))]
+DateFrom = Annotated[
+    date | None, Query(description="First day of the period (default: 1 January this year)")
+]
+DateTo = Annotated[date | None, Query(description="Last day of the period (default: today)")]
+CriticalOnly = Annotated[
+    bool, Query(description="Only categories marked as critical equipment (default true)")
+]
+
+
+@router.get(
+    "/reports/downtime", tags=["reports"], summary="Equipment downtime and vendor turnaround"
+)
+def get_downtime_report(
+    _: Reporter,
+    db: DbSession,
+    date_from: DateFrom = None,
+    date_to: DateTo = None,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    critical_only: CriticalOnly = True,
+) -> DowntimeReport:
+    """Days each item was out of service in the period, worst first, with its
+    availability, repairs and cost; then each vendor's turnaround (called ->
+    came, called -> fixed). Counted from the repair log: a repair runs from the
+    day it was logged to the day it was fixed (an open one: to today), and
+    overlapping repairs of one item count once. By default only categories
+    marked critical (`is_critical`)."""
+    return downtime_service.downtime_report(
+        db,
+        date_from=date_from,
+        date_to=date_to,
+        department_id=department_id,
+        category_id=category_id,
+        critical_only=critical_only,
     )
 
 
