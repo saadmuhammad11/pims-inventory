@@ -151,11 +151,14 @@ def test_the_chat_model_must_be_local():
 
 
 def test_guides_are_listed_and_readable(client, staff_headers, use_model):
-    fake = use_model(call("read_guide", topic="register-item"), say("### Register an item"))
+    # A plain how-to question: its guide is handed over with the question, so
+    # the answer takes ONE call to the model instead of two.
+    fake = use_model(say("### Register an item"))
     ask(client, staff_headers, "How do I add an item?")
+    assert len(fake.seen) == 1
     assert "- register-item:" in fake.seen[0][0]["content"]  # the index is in the prompt
-    guide = tool_result(fake)
-    assert guide["title"].startswith("Register a new item") and "**Save item**" in guide["document"]
+    handed = fake.seen[0][-1]["content"]
+    assert handed.startswith("TOOL RESULT (read_guide)") and "**Save item**" in handed
 
     fake = use_model(call("read_guide", topic="nonsense"), say("Not sure."))
     ask(client, staff_headers, "How do I fly?")
@@ -355,3 +358,82 @@ def test_wild_numbers_from_the_model_are_a_narrower_search_not_an_error(db, admi
         run, {"offset": 10**30, "warranty_expiring_days": 10**30, "condition_max": -5}
     )
     assert "error" not in result and result["showing_rows"] == "none"
+
+
+def test_a_question_that_is_not_plain_is_left_to_the_model(client, staff_headers, use_model):
+    fake = use_model(call("read_guide", topic="change-my-own-password"), say("### Change it"))
+    ask(client, staff_headers, "How do I change my password?")  # two guides could fit
+    assert len(fake.seen) == 2 and "TOOL RESULT" not in fake.seen[0][-1]["content"]
+
+
+def test_urdu_questions_are_answered_in_urdu(client, staff_headers, use_model):
+    fake = use_model(say("آپ کے شعبے میں **3** چیزیں ہیں۔"))
+    ask(client, staff_headers, "کتنی چیزیں ہیں؟")
+    assert "LANGUAGE: the user reads Urdu" in fake.seen[0][0]["content"]
+    fake = use_model(say("Fine."))
+    ask(client, staff_headers, "How many items?", language="ur")
+    assert "LANGUAGE: the user reads Urdu" in fake.seen[0][0]["content"]
+    fake = use_model(say("Fine."))
+    ask(client, staff_headers, "How many items?")
+    assert "LANGUAGE" not in fake.seen[0][0]["content"]
+    starters = client.get("/api/v1/assistant", params={"language": "ur"}, headers=staff_headers)
+    assert all("\u0600" <= s[0] <= "\u06ff" for s in starters.json()["starters"])
+
+
+def test_the_new_tools_keep_to_each_users_rights(
+    client, staff_headers, admin_headers, use_model, med, icu
+):
+    for tool in ("downtime", "replacement_plan", "contracts"):
+        fake = use_model(call(tool), say("Only administrators."))
+        ask(client, staff_headers, "Show me")
+        assert "error" in tool_result(fake), tool
+        fake = use_model(call(tool), say("Here."))
+        ask(client, admin_headers, "Show me")
+        assert "error" not in tool_result(fake), tool
+    # Everyone sees their own planned maintenance and tickets; compliance is
+    # the administration's.
+    fake = use_model(call("maintenance_due"), say("None due."))
+    ask(client, staff_headers, "What maintenance is due?")
+    assert tool_result(fake)["total_matches"] == 0
+    fake = use_model(call("maintenance_due", section="compliance"), say("No."))
+    ask(client, staff_headers, "Compliance?")
+    assert "error" in tool_result(fake)
+    fake = use_model(call("tickets", view="queue"), say("No."))
+    ask(client, staff_headers, "The queue?")
+    assert "error" in tool_result(fake)  # staff do not manage tickets
+    fake = use_model(call("tickets"), say("None."))
+    ask(client, staff_headers, "My tickets?")
+    assert tool_result(fake)["view"] == "reported"
+
+
+def test_an_item_tells_who_to_call_and_what_is_due(client, admin_headers, use_model, med, icu):
+    from datetime import timedelta
+
+    from app.core import clock
+
+    item = register(client, admin_headers, med, icu, name="CT")
+    today = clock.today()
+    client.post(
+        "/api/v1/contracts",
+        headers=admin_headers,
+        json={
+            "vendor": "Siemens",
+            "contract_type": "cmc",
+            "start_date": str(today),
+            "end_date": str(today + timedelta(days=300)),
+            "response_days": 2,
+            "item_ids": [item["id"]],
+        },
+    )
+    client.post(
+        f"/api/v1/categories/{med.id}/pm-tasks",
+        headers=admin_headers,
+        json={"name": "Service", "interval_months": 6},
+    )
+    fake = use_model(call("get_item", asset_id=item["asset_id"]), say("Siemens covers it."))
+    ask(client, admin_headers, "Who do I call about the CT?")
+    facts = tool_result(fake)
+    assert facts["service_contracts"][0]["vendor"] == "Siemens"
+    assert facts["service_contracts"][0]["comes_within_days"] == 2
+    assert facts["planned_maintenance"][0]["task"] == "Service"
+    assert facts["open_fault_tickets"] == []

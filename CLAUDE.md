@@ -1112,6 +1112,22 @@ PDF / Excel); the owner chose each rule on 2026-11-24.
   and `roles` are always in the prompt. **Change a screen or a button label and
   you must update its guide**, or ANA will describe the old app. No confidential
   data in those files: every signed-in user can ask about them.
+- **Tools** (all read-only, each checks the asker's rights): search_items,
+  get_item (with the item's contracts, planned maintenance and open tickets),
+  inventory_summary, list_alerts, list_reference, read_guide, downtime and
+  replacement_plan (`reports:view`), maintenance_due (scoped; section
+  "compliance" for `reports:view`), contracts (`contracts:manage`), tickets
+  (what the user may see; the queue needs `tickets:manage`).
+- **Speed:** a plain how-to question gets its guide handed over with the
+  question (`assistant_knowledge.best_topic`: keyword score over topic, title
+  and summary; only when one guide is clearly ahead - otherwise the model
+  chooses), so it is answered in one model call instead of two. Model calls
+  are what take time on the DGX: do not add steps.
+- **Urdu:** `AssistantChatRequest.language` ("ur") or a question in Urdu
+  script adds the `URDU` instruction (answer in simple Urdu; bold names,
+  asset ids and numbers kept as given) and Urdu reminders; `GET
+  /assistant?language=ur` gives Urdu starters. The step guard counts Urdu
+  numbering (`۔`) too.
 - **Guards, all in `answer()`:** numbered steps written without reading a guide
   are sent back once, then refused; a repeated identical tool call does not loop;
   asset ids are verified (ids shown as examples in guides are allowed).

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { api, apiStream } from '@/lib/api/client'
+import { currentLanguage, useLanguage } from '@/lib/i18n/language'
 
 // Mirrors the OpenAPI schemas AssistantInfo, AssistantChatRequest, AssistantReply.
 
@@ -29,9 +30,11 @@ export interface AssistantReply {
 }
 
 export function useAssistantInfo(enabled: boolean) {
+  // Starter questions in the language the app is shown in.
+  const language = useLanguage()
   return useQuery({
-    queryKey: ['assistant'],
-    queryFn: () => api.get<AssistantInfo>('/assistant'),
+    queryKey: ['assistant', language],
+    queryFn: () => api.get<AssistantInfo>(`/assistant?language=${language}`),
     enabled,
     staleTime: 5 * 60_000,
   })
@@ -57,7 +60,12 @@ export function streamAssistant(
 ): Promise<void> {
   return apiStream<AssistantEvent>(
     '/assistant/chat/stream',
-    { messages: messages.map(({ role, content }) => ({ role, content })), item_id: itemId },
+    {
+      messages: messages.map(({ role, content }) => ({ role, content })),
+      item_id: itemId,
+      // ANA answers in the app's language (a question in Urdu: in Urdu anyway).
+      language: currentLanguage(),
+    },
     onEvent,
     signal,
   )

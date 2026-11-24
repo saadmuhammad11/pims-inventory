@@ -413,6 +413,10 @@ The same token model; these need admin permissions:
   (ranked list with estimated costs and totals); `/exports/replacement-plan/pdf`
   and `/xlsx`.
 
+**ANA in Urdu:** send `"language": "ur"` with `POST /assistant/chat` (or
+`/chat/stream`) for answers in Urdu (a question written in Urdu is answered
+in Urdu anyway); `GET /assistant?language=ur` gives Urdu starter questions.
+
 **Fault tickets:** reporting a problem (`POST /items/{id}/problems`) returns
 `ticket_id`. `GET /tickets?view=reported|assigned|queue&status=active|closed|...`
 (paged), `GET /tickets/summary` (badge), `GET /tickets/{id}` (with its

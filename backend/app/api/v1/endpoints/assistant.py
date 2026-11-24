@@ -1,9 +1,9 @@
 import json
 from collections.abc import Iterator
-from typing import Annotated
+from typing import Annotated, Literal
 
 import structlog
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -29,13 +29,19 @@ Chat = Annotated[ChatModel | None, Depends(get_chat_model)]
 
 
 @router.get("", summary="Is the assistant available")
-def get_assistant(user: Asker, chat: Chat) -> AssistantInfo:
+def get_assistant(
+    user: Asker,
+    chat: Chat,
+    language: Annotated[
+        Literal["en", "ur"] | None, Query(description="Starter questions in this language")
+    ] = None,
+) -> AssistantInfo:
     """`enabled` is false when no local chat model is configured - hide the
     assistant then. `starters` are example questions suited to the user's role."""
     return AssistantInfo(
         enabled=chat is not None,
         name=assistant_service.NAME,
-        starters=assistant_service.starters_for(user),
+        starters=assistant_service.starters_for(user, language),
     )
 
 
@@ -84,7 +90,9 @@ def ask_assistant(
     model = _check(body, chat)
     _note_question(db, user.id)
     try:
-        return assistant_service.answer(db, user, model, body.messages, item_id=body.item_id)
+        return assistant_service.answer(
+            db, user, model, body.messages, item_id=body.item_id, language=body.language
+        )
     except (ProviderError, ExtractionTimeout) as exc:
         log.warning("assistant_model_failed", error=str(exc)[:300])
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=FAILED) from None
@@ -141,7 +149,13 @@ def stream_assistant(
             _note_question(db, user_id)
             try:
                 for event in assistant_service.events(
-                    db, asker, model, body.messages, item_id=body.item_id, streaming=True
+                    db,
+                    asker,
+                    model,
+                    body.messages,
+                    item_id=body.item_id,
+                    streaming=True,
+                    language=body.language,
                 ):
                     yield line(event)
             except (ProviderError, ExtractionTimeout) as exc:

@@ -23,6 +23,9 @@ class AssistantChatRequest(BaseModel):
     messages: list[AssistantMessage] = Field(min_length=1, max_length=40)
     # The item the user is looking at, so "this item" means something.
     item_id: int | None = None
+    # The app's language. "ur" = answer in Urdu (a question written in Urdu
+    # is answered in Urdu anyway).
+    language: Literal["en", "ur"] | None = None
 
 
 class AssistantSource(BaseModel):

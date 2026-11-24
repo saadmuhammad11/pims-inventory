@@ -29,12 +29,18 @@ from app.ai.chat import ChatModel
 from app.core import clock
 from app.core.config import get_settings
 from app.core.permissions import Permission, can_view_item, department_scope, has_permission
-from app.models import Alert, Category, Department, Item, RepairLog, User
+from app.models import Alert, Category, Department, Item, RepairLog, Ticket, User
 from app.models.enums import AlertStatus, AlertType, ItemStatus
 from app.schemas.assistant import AssistantMessage, AssistantReply, AssistantSource
 from app.services import assistant_knowledge as knowledge
+from app.services import contracts as contract_service
+from app.services import downtime as downtime_service
 from app.services import items as item_service
 from app.services import lifecycle, reports
+from app.services import pm as pm_service
+from app.services import replacement_plan as replacement_service
+from app.services import tickets as ticket_service
+from app.services.errors import Forbidden
 from app.services.exports import location_label
 
 log = structlog.get_logger(__name__)
@@ -66,7 +72,6 @@ it, say you are not sure and suggest asking an administrator or the TMC team.
 WHAT YOU CANNOT DO
 - You cannot change anything. Asked to add, edit, move, repair or delete, give the steps for \
 doing it in the app instead (from the guide).
-- Editing or deleting a saved item is not available in the web app yet; say so plainly.
 - Politely decline subjects unrelated to the hospital's assets or this system. Never give \
 medical advice.
 
@@ -128,7 +133,8 @@ condemned, disposed), condition_max (1-10: at most this condition), replacement_
 warranty_expiring_days (warranty ends between today and N days from now), limit (default 10, max \
 15), offset (rows to skip: for "next", "more" or "the rest", repeat the same search with offset \
 = rows already shown). Returns total_matches and rows.
-- get_item: everything about one item. args: asset_id.
+- get_item: everything about one item, including its service contracts (who to call), its \
+planned maintenance and its open fault tickets. args: asset_id.
 - inventory_summary: headline totals by status, category and department (administrators also \
 get condition, repair cost, dates due and the number of replacement candidates). args: section \
 (optional, administrators only) for one detailed list instead - "repairs" (by month, costliest \
@@ -139,6 +145,22 @@ have already passed - say "overdue" for those, not "expiring". args: kind (warra
 calibration_due, amc_expiry, service_due), limit.
 - list_reference: the departments and categories that exist. No args.
 - read_guide: read one guide or reference document. args: topic (an id from the list below).
+- downtime: days each machine was out of service this year (1 January to today), worst first, \
+and each vendor's turnaround (days to come, days to fix) - administrators only. args: \
+critical_only (default true = critical equipment only; false = everything), department, category.
+- replacement_plan: the ranked "replace next year" list with estimated costs and the total, for \
+the budget - administrators only. args: budget_year (default next year), critical_only, \
+department, category.
+- maintenance_due: planned maintenance overdue or due soon (service, calibration... set per \
+category), most overdue first. args: state (overdue or due_soon), department, category, limit, \
+offset. section = "compliance" (administrators): done on time, late, overdue now, per category \
+and department, last 12 months.
+- contracts: service contracts (AMC, CMC, warranty) with their end dates and promises - \
+administrators only. args: state (active, expiring = ends within 60 days, expired, cancelled, \
+not_started), q (vendor name), limit. For the contracts covering one item use get_item.
+- tickets: fault tickets (problems reported from Scan) the user can see. args: view (reported = \
+by me, assigned = to me, queue = all I manage), state (active = not closed, closed, open, \
+assigned, in_progress, waiting_vendor, resolved, cancelled), limit.
 
 GUIDES AND REFERENCE DOCUMENTS (topic id: what it covers)
 """
@@ -150,6 +172,11 @@ TOOL_NAMES = [
     "list_alerts",
     "list_reference",
     "read_guide",
+    "downtime",
+    "replacement_plan",
+    "maintenance_due",
+    "contracts",
+    "tickets",
 ]
 
 STEP_SCHEMA: dict[str, Any] = {
@@ -172,7 +199,31 @@ STEP_SCHEMA: dict[str, Any] = {
                 "topic": {"type": "string"},
                 "limit": {"type": "integer"},
                 "offset": {"type": "integer"},
-                "section": {"type": "string", "enum": ["repairs", "due", "replacement"]},
+                "section": {
+                    "type": "string",
+                    "enum": ["repairs", "due", "replacement", "compliance"],
+                },
+                "critical_only": {"type": "boolean"},
+                "budget_year": {"type": "integer"},
+                "view": {"type": "string", "enum": ["reported", "assigned", "queue"]},
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "overdue",
+                        "due_soon",
+                        "active",
+                        "closed",
+                        "open",
+                        "assigned",
+                        "in_progress",
+                        "waiting_vendor",
+                        "resolved",
+                        "cancelled",
+                        "not_started",
+                        "expiring",
+                        "expired",
+                    ],
+                },
             },
             "additionalProperties": False,
         },
@@ -185,19 +236,36 @@ STEP_SCHEMA: dict[str, Any] = {
 STAFF_STARTERS = [
     "How do I register a new item?",
     "Which items are under repair?",
-    "How do I print a QR sticker?",
-    "How do I transfer an item to another department?",
+    "How do I report a fault?",
+    "What planned maintenance is overdue?",
 ]
 ADMIN_STARTERS = [
     "Give me a summary of the inventory",
-    "Which warranties expire in the next 30 days?",
-    "Which items should we think about replacing?",
-    "How do I import an existing register?",
+    "Which machines were out of service longest this year?",
+    "What should we replace next year, and what will it cost?",
+    "Which service contracts end soon?",
 ]
 
 
-def starters_for(user: User) -> list[str]:
-    return ADMIN_STARTERS if has_permission(user, Permission.REPORTS_VIEW) else STAFF_STARTERS
+URDU_STAFF_STARTERS = [
+    "نیا سامان کیسے درج کروں؟",
+    "کون سی چیزیں مرمت میں ہیں؟",
+    "خرابی کیسے بتاؤں؟",
+    "کون سی دیکھ بھال کا وقت گزر گیا ہے؟",
+]
+URDU_ADMIN_STARTERS = [
+    "سامان کا خلاصہ بتائیں",
+    "اس سال کون سی مشینیں سب سے زیادہ دن بند رہیں؟",
+    "اگلے سال کیا بدلنا ہے اور کتنا خرچ ہوگا؟",
+    "کون سے معاہدے جلد ختم ہو رہے ہیں؟",
+]
+
+
+def starters_for(user: User, language: str | None = None) -> list[str]:
+    admin = has_permission(user, Permission.REPORTS_VIEW)
+    if language == "ur":
+        return URDU_ADMIN_STARTERS if admin else URDU_STAFF_STARTERS
+    return ADMIN_STARTERS if admin else STAFF_STARTERS
 
 
 # --- tools -------------------------------------------------------------------------
@@ -328,6 +396,37 @@ def _item_facts(run: _Run, item: Item) -> dict[str, Any]:
         "photos": len(item.photos),
         "locked": item.locked_at is not None,
         "registered_on": item.created_at.date(),
+        # Who to call, what is due, what is open - read-only, as the item page shows them.
+        "service_contracts": [
+            {
+                "vendor": c.vendor,
+                "type": c.contract_type.value,
+                "status": c.status,
+                "ends": c.end_date,
+                "comes_within_days": c.response_days,
+                "planned_maintenance_included": c.pm_included,
+            }
+            for c in contract_service.item_contracts(run.db, item)
+        ],
+        "planned_maintenance": [
+            {
+                "task": t.name,
+                "every_months": t.interval_months,
+                "next_due": t.next_due_on,
+                "status": t.status,
+                "last_done": t.last_done_on,
+            }
+            for t in pm_service.item_schedule(run.db, item)
+            if t.is_active
+        ],
+        "open_fault_tickets": [
+            {"number": ticket_service.number(t.id), "status": t.status.value}
+            for t in run.db.scalars(
+                select(Ticket).where(
+                    Ticket.item_id == item.id, Ticket.status.not_in(ticket_service.CLOSED)
+                )
+            )
+        ],
         "repairs": {
             "count": repairs,
             "open": open_repairs,
@@ -467,6 +566,196 @@ def _read_guide(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
     return {"topic": doc.topic, "title": doc.title, "document": doc.text}
 
 
+# --- downtime, replacement, planned maintenance, contracts, tickets ---------------------
+
+
+def _department_and_category(run: _Run, args: dict[str, Any]) -> dict[str, Any] | tuple:
+    found: list[int | None] = []
+    for key, model in (("department", Department), ("category", Category)):
+        if args.get(key):
+            match = _match(run, model, str(args[key]))
+            if isinstance(match, dict):
+                return match
+            found.append(match.id)
+        else:
+            found.append(None)
+    return tuple(found)
+
+
+def _source(run: _Run, item: Any) -> None:
+    """An item (PlanningItem) the answer draws on."""
+    run.sources[item.id] = AssistantSource(id=item.id, asset_id=item.asset_id, name=item.name)
+
+
+def _downtime(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
+    if not has_permission(run.user, Permission.REPORTS_VIEW):
+        return {"error": "The downtime report is for administrators."}
+    scope = _department_and_category(run, args)
+    if isinstance(scope, dict):
+        return scope
+    report = downtime_service.downtime_report(
+        run.db,
+        department_id=scope[0],
+        category_id=scope[1],
+        critical_only=args.get("critical_only") is not False,
+    )
+    rows = report.items[:MAX_ROWS]
+    for row in rows:
+        _source(run, row.item)
+    return json.loads(
+        _dump(
+            {
+                "period": {"from": report.period_start, "to": report.period_end,
+                           "days": report.period_days},
+                "critical_equipment_only": report.critical_only,
+                "totals": report.totals,
+                "total_matches": len(report.items),
+                "machines_worst_first": [
+                    {
+                        "asset_id": r.item.asset_id, "name": r.item.name,
+                        "department": r.item.department, "days_down": r.days_down,
+                        "availability_percent": r.availability_percent, "repairs": r.repairs,
+                        "repair_cost_pkr": r.repair_cost, "down_now": r.down_now,
+                        "down_since": r.down_since, "vendors": r.vendors,
+                    }
+                    for r in rows
+                ],
+                "vendor_turnaround_days": report.vendors[:10],
+            }
+        )
+    )  # fmt: skip
+
+
+def _replacement_plan(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
+    if not has_permission(run.user, Permission.REPORTS_VIEW):
+        return {"error": "The replacement plan is for administrators."}
+    scope = _department_and_category(run, args)
+    if isinstance(scope, dict):
+        return scope
+    year = args.get("budget_year")
+    plan = replacement_service.replacement_plan(
+        run.db,
+        budget_year=max(2000, min(int(year), 2100)) if year else None,
+        department_id=scope[0],
+        category_id=scope[1],
+        critical_only=bool(args.get("critical_only")),
+    )
+    rows = plan.rows[:MAX_ROWS]
+    for row in rows:
+        _source(run, row.item)
+    return json.loads(
+        _dump(
+            {
+                "budget_year": plan.budget_year,
+                "inflation_percent": plan.inflation_percent,
+                "totals": plan.totals,
+                "total_matches": len(plan.rows),
+                "ranked": [
+                    {
+                        "rank": r.rank, "asset_id": r.item.asset_id, "name": r.item.name,
+                        "department": r.item.department, "critical": r.critical,
+                        "score": r.score, "reasons": r.reasons, "age_years": r.age_years,
+                        "useful_life_years": r.useful_life_years,
+                        "estimated_cost_pkr": r.estimated_cost, "cost_basis": r.cost_basis,
+                        "missing_data": r.missing,
+                    }
+                    for r in rows
+                ],
+            }
+        )
+    )  # fmt: skip
+
+
+def _maintenance_due(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
+    """Planned maintenance - for what the user may see."""
+    if str(args.get("section") or "") == "compliance":
+        if not has_permission(run.user, Permission.REPORTS_VIEW):
+            return {"error": "Maintenance compliance figures are for administrators."}
+        return json.loads(_dump(pm_service.compliance(run.db)))
+    scope = _department_and_category(run, args)
+    if isinstance(scope, dict):
+        return scope
+    state = args.get("state")
+    rows = pm_service.due_list(
+        run.db, run.user,
+        status=state if state in ("overdue", "due_soon") else None,
+        department_id=scope[0], category_id=scope[1],
+    )  # fmt: skip
+    limit = max(1, min(int(args.get("limit") or 10), MAX_ROWS))
+    offset = max(0, min(int(args.get("offset") or 0), MAX_OFFSET))
+    shown = rows[offset : offset + limit]
+    for row in shown:
+        _source(run, row.item)
+    return json.loads(
+        _dump(
+            {
+                "today": clock.today(),
+                "total_matches": len(rows),
+                "overdue": sum(r.status == "overdue" for r in rows),
+                "due_soon": sum(r.status == "due_soon" for r in rows),
+                "tasks": [
+                    {
+                        "asset_id": r.item.asset_id, "name": r.item.name,
+                        "department": r.item.department, "task": r.task_name,
+                        "due": r.next_due_on, "days_left": r.days_left, "status": r.status,
+                        "last_done": r.last_done_on, "never_done": r.never_done,
+                    }
+                    for r in shown
+                ],
+            }
+        )
+    )  # fmt: skip
+
+
+def _contracts(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
+    if not has_permission(run.user, Permission.CONTRACTS_MANAGE):
+        return {"error": "Contracts are for administrators. For one item's contracts use get_item."}
+    state = args.get("state")
+    rows, total = contract_service.list_contracts(
+        run.db,
+        status=state if state in ("not_started", "active", "expiring", "expired",
+                                  "cancelled") else None,
+        q=str(args.get("q") or "").strip() or None,
+        limit=max(1, min(int(args.get("limit") or 10), MAX_ROWS)),
+    )  # fmt: skip
+    return json.loads(_dump({"today": clock.today(), "total_matches": total, "contracts": rows}))
+
+
+def _tickets(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
+    view = str(args.get("view") or "")
+    if view not in ("reported", "assigned", "queue"):
+        view = "queue" if has_permission(run.user, Permission.TICKETS_MANAGE) else "reported"
+    state = str(args.get("state") or "active")
+    if state not in ("active", "closed", "open", "assigned", "in_progress", "waiting_vendor",
+                     "resolved", "cancelled"):  # fmt: skip
+        state = "active"
+    try:
+        rows, total = ticket_service.page(
+            run.db, run.user, view, state, max(1, min(int(args.get("limit") or 10), MAX_ROWS)), 0
+        )
+    except Forbidden as exc:
+        return {"error": str(exc)}
+    for row in rows:
+        _source(run, row.item)
+    return json.loads(
+        _dump(
+            {
+                "view": view, "state": state, "total_matches": total,
+                "tickets": [
+                    {
+                        "number": t.number, "status": t.status, "asset_id": t.item.asset_id,
+                        "item": t.item.name, "department": t.item.department,
+                        "problem": t.problem_type, "note": t.note,
+                        "reported": t.created_at.date(), "reported_by": t.reported_by.full_name,
+                        "assigned_to": t.assignee.full_name if t.assignee else None,
+                    }
+                    for t in rows
+                ],
+            }
+        )
+    )  # fmt: skip
+
+
 TOOLS: dict[str, Callable[[_Run, dict[str, Any]], dict[str, Any]]] = {
     "search_items": _search_items,
     "get_item": _get_item,
@@ -474,6 +763,11 @@ TOOLS: dict[str, Callable[[_Run, dict[str, Any]], dict[str, Any]]] = {
     "list_alerts": _list_alerts,
     "list_reference": _list_reference,
     "read_guide": _read_guide,
+    "downtime": _downtime,
+    "replacement_plan": _replacement_plan,
+    "maintenance_due": _maintenance_due,
+    "contracts": _contracts,
+    "tickets": _tickets,
 }
 
 
@@ -537,7 +831,17 @@ REMINDERS = {
         "Condition as 7/10, dates as 19 Nov 2026."
     ),
 }
-STEPS = re.compile(r"^\s*\d+[.)]\s", re.MULTILINE)
+STEPS = re.compile(r"^\s*\d+[.)۔]\s", re.MULTILINE)  # \d includes Urdu digits
+URDU_SCRIPT = re.compile(r"[\u0600-\u06FF]")
+URDU = (
+    "\n\nLANGUAGE: the user reads Urdu. Write the whole answer in simple, everyday Urdu (Urdu "
+    "script), right to left, in the same shapes as above. Keep asset ids, numbers, dates, money "
+    "and the **bold** names of buttons, pages and fields exactly as the guide and the tools "
+    "give them (in English - many screens show English). For how-to answers, translate the "
+    "guide's numbered steps faithfully into Urdu: same steps, same order, nothing added or "
+    "dropped."
+)
+URDU_REMINDER = " Write in Urdu; keep the bold names, asset ids and numbers as they are."
 
 
 def _unguided(text: str, asked: set[tuple[str, str]]) -> bool:
@@ -585,6 +889,11 @@ TOOL_STATUS = {
     "list_alerts": "Checking alerts…",
     "list_reference": "Looking up departments and categories…",
     "read_guide": "Reading the guide…",
+    "downtime": "Counting days out of service…",
+    "replacement_plan": "Ranking what to replace…",
+    "maintenance_due": "Checking planned maintenance…",
+    "contracts": "Looking at service contracts…",
+    "tickets": "Looking at fault tickets…",
 }
 
 Event = dict[str, Any]
@@ -612,6 +921,10 @@ def _partial_answer(raw: str) -> str | None:
         return None
 
 
+def call_step(tool: str, **args: Any) -> dict[str, Any]:
+    return {"tool": tool, "args": args, "answer": ""}
+
+
 def _next_step(chat: ChatModel, messages: list[dict[str, str]], streaming: bool):
     """Runs the model for one step. Yields `delta` events while an answer is
     being written (streaming only); returns (step, text already sent)."""
@@ -637,6 +950,7 @@ def events(
     *,
     item_id: int | None = None,
     streaming: bool = False,
+    language: str | None = None,
 ):
     """Answers one question, as a stream of events:
 
@@ -646,12 +960,34 @@ def events(
     - `done`    {content, sources}   always last: the whole, checked answer
     """
     run = _Run(db, user)
+    question = next((m.content for m in reversed(conversation) if m.role == "user"), "")
+    urdu = language == "ur" or bool(URDU_SCRIPT.search(question))
+    system = _system(db, user, run, item_id) + (URDU if urdu else "")
     messages = [
-        {"role": "system", "content": _system(db, user, run, item_id)},
+        {"role": "system", "content": system},
         *({"role": m.role, "content": m.content} for m in conversation[-MAX_TURNS:]),
     ]
     corrected = guided = nudged = False
     asked: set[tuple[str, str]] = set()
+
+    def reminder(tool: str) -> str:
+        return REMINDERS.get(tool, REMINDERS["default"]) + (URDU_REMINDER if urdu else "")
+
+    # A plain how-to question: hand over its guide now, so the answer takes
+    # one call to the model instead of two (the model may still read another).
+    topic = knowledge.best_topic(question)
+    if topic is not None:
+        guide = _read_guide(run, {"topic": topic})
+        shown = _dump(guide)
+        run.shown.update(match.upper() for match in ASSET_ID.findall(shown))
+        asked.add(("read_guide", _dump({"topic": topic})))
+        messages.extend(
+            [
+                {"role": "assistant", "content": _dump(call_step("read_guide", topic=topic))},
+                {"role": "user", "content": f"TOOL RESULT (read_guide):\n{shown}\n\n"
+                                            + reminder("read_guide")},
+            ]
+        )  # fmt: skip
 
     def send_back(step: dict[str, Any], note: str) -> None:
         messages.extend(
@@ -747,10 +1083,7 @@ def events(
         shown = _dump(result)[:12000]
         if tool == "read_guide":
             run.shown.update(match.upper() for match in ASSET_ID.findall(shown))
-        send_back(
-            step,
-            f"TOOL RESULT ({tool}):\n{shown}\n\n" + REMINDERS.get(tool, REMINDERS["default"]),
-        )
+        send_back(step, f"TOOL RESULT ({tool}):\n{shown}\n\n" + reminder(tool))
     raise ProviderError("The model kept calling tools without answering")
 
 
@@ -761,9 +1094,10 @@ def answer(
     conversation: list[AssistantMessage],
     *,
     item_id: int | None = None,
+    language: str | None = None,
 ) -> AssistantReply:
     """The whole answer at once (no streaming)."""
     final: Event = {}
-    for event in events(db, user, chat, conversation, item_id=item_id):
+    for event in events(db, user, chat, conversation, item_id=item_id, language=language):
         final = event
     return AssistantReply(content=final["content"], sources=final["sources"])
