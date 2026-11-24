@@ -83,12 +83,23 @@ describe('the actions offered on the item page', () => {
       lock: false,
       unlock: false,
       remove: false,
+      addPhotos: true,
     })
     expect(itemActions(staff, item({ locked_at: '2026-11-20T00:00:00Z' }))).toMatchObject({
       edit: false,
       blocked: 'locked',
       unlock: false,
+      addPhotos: false,
     })
+  })
+
+  it('a locked item takes photos from administrators only', () => {
+    const locked = item({ locked_at: '2026-11-20T00:00:00Z', created_by: { id: 99 } })
+    expect(itemActions(staff, locked).addPhotos).toBe(false)
+    expect(itemActions(manager, locked).addPhotos).toBe(false)
+    expect(itemActions(admin, locked).addPhotos).toBe(true)
+    // Unlocked, anyone of the department may photograph it (imported items).
+    expect(itemActions(staff, item({ created_by: { id: 99 } })).addPhotos).toBe(true)
   })
 
   it('administrators lock or unlock (never both) and may delete', () => {

@@ -60,6 +60,8 @@ export interface ItemActions {
   lock: boolean
   unlock: boolean
   remove: boolean
+  /** Add photos to it (`can_add_item_photos`): not while it is locked, except administrators. */
+  addPhotos: boolean
 }
 
 export function itemActions(viewer: Viewer, item: ItemFacts): ItemActions {
@@ -71,5 +73,9 @@ export function itemActions(viewer: Viewer, item: ItemFacts): ItemActions {
     lock: writable && has(viewer, 'items:lock') && item.locked_at === null,
     unlock: writable && has(viewer, 'items:lock') && item.locked_at !== null,
     remove: writable && has(viewer, 'items:delete'),
+    addPhotos:
+      writable &&
+      has(viewer, 'photos:upload') &&
+      (item.locked_at === null || has(viewer, 'items:edit_any')),
   }
 }

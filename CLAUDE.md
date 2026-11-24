@@ -841,7 +841,10 @@ service module; keep them apart.
   since `asset_numbers_from` with no item are voided.
 - **Imported items:** `items.import_batch_id` -> `is_imported`. They arrive with
   no photos; `GET /items?has_photo=false` (or `imported=true`) finds them, and
-  anyone with `photos:upload` attaches one with `POST /photos` + `item_id`.
+  anyone with `photos:upload` attaches one with `POST /photos` + `item_id` -
+  unless the item is locked (`can_add_item_photos`: then administrators only;
+  maintenance and repair records stay open on a locked item - the owner,
+  2026-11-24).
 - **Mapping targets** are the core fields in `CORE_TARGETS` (add synonyms there)
   plus the category's active custom fields, plus `notes_extra` and `ignore`.
   "Sr. No" is a row count in local registers and is ignored, not a serial number.

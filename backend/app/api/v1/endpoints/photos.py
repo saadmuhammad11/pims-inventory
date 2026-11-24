@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, StorageDep, require, run_service
 from app.core.config import get_settings
-from app.core.permissions import Permission, can_edit_item, can_view_item, has_permission
+from app.core.permissions import (
+    Permission,
+    can_add_item_photos,
+    can_edit_item,
+    can_view_item,
+    has_permission,
+)
 from app.models import Item, ItemPhoto, User
 from app.models.enums import PhotoKind
 from app.schemas.item import PhotoRead
@@ -103,7 +109,12 @@ def upload_photos(
         item = item_service.get_item(db, item_id)
         if item is None or not can_view_item(user, item):
             raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
-        run_service(lambda: lifecycle.ensure_mutable(item))
+        run_service(lambda: lifecycle.ensure_mutable(item, viewer=user))
+        if not can_add_item_photos(user, item):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                detail="This item is locked: only an administrator can change its photos",
+            )
         first_photo = not item.photos
 
     photos: list[ItemPhoto] = []

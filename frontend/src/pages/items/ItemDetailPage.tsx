@@ -48,12 +48,13 @@ const GRID = 'grid grid-cols-2 gap-x-6 divide-neutral-100 sm:grid-cols-3'
 /** Take or choose photos for an item that already exists - how imported
  *  items (which arrive without any) get theirs. */
 function AddPhotos({ item, prominent }: { item: ItemDetail; prominent?: boolean }) {
-  const { can } = useAuth()
+  const { user } = useAuth()
   const { tr } = useTr()
   const addPhotos = useAddPhotos(item.id)
   const input = useRef<HTMLInputElement>(null)
-  const readOnly = item.status === 'disposed' || item.deleted_at !== null
-  if (!can('photos:upload') || readOnly) return null
+  // Same rule as the API (can_add_item_photos): read-only and locked items
+  // get no button, except locked ones for administrators.
+  if (!user || !itemActions(user, item).addPhotos) return null
 
   return (
     <div className={prominent ? 'text-center' : 'mt-2'}>

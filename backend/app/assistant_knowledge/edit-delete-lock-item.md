@@ -12,7 +12,7 @@ Who: Staff and Managers edit the items they registered themselves, until an admi
 
 ## Lock a record (Administrators)
 1. Open the item from **Inventory**.
-2. Tap **Lock**. The item now shows **Locked**, and the person who registered it can no longer edit it.
+2. Tap **Lock**. The item now shows **Locked**. Staff and Managers can no longer edit its details or add or remove its photos; they can still record maintenance and log repairs for it.
 3. To allow edits again, tap **Unlock**.
 
 ## Delete an item (Administrators)

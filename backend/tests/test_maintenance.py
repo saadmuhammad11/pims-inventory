@@ -221,3 +221,56 @@ def test_the_list_is_paged_before_items_are_loaded_and_the_badge_loads_none(
     loaded.clear()
     summary = client.get(f"{API}/maintenance/summary", headers=admin_headers).json()
     assert summary == {"overdue": 5, "due_30": 0, "due_90": 0} and loaded == []
+
+
+def test_a_locked_item_still_takes_maintenance_and_repairs_but_not_photos(
+    client: TestClient,
+    staff_headers: dict,
+    manager_headers: dict,
+    admin_headers: dict,
+    med: Category,
+    department: Department,
+) -> None:
+    """The owner, 2026-11-24: staff and managers may still record maintenance
+    and repairs on a locked item, but may not change its photos or fields."""
+    from tests.test_items import jpeg_bytes
+
+    item = register(client, admin_headers, med, department, name="Monitor",
+                    custom={"next_calibration_due": day(-5)})  # fmt: skip
+    url = f"{API}/items/{item['id']}"
+    assert client.post(f"{url}/lock", headers=admin_headers).status_code == 200
+
+    def add_photo(headers: dict):
+        return client.post(
+            f"{API}/photos",
+            data={"item_id": str(item["id"])},
+            files={"files": ("a.jpg", jpeg_bytes(), "image/jpeg")},
+            headers=headers,
+        )
+
+    for headers in (staff_headers, manager_headers):
+        refused = add_photo(headers)
+        assert refused.status_code == 403 and "locked" in refused.json()["detail"]
+        assert client.patch(url, json={"name": "Renamed"}, headers=headers).status_code == 403
+        done = client.post(
+            f"{url}/maintenance",
+            json={"kind": "calibration", "done_on": day(0), "next_due": day(365)},
+            headers=headers,
+        )
+        assert done.status_code == 200, done.text
+        repair = client.post(
+            f"{url}/repairs",
+            json={"repair_date": day(0), "issue": "Battery", "set_under_repair": False},
+            headers=headers,
+        )
+        assert repair.status_code == 201, repair.text
+
+    # Administrators change photos of a locked item; staff may not remove one.
+    photo = add_photo(admin_headers)
+    assert photo.status_code == 201
+    photo_id = photo.json()[0]["id"]
+    assert client.delete(f"{API}/photos/{photo_id}", headers=staff_headers).status_code == 403
+    # Unlocked again (administrators only), staff may photograph it.
+    assert client.post(f"{url}/unlock", headers=staff_headers).status_code == 403
+    assert client.post(f"{url}/unlock", headers=admin_headers).status_code == 200
+    assert add_photo(staff_headers).status_code == 201

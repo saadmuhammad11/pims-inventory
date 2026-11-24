@@ -29,4 +29,4 @@ Notes:
 - A reason is required for every status change and transfer.
 - Once an item is transferred to another department, the old department no longer sees it.
 - Disposed items are read-only for everyone.
-- Staff and managers can edit the items they registered, until an administrator locks the record. Only administrators lock, unlock and delete items. Deleting keeps the record.
+- Staff and managers can edit the items they registered, until an administrator locks the record. A locked record's details and photos are changed by administrators only; anyone of its department can still record maintenance and log repairs for it. Only administrators lock, unlock and delete items. Deleting keeps the record.

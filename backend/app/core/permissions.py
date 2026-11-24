@@ -142,6 +142,18 @@ def can_edit_item(user: "User", item: "Item") -> bool:
     )
 
 
+def can_add_item_photos(user: "User", item: "Item") -> bool:
+    """Adding a photo to an existing item (how imported items get theirs):
+    anyone with `photos:upload` who may see it - but a locked item's photos,
+    like its fields, are changed by administrators only (the owner,
+    2026-11-24). Maintenance and repair records stay open on a locked item."""
+    if item.deleted_at is not None or item.status == ItemStatus.DISPOSED:
+        return False
+    if not (can_view_item(user, item) and has_permission(user, Permission.PHOTOS_UPLOAD)):
+        return False
+    return item.locked_at is None or has_permission(user, Permission.ITEMS_EDIT_ANY)
+
+
 def can_verify_location(user: "User", location: "Location") -> bool:
     """Stock-take: administrators anywhere, a manager in their own department's
     locations. Everyone else: no (and another department's location is a 404)."""
