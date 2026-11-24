@@ -289,3 +289,149 @@ def export_repair_history(
             date_to=date_to,
         )
     return _pdf(db, report, "repair-history", user)
+
+
+# --- downtime and replacement planning: PDF and Excel -------------------------------
+
+
+def _planning_scope(
+    db: Session, department_id: int | None, category_id: int | None, critical_only: bool
+) -> list[str]:
+    scope = pdf_reports.scope_words(db, department_id, category_id)
+    if critical_only:
+        scope.append("Critical equipment only")
+    return scope
+
+
+def _downtime_document(
+    db: Session,
+    date_from: date | None,
+    date_to: date | None,
+    department_id: int | None,
+    category_id: int | None,
+    critical_only: bool,
+) -> pdf_reports.Report:
+    report = downtime_service.downtime_report(
+        db,
+        date_from=date_from,
+        date_to=date_to,
+        department_id=department_id,
+        category_id=category_id,
+        critical_only=critical_only,
+    )
+    return pdf_reports.downtime(
+        report, _planning_scope(db, department_id, category_id, critical_only)
+    )
+
+
+@router.get(
+    "/exports/downtime/pdf",
+    tags=["exports"],
+    summary="PDF: equipment downtime report",
+    response_class=Response,
+    responses=PDF,
+)
+def export_downtime_pdf(
+    user: Exporter,
+    db: DbSession,
+    date_from: DateFrom = None,
+    date_to: DateTo = None,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    critical_only: CriticalOnly = True,
+) -> Response:
+    """`GET /reports/downtime` as a signed-off PDF: items worst first, then
+    vendor turnaround."""
+    report = _downtime_document(db, date_from, date_to, department_id, category_id, critical_only)
+    return _pdf(db, report, "downtime", user)
+
+
+@router.get(
+    "/exports/downtime/xlsx",
+    tags=["exports"],
+    summary="Excel: equipment downtime report",
+    response_class=Response,
+    responses=XLSX,
+)
+def export_downtime_xlsx(
+    user: Exporter,
+    db: DbSession,
+    date_from: DateFrom = None,
+    date_to: DateTo = None,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    critical_only: CriticalOnly = True,
+) -> Response:
+    """The same as the PDF, one sheet per table."""
+    report = _downtime_document(db, date_from, date_to, department_id, category_id, critical_only)
+    content = export_service.report_workbook(report, user)
+    return _file(db, content, export_service.XLSX_MEDIA_TYPE, "downtime", user)
+
+
+def _replacement_document(
+    db: Session,
+    budget_year: int | None,
+    inflation_percent: float | None,
+    department_id: int | None,
+    category_id: int | None,
+    critical_only: bool,
+) -> pdf_reports.Report:
+    plan = replacement_service.replacement_plan(
+        db,
+        budget_year=budget_year,
+        inflation_percent=inflation_percent,
+        department_id=department_id,
+        category_id=category_id,
+        critical_only=critical_only,
+    )
+    return pdf_reports.replacement_plan(
+        plan, _planning_scope(db, department_id, category_id, critical_only)
+    )
+
+
+@router.get(
+    "/exports/replacement-plan/pdf",
+    tags=["exports"],
+    summary="PDF: equipment replacement plan for the budget",
+    response_class=Response,
+    responses=PDF,
+)
+def export_replacement_plan_pdf(
+    user: Exporter,
+    db: DbSession,
+    budget_year: BudgetYear = None,
+    inflation_percent: Inflation = None,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    critical_only: Annotated[bool, Query(description="Only critical equipment")] = False,
+) -> Response:
+    """`GET /reports/replacement-plan` as a PDF for the budget request: the
+    ranked list, the estimated total, and how the estimate was made."""
+    report = _replacement_document(
+        db, budget_year, inflation_percent, department_id, category_id, critical_only
+    )
+    return _pdf(db, report, "replacement-plan", user)
+
+
+@router.get(
+    "/exports/replacement-plan/xlsx",
+    tags=["exports"],
+    summary="Excel: equipment replacement plan for the budget",
+    response_class=Response,
+    responses=XLSX,
+)
+def export_replacement_plan_xlsx(
+    user: Exporter,
+    db: DbSession,
+    budget_year: BudgetYear = None,
+    inflation_percent: Inflation = None,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    critical_only: Annotated[bool, Query(description="Only critical equipment")] = False,
+) -> Response:
+    """The same as the PDF, as a workbook to adjust for the budget request."""
+    report = _replacement_document(
+        db, budget_year, inflation_percent, department_id, category_id, critical_only
+    )
+    content = export_service.report_workbook(report, user)
+    return _file(db, content, export_service.XLSX_MEDIA_TYPE, "replacement-plan", user)

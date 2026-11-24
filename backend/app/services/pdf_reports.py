@@ -9,7 +9,7 @@ import io
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -100,6 +100,10 @@ def _cell(value: Any, style: ParagraphStyle = CELL) -> Paragraph:
     return Paragraph(escape(_text(value)), style)
 
 
+if TYPE_CHECKING:
+    from app.schemas.planning import DowntimeReport, ReplacementPlan
+
+
 @dataclass
 class Column:
     title: str
@@ -115,6 +119,10 @@ class Section:
     heading: str | None = None
     footer: list[Any] | None = None  # a totals row
     new_page: bool = False
+    # A table with columns of its own (default: the report's).
+    columns: list[Column] | None = None
+    # Shown instead of an empty table (default: none - the table is left out).
+    empty_message: str | None = None
 
 
 @dataclass
@@ -196,14 +204,15 @@ class _Header:
 
 
 def _table(report: Report, section: Section, width: float) -> Flowable:
-    total = sum(column.width for column in report.columns)
-    widths = [width * column.width / total for column in report.columns]
-    aligns = [column.align for column in report.columns]
+    columns = section.columns or report.columns
+    total = sum(column.width for column in columns)
+    widths = [width * column.width / total for column in columns]
+    aligns = [column.align for column in columns]
 
     def line(values: list[Any], style: ParagraphStyle) -> list[Paragraph]:
         return [_cell(v, _aligned(style, a)) for v, a in zip(values, aligns, strict=True)]
 
-    data = [line([column.title for column in report.columns], HEAD)]
+    data = [line([column.title for column in columns], HEAD)]
     data += [line(row, CELL) for row in section.rows]
     style = [
         ("BACKGROUND", (0, 0), (-1, 0), BRAND),
@@ -274,6 +283,8 @@ def render(report: Report, generated_by: User) -> bytes:
     sections = [section for section in report.sections if section.rows]
     if not sections:
         story.append(Paragraph(escape(report.empty_message), NOTE))
+    else:  # an empty section with something to say still appears
+        sections = [s for s in report.sections if s.rows or s.empty_message]
     for index, section in enumerate(sections):
         if section.new_page and index > 0:
             story.append(PageBreak())
@@ -281,7 +292,10 @@ def render(report: Report, generated_by: User) -> bytes:
             story.append(Spacer(1, 5 * mm))
         if section.heading:
             story.append(Paragraph(escape(_text(section.heading)), SECTION))
-        story.append(_table(report, section, width))
+        if section.rows:
+            story.append(_table(report, section, width))
+        else:
+            story.append(Paragraph(escape(_text(section.empty_message)), NOTE))
     if report.summary:
         story.append(Spacer(1, 4 * mm))
         story += [Paragraph(escape(_text(line)), NOTE) for line in report.summary]
@@ -313,6 +327,11 @@ def _scope(
         category = db.get(Category, category_id)
         words.append(f"Category: {category.name if category else category_id}")
     return conditions, words
+
+
+def scope_words(db: Session, department_id: int | None, category_id: int | None) -> list[str]:
+    """The filters, in words, for a report's header."""
+    return _scope(db, department_id, category_id)[1]
 
 
 def _make_model(item: Item) -> str:
@@ -701,4 +720,172 @@ def verification_report(verification: VerificationDetail) -> Report:
             f"Found here but registered elsewhere: {counts.elsewhere}."
         ],
         empty_message="Nothing was scanned and nothing is registered at this location.",
+    )
+
+
+# --- downtime and replacement planning ----------------------------------------------
+
+REASON_LABELS = {
+    "past_useful_life": "Past useful life",
+    "poor_condition": "Poor condition",
+    "frequent_repairs": "Frequent repairs",
+    "costly_repairs": "Costly repairs",
+}
+BASIS_LABELS = {
+    "category_estimate": "Category estimate",
+    "purchase_cost_inflated": "Purchase cost + inflation",
+    "unknown": "Needs an estimate",
+}
+
+
+VENDOR_COLUMNS = [
+    Column("#", 3),
+    Column("Vendor", 24),
+    Column("Repairs", 7, "RIGHT"),
+    Column("Calls", 7, "RIGHT"),
+    Column("Response avg", 9, "RIGHT"),
+    Column("Response max", 9, "RIGHT"),
+    Column("Fix avg", 9, "RIGHT"),
+    Column("Fix max", 9, "RIGHT"),
+    Column("Awaiting visit", 9, "RIGHT"),
+]
+
+
+def downtime(report: "DowntimeReport", scope: list[str]) -> Report:
+    """Days out of service per item, worst first, then vendor turnaround."""
+    period = f"Period: {_text(report.period_start)} to {_text(report.period_end)}"
+    period += f" ({report.period_days} days)"
+    item_rows = [
+        [
+            number,
+            row.item.asset_id,
+            row.item.name,
+            row.item.category,
+            row.item.department,
+            row.days_down,
+            row.availability_percent,
+            row.repairs,
+            row.repair_cost,
+            f"Since {_text(row.down_since)}" if row.down_now else "In service",
+            ", ".join(row.vendors),
+        ]
+        for number, row in enumerate(report.items, start=1)
+    ]
+    vendor_rows = [
+        [
+            number,
+            vendor.vendor,
+            vendor.repairs,
+            vendor.calls,
+            vendor.response_days_average,
+            vendor.response_days_longest,
+            vendor.fix_days_average,
+            vendor.fix_days_longest,
+            vendor.awaiting_visit,
+        ]
+        for number, vendor in enumerate(report.vendors, start=1)
+    ]
+    totals = report.totals
+    summary = [
+        f"{_count(totals.items)} tracked; {totals.items_with_downtime} had downtime, "
+        f"{totals.days_down} days out of service in all; {totals.down_now} out of service now."
+    ]
+    if totals.availability_percent is not None:
+        summary.append(f"Average availability: {totals.availability_percent:.1f}%.")
+    summary.append(
+        "Days out of service come from the repair log: from the day a repair was logged to "
+        "the day it was fixed (still open: to today); overlapping repairs count once."
+    )
+    return Report(
+        title="Equipment Downtime Report",
+        columns=[
+            Column("#", 3),
+            Column("Asset ID", 15),
+            Column("Item", 15),
+            Column("Category", 11),
+            Column("Department", 11),
+            Column("Days down", 6, "RIGHT"),
+            Column("Available (%)", 7, "RIGHT"),
+            Column("Repairs", 6, "RIGHT"),
+            Column("Repair cost (PKR)", 10, "RIGHT"),
+            Column("Now", 9),
+            Column("Vendor(s)", 12),
+        ],
+        sections=[
+            Section(rows=item_rows),
+            Section(
+                rows=vendor_rows,
+                heading="Vendor turnaround - days from the call to the visit (response) "
+                "and to the fix",
+                columns=VENDOR_COLUMNS,
+                empty_message="No vendor was recorded on a repair in this period.",
+            ),
+        ],
+        scope=[period, *scope],
+        summary=summary,
+        empty_message="No equipment matches.",
+    )
+
+
+def replacement_plan(plan: "ReplacementPlan", scope: list[str]) -> Report:
+    """The ranked replacement list with estimated costs and their total."""
+    rows = [
+        [
+            row.rank,
+            row.item.asset_id,
+            row.item.name + (" (critical)" if row.critical else ""),
+            row.item.category,
+            row.item.department,
+            row.score,
+            ", ".join(REASON_LABELS[reason] for reason in row.reasons),
+            row.age_years,
+            row.useful_life_years,
+            row.condition_rating,
+            row.repair_cost_3y,
+            row.estimated_cost if row.estimated_cost is not None else "Needs an estimate",
+            BASIS_LABELS[row.cost_basis],
+        ]
+        for row in plan.rows
+    ]
+    totals = plan.totals
+    footer = ["", "", f"Total: {_count(totals.items)}", "", "", "", "", "", "", "", "",
+              totals.estimated_cost, ""]  # fmt: skip
+    weights = ", ".join(
+        f"{name.replace('_', ' ')} {weight}" for name, weight in plan.weights.items()
+    )
+    summary = [
+        f"Estimated total for {plan.budget_year}: PKR {totals.estimated_cost:,.2f} for "
+        f"{_count(totals.items)} ({totals.critical_items} critical)."
+    ]
+    if totals.without_estimate:
+        summary.append(
+            f"{_count(totals.without_estimate)} need(s) an estimate (no category replacement "
+            "cost and no purchase cost) and are not in the total."
+        )
+    summary += [
+        f"Estimates: the category's replacement cost where set; otherwise the purchase cost "
+        f"raised by {plan.inflation_percent:g}% a year since purchase.",
+        f"Score (0-100) weights: {weights}. Missing data adds nothing to the score.",
+    ]
+    return Report(
+        title=f"Equipment Replacement Plan {plan.budget_year}",
+        columns=[
+            Column("Rank", 4, "RIGHT"),
+            Column("Asset ID", 14),
+            Column("Item", 14),
+            Column("Category", 10),
+            Column("Department", 10),
+            Column("Score", 5, "RIGHT"),
+            Column("Why", 13),
+            Column("Age (years)", 5, "RIGHT"),
+            Column("Useful life (years)", 5, "RIGHT"),
+            Column("Condition", 6, "RIGHT"),
+            Column("Repairs 3 yrs (PKR)", 9, "RIGHT"),
+            Column("Estimated cost (PKR)", 11, "RIGHT"),
+            Column("Basis", 10),
+        ],
+        sections=[Section(rows=rows, footer=footer)],
+        scope=[f"Budget year: {plan.budget_year}", *scope],
+        summary=summary,
+        empty_message="Nothing needs replacing on these rules.",
     )

@@ -256,3 +256,56 @@ def test_the_replacement_plan_is_for_the_administration(
     assert client.get(url, headers=staff_headers).status_code == 403
     assert client.get(url, headers=manager_headers).status_code == 403
     assert client.get(url, params={"inflation_percent": 500}).status_code in (401, 422)
+
+
+# --- PDF and Excel ------------------------------------------------------------------
+
+
+def test_both_reports_download_as_pdf_and_excel(
+    client: TestClient,
+    db: Session,
+    admin_headers: dict,
+    staff_headers: dict,
+    admin: User,
+    department: Department,
+    ct: Category,
+) -> None:
+    import io
+
+    from openpyxl import load_workbook
+
+    from app.models import AuditLog
+
+    scanner = register(client, admin_headers, ct, department, name="CT =1+1",
+                       purchase_date="2014-03-01", purchase_cost="80000000.00",
+                       condition_rating=3)  # fmt: skip
+    repair(db, scanner, admin, date(2026, 1, 5), days=12, vendor="Siemens",
+           called=date(2026, 1, 5), attended=date(2026, 1, 7), cost="1500")  # fmt: skip
+
+    for path, sheets in (
+        ("/exports/downtime", ["Equipment Downtime Report", "Vendor turnaround - days from"]),
+        ("/exports/replacement-plan", ["Equipment Replacement Plan 2"]),
+    ):
+        pdf = client.get(f"{API}{path}/pdf", headers=admin_headers)
+        assert pdf.status_code == 200, pdf.text
+        assert (
+            pdf.content.startswith(b"%PDF") and "attachment" in pdf.headers["content-disposition"]
+        )
+        xlsx = client.get(f"{API}{path}/xlsx", headers=admin_headers)
+        assert xlsx.status_code == 200, xlsx.text
+        workbook = load_workbook(io.BytesIO(xlsx.content))
+        assert [name[:28] for name in workbook.sheetnames[:-1]] == [s[:28] for s in sheets]
+        assert workbook.sheetnames[-1] == "About this report"
+        first = workbook.worksheets[0]
+        # The item's name is text, never a formula; numbers stay numbers.
+        names = [cell.value for cell in first["C"]]
+        assert "CT =1+1" in " ".join(str(n) for n in names)
+        assert all(cell.data_type != "f" for row in first.iter_rows() for cell in row)
+        assert client.get(f"{API}{path}/pdf", headers=staff_headers).status_code == 403
+
+    downtime_sheet = load_workbook(
+        io.BytesIO(client.get(f"{API}/exports/downtime/xlsx", headers=admin_headers).content)
+    ).worksheets[0]
+    assert downtime_sheet["F2"].value == 12 and isinstance(downtime_sheet["G2"].value, float)
+    downloads = db.query(AuditLog).filter(AuditLog.entity_type == "reports").count()
+    assert downloads >= 4  # each download is in the activity log
