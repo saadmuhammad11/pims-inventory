@@ -34,6 +34,9 @@ const category: Category = {
   is_active: true,
   item_count: 0,
   code_locked: false,
+  is_critical: false,
+  useful_life_years: null,
+  replacement_cost: null,
   fields: [
     field('processor'),
     field('ram', { field_type: 'number' }),

@@ -10,6 +10,7 @@ import {
   useDecideRequest,
   useLogRepair,
   useTransferItem,
+  useUpdateRepairVendor,
 } from '@/features/lifecycle/api'
 import { requestFrom, requestTitle } from '@/features/lifecycle/describe'
 import { locationLabel, useDepartments, useLocations } from '@/features/reference/api'
@@ -248,7 +249,8 @@ function RepairDetails({
         onChange={(e) => setAction(e.target.value)}
       />
       <TextField
-        label={tr('Vendor / technician')}
+        label={tr('Technician')}
+        hint={tr('Who did the work: a person or a company.')}
         value={technician}
         onChange={(e) => setTechnician(e.target.value)}
       />
@@ -277,6 +279,92 @@ function RepairDetails({
   )
 }
 
+// The vendor responsible and when it was called and came: the downtime
+// report's turnaround (PATCH /repairs/{id} keeps them up to date).
+export interface VendorState {
+  vendor: string
+  called: string
+  attended: string
+}
+
+export const vendorState = (repair?: Repair): VendorState => ({
+  vendor: repair?.vendor ?? '',
+  called: repair?.vendor_called_on ?? '',
+  attended: repair?.vendor_attended_on ?? '',
+})
+
+export const vendorInput = (state: VendorState) => ({
+  vendor: state.vendor.trim() || null,
+  vendor_called_on: state.called || null,
+  vendor_attended_on: state.attended || null,
+})
+
+function VendorFields({
+  state,
+  setState,
+  attended = true,
+}: {
+  state: VendorState
+  setState: (state: VendorState) => void
+  attended?: boolean
+}) {
+  const { tr } = useTr()
+  return (
+    <fieldset className="space-y-3 rounded-lg border border-neutral-200 p-3">
+      <legend className="px-1 text-sm font-medium text-neutral-800">{tr('Vendor')}</legend>
+      <TextField
+        label={tr('Vendor company')}
+        maxLength={200}
+        placeholder={tr('e.g. Siemens Healthineers')}
+        value={state.vendor}
+        onChange={(e) => setState({ ...state, vendor: e.target.value })}
+      />
+      <div className="grid grid-cols-2 gap-4">
+        <TextField
+          label={tr('Called on')}
+          type="date"
+          max={today()}
+          value={state.called}
+          onChange={(e) => setState({ ...state, called: e.target.value })}
+        />
+        {attended && (
+          <TextField
+            label={tr('Came on')}
+            type="date"
+            min={state.called || undefined}
+            max={today()}
+            value={state.attended}
+            onChange={(e) => setState({ ...state, attended: e.target.value })}
+          />
+        )}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Record the vendor's visit (or correct its details) on an open or closed repair. */
+export function VendorDialog({ repair, onClose }: DialogProps & { repair: Repair }) {
+  const { tr, language } = useTr()
+  const update = useUpdateRepairVendor()
+  const [state, setState] = useState(vendorState(repair))
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    update.mutate({ id: repair.id, ...vendorInput(state) }, { onSuccess: onClose })
+  }
+
+  return (
+    <Modal title={tr('Vendor details')} onClose={onClose}>
+      <form onSubmit={onSubmit} className="space-y-4">
+        <p className="text-sm text-neutral-600">{repair.issue}</p>
+        <VendorFields state={state} setState={setState} />
+        <ErrorNote>{update.isError && errorMessage(update.error, undefined, language)}</ErrorNote>
+        <Actions onClose={onClose} label={tr('Save')} pending={update.isPending} />
+      </form>
+    </Modal>
+  )
+}
+
 export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail }) {
   const { tr, language } = useTr()
   const logRepair = useLogRepair(item.id)
@@ -287,6 +375,7 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
   const [cost, setCost] = useState('')
   const [downtime, setDowntime] = useState('')
   const [completed, setCompleted] = useState(false)
+  const [vendor, setVendor] = useState(vendorState())
   const canMove = item.status === 'in_use' || item.status === 'in_store'
   const [moveToRepair, setMoveToRepair] = useState(canMove)
 
@@ -302,6 +391,7 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
         downtime_days: downtime === '' ? null : Number(downtime),
         set_under_repair: canMove && moveToRepair && !completed,
         completed,
+        ...vendorInput(vendor),
       },
       { onSuccess: onClose },
     )
@@ -364,6 +454,7 @@ export function RepairDialog({ item, onClose }: DialogProps & { item: ItemDetail
           setDowntime={setDowntime}
           downtimeHint={completed ? undefined : tr('Can be filled in when closing.')}
         />
+        <VendorFields state={vendor} setState={setVendor} />
         <ErrorNote>{logRepair.isError && errorMessage(logRepair.error, undefined, language)}</ErrorNote>
         <Actions onClose={onClose} label={tr('Log repair')} pending={logRepair.isPending} />
       </form>
@@ -380,6 +471,7 @@ export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: R
   const [downtime, setDowntime] = useState(
     repair.downtime_days === null ? '' : String(repair.downtime_days),
   )
+  const [vendor, setVendor] = useState(vendorState(repair))
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -390,6 +482,10 @@ export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: R
         technician,
         cost: cost || null,
         downtime_days: downtime === '' ? null : Number(downtime),
+        // Closing replaces only what is given: an empty vendor field keeps what was there.
+        ...Object.fromEntries(
+          Object.entries(vendorInput(vendor)).filter(([, value]) => value !== null),
+        ),
       },
       { onSuccess: onClose },
     )
@@ -410,6 +506,7 @@ export function CloseRepairDialog({ repair, onClose }: DialogProps & { repair: R
           setDowntime={setDowntime}
           downtimeHint={tr('Leave empty to count the days since the repair date.')}
         />
+        <VendorFields state={vendor} setState={setVendor} />
         <Note tone="info">
           {tr('If this repair put the item under repair, it goes back to its earlier status.')}
         </Note>

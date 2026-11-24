@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal, TextAreaField, TextField } from '@/components/ui'
+import { Check } from '@/features/reference/FieldForm'
 import {
   ActiveBadge,
   ConfirmDialog,
@@ -29,12 +30,21 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
   const [name, setName] = useState(category?.name ?? '')
   const [code, setCode] = useState(category?.code ?? '')
   const [description, setDescription] = useState(category?.description ?? '')
+  const [critical, setCritical] = useState(category?.is_critical ?? false)
+  const [life, setLife] = useState(category?.useful_life_years?.toString() ?? '')
+  const [cost, setCost] = useState(category?.replacement_cost ?? '')
   const locked = category?.code_locked ?? false
   const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
-    const body = { name, description: description.trim() || null }
+    const body = {
+      name,
+      description: description.trim() || null,
+      is_critical: critical,
+      useful_life_years: life ? Number(life) : null,
+      replacement_cost: cost.trim() || null,
+    }
     if (category) {
       // A locked code is not sent at all, so it can never be changed by accident.
       update.mutate({ id: category.id, ...body, ...(locked ? {} : { code }) }, { onSuccess: onClose })
@@ -85,6 +95,40 @@ function CategoryForm({ category, onClose }: { category?: Category; onClose: () 
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
+      <fieldset className="space-y-3 rounded-lg border border-neutral-200 p-3">
+        <legend className="px-1 text-sm font-medium text-neutral-800">
+          {tr('Downtime and replacement planning')}
+        </legend>
+        <Check
+          label={tr('Critical equipment')}
+          hint={tr('MRI, CT, ventilators, dialysis machines… Its items are tracked in the downtime report.')}
+          checked={critical}
+          onChange={setCritical}
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField
+            label={tr('Useful life (years)')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={50}
+            step={1}
+            value={life}
+            onChange={(e) => setLife(e.target.value)}
+            hint={tr('After this many years an item is due for replacement.')}
+          />
+          <TextField
+            label={tr('Replacement cost (PKR)')}
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            value={cost}
+            onChange={(e) => setCost(e.target.value)}
+            hint={tr('What one new unit costs today. Empty: purchase cost plus inflation.')}
+          />
+        </div>
+      </fieldset>
       <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
       <FormActions
         onCancel={onClose}
@@ -180,6 +224,20 @@ export function CategoriesPage() {
                       ? tr('1 item')
                       : tr('{count} items', { count: category.item_count })}
                   </div>
+                  {(category.is_critical || category.useful_life_years) && (
+                    <div className="mt-1 flex flex-wrap gap-2 text-xs">
+                      {category.is_critical && (
+                        <span className="rounded bg-attention-50 px-1.5 py-0.5 font-medium text-attention-800">
+                          {tr('Critical equipment')}
+                        </span>
+                      )}
+                      {category.useful_life_years && (
+                        <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-neutral-700">
+                          {tr('Useful life {years} years', { years: category.useful_life_years })}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   {category.description && (
                     <p className="mt-1 text-sm break-words text-neutral-600">{category.description}</p>
                   )}

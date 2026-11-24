@@ -52,6 +52,9 @@ function EditForm({ item, categories }: { item: ItemDetail; categories: Category
       fields: [],
       item_count: 0,
       code_locked: true,
+      is_critical: false,
+      useful_life_years: null,
+      replacement_cost: null,
     } satisfies Category)
   const duplicates = useDuplicateCheck(
     useDebounced(draft.manufacturer, 400),

@@ -23,7 +23,7 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   boolean: msg('Yes / No'),
 }
 
-function Check({
+export function Check({
   label,
   hint,
   checked,

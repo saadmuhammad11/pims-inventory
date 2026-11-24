@@ -76,7 +76,12 @@ export interface RepairInput {
   downtime_days: number | null
   set_under_repair: boolean
   completed: boolean
+  vendor: string | null
+  vendor_called_on: string | null
+  vendor_attended_on: string | null
 }
+
+export type VendorInput = Pick<RepairInput, 'vendor' | 'vendor_called_on' | 'vendor_attended_on'>
 
 export const useLogRepair = (itemId: number) =>
   useLifecycleMutation((body: RepairInput) => api.post<Repair>(`/items/${itemId}/repairs`, body))
@@ -85,6 +90,12 @@ export const useCloseRepair = () =>
   useLifecycleMutation(
     ({ id, ...body }: { id: number } & Partial<Omit<RepairInput, 'issue' | 'repair_date'>>) =>
       api.post<Repair>(`/repairs/${id}/close`, body),
+  )
+
+/** The vendor's details of a repair, open or closed (PATCH /repairs/{id}). */
+export const useUpdateRepairVendor = () =>
+  useLifecycleMutation(({ id, ...body }: { id: number } & VendorInput) =>
+    api.patch<Repair>(`/repairs/${id}`, body),
   )
 
 export const useChangeStatus = (itemId: number) =>

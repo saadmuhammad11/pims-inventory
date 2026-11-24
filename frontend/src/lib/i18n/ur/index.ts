@@ -3,6 +3,7 @@ import { areaChecks } from '@/lib/i18n/ur/areaChecks'
 import { common } from '@/lib/i18n/ur/common'
 import { dashboard } from '@/lib/i18n/ur/dashboard'
 import { items } from '@/lib/i18n/ur/items'
+import { planning } from '@/lib/i18n/ur/planning'
 import { workflow } from '@/lib/i18n/ur/workflow'
 
 /** Every English text the app translates -> its Urdu. One file per area;
@@ -14,4 +15,5 @@ export const UR: Record<string, string> = {
   ...dashboard,
   ...admin,
   ...areaChecks,
+  ...planning,
 }

@@ -49,6 +49,11 @@ const IssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'IssuesPa
 const MaintenancePage = page(() => import('@/pages/MaintenancePage'), 'MaintenancePage')
 const MyIssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'MyIssuesPage')
 const ReportsPage = page(() => import('@/pages/admin/ReportsPage'), 'ReportsPage')
+const DowntimePage = page(() => import('@/pages/admin/DowntimePage'), 'DowntimePage')
+const ReplacementPlanPage = page(
+  () => import('@/pages/admin/ReplacementPlanPage'),
+  'ReplacementPlanPage',
+)
 const ReviewQueuePage = page(() => import('@/pages/areaChecks/ReviewQueuePage'), 'ReviewQueuePage')
 const SetupPage = page(() => import('@/pages/SetupPage'), 'SetupPage')
 const UsersPage = page(() => import('@/pages/admin/UsersPage'), 'UsersPage')
@@ -197,6 +202,22 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="exports:create">
             <ReportsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'admin/downtime',
+        element: (
+          <RequireAuth permission="reports:view">
+            <DowntimePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'admin/replacement-plan',
+        element: (
+          <RequireAuth permission="reports:view">
+            <ReplacementPlanPage />
           </RequireAuth>
         ),
       },

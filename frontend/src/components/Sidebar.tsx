@@ -183,6 +183,20 @@ const NAV: NavSection[] = [
         permission: 'exports:create',
       },
       {
+        to: '/admin/downtime',
+        label: 'Equipment downtime',
+        text: 'navDowntime',
+        icon: <WrenchIcon />,
+        permission: 'reports:view',
+      },
+      {
+        to: '/admin/replacement-plan',
+        label: 'Replacement plan',
+        text: 'navReplacementPlan',
+        icon: <InventoryIcon />,
+        permission: 'reports:view',
+      },
+      {
         to: '/admin/import',
         label: 'Import',
         text: 'navImport',

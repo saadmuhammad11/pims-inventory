@@ -33,6 +33,12 @@ export interface Category {
   item_count: number
   /** True once items exist: asset ids contain the code, so it cannot change. */
   code_locked: boolean
+  /** Critical medical equipment: tracked in the downtime report. */
+  is_critical: boolean
+  /** Replacement planning: expected years of service. */
+  useful_life_years: number | null
+  /** What one new unit costs today (PKR, as a decimal string); null = purchase cost + inflation. */
+  replacement_cost: string | null
 }
 
 export interface Location {
@@ -128,6 +134,9 @@ export interface CategoryInput {
   name: string
   code: string
   description: string | null
+  is_critical: boolean
+  useful_life_years: number | null
+  replacement_cost: string | null
 }
 
 export const useCreateCategory = () =>

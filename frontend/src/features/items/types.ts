@@ -97,6 +97,10 @@ export interface Repair {
   issue: string
   action_taken: string | null
   technician: string | null
+  /** The company responsible, and the days it was called and came (YYYY-MM-DD). */
+  vendor: string | null
+  vendor_called_on: string | null
+  vendor_attended_on: string | null
   cost: string | null
   downtime_days: number | null
   is_open: boolean

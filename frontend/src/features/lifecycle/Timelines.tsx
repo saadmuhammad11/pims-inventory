@@ -7,7 +7,7 @@ import { StatusBadge } from '@/features/items/StatusBadge'
 import type { ItemDetail, Repair } from '@/features/items/types'
 import { useAudit, useRepairs, useStatusHistory, useTransfers } from '@/features/lifecycle/api'
 import { placeLabel } from '@/features/lifecycle/describe'
-import { CloseRepairDialog } from '@/features/lifecycle/dialogs'
+import { CloseRepairDialog, VendorDialog } from '@/features/lifecycle/dialogs'
 import { errorMessage } from '@/lib/api/client'
 import { msg, type Tr, useTr } from '@/lib/i18n/tr'
 
@@ -78,6 +78,7 @@ function By({ text, person, requester }: { text: string; person: string; request
 export function RepairsTimeline({ item }: { item: ItemDetail }) {
   const { can } = useAuth()
   const [closing, setClosing] = useState<Repair | null>(null)
+  const [vendorOf, setVendorOf] = useState<Repair | null>(null)
   const { tr, locale } = useTr()
   const canClose = can('repairs:log') && item.status !== 'disposed' && !item.deleted_at
 
@@ -113,6 +114,18 @@ export function RepairsTimeline({ item }: { item: ItemDetail }) {
                   </span>
                 )}
               </div>
+              {repair.vendor && (
+                <div>
+                  {tr('Vendor: {name}', { name: repair.vendor })}
+                  {repair.vendor_called_on &&
+                    tr(' · called {date}', { date: formatDate(repair.vendor_called_on, locale) })}
+                  {repair.vendor_attended_on
+                    ? tr(' · came {date}', { date: formatDate(repair.vendor_attended_on, locale) })
+                    : repair.vendor_called_on && repair.is_open
+                      ? tr(' · not come yet')
+                      : null}
+                </div>
+              )}
               <By text={msg('Logged by {name}')} person={repair.logged_by.full_name} />
               {repair.closed_at && (
                 <div className="text-xs text-neutral-500">
@@ -124,16 +137,24 @@ export function RepairsTimeline({ item }: { item: ItemDetail }) {
                     : tr('Closed {date}', { date: formatDate(repair.closed_at, locale) })}
                 </div>
               )}
-              {repair.is_open && canClose && (
-                <Button variant="secondary" className="mt-1" onClick={() => setClosing(repair)}>
-                  {tr('Close repair')}
-                </Button>
+              {canClose && (
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {repair.is_open && (
+                    <Button variant="secondary" onClick={() => setClosing(repair)}>
+                      {tr('Close repair')}
+                    </Button>
+                  )}
+                  <Button variant="secondary" onClick={() => setVendorOf(repair)}>
+                    {tr('Vendor details')}
+                  </Button>
+                </div>
               )}
             </>
           ),
         })}
       />
       {closing && <CloseRepairDialog repair={closing} onClose={() => setClosing(null)} />}
+      {vendorOf && <VendorDialog repair={vendorOf} onClose={() => setVendorOf(null)} />}
     </>
   )
 }
