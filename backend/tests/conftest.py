@@ -48,6 +48,12 @@ PASSWORD_HASH = hash_password(PASSWORD)
 def engine() -> Iterator[Engine]:
     settings = get_settings()
     assert settings.postgres_db.endswith("_test"), "refusing to run tests on a non-test database"
+    # Never against the live database server, even its `_test` database: the
+    # tests run in the isolated stack (docker-compose.test.yml), which sets this.
+    assert os.environ.get("PIMS_ISOLATED_TEST_DB") == "1", (
+        "refusing to run outside the isolated test stack: "
+        "docker compose -f docker-compose.test.yml run --rm backend"
+    )
 
     admin_engine = create_engine(
         settings.database_url.set(database="postgres"), isolation_level="AUTOCOMMIT"

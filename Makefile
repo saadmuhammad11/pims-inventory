@@ -15,7 +15,14 @@ help: ## Show this help
 	cp .env.example .env
 	@echo ">> Created .env from .env.example - change POSTGRES_PASSWORD before real use."
 
+# Both stacks share the project name `pims`: starting development over a
+# running production stack would replace its backend, scheduler and worker.
 up: .env ## Build and start everything, wait until healthy
+	@if [ -n "$$(docker ps -q --filter label=com.docker.compose.project=pims --filter label=com.docker.compose.service=web)" ]; then \
+		echo ">> The production stack is running (started by ./run.sh). Stop it first: ./stop.sh"; \
+		echo ">> To run tests while it is up, use the one-off containers described in CLAUDE.md."; \
+		exit 1; \
+	fi
 	$(COMPOSE) up -d --build --renew-anon-volumes --wait
 	@echo ">> Web: http://localhost:$${FRONTEND_PORT:-5173}  API docs: http://localhost:$${BACKEND_PORT:-8000}/api/v1/docs"
 
@@ -32,10 +39,13 @@ revision: ## Autogenerate a migration: make revision m="add assets table"
 seed: ## Load seed data (idempotent)
 	$(COMPOSE) exec -T backend python -m app.scripts.seed
 
-test: ## Run backend and frontend tests
-	$(COMPOSE) exec -T backend pytest
+test: test-backend ## Run backend and frontend tests
 	$(COMPOSE) exec -T frontend npm run typecheck
 	$(COMPOSE) exec -T frontend npm test
+
+test-backend: ## Backend tests, in their own database (docker-compose.test.yml), never the live one
+	docker compose -f docker-compose.test.yml run --rm backend pytest $(args)
+	docker compose -f docker-compose.test.yml down --volumes --remove-orphans
 
 lint: ## Lint and format-check the backend
 	$(COMPOSE) exec -T backend ruff check .

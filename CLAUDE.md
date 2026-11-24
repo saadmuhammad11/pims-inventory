@@ -188,8 +188,14 @@ at a time.
   below. `make` targets talk to the development containers; they do nothing
   useful while the production stack is the one running.
 
-To run tests while the production stack is up, use one-off containers:
-`docker compose -f docker-compose.yml run --rm --no-deps backend pytest` and
+**Backend tests never touch the live database server** (the owner's rule,
+2026-11-24): they run in `docker-compose.test.yml`, a separate project
+(`pims-test`) with its own network and an in-memory Postgres, whichever stack
+is up: `make test-backend` or
+`docker compose -f docker-compose.test.yml run --rm backend pytest`.
+`tests/conftest.py` refuses to run anywhere else (`PIMS_ISOLATED_TEST_DB`).
+Never point a test, a scheduler or a worker run at the live database to try
+something. Frontend:
 `docker run --rm -v "$PWD/frontend":/app -w /app node:24-alpine sh -c "npm ci && npx tsc && npx vitest run"`.
 
 ```
@@ -212,8 +218,8 @@ make eval-ai dir=eval_data   # score AI auto-fill on test photos
 Both source trees are bind-mounted and hot-reload. Rebuild (`make up`) after
 changing `pyproject.toml`/`uv.lock` or `package.json`/`package-lock.json`.
 Commands run inside containers: `docker compose exec backend <cmd>`.
-Backend tests use a separate `pims_test` database (created and migrated
-automatically; each test rolls back), never the dev data.
+Backend tests use a `pims_test` database on the isolated test server
+(created and migrated automatically; each test rolls back), never the dev data.
 `make seed` creates the users named by `SEED_*` in `.env`.
 
 ## HTTPS, the installable app and notifications

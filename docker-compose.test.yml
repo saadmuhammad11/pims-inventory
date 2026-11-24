@@ -1,0 +1,53 @@
+name: pims-test
+
+# TESTS ONLY - a database of their own that the live system cannot see.
+#
+#   make test-backend        (or)
+#   docker compose -f docker-compose.test.yml run --rm backend
+#
+# A different project name means a different network and no shared volumes:
+# from here the host name `db` is this throw-away Postgres, never the live one,
+# whichever stack (production or development) is running. The data lives in
+# memory and is gone when the container stops. No .env is read: no live
+# passwords, no model servers, no push keys.
+#
+# The backend image is the one already built (./run.sh or make up) - it is
+# not rebuilt here, which over this site's slow link would take an hour.
+# tests/conftest.py refuses to run unless PIMS_ISOLATED_TEST_DB=1 (set below).
+
+x-test-env: &test-env
+  APP_ENV: test
+  POSTGRES_HOST: db
+  POSTGRES_USER: pims
+  POSTGRES_PASSWORD: test-only-not-a-secret
+  POSTGRES_DB: pims
+  JWT_SECRET: test-only-jwt-secret-not-used-anywhere-else
+  PIMS_ISOLATED_TEST_DB: "1"
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+    environment:
+      POSTGRES_USER: pims
+      POSTGRES_PASSWORD: test-only-not-a-secret
+      POSTGRES_DB: pims
+    # In memory: fast, and nothing is left behind.
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pims -d pims"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    image: pims-backend
+    pull_policy: never
+    environment: *test-env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: pytest
