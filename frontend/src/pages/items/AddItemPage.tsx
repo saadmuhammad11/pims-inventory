@@ -45,13 +45,22 @@ import { errorMessage, errorMessages, newRequestKey } from '@/lib/api/client'
 import { useDebounced } from '@/lib/hooks/useDebounced'
 import { msg, useTr } from '@/lib/i18n/tr'
 
-const STEPS = [
-  msg('Category'),
-  msg('Photos'),
-  msg('Details'),
-  msg('Condition'),
-  msg('Review'),
+// The photo step is hidden (the owner, 2026-11-24): items are registered
+// without photos, and photos are added afterwards on the item's page ("Add
+// photos"). AI auto-fill reads photos, so it does not run while this is off.
+// Set to true to bring the step (and auto-fill) back - nothing else changes.
+export const SHOW_PHOTO_STEP = false
+
+const ALL_STEPS = [
+  { key: 'category', label: msg('Category') },
+  { key: 'photos', label: msg('Photos') },
+  { key: 'details', label: msg('Details') },
+  { key: 'condition', label: msg('Condition') },
+  { key: 'review', label: msg('Review') },
 ] as const
+type StepKey = (typeof ALL_STEPS)[number]['key']
+const STEPS = ALL_STEPS.filter((s) => SHOW_PHOTO_STEP || s.key !== 'photos')
+const stepIndex = (key: StepKey) => STEPS.findIndex((s) => s.key === key)
 type SetDraft = (update: (draft: Draft) => Draft) => void
 
 // --- shared bits ---------------------------------------------------------------
@@ -650,7 +659,7 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
   return (
     <div className="space-y-4">
       <DuplicateWarning duplicates={duplicates.data} />
-      {draft.photos.length === 0 && (
+      {SHOW_PHOTO_STEP && draft.photos.length === 0 && (
         <p className="rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-900">
           {tr('No photos added. You can save without them, but photos make audits much easier.')}
         </p>
@@ -870,17 +879,20 @@ export function AddItemPage() {
         ),
       }))
     }
-    if (draft.photos.length > 0) {
-      // Photos were taken first: read them for this category and go to the form.
+    if (draft.photos.length > 0 || !SHOW_PHOTO_STEP) {
+      // Photos were taken first (or there is no photo step): read any photos
+      // for this category and go to the form.
       runAi(id)
-      goTo(2)
+      goTo(stepIndex('details'))
     } else {
-      goTo(1)
+      goTo(stepIndex('photos'))
     }
   }
 
+  const current: StepKey = STEPS[step].key
+
   function next() {
-    if (step === 1) {
+    if (current === 'photos') {
       if (!category) {
         // Photos-first: ask AI which category this is, then back to choose it.
         if (draft.photos.length === 0) {
@@ -890,7 +902,7 @@ export function AddItemPage() {
           return
         }
         runAi(null)
-        goTo(0)
+        goTo(stepIndex('category'))
         return
       }
       // Extraction runs in the background; the form opens straight away and
@@ -901,14 +913,14 @@ export function AddItemPage() {
       setProblems([tr('Choose a category to continue.')])
       return
     }
-    if (step === 2) {
+    if (current === 'details') {
       const found = detailProblems(draft, category, tr)
       if (found.length) {
         setProblems(found)
         return
       }
     }
-    if (step === 3 && draft.condition === null) {
+    if (current === 'condition' && draft.condition === null) {
       setProblems([tr('Choose a condition rating to continue.')])
       return
     }
@@ -953,7 +965,7 @@ export function AddItemPage() {
 
       <div className="mb-5">
         <div className="mb-2 flex items-baseline justify-between text-sm">
-          <span className="font-semibold text-neutral-900">{tr(STEPS[step])}</span>
+          <span className="font-semibold text-neutral-900">{tr(STEPS[step].label)}</span>
           <span className="text-neutral-500">
             {tr('Step {step} of {steps}', { step: step + 1, steps: STEPS.length })}
             {category && step > 0 && ` · ${category.name}`}
@@ -966,9 +978,9 @@ export function AddItemPage() {
           aria-valuemax={STEPS.length}
           aria-valuenow={step + 1}
         >
-          {STEPS.map((name, index) => (
+          {STEPS.map(({ key }, index) => (
             <div
-              key={name}
+              key={key}
               className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-secondary-600' : 'bg-neutral-200'}`}
             />
           ))}
@@ -978,7 +990,7 @@ export function AddItemPage() {
       {isPending && <p className="text-sm text-neutral-500">{tr('Loading…')}</p>}
       {isError && <ErrorNote>{errorMessage(error)}</ErrorNote>}
 
-      {categories && step === 0 && (
+      {categories && current === 'category' && (
         <div className="space-y-4">
           {!category && draft.photos.length > 0 && (
             <AiBanner state={extraction.state} onRun={() => runAi(null, { force: true })} />
@@ -989,19 +1001,21 @@ export function AddItemPage() {
             suggested={category ? null : suggestedCategory}
             onSelect={chooseCategory}
             onPhotosFirst={
-              category || draft.photos.length > 0 ? undefined : () => goTo(1)
+              !SHOW_PHOTO_STEP || category || draft.photos.length > 0
+                ? undefined
+                : () => goTo(stepIndex('photos'))
             }
           />
         </div>
       )}
-      {categories && step === 1 && (
+      {categories && current === 'photos' && (
         <div className="space-y-4">
           {PHOTO_SLOTS.map((slot) => (
             <PhotoSlot key={slot.kind} slot={slot} draft={draft} setDraft={setDraft} />
           ))}
         </div>
       )}
-      {category && step === 2 && (
+      {category && current === 'details' && (
         <div className="space-y-4">
           <AiBanner
             state={extraction.state}
@@ -1013,8 +1027,8 @@ export function AddItemPage() {
           <DetailsStep draft={draft} setDraft={setDraft} category={category} threshold={threshold} />
         </div>
       )}
-      {category && step === 3 && <ConditionStep draft={draft} setDraft={setDraft} />}
-      {category && step === 4 && <ReviewStep draft={draft} category={category} />}
+      {category && current === 'condition' && <ConditionStep draft={draft} setDraft={setDraft} />}
+      {category && current === 'review' && <ReviewStep draft={draft} category={category} />}
 
       {problems.length > 0 && (
         <div role="alert" className="mt-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-700">
@@ -1046,9 +1060,9 @@ export function AddItemPage() {
             disabled={step === 0 && !category}
             onClick={next}
           >
-            {step === 1 && !category
+            {current === 'photos' && !category
               ? tr('Suggest category')
-              : step === 1 && draft.photos.length === 0
+              : current === 'photos' && draft.photos.length === 0
                 ? tr('Skip photos')
                 : tr('Next')}
           </Button>

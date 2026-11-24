@@ -616,6 +616,14 @@ service module; keep them apart.
 
 ## Item flow
 
+- **The Add Item form has no photo step** (the owner, 2026-11-24):
+  `SHOW_PHOTO_STEP = false` in `pages/items/AddItemPage.tsx` gives Category
+  -> Details -> Condition -> Review; photos are added afterwards on the item
+  page ("Add photos", `POST /photos` with `item_id`). AI auto-fill reads
+  photos, so it does not run from that form while the step is off. The API is
+  unchanged (`photo_ids` stays optional; the mobile app may still send
+  photos first). Setting the flag back to true restores the step and
+  auto-fill; `AddItemPage.test.tsx` covers both.
 - **Photos are uploaded before the item exists** (`POST /photos` without
   `item_id`), then claimed by `POST /items` via `photo_ids`. This order is what
   lets AI read the photos before the form is filled. Unattached photos are
