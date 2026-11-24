@@ -276,8 +276,6 @@ export const items: Record<string, string> = {
   'Delete this item?': 'یہ سامان ہٹا دیں؟',
   'It will disappear from the inventory, the reports and the alerts. Nothing is destroyed: the record, its photos and its history are kept, and administrators can still open it.':
     'یہ سامان کی فہرست، رپورٹوں اور الرٹ سے ہٹ جائے گا۔ کچھ ضائع نہیں ہوتا: ریکارڈ، تصویریں اور پرانا حساب محفوظ رہتا ہے اور ایڈمن اسے کھول سکتے ہیں۔',
-  'A deleted record cannot be changed or brought back from this screen.':
-    'ہٹایا ہوا ریکارڈ اس صفحے سے نہ بدلا جا سکتا ہے نہ واپس لایا جا سکتا ہے۔',
   'Deleting…': 'ہٹایا جا رہا ہے…',
   'Delete item': 'سامان ہٹائیں',
 }

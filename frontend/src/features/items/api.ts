@@ -86,6 +86,18 @@ export function useDeleteItem(id: number) {
 }
 
 /** Lock (true) or unlock (false) a record against edits by the person who registered it. */
+/** Bring a deleted item back (administrators; a reason is required and kept). */
+export function useRestoreItem(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (reason: string) => api.post<ItemDetail>(`/items/${id}/restore`, { reason }),
+    onSuccess: (item) => {
+      queryClient.setQueryData(['items', 'detail', id], item)
+      return queryClient.invalidateQueries({ queryKey: ['items'] })
+    },
+  })
+}
+
 export function useLockItem(id: number) {
   const queryClient = useQueryClient()
   return useMutation({

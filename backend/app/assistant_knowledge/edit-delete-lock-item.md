@@ -26,6 +26,6 @@ Who: Staff and Managers edit the items they registered themselves, until an admi
 - Details marked with a star (make, model, date of manufacture, purchase date, purchase price) can be corrected but not left empty.
 - If another item has the same manufacturer and serial number you are warned, and the change is still saved.
 - Staff see **Locked by an administrator: you can no longer edit this record.** on a record of theirs that has been locked. Ask an administrator to unlock it or to make the change.
-- Deleting destroys nothing: the record, its photos and its history are kept, and administrators can still open it, where it is marked **Deleted**. It leaves the inventory list, the reports and the alerts, and any change requests still waiting for it are cancelled. A deleted record cannot be brought back from the app.
+- Deleting destroys nothing: the record, its photos and its history are kept, and administrators can still open it, where it is marked **Deleted**. It leaves the inventory list, the reports and the alerts, and any change requests still waiting for it are cancelled. An administrator can bring it back: open it and tap **Restore item**, give a **Reason**, and tap **Restore item** again. It returns exactly as it was; requests cancelled when it was deleted stay cancelled.
 - A disposed or deleted item is read-only for everyone, administrators included.
 - In the inventory list a small padlock after the name marks a locked record.

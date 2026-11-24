@@ -19,6 +19,7 @@ from app.models import (
     ChangeRequest,
     Department,
     Item,
+    ItemRestoration,
     Location,
     RepairLog,
     StatusHistory,
@@ -109,6 +110,28 @@ def delete_item(db: Session, item: Item) -> None:
     ensure_mutable(item)
     item.deleted_at = datetime.now(UTC)
     _cancel_pending(db, item, "Cancelled automatically: the item was deleted")
+    alerts.check_item(db, item)
+
+
+def restore_item(db: Session, item: Item, user: User, reason: str) -> None:
+    """Brings a deleted item back as it was (status, department, location,
+    photos, history untouched). Requests and alerts cancelled by the deletion
+    stay as they are; due dates raise alerts again from the next check (this
+    one runs for the item now). The deletion and the reason are kept in
+    `item_restorations`. The caller commits."""
+    from app.services import alerts
+
+    session = object_session(item)
+    if session is not None:
+        session.refresh(item, with_for_update=True)
+    if item.deleted_at is None:
+        raise Conflict("This item is not deleted")
+    db.add(
+        ItemRestoration(
+            item_id=item.id, deleted_at=item.deleted_at, reason=reason, restored_by_id=user.id
+        )
+    )
+    item.deleted_at = None
     alerts.check_item(db, item)
 
 

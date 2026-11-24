@@ -393,3 +393,20 @@ class Alert(CreatedAtMixin, Base):
     item: Mapped[Item] = relationship()
     acknowledged_by: Mapped[User | None] = relationship(foreign_keys=[acknowledged_by_id])
     resolved_by: Mapped[User | None] = relationship(foreign_keys=[resolved_by_id])
+
+
+class ItemRestoration(Base):
+    """Append-only: a deleted item brought back by an administrator, with the
+    reason and when it had been deleted (the item's own `deleted_at` is
+    cleared, so this is where that is kept)."""
+
+    __tablename__ = "item_restorations"
+
+    id: Mapped[intpk]
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
+    deleted_at: Mapped[datetime]
+    reason: Mapped[str]
+    restored_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    restored_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    restored_by: Mapped[User] = relationship()

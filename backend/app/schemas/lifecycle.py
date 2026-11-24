@@ -124,6 +124,14 @@ class RepairRead(BaseModel):
     closed_by: PersonBrief | None
 
 
+class ItemRestore(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={"example": {"reason": "Deleted by mistake: the monitor is in Ward 3"}}
+    )
+
+    reason: Reason
+
+
 # --- status changes and transfers ----------------------------------------------
 
 

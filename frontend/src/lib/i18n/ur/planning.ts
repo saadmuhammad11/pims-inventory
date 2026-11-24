@@ -104,4 +104,14 @@ export const planning: Record<string, string> = {
   ' · called {date}': ' · {date} کو بلایا',
   ' · came {date}': ' · {date} کو آئی',
   ' · not come yet': ' · ابھی نہیں آئی',
+
+  // --- restoring a deleted item ---
+  'An administrator can restore it later, giving a reason.':
+    'بعد میں ایڈمنسٹریٹر وجہ لکھ کر اسے واپس لا سکتا ہے۔',
+  'Restore this item?': 'یہ سامان واپس لائیں؟',
+  'It comes back exactly as it was: in the inventory, the reports and the alerts. Requests cancelled when it was deleted stay cancelled.':
+    'یہ ویسا ہی واپس آئے گا جیسا تھا: سامان کی فہرست، رپورٹوں اور الرٹ میں۔ ہٹاتے وقت منسوخ ہونے والی درخواستیں منسوخ ہی رہیں گی۔',
+  'e.g. Deleted by mistake': 'مثلاً غلطی سے ہٹایا گیا',
+  'Restoring…': 'واپس لایا جا رہا ہے…',
+  'Restore item': 'سامان واپس لائیں',
 }

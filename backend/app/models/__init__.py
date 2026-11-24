@@ -28,6 +28,7 @@ from app.models.item import (
     ChangeRequest,
     Item,
     ItemPhoto,
+    ItemRestoration,
     RepairLog,
     StatusHistory,
     Transfer,
@@ -42,6 +43,7 @@ from app.models.user import RefreshToken, User
 __all__ = [
     "AiExtraction",
     "Alert",
+    "ItemRestoration",
     "AreaCheckAssignment",
     "AreaCheckFlag",
     "AreaCheckPhoto",

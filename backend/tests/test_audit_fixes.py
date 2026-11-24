@@ -340,3 +340,36 @@ def test_a_transfer_to_a_department_closed_since_cannot_be_approved(
         client.get(f"{API}/items/{mine['id']}", headers=admin_headers).json()["department"]["id"]
         == department.id
     )
+
+
+def test_an_administrator_restores_a_deleted_item_with_a_reason(
+    client: TestClient,
+    db: Session,
+    staff_headers: dict,
+    admin_headers: dict,
+    category: Category,
+    department: Department,
+) -> None:
+    from app.models import ItemRestoration
+
+    mine = item(client, staff_headers, category, department)
+    url = f"{API}/items/{mine['id']}"
+    reason = {"reason": "Deleted by mistake"}
+    # Not deleted: nothing to restore.
+    assert client.post(f"{url}/restore", json=reason, headers=admin_headers).status_code == 409
+    assert client.delete(url, headers=admin_headers).status_code == 204
+    assert client.get(url, headers=staff_headers).status_code == 404
+
+    # Staff may not; a reason is required.
+    assert client.post(f"{url}/restore", json=reason, headers=staff_headers).status_code == 403
+    assert (
+        client.post(f"{url}/restore", json={"reason": ""}, headers=admin_headers).status_code == 422
+    )
+    restored = client.post(f"{url}/restore", json=reason, headers=admin_headers)
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["deleted_at"] is None
+    # Back for its department, as it was.
+    back = client.get(url, headers=staff_headers)
+    assert back.status_code == 200 and back.json()["name"] == mine["name"]
+    kept = db.query(ItemRestoration).filter_by(item_id=mine["id"]).one()
+    assert kept.reason == "Deleted by mistake" and kept.deleted_at is not None

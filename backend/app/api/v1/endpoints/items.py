@@ -28,6 +28,7 @@ from app.schemas.item import (
     ItemUpdate,
     QrSheetRequest,
 )
+from app.schemas.lifecycle import ItemRestore
 from app.services import idempotency, lifecycle
 from app.services import items as item_service
 from app.services import qr as qr_service
@@ -327,6 +328,23 @@ def delete_item(
     if item.deleted_at is None:
         _run(lambda: lifecycle.delete_item(db, item))
         db.commit()
+
+
+@router.post("/{item_id}/restore", summary="Restore a deleted item")
+def restore_item(
+    item_id: int,
+    body: ItemRestore,
+    user: Annotated[User, Depends(require(Permission.ITEMS_DELETE))],
+    db: DbSession,
+) -> ItemDetail:
+    """Brings a deleted item back exactly as it was. A reason is required and
+    kept, with when it had been deleted, in the item's history (and the
+    activity log). 409 if the item is not deleted. Requests cancelled by the
+    deletion are not reopened."""
+    item = _load(db, item_id, user)
+    _run(lambda: lifecycle.restore_item(db, item, user, body.reason))
+    db.commit()
+    return _detail(db, item, user)
 
 
 @router.post("/{item_id}/lock", summary="Lock an item against staff edits")

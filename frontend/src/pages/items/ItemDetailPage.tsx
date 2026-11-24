@@ -2,9 +2,15 @@ import { type ReactNode, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 
 import { AuthImage } from '@/components/AuthImage'
-import { Button, ErrorNote, Modal } from '@/components/ui'
+import { Button, ErrorNote, Modal, TextAreaField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
-import { useAddPhotos, useDeleteItem, useItem, useLockItem } from '@/features/items/api'
+import {
+  useAddPhotos,
+  useDeleteItem,
+  useItem,
+  useLockItem,
+  useRestoreItem,
+} from '@/features/items/api'
 import { DuplicateWarning } from '@/features/items/DuplicateWarning'
 import { conditionBand, formatDate, formatMoney } from '@/features/items/format'
 import { itemActions } from '@/features/items/permissions'
@@ -185,6 +191,47 @@ const LINK_BUTTON =
   'inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50'
 
 /** Soft delete, after saying plainly what it does and does not do. */
+function RestoreDialog({ item, onClose }: { item: ItemDetail; onClose: () => void }) {
+  const { tr } = useTr()
+  const restore = useRestoreItem(item.id)
+  const [reason, setReason] = useState('')
+  return (
+    <Modal title={tr('Restore this item?')} onClose={onClose}>
+      <form
+        className="space-y-3 text-sm text-neutral-700"
+        onSubmit={(event) => {
+          event.preventDefault()
+          restore.mutate(reason, { onSuccess: onClose })
+        }}
+      >
+        <p>
+          {tr(
+            'It comes back exactly as it was: in the inventory, the reports and the alerts. Requests cancelled when it was deleted stay cancelled.',
+          )}
+        </p>
+        <TextAreaField
+          label={tr('Reason *')}
+          required
+          minLength={3}
+          maxLength={1000}
+          placeholder={tr('e.g. Deleted by mistake')}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <ErrorNote>{restore.isError && errorMessage(restore.error)}</ErrorNote>
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
+          <Button variant="secondary" type="button" onClick={onClose}>
+            {tr('Cancel')}
+          </Button>
+          <Button type="submit" disabled={restore.isPending}>
+            {restore.isPending ? tr('Restoring…') : tr('Restore item')}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 function DeleteDialog({ item, onClose }: { item: ItemDetail; onClose: () => void }) {
   const { tr } = useTr()
   const navigate = useNavigate()
@@ -203,7 +250,7 @@ function DeleteDialog({ item, onClose }: { item: ItemDetail; onClose: () => void
             'It will disappear from the inventory, the reports and the alerts. Nothing is destroyed: the record, its photos and its history are kept, and administrators can still open it.',
           )}
         </p>
-        <p>{tr('A deleted record cannot be changed or brought back from this screen.')}</p>
+        <p>{tr('An administrator can restore it later, giving a reason.')}</p>
         <ErrorNote>{remove.isError && errorMessage(remove.error)}</ErrorNote>
         <div className="flex flex-wrap justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onClose}>
@@ -233,17 +280,28 @@ function ItemActions({ item }: { item: ItemDetail }) {
   const lock = useLockItem(item.id)
   const [open, setOpen] = useState<Action | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [restoring, setRestoring] = useState(false)
   // Lock and delete follow the same rules as the API; for Edit the API's own
   // verdict (`can_edit`) decides, and the mirror only explains a refusal.
   const allowed = user ? itemActions(user, item) : null
 
   if (item.status === 'disposed' || item.deleted_at) {
     return (
-      <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-600">
-        {item.deleted_at
-          ? tr('This record has been deleted. It is kept for reference and cannot be changed.')
-          : tr('This item has been disposed. Its record is read-only.')}
-      </p>
+      <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-600">
+        <p>
+          {item.deleted_at
+            ? tr('This record has been deleted. It is kept for reference and cannot be changed.')
+            : tr('This item has been disposed. Its record is read-only.')}
+        </p>
+        {item.deleted_at && can('items:delete') && (
+          <>
+            <Button variant="secondary" className="mt-3" onClick={() => setRestoring(true)}>
+              {tr('Restore item')}
+            </Button>
+            {restoring && <RestoreDialog item={item} onClose={() => setRestoring(false)} />}
+          </>
+        )}
+      </div>
     )
   }
 

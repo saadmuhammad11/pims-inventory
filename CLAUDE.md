@@ -36,9 +36,9 @@ The web app is in Urdu and English (see "Area checks": Urdu / English).
 Scan (every role: QR stickers and makers' barcodes, problem reports, "this
 item is here") and stock-take (physical verification of a location, with PDF
 / Excel reports) are built (see "Scan and stock-take").
-Not built yet: restoring a deleted item (no API for it); email/SMS delivery; push for the native mobile app (FCM/APNs - the
-channel layer is ready for it); a screen for the audit log beyond one item's
-history.
+Not built yet: email/SMS delivery; push for the native mobile app (FCM/APNs - the
+channel layer is ready for it). (The whole-system activity log is the
+Activity log page; a deleted item is restored with `POST /items/{id}/restore`.)
 
 ## TODO
 
@@ -654,8 +654,11 @@ service module; keep them apart.
   Delete follow `features/items/permissions.ts`, which mirrors
   `core/permissions.py` - keep the two and their tests in step. Staff and
   managers edit only unlocked items they registered; only administrators lock
-  and delete. `DELETE /items/{id}` takes no reason and nothing restores a
-  deleted item, so the screen offers neither. Deleting goes through
+  and delete. `DELETE /items/{id}` takes no reason. An administrator brings a
+  deleted item back with `POST /items/{id}/restore {reason}`
+  (`lifecycle.restore_item`, the item page's Restore button): exactly as it
+  was; the reason and when it had been deleted go into the append-only
+  `item_restorations`; requests cancelled by the deletion stay cancelled. Deleting goes through
   `lifecycle.delete_item`: like disposal it cancels the item's pending
   requests and closes its active alerts; a deleted item's requests are then
   visible to administrators only.
