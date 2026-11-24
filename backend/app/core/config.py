@@ -145,6 +145,10 @@ class Settings(BaseSettings):
     # Also counted as a replacement candidate on the dashboard: condition
     # rating at or below this.
     replacement_condition_max: int = Field(default=3, ge=1, le=10)
+    # Replacement plan: a category with no replacement cost of its own is
+    # estimated at the purchase price raised by this much a year (per cent).
+    # The plan's screen can try another rate.
+    budget_inflation_percent: float = Field(default=12.0, ge=0, le=100)
 
     # --- Reports and alerts ---
     # Printed at the top of every PDF report.

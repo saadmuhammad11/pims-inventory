@@ -83,9 +83,9 @@ Reason = Literal[
     "past_useful_life",  # will have reached its useful life by the end of the budget year
     "poor_condition",  # condition at or below REPLACEMENT_CONDITION_MAX
     "frequent_repairs",  # REPLACEMENT_REPAIR_THRESHOLD repairs within the window
-    "costly_repairs",  # repairs in the last 3 years >= half the purchase price
+    "costly_repairs",  # repairs in the last 3 years >= half the purchase cost
 ]
-CostBasis = Literal["category_estimate", "purchase_price_inflated", "unknown"]
+CostBasis = Literal["category_estimate", "purchase_cost_inflated", "unknown"]
 
 
 class ReplacementRow(BaseModel):
@@ -100,7 +100,7 @@ class ReplacementRow(BaseModel):
     age_years: float | None
     useful_life_years: int | None
     condition_rating: int | None
-    purchase_price: Decimal | None
+    purchase_cost: Decimal | None
     repairs_3y: int
     repair_cost_3y: Decimal
     estimated_cost: Decimal | None
@@ -114,7 +114,7 @@ class ReplacementTotals(BaseModel):
     items: int
     critical_items: int
     estimated_cost: Decimal
-    # Items on the list with no estimate (no category cost, no purchase price).
+    # Items on the list with no estimate (no category cost, no purchase cost).
     without_estimate: int
 
 

@@ -167,3 +167,92 @@ def test_the_downtime_report_is_for_the_administration(
     report = client.get(url, params={"critical_only": "false"}, headers=admin_headers)
     assert report.status_code == 200, report.text
     assert {"period_start", "totals", "items", "vendors"} <= set(report.json())
+
+
+# --- replacement plan ---------------------------------------------------------------
+
+
+def test_the_replacement_list_ranks_and_prices_what_to_replace(
+    client: TestClient,
+    db: Session,
+    admin_headers: dict,
+    admin: User,
+    department: Department,
+    ct: Category,
+    chairs: Category,
+) -> None:
+    from app.services import replacement_plan
+
+    old_ct = register(client, admin_headers, ct, department, name="Old CT",
+                      purchase_date="2016-01-01", purchase_cost="100000000.00",
+                      condition_rating=6)  # fmt: skip
+    poor_chair = register(client, admin_headers, chairs, department, name="Broken chair",
+                          purchase_date="2024-01-01", purchase_cost="20000.00",
+                          condition_rating=2)  # fmt: skip
+    register(client, admin_headers, chairs, department, name="Good chair",
+             purchase_date="2024-01-01", purchase_cost="20000.00", condition_rating=9)  # fmt: skip
+    busy_ct = register(client, admin_headers, ct, department, name="Busy CT")  # no data at all
+    for month in (2, 3, 4):
+        repair(db, busy_ct, admin, date(2026, month, 1), days=2)
+    costly = register(client, admin_headers, chairs, department, name="Costly chair",
+                      purchase_date="2023-06-01", purchase_cost="10000.00",
+                      condition_rating=7)  # fmt: skip
+    repair(db, costly, admin, date(2025, 5, 1), days=1, cost="6000")
+
+    plan = replacement_plan.replacement_plan(db, budget_year=2027, inflation_percent=12,
+                                             today=TODAY)  # fmt: skip
+    by_name = {row.item.name: row for row in plan.rows}
+    assert set(by_name) == {"Old CT", "Broken chair", "Busy CT", "Costly chair"}  # not Good chair
+    assert [row.rank for row in plan.rows] == [1, 2, 3, 4]
+    assert plan.rows[0].item.name == "Old CT"
+    assert [row.score for row in plan.rows] == sorted((r.score for r in plan.rows), reverse=True)
+
+    old = by_name["Old CT"]
+    assert old.reasons == ["past_useful_life"] and old.critical
+    assert old.age_years == 12.0 and old.useful_life_years == 10
+    # 28 (life 12/15 x 35) + 13.3 (condition 4/9 x 30) + 10 (critical)
+    assert old.score == 51.3
+    # Purchase cost raised 12% a year for 11 years (2016 -> 2027).
+    assert old.cost_basis == "purchase_cost_inflated"
+    assert old.estimated_cost == (Decimal("100000000") * Decimal(str(1.12**11))).quantize(
+        Decimal("0.01")
+    )
+    assert by_name["Broken chair"].reasons == ["poor_condition"]
+    assert by_name["Costly chair"].reasons == ["costly_repairs"]
+    busy = by_name["Busy CT"]
+    assert busy.reasons == ["frequent_repairs"] and busy.repairs_3y == 3
+    assert busy.score == 20.0  # repaired often + critical; nothing else known adds nothing
+    assert busy.missing == ["purchase date", "condition", "purchase cost"]
+    assert (busy.estimated_cost, busy.cost_basis) == (None, "unknown")
+    assert plan.totals.items == 4 and plan.totals.without_estimate == 1
+    assert plan.totals.critical_items == 2
+
+    # A category's own replacement cost takes precedence over the estimate.
+    ct.replacement_cost = Decimal("250000000.00")
+    db.commit()
+    again = replacement_plan.replacement_plan(db, budget_year=2027, today=TODAY)
+    priced = {row.item.name: row for row in again.rows}
+    assert priced["Old CT"].estimated_cost == Decimal("250000000.00")
+    assert priced["Busy CT"].cost_basis == "category_estimate"
+    assert again.totals.without_estimate == 0
+
+    # Critical equipment only; and the API (administration only).
+    only = replacement_plan.replacement_plan(db, budget_year=2027, critical_only=True, today=TODAY)
+    assert {row.item.name for row in only.rows} == {"Old CT", "Busy CT"}
+    url = f"{API}/reports/replacement-plan"
+    response = client.get(url, params={"budget_year": 2027}, headers=admin_headers)
+    assert response.status_code == 200, response.text
+    assert (
+        response.json()["budget_year"] == 2027 and sum(response.json()["weights"].values()) == 100
+    )
+    assert old_ct["id"] in {row["item"]["id"] for row in response.json()["rows"]}
+    assert poor_chair["id"] in {row["item"]["id"] for row in response.json()["rows"]}
+
+
+def test_the_replacement_plan_is_for_the_administration(
+    client: TestClient, staff_headers: dict, manager_headers: dict
+) -> None:
+    url = f"{API}/reports/replacement-plan"
+    assert client.get(url, headers=staff_headers).status_code == 403
+    assert client.get(url, headers=manager_headers).status_code == 403
+    assert client.get(url, params={"inflation_percent": 500}).status_code in (401, 422)

@@ -18,11 +18,12 @@ from app.core.permissions import Permission, department_scope
 from app.db.audit import record_event
 from app.models import Item, User
 from app.models.enums import AuditAction
-from app.schemas.planning import DowntimeReport
+from app.schemas.planning import DowntimeReport, ReplacementPlan
 from app.schemas.reports import DashboardRead
 from app.services import downtime as downtime_service
 from app.services import exports as export_service
 from app.services import pdf_reports
+from app.services import replacement_plan as replacement_service
 from app.services import reports as report_service
 
 log = structlog.get_logger(__name__)
@@ -93,6 +94,45 @@ def get_downtime_report(
         db,
         date_from=date_from,
         date_to=date_to,
+        department_id=department_id,
+        category_id=category_id,
+        critical_only=critical_only,
+    )
+
+
+BudgetYear = Annotated[
+    int | None, Query(ge=2000, le=2100, description="The year to budget for (default: next year)")
+]
+Inflation = Annotated[
+    float | None,
+    Query(
+        ge=0, le=100, description="Yearly inflation, per cent (default BUDGET_INFLATION_PERCENT)"
+    ),
+]
+
+
+@router.get(
+    "/reports/replacement-plan", tags=["reports"], summary="Ranked replacement list for the budget"
+)
+def get_replacement_plan(
+    _: Reporter,
+    db: DbSession,
+    budget_year: BudgetYear = None,
+    inflation_percent: Inflation = None,
+    department_id: DepartmentId = None,
+    category_id: CategoryId = None,
+    critical_only: Annotated[bool, Query(description="Only critical equipment")] = False,
+) -> ReplacementPlan:
+    """Equipment in service that should be replaced in the budget year -
+    past its category's useful life by the end of that year, in poor
+    condition, repaired often, or costly to keep repairing - ranked by a
+    0-100 score (`weights` says how it is made), with an estimated cost: the
+    category's replacement cost, else the purchase cost raised by inflation
+    for each year since purchase. Rows say what data was missing."""
+    return replacement_service.replacement_plan(
+        db,
+        budget_year=budget_year,
+        inflation_percent=inflation_percent,
         department_id=department_id,
         category_id=category_id,
         critical_only=critical_only,
