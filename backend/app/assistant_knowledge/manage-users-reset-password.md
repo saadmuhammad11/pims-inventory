@@ -19,3 +19,4 @@
 - A department has one manager; choose **Manager (one per department)** as the role.
 - Accounts are never deleted; a deactivated user can be reactivated. A manager can reactivate only an account they deactivated themselves; one an administrator deactivated is reactivated by an administrator.
 - You cannot deactivate yourself.
+- There is always at least one active administrator: the last one cannot be deactivated or given another role. Make someone else an administrator first.

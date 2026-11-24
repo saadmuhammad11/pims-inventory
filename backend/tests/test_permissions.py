@@ -323,3 +323,85 @@ def test_list_users_filters_and_paginates(
 
     paged = client.get(f"{API}/users", params={"limit": 1}, headers=admin_headers).json()
     assert len(paged["items"]) == 1 and paged["total"] == 2
+
+
+# --- there is always an active administrator -----------------------------------------
+
+
+def test_the_last_active_administrator_cannot_be_removed(
+    client: TestClient, db: Session, admin: User, admin_headers: dict
+) -> None:
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints.users import LAST_ADMIN, _keep_an_admin
+
+    # Alone: neither demoting nor deactivating them is allowed (the API also
+    # refuses it for one's own account; through the API the last-admin case
+    # arises when two administrators remove each other at once - see below).
+    for change in ({"is_active": False}, {"role": "staff"}):
+        with pytest.raises(HTTPException) as refused:
+            _keep_an_admin(db, admin, change)
+        assert refused.value.status_code == 409 and refused.value.detail == LAST_ADMIN
+    _keep_an_admin(db, admin, {"full_name": "Still admin"})  # anything else is fine
+
+    # With a second administrator, either may go.
+    boss = make_user(db, "boss", "admin")
+    _keep_an_admin(db, admin, {"is_active": False})
+    demoted = client.patch(f"{API}/users/{boss.id}", json={"role": "staff"}, headers=admin_headers)
+    assert demoted.status_code == 200
+
+
+def test_the_database_keeps_an_administrator_even_when_two_are_removed_at_once(
+    engine,
+) -> None:
+    """Two administrators each removing the other at the same moment: each
+    on its own sees the other still there. The trigger's lock makes the
+    second wait for the first and then refuses it. Real connections, real
+    commits (cleaned up at the end) - a single session could not show it."""
+    import threading
+
+    from sqlalchemy import text as sql
+    from sqlalchemy.exc import IntegrityError
+
+    from tests.conftest import PASSWORD_HASH
+
+    with engine.begin() as setup:
+        ids = [
+            setup.scalar(
+                sql(
+                    "INSERT INTO users (full_name, username, password_hash, role) "
+                    "VALUES (:n, :n, :h, 'admin') RETURNING id"
+                ),
+                {"n": name, "h": PASSWORD_HASH},
+            )
+            for name in ("race_a", "race_b")
+        ]
+    try:
+        first = engine.connect()
+        first_tx = first.begin()
+        first.execute(sql("UPDATE users SET is_active = false WHERE id = :id"), {"id": ids[0]})
+
+        outcome: dict[str, object] = {}
+
+        def second() -> None:
+            with engine.connect() as conn:
+                try:
+                    with conn.begin():
+                        conn.execute(
+                            sql("UPDATE users SET role = 'staff' WHERE id = :id"), {"id": ids[1]}
+                        )
+                    outcome["result"] = "committed"
+                except IntegrityError as exc:
+                    outcome["result"] = str(exc.orig)
+
+        racer = threading.Thread(target=second)
+        racer.start()
+        racer.join(timeout=1.5)
+        assert racer.is_alive(), "the second removal must wait for the first"
+        first_tx.commit()
+        first.close()
+        racer.join(timeout=10)
+        assert "active administrator" in str(outcome.get("result")), outcome
+    finally:
+        with engine.begin() as cleanup:
+            cleanup.execute(sql("DELETE FROM users WHERE id = ANY(:ids)"), {"ids": ids})

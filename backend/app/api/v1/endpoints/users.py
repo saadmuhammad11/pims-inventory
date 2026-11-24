@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -102,11 +102,43 @@ def _check_manager_seat(
         )
 
 
+LAST_ADMIN = (
+    "There must always be at least one active administrator. "
+    "Make another user an administrator first."
+)
+# The same key as the users_keep_an_admin trigger (migration d1f8a3b5c602).
+ADMINS_LOCK = "pims:active-admins"
+
+
+def _keep_an_admin(db: Session, user: User, changes: dict) -> None:
+    """Refuses a change that would leave no active administrator. Serialised
+    on one advisory lock (held to the commit), so two administrators
+    demoting or deactivating each other at the same moment cannot both pass:
+    the second waits, then counts again and is refused. The database trigger
+    makes the same check under the same lock for any other path."""
+    was_admin = user.role == Role.ADMIN and user.is_active
+    stays_admin = changes.get("role", user.role) == Role.ADMIN and changes.get(
+        "is_active", user.is_active
+    )
+    if not was_admin or stays_admin:
+        return
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": ADMINS_LOCK})
+    others = db.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(User.role == Role.ADMIN, User.is_active, User.id != user.id)
+    )
+    if not others:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=LAST_ADMIN)
+
+
 def _commit_or_conflict(db: Session) -> None:
     try:
         db.commit()
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
+        if "active administrator" in str(exc.orig):
+            raise HTTPException(status.HTTP_409_CONFLICT, detail=LAST_ADMIN) from None
         raise DUPLICATE from None
 
 
@@ -240,6 +272,7 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
     )
 
     deactivating = changes.get("is_active") is False and user.is_active
+    _keep_an_admin(db, user, changes)
     for field, value in changes.items():
         setattr(user, field, value)
     if deactivating:

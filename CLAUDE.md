@@ -570,6 +570,12 @@ service module; keep them apart.
   Changing one's own password refuses the same password, and in production a
   weak one (`auth.new_password_problem`) - otherwise the forced change could
   be answered with "1234" again.
+- **At least one active administrator, always** (the owner, 2026-11-24):
+  `users._keep_an_admin` refuses (409, `LAST_ADMIN`) a role change or
+  deactivation that would leave none, under the advisory lock
+  `pims:active-admins`; the `users_keep_an_admin` trigger (migration
+  d1f8a3b5c602) checks again under the same lock for any other path, so
+  two administrators removing each other at once cannot both succeed.
 - **Login throttle** locks per username and then per address
   (`login_throttle.lock`, always in that order), so parallel guesses - one
   username, or many usernames from one address - are each counted.
