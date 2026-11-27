@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { placeLabel } from '@/features/reference/api'
 import { Link, useParams } from 'react-router'
 
 import { AuthImage } from '@/components/AuthImage'
@@ -184,7 +185,7 @@ export function TicketPage() {
           <dt className="text-neutral-500">{tr('Where')}</dt>
           <dd>
             {data.item.department}
-            {data.item.location && `, ${data.item.location}`}
+            {`, ${placeLabel(data.item.location, tr)}`}
           </dd>
         </div>
       </dl>

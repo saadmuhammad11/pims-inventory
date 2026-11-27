@@ -80,12 +80,32 @@ export function useLocations(departmentId: number | null) {
   })
 }
 
+/** Floors the inventory lists did not record are stored as this. */
+export const FLOOR_NOT_RECORDED = 'Not recorded'
+
 export function locationLabel(
   location: Pick<Location, 'block' | 'floor' | 'room'>,
   tr: Tr = trNow,
 ): string {
-  const floor = tr('Floor {floor}', { floor: location.floor })
+  const floor =
+    location.floor && location.floor !== FLOOR_NOT_RECORDED
+      ? tr('Floor {floor}', { floor: location.floor })
+      : null
   return [location.block, floor, location.room].filter(Boolean).join(', ')
+}
+
+/**
+ * Where an item is, for display: its location when one is defined, else
+ * "Location not defined" (the owner, 2026-11-27). Takes a location object
+ * or the ready-made text of a planning row (`PlanningItem.location`).
+ */
+export function placeLabel(
+  location: Pick<Location, 'block' | 'floor' | 'room'> | string | null | undefined,
+  tr: Tr = trNow,
+): string {
+  if (!location) return tr('Location not defined')
+  if (typeof location === 'string') return location.replace(/, Floor Not recorded/g, '')
+  return locationLabel(location, tr)
 }
 
 // --- administration (needs the reference:manage permission) -------------------------
@@ -224,14 +244,24 @@ export function useFieldUsage(fieldId: number | null) {
 }
 
 export const useCreateDepartment = () =>
-  useReferenceMutation('departments', (body: { name: string; code: string }) =>
-    api.post<Department>('/departments', body),
+  useReferenceMutation(
+    'departments',
+    (body: { name: string; code: string; hospital_component: string | null }) =>
+      api.post<Department>('/departments', body),
   )
 
 export const useUpdateDepartment = () =>
   useReferenceMutation(
     'departments',
-    ({ id, ...body }: Partial<{ name: string; code: string; is_active: boolean }> & { id: number }) =>
+    ({
+      id,
+      ...body
+    }: Partial<{
+      name: string
+      code: string
+      hospital_component: string | null
+      is_active: boolean
+    }> & { id: number }) =>
       api.patch<Department>(`/departments/${id}`, body),
   )
 

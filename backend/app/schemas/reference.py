@@ -168,16 +168,27 @@ class FieldUsage(BaseModel):
     values: list[ValueCount]
 
 
+ComponentText = Annotated[
+    Annotated[str, StringConstraints(max_length=120)] | None, BeforeValidator(_blank_to_none)
+]
+
+
 class DepartmentCreate(BaseModel):
     name: Name
     code: DepartmentCode
+    # A value of the hospital_component list (GET /lists/hospital_component);
+    # matched to the list's spelling.
+    hospital_component: ComponentText = None
 
 
 class DepartmentUpdate(BaseModel):
+    """Partial update. `hospital_component: null` clears it."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: Name | None = None
     code: DepartmentCode | None = None
+    hospital_component: ComponentText = None
     is_active: bool | None = None
 
 

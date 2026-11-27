@@ -1,6 +1,11 @@
-# PIMS Inventory Management System
+# PAMS - PIMS Asset Management System
 
 ## Purpose
+
+**The system is called PAMS - PIMS Asset Management System** (the owner,
+2026-11-27): "PAMS" is the main heading, with the full name written under it
+(`SYSTEM_NAME` in `components/PimsLogo.tsx`; sidebar and sign-in page). Use
+PAMS wherever the app names itself; PIMS is the hospital.
 
 Inventory system for PIMS (Pakistan Institute of Medical Sciences), a government
 hospital in Islamabad. Staff photograph an asset (TV, ventilator, chair, AC, ...),
@@ -36,6 +41,9 @@ The web app is in Urdu and English (see "Area checks": Urdu / English).
 Scan (every role: QR stickers and makers' barcodes, problem reports, "this
 item is here") and stock-take (physical verification of a location, with PDF
 / Excel reports) are built (see "Scan and stock-take").
+Category experts and condition ratings are built (see "Condition ratings") -
+provisional: built on 2026-11-27 before the client confirmed the hierarchy
+(Lead Users above departments, deputies, the user roster are still open).
 Not built yet: email/SMS delivery; push for the native mobile app (FCM/APNs - the
 channel layer is ready for it). (The whole-system activity log is the
 Activity log page; a deleted item is restored with `POST /items/{id}/restore`.)
@@ -101,6 +109,12 @@ These are not style preferences. Do not break them without the user's explicit s
    its lists) - name, asset id, category, owning department, location and
    status, with no photo, no requests and no actions (`access: "read_only"`).
    Nothing else about that item is reachable.
+   A second exception (the user, 2026-11-27, provisional): **a category
+   expert sees and rates the items of their categories in every department**
+   (`services/condition_ratings.py`: the requests, the rateable list, `POST
+   /items/{id}/condition-rating`, the item's rating history) - the same
+   read-only item facts (`plan_item`) plus the ratings. The item page, its
+   photos and everything else stay a 404 for them.
 
 ## Stack
 
@@ -616,9 +630,23 @@ service module; keep them apart.
 
 ## Item flow
 
+- **Where an item is, always shown** (the owner, 2026-11-27): its location
+  when one is defined, otherwise the words "Location not defined" - never a
+  blank. Web: `placeLabel` in `features/reference/api.ts` (every screen);
+  documents: `exports.NOT_DEFINED` (Excel, PDF register, stock-take, ANA).
+  A floor the hospital's lists did not record is stored as "Not recorded"
+  and left out of the label. The API keeps returning `null` for no location.
+- **No item photos in the web app** (the owner, 2026-11-26: "totally remove"
+  them): no thumbnails, "No photo" badges or Photos filter in Inventory, no
+  photo panel or "Add photos" on the item page, none on the scan card or the
+  dashboard. The API is unchanged (`/photos`, `photo_ids`, `has_photo`,
+  `primary_photo_id` stay - `/api/v1` is a contract and the mobile app may use
+  them); stored photos are kept. Area-check photos and problem-report photos
+  are a different thing and stay.
 - **The Add Item form has no photo step** (the owner, 2026-11-24):
   `SHOW_PHOTO_STEP = false` in `pages/items/AddItemPage.tsx` gives Category
-  -> Details -> Condition -> Review; photos are added afterwards on the item
+  -> Details -> Condition -> Review (Condition only for an expert of the
+  category or an administrator - see "Condition ratings"); photos are added afterwards on the item
   page ("Add photos", `POST /photos` with `item_id`). AI auto-fill reads
   photos, so it does not run from that form while the step is off. The API is
   unchanged (`photo_ids` stays optional; the mobile app may still send
@@ -638,12 +666,13 @@ service module; keep them apart.
 - **Validation errors** from services use FastAPI's 422 shape
   (`[{loc: ["body", field], msg}]`, built with `field_error`) so clients parse
   one format; the frontend reads it with `errorMessages()`.
-- **Compulsory details:** `ITEM_REQUIRED_FIELDS` (default: make, model,
-  manufacture date, purchase date, purchase price) must be filled in to register
-  an item (`items.create_item`, 422 otherwise) and cannot be cleared afterwards.
+- **Compulsory details:** `ITEM_REQUIRED_FIELDS` (default: make and location -
+  the hospital's own list in its master workbook, 2026-11-26; it was make,
+  model, manufacture date, purchase date, purchase price) must be filled in to
+  register an item (`items.create_item`, 422 otherwise) and cannot be cleared afterwards.
   The bulk import passes `complete=False` and reports missing ones as a warning.
-  The Add Item form mirrors the list in `REQUIRED_DETAILS` (`draft.ts`) - keep
-  the two in step. Tests run with the rule off (`conftest.py`);
+  The Add Item form mirrors the list in `REQUIRED_DETAILS` and
+  `REQUIRE_LOCATION` (`draft.ts`) - keep the two in step. Tests run with the rule off (`conftest.py`);
   `tests/test_required_fields.py` covers it.
 - **Maintenance records** (`services/maintenance.py`, `GET /maintenance`,
   `GET /maintenance/summary`, `POST /items/{id}/maintenance`): calibrations,
@@ -751,6 +780,39 @@ service module; keep them apart.
   Administrators go straight to the full item page after a scan; staff and
   managers get the card. `decode.test.ts` reads the sticker fixtures in
   `features/scan/fixtures/` (clean, dim, turned, scratched, EAN-13).
+
+## Managed lists and the master workbook
+
+- **Lists** (`models/lists.py` `list_values`, `services/lists.py`,
+  `endpoints/lists.py`, `pages/admin/ListsPage`): item names (optionally per
+  category), manufacturers, suppliers & contractors, funding sources and
+  hospital components (`ListKind`). Reading: every signed-in user; changing:
+  `reference:manage`. One spelling per list (unique on `lower(value)`);
+  retired with `is_active`, never deleted.
+- **The item fields stay free text** (changing them to ids would break
+  `/api/v1`). `items.create_item` / `update_item` and the import save a typed
+  value in the list's spelling (`lists.Matcher`: any capitals, or an alias no
+  other value claims); anything else is kept as typed - the "Other" choice -
+  and shows up in `GET /lists/{kind}/unlisted` for the administrator. Items
+  hold the text, so renaming or retiring a value changes no record. The web
+  forms offer a list with `ListTextField` (a `<datalist>`).
+- **`departments.hospital_component`** (Islamabad Hospital (Main), Children
+  Hospital, ...) - matched to the hospital_component list the same way.
+- **The hospital's master workbook** (`PIMS_Inventory_System_Master.xlsx`,
+  returned 2026-11-26: their categories, fields, lists, departments,
+  locations and a 79-line engineering inventory) is loaded with
+  `python -m app.scripts.load_master_workbook --file - --as <admin> --report
+  /tmp/r.xlsx [--apply] < book.xlsx` (dry run without `--apply`; re-running
+  repeats nothing). Its choices - category codes, which department owns and
+  looks after what, audit names mapped to the Item Names list, one item per
+  unit, lots kept whole - are constants at the top of the script, and the
+  report lists every line and decision. Items go in through
+  `services/imports` (one batch per category). The workbook is hospital
+  data: it is not committed.
+- **Import locations:** a location of another department is found by its
+  full label ("Block, Floor F, Room") - plant rooms are looked after by
+  engineering while a ward's items sit there; a bare room name is matched
+  in the row's own department only.
 
 ## Reference data admin
 
@@ -868,6 +930,63 @@ The owner's choices, 2026-11-24: tasks per category with per-item override.
 - **Frontend:** `features/pm/` (api, components: `ItemPmSection`,
   `PmRecordsTimeline`, `PmTasksDialog`), `pages/PlannedMaintenancePage`.
   ANA: `planned-maintenance.md`.
+
+## Condition ratings (category experts)
+
+The user, 2026-11-27, built before the client answered (the client's note
+listed Staff, Category Experts, Department Head, Admin, and asked whether
+Lead Users are needed above departments). Then: "the normal staff member or
+a manager won't rate the quality of the item; the category expert will
+receive new requests to rate items when added, and will also be able to rate
+previous items."
+
+- **Only category experts rate condition** - and administrators. **Only a
+  manager can be an expert** (the user, 2026-11-27: the Users form shows
+  "Category expert for" only for the Manager role; `ONLY_MANAGERS`; a
+  manager changed to another role loses the categories). An expert
+  is an assignment, not a role (hard rule 5 stands): `category_experts`
+  (user, category; ended with `removed_at`, partial unique index on the
+  current one), managed with `reference:manage` (`GET/POST
+  /category-experts`, `DELETE /category-experts/{id}` - a soft end; or
+  `expert_category_ids` on `POST /users` / `PATCH /users/{id}` - the user
+  forms' "Category expert for": `set_expert_categories` replaces the list,
+  and becoming an administrator ends it). Managers
+  hold `conditions:rate` (staff do not), which does nothing until they are
+  assigned; administrators hold `conditions:rate_all` and are not assigned.
+  `GET /auth/me` returns `expert_category_ids`. Frontend: `canRate` /
+  `isRater` in `features/conditionRatings/api.ts` mirror
+  `condition_ratings.can_rate` - keep them in step.
+- **`items.create_item` / `update_item` refuse `condition_rating` (422)**
+  from anyone who may not rate the item's (new) category, and refuse
+  clearing a rating. The bulk import is admin-only, so it may rate.
+- **`condition_ratings` rows:** a new item without a rating opens a
+  `pending` request (`request`; one per item, a partial unique index; it
+  follows the item if its category changes; none for an item registered as
+  disposed). A rating - from the item forms by a rater, or `POST
+  /items/{id}/condition-rating` (`rate_item`, after `ensure_mutable` with no
+  `viewer`: the scope exception) - fulfils the request or adds a `rated`
+  row, and is written to `items.condition_rating` through the ORM (audited).
+  Rows are kept: the item's rating history. The migration opened a request
+  for every existing unrated item in service, so experts start with the
+  backlog.
+- **Notifications** (kind `condition_rating`, counts only): the category's
+  active experts when requests are opened - the administrators while it has
+  none - sent after the commit from ids kept in `db.info`
+  (`condition_ratings.notify_new`, called by the item endpoints; the import
+  does not notify, its requests just appear in the queue).
+- **Reading:** `GET /condition-ratings` (pending requests this user may
+  fulfil / `rated`), `/summary`, `/items` (everything rateable, every
+  department), `GET /items/{id}/condition-ratings`;
+  `ItemDetail.condition_assessment` (pending, rated_by, rated_at, note,
+  can_rate - additive).
+- **Frontend:** `features/conditionRatings/` (`api.ts`, `RateDialog`,
+  `ConditionAssessmentNote` under the item's condition, `ExpertsDialog` on
+  Categories & fields), `pages/ConditionRatingsPage` (To rate / All items /
+  Rated; sidebar entry only for raters). The Add Item form has a Condition
+  step only for a rater of the chosen category (`stepsFor`); the Edit form
+  shows the rating read-only to everyone else. Urdu in
+  `lib/i18n/ur/conditionRatings.ts`. ANA: `condition-ratings.md`;
+  `roles.md`, `register-item.md` and the README "Roles" table say the same.
 
 ## Fault tickets
 

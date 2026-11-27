@@ -50,6 +50,13 @@ class Permission(StrEnum):
     # Fault tickets: assign, cancel and follow a department's tickets. A
     # manager: their own department only (`can_manage_ticket`).
     TICKETS_MANAGE = "tickets:manage"
+    # Condition ratings: only category experts rate an item's condition. Held
+    # by managers (only a manager can be an expert), but it does nothing until
+    # an administrator makes them the expert of a category (`category_experts`); then they rate that
+    # category's items in every department - the scope exception in
+    # services/condition_ratings.py. Administrators rate any category.
+    CONDITIONS_RATE = "conditions:rate"
+    CONDITIONS_RATE_ALL = "conditions:rate_all"
 
 
 STAFF_PERMISSIONS = frozenset(
@@ -76,6 +83,9 @@ MANAGER_PERMISSIONS = STAFF_PERMISSIONS | {
     Permission.USERS_MANAGE_DEPARTMENT,
     Permission.VERIFICATIONS_MANAGE,
     Permission.TICKETS_MANAGE,
+    # Only a manager can be a category expert (the user, 2026-11-27); the
+    # permission does nothing until an administrator assigns categories.
+    Permission.CONDITIONS_RATE,
 }
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {

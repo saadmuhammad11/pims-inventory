@@ -6,7 +6,7 @@ Every member of staff and every manager belongs to one department. They see and 
 | Task | Staff | Department manager | Administrator |
 |---|---|---|---|
 | See and search items | Own department | Own department | Every department |
-| Register an item, add photos | Own department | Own department | Any department |
+| Register an item | Own department | Own department | Any department |
 | Log and close repairs | Own department | Own department | Any |
 | Move an item between In use, In store, Under repair | Yes, at once | Yes, at once | Yes, at once |
 | Condemn an item | Request - the manager approves | Yes, for own department | Yes |
@@ -23,10 +23,13 @@ Every member of staff and every manager belongs to one department. They see and 
 | Send an area check at each shift | Yes | Yes | Not asked |
 | Review area checks, issues, compliance, checklist settings | No | No | Yes |
 | Work on an area-check issue | When assigned to them | When assigned to them | Any |
+| Rate an item's condition (Condition ratings) | No | Only if made a category expert: that category, every department | Every category |
+| Make someone a category expert | No | No | Yes |
 
 Notes:
 - Each department has one manager.
+- A **category expert** is not a separate role: it is a **manager** (only managers can be experts) an administrator has made the expert of one or more categories. Only experts (and administrators) rate condition: they rate those categories' items in every department, are asked to rate each new item, and can rate earlier items (see the condition-ratings guide).
 - A reason is required for every status change and transfer.
 - Once an item is transferred to another department, the old department no longer sees it.
 - Disposed items are read-only for everyone.
-- Staff and managers can edit the items they registered, until an administrator locks the record. A locked record's details and photos are changed by administrators only; anyone of its department can still record maintenance and log repairs for it. Only administrators lock, unlock and delete items. Deleting keeps the record.
+- Staff and managers can edit the items they registered, until an administrator locks the record. A locked record's details are changed by administrators only; anyone of its department can still record maintenance and log repairs for it. Only administrators lock, unlock and delete items. Deleting keeps the record.

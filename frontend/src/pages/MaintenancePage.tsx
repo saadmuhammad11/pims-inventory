@@ -5,15 +5,18 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal, PartialList, SelectField, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { formatDate } from '@/features/items/format'
+import { CloseRepairDialog } from '@/features/lifecycle/dialogs'
 import {
   KIND_LABELS,
   type MaintenanceDue,
   type MaintenanceFilters,
+  type MaintenanceRepair,
   useMaintenance,
+  useMaintenanceRepairs,
   useMaintenanceSummary,
   useRecordMaintenance,
 } from '@/features/maintenance/api'
-import { useDepartments } from '@/features/reference/api'
+import { placeLabel, useDepartments } from '@/features/reference/api'
 import { errorMessage, errorMessages } from '@/lib/api/client'
 import { msg, type Tr, useTr } from '@/lib/i18n/tr'
 
@@ -119,12 +122,86 @@ function RecordDialog({ row, onClose }: { row: MaintenanceDue; onClose: () => vo
   )
 }
 
+function Repairs({
+  departmentId,
+  state,
+  onClose,
+}: {
+  departmentId?: string
+  state: 'open' | 'closed'
+  onClose: (repair: MaintenanceRepair) => void
+}) {
+  const { can } = useAuth()
+  const { tr, locale, language } = useTr()
+  const { data, isPending, isError, error } = useMaintenanceRepairs(state, departmentId)
+  const rows = data?.items ?? []
+  return (
+    <section>
+      {isError && <ErrorNote>{errorMessage(error, undefined, language)}</ErrorNote>}
+      {isPending && <p className="text-sm text-neutral-500">{tr('Loading repairs…')}</p>}
+      <PartialList page={data} />
+      {data && rows.length === 0 && (
+        <p className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-sm text-neutral-500">
+          {state === 'open' ? tr('No item is under repair.') : tr('No repairs have been closed yet.')}
+        </p>
+      )}
+      <ul className="space-y-2">
+        {rows.map((repair) => (
+          <li
+            key={repair.id}
+            className={`grid gap-x-4 gap-y-2 rounded-xl border border-s-4 border-neutral-200 bg-white px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center ${
+              repair.is_open ? 'border-s-warning-500' : 'border-s-success-500'
+            }`}
+          >
+            <div className="min-w-0">
+              <Link to={`/inventory/${repair.item.id}`} className="font-medium text-neutral-900 hover:underline">
+                {repair.item.name}
+              </Link>
+              <div className="truncate text-xs text-neutral-500">
+                <span className="font-mono" dir="ltr">
+                  {repair.item.asset_id}
+                </span>{' '}
+                · {repair.item.department.name}
+                {` · ${placeLabel(repair.item.location, tr)}`}
+              </div>
+              <p className="mt-1.5 text-sm break-words text-neutral-700">{repair.issue}</p>
+              {(repair.vendor || repair.technician) && (
+                <p className="text-xs text-neutral-500">{repair.vendor ?? repair.technician}</p>
+              )}
+            </div>
+            <div className="sm:text-end">
+              <div className={`text-sm font-semibold ${repair.is_open ? 'text-warning-800' : 'text-success-700'}`}>
+                {repair.is_open
+                  ? repair.days_open === 1
+                    ? tr('Open 1 day')
+                    : tr('Open {count} days', { count: repair.days_open })
+                  : tr('Closed')}
+              </div>
+              <div className="text-xs text-neutral-500">
+                {tr('Logged {date}', { date: formatDate(repair.repair_date, locale) })}
+              </div>
+            </div>
+            {repair.is_open && can('repairs:log') && (
+              <Button variant="secondary" onClick={() => onClose(repair)}>
+                {tr('Close repair')}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function MaintenancePage() {
   const { can, user } = useAuth()
   const { tr, language, locale } = useTr()
   const everyDepartment = can('inventory:view_all')
   const [params, setParams] = useSearchParams()
   const [recording, setRecording] = useState<MaintenanceDue | null>(null)
+  const [closing, setClosing] = useState<MaintenanceRepair | null>(null)
+  const view = params.get('view') ?? 'due'
+  const repairView = view === 'repairs' || view === 'closed'
   const filters: MaintenanceFilters = {
     show: params.get('show') ?? '90',
     kind: params.get('kind') ?? undefined,
@@ -176,7 +253,7 @@ export function MaintenancePage() {
                       {row.item.asset_id}
                     </span>{' '}
                     · {row.item.department.name}
-                    {row.item.location && ` · ${[row.item.location.block, row.item.location.room].filter(Boolean).join(', ')}`}
+                    {` · ${placeLabel(row.item.location, tr)}`}
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600">
                     <span className={`rounded-full px-2 py-0.5 font-medium ${style.pill}`}>{tr(KIND_LABELS[row.kind])}</span>
@@ -210,21 +287,67 @@ export function MaintenancePage() {
         description={
           everyDepartment
             ? tr(
-                'Calibrations, services and maintenance contracts that have passed their deadline or are coming up, across the hospital.',
+                'Repairs, and calibrations, services and maintenance contracts that have passed their deadline or are coming up, across the hospital.',
               )
             : tr(
-                'Calibrations, services and maintenance contracts for {department} that have passed their deadline or are coming up.',
+                'Repairs, and calibrations, services and maintenance contracts for {department} that have passed their deadline or are coming up.',
                 { department: user?.department?.name ?? tr('your department') },
               )
         }
       />
 
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <Tile label={tr('Past the deadline')} value={summary?.overdue} tone="text-danger-700" active={filters.show === 'overdue'} onClick={() => update('show', 'overdue')} />
-        <Tile label={tr('Due in 30 days')} value={summary?.due_30} tone="text-warning-800" active={filters.show === '30'} onClick={() => update('show', '30')} />
-        <Tile label={tr('Due in 90 days')} value={summary?.due_90} tone="text-neutral-900" active={filters.show === '90'} onClick={() => update('show', '90')} />
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile label={tr('Under repair')} value={summary?.open_repairs} tone="text-warning-800" active={view === 'repairs'} onClick={() => update('view', 'repairs')} />
+        <Tile label={tr('Past the deadline')} value={summary?.overdue} tone="text-danger-700" active={!repairView && filters.show === 'overdue'} onClick={() => setParams((current) => { const next = new URLSearchParams(current); next.delete('view'); next.set('show', 'overdue'); return next }, { replace: true })} />
+        <Tile label={tr('Due in 30 days')} value={summary?.due_30} tone="text-warning-800" active={!repairView && filters.show === '30'} onClick={() => setParams((current) => { const next = new URLSearchParams(current); next.delete('view'); next.set('show', '30'); return next }, { replace: true })} />
+        <Tile label={tr('Due in 90 days')} value={summary?.due_90} tone="text-neutral-900" active={!repairView && filters.show === '90'} onClick={() => setParams((current) => { const next = new URLSearchParams(current); next.delete('view'); next.set('show', '90'); return next }, { replace: true })} />
       </div>
 
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist">
+        {(
+          [
+            ['due', msg('Due dates')],
+            ['repairs', msg('Open repairs')],
+            ['closed', msg('Closed repairs')],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => update('view', key === 'due' ? '' : key)}
+            className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+              view === key ? 'bg-secondary-600 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+            }`}
+          >
+            {tr(label)}
+          </button>
+        ))}
+      </div>
+
+      {repairView ? (
+        <>
+          {everyDepartment && (
+            <div className="mb-5 sm:w-72">
+              <SelectField label={tr('Department')} value={filters.department_id ?? ''} onChange={(event) => update('department_id', event.target.value)}>
+                <option value="">{tr('All departments')}</option>
+                {departments?.map((department) => (
+                  <option key={department.id} value={department.id}>
+                    {department.name}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+          )}
+          <Repairs
+            state={view === 'closed' ? 'closed' : 'open'}
+            departmentId={filters.department_id}
+            onClose={setClosing}
+          />
+        </>
+      ) : (
+      <>
       <div className={`mb-5 grid gap-3 sm:grid-cols-2 ${everyDepartment ? 'lg:grid-cols-3' : ''}`}>
         <SelectField label={tr('Show|filter')} value={filters.show} onChange={(event) => update('show', event.target.value)}>
           {SHOW.map(([value, label]) => (
@@ -269,8 +392,11 @@ export function MaintenancePage() {
         {section(tr('Past the deadline'), tr('most overdue first'), overdue)}
         {section(tr('Coming up'), tr('soonest first'), upcoming)}
       </div>
+      </>
+      )}
 
       {recording && <RecordDialog row={recording} onClose={() => setRecording(null)} />}
+      {closing && <CloseRepairDialog repair={closing} onClose={() => setClosing(null)} />}
     </>
   )
 }

@@ -13,7 +13,7 @@ import {
   useUpdateRepairVendor,
 } from '@/features/lifecycle/api'
 import { requestFrom, requestTitle } from '@/features/lifecycle/describe'
-import { locationLabel, useDepartments, useLocations } from '@/features/reference/api'
+import { locationLabel, placeLabel, useDepartments, useLocations } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
 import { useTr } from '@/lib/i18n/tr'
 
@@ -174,7 +174,7 @@ export function TransferDialog({ item, onClose, onDone }: DialogProps & { item: 
       <form onSubmit={onSubmit} className="space-y-4">
         <p className="text-sm text-neutral-600">
           {tr('Currently at')} <strong>{item.department.name}</strong>
-          {item.location && `, ${locationLabel(item.location)}`}
+          {`, ${placeLabel(item.location, tr)}`}
           {tr('.')}
         </p>
         <SelectField

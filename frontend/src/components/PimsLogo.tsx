@@ -1,5 +1,9 @@
 import pimsLogo from '@/assets/pims-logo.png'
 
+/** The system is PAMS; this is what the letters stand for (shown under it).
+ * Kept in English in both languages: it spells out the abbreviation. */
+export const SYSTEM_NAME = 'PIMS Asset Management System'
+
 /**
  * The official PIMS emblem, bundled with the app. It is a round mark on white,
  * so it sits on a white disc to look right on the green sidebar too.

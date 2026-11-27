@@ -21,6 +21,7 @@ from app.models.area_checks import (
 )
 from app.models.audit import AuditLog
 from app.models.category import Category, CategoryField
+from app.models.condition_ratings import CategoryExpert, ConditionRating
 from app.models.contracts import Contract, ContractItem, ContractNotice
 from app.models.imports import ImportBatch, ImportTemplate
 from app.models.item import (
@@ -35,6 +36,7 @@ from app.models.item import (
     Transfer,
     VoidedAssetNumber,
 )
+from app.models.lists import ListValue
 from app.models.notifications import Notification, PushSubscription
 from app.models.ops import BackupNotice, IdempotencyKey, LoginAttempt
 from app.models.org import Department, Location
@@ -44,6 +46,9 @@ from app.models.tickets import Ticket, TicketEvent
 from app.models.user import RefreshToken, User
 
 __all__ = [
+    "CategoryExpert",
+    "ConditionRating",
+    "ListValue",
     "Ticket",
     "TicketEvent",
     "Contract",

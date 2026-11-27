@@ -7,6 +7,7 @@ import {
   BuildingIcon,
   CameraIcon,
   CategoryIcon,
+  ListIcon,
   ChecklistIcon,
   CloseIcon,
   DashboardIcon,
@@ -24,11 +25,12 @@ import type { Permission } from '@/features/auth/types'
 import { useAlertSummary } from '@/features/alerts/api'
 import { useMyIssues, useReviewSummary } from '@/features/areaChecks/review'
 import { useAuth } from '@/features/auth/useAuth'
+import { isRater, useRatingSummary } from '@/features/conditionRatings/api'
 import { useChangeRequests } from '@/features/lifecycle/api'
 import { useMaintenanceSummary } from '@/features/maintenance/api'
 import { usePmSummary } from '@/features/pm/api'
 import { useTicketSummary } from '@/features/tickets/api'
-import { PimsLogo } from '@/components/PimsLogo'
+import { PimsLogo, SYSTEM_NAME } from '@/components/PimsLogo'
 import { PoweredBy } from '@/components/PoweredBy'
 import { type StaffText, useShellText } from '@/lib/i18n/staffText'
 
@@ -44,7 +46,17 @@ interface NavItem {
   /** Hidden when the user holds this one (a wider version of the page exists). */
   unless?: Permission
   /** Shows a count next to the label. */
-  badge?: 'approvals' | 'alerts' | 'maintenance' | 'pm' | 'tickets' | 'review' | 'myIssues'
+  badge?:
+    | 'approvals'
+    | 'alerts'
+    | 'maintenance'
+    | 'pm'
+    | 'tickets'
+    | 'review'
+    | 'myIssues'
+    | 'conditionRatings'
+  /** Only for people who rate condition: administrators and category experts. */
+  ratersOnly?: boolean
 }
 
 interface NavSection {
@@ -102,6 +114,15 @@ const NAV: NavSection[] = [
         icon: <WrenchIcon />,
         permission: 'inventory:view',
         badge: 'tickets',
+      },
+      {
+        to: '/condition-ratings',
+        label: 'Condition ratings',
+        text: 'navConditionRatings',
+        icon: <ChecklistIcon />,
+        permission: 'inventory:view',
+        ratersOnly: true,
+        badge: 'conditionRatings',
       },
       {
         to: '/maintenance/planned',
@@ -259,6 +280,13 @@ const NAV: NavSection[] = [
         permission: 'reference:manage',
       },
       {
+        to: '/admin/lists',
+        label: 'Lists',
+        text: 'navLists',
+        icon: <ListIcon />,
+        permission: 'reference:manage',
+      },
+      {
         to: '/admin/departments',
         label: 'Departments & locations',
         text: 'navDepartments',
@@ -276,7 +304,8 @@ interface SidebarProps {
 
 /** Fixed column on desktop (lg+), slide-in drawer on phones and tablets. */
 export function Sidebar({ open, onClose }: SidebarProps) {
-  const { can } = useAuth()
+  const { can, user } = useAuth()
+  const rater = isRater(user, can)
   // Number of requests waiting for this administrator.
   const approvals = useChangeRequests('pending', can('status:approve')).data?.total ?? 0
 
@@ -291,7 +320,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const pm = usePmSummary(can('inventory:view')).data?.overdue ?? 0
   const ticketCounts = useTicketSummary(can('inventory:view')).data
   const tickets = (ticketCounts?.unassigned ?? 0) + (ticketCounts?.assigned_to_me ?? 0)
-  const badges = { approvals, alerts, maintenance, pm, tickets, review, myIssues }
+  const conditionRatings = useRatingSummary(rater).data?.pending ?? 0
+  const badges = { approvals, alerts, maintenance, pm, tickets, review, myIssues, conditionRatings }
 
   // The menu in the language chosen in the top bar.
   const { t, language, dir } = useShellText(
@@ -306,7 +336,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       items: section.items
         .filter(
           (item) =>
-            (!item.permission || can(item.permission)) && !(item.unless && can(item.unless)),
+            (!item.permission || can(item.permission)) &&
+            !(item.unless && can(item.unless)) &&
+            (!item.ratersOnly || rater),
         )
         .map((item) => ({ ...item, label: item.text ? t[item.text] : item.label })),
     }
@@ -340,10 +372,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <div className="flex h-16 items-center justify-between px-5">
           <div className="flex min-w-0 items-center gap-3">
             <PimsLogo className="size-10" />
-            <div className="min-w-0">
-              <div className="text-base font-semibold tracking-tight">PIMS Inventory</div>
-              <div className="text-[11px] leading-tight text-primary-200">
-                {t.hospitalName}
+            <div className="min-w-0" title={t.hospitalName}>
+              {/* The system's name, and what it stands for. */}
+              <div className="text-xl leading-tight font-bold tracking-wide">PAMS</div>
+              <div className="text-[11px] leading-tight text-primary-200" dir="ltr">
+                {SYSTEM_NAME}
               </div>
             </div>
           </div>

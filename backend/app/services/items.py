@@ -23,6 +23,7 @@ from app.models import (
 )
 from app.models.enums import ItemStatus
 from app.schemas.item import ItemCreate, ItemUpdate
+from app.services import condition_ratings, lists
 from app.services.ai_extraction import ai_filled_fields
 from app.services.asset_id import next_asset_id
 from app.services.custom_fields import field_error, validate_custom_fields
@@ -293,6 +294,10 @@ REQUIRED_LABELS = {
     "manufacture_date": "the date of manufacture",
     "purchase_date": "the purchase date",
     "purchase_cost": "the purchase price",
+    "location_id": "the location",
+    "serial_number": "the serial number",
+    "supplier": "the supplier",
+    "funding_source": "the funding source",
 }
 
 
@@ -305,15 +310,25 @@ def missing_required(values: dict[str, Any]) -> list[str]:
     ]
 
 
-def create_item(db: Session, body: ItemCreate, user: User, *, complete: bool = True) -> Item:
+def create_item(
+    db: Session,
+    body: ItemCreate,
+    user: User,
+    *,
+    complete: bool = True,
+    matcher: lists.Matcher | None = None,
+) -> Item:
     """Adds the item (and its history row) to the session; the caller commits.
 
     `complete=False` is for the bulk import only: an old register often has no
-    price or date, and the import reports those as warnings instead."""
+    price or date, and the import reports those as warnings instead. Name,
+    manufacturer, supplier and funding source are saved in their managed
+    list's spelling (`matcher` lets an import share one)."""
     _check_status_allowed(user, body.status)
 
     errors: list[dict[str, Any]] = []
     values = body.model_dump(exclude={"custom_fields", "photo_ids"})
+    values.update(lists.canonical_item_fields(db, values, matcher))
     if complete:
         errors += [
             field_error(field, f"Required: enter {REQUIRED_LABELS.get(field, field)}")
@@ -324,6 +339,12 @@ def create_item(db: Session, body: ItemCreate, user: User, *, complete: bool = T
     if body.custodian_user_id is not None and body.custodian_name is not None:
         errors.append(field_error("custodian_name", "Give a custodian user or a name, not both"))
     custom_fields = validate_custom_fields(category, body.custom_fields, errors) if category else {}
+    if (
+        body.condition_rating is not None
+        and category is not None
+        and not condition_ratings.can_rate(db, user, category.id)
+    ):
+        errors.append(field_error("condition_rating", condition_ratings.ONLY_EXPERTS))
     photos = _claim_photos(db, body.photo_ids, user, errors)
     extraction = None
     if body.ai_extraction_id is not None:
@@ -360,6 +381,13 @@ def create_item(db: Session, body: ItemCreate, user: User, *, complete: bool = T
             changed_by_id=user.id,
         )
     )
+    # Condition is rated by the category's experts: a rating given here (by
+    # one of them) is recorded; otherwise the experts are asked for one,
+    # announced after the commit by `condition_ratings.notify_new(db)`.
+    if item.condition_rating is not None:
+        condition_ratings.record(db, item, user, None)
+    else:
+        condition_ratings.request(db, item, user)
     return item
 
 
@@ -382,6 +410,7 @@ def update_item(db: Session, item: Item, body: ItemUpdate, user: User) -> Item:
     if errors:
         raise ItemValidationError(errors)
 
+    changes.update(lists.canonical_item_fields(db, changes))
     _check_references(db, changes, errors, user=user, department_id=item.department_id)
 
     category = item.category
@@ -394,6 +423,18 @@ def update_item(db: Session, item: Item, body: ItemUpdate, user: User) -> Item:
             category, changes["custom_fields"], errors
         )
 
+    rating_changed = (
+        "condition_rating" in changes and changes["condition_rating"] != item.condition_rating
+    )
+    if rating_changed:
+        target_category = changes.get("category_id", item.category_id)
+        if not condition_ratings.can_rate(db, user, target_category):
+            errors.append(field_error("condition_rating", condition_ratings.ONLY_EXPERTS))
+        elif changes["condition_rating"] is None:
+            errors.append(
+                field_error("condition_rating", "A rating cannot be removed - rate it again")
+            )
+
     custodian_user_id = changes.get("custodian_user_id", item.custodian_user_id)
     custodian_name = changes.get("custodian_name", item.custodian_name)
     if custodian_user_id is not None and custodian_name is not None:
@@ -401,8 +442,13 @@ def update_item(db: Session, item: Item, body: ItemUpdate, user: User) -> Item:
     if errors:
         raise ItemValidationError(errors)
 
+    previous = (item.condition_rating, item.category_id)
     for field, value in changes.items():
         setattr(item, field, value)
+    if item.category_id != previous[1]:
+        condition_ratings.category_changed(db, item)
+    if rating_changed:
+        condition_ratings.record(db, item, user, previous[0])
     return item
 
 

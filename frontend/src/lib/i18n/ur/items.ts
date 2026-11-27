@@ -180,6 +180,8 @@ export const items: Record<string, string> = {
   'Location and purchase': 'جگہ اور خریداری',
   'Item name is required.': 'سامان کا نام ضروری ہے۔',
   'Department is required.': 'شعبہ ضروری ہے۔',
+  'Location is required.': 'جگہ ضروری ہے۔',
+  'Choose from the list, or type another name.': 'فہرست میں سے چنیں، یا کوئی اور نام لکھیں۔',
   '{label} is required.': '{label} ضروری ہے۔',
   'Purchase price must be a number.': 'خریداری کی قیمت ہندسوں میں لکھیں۔',
 
@@ -278,4 +280,6 @@ export const items: Record<string, string> = {
     'یہ سامان کی فہرست، رپورٹوں اور الرٹ سے ہٹ جائے گا۔ کچھ ضائع نہیں ہوتا: ریکارڈ، تصویریں اور پرانا حساب محفوظ رہتا ہے اور ایڈمن اسے کھول سکتے ہیں۔',
   'Deleting…': 'ہٹایا جا رہا ہے…',
   'Delete item': 'سامان ہٹائیں',
+  // Shown wherever an item has no location (the owner, 2026-11-27).
+  'Location not defined': 'جگہ طے نہیں',
 }

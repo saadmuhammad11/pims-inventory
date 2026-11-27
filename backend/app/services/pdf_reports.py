@@ -47,6 +47,7 @@ from app.models.enums import ItemStatus
 from app.schemas.scan import VerificationDetail
 from app.services import asset_id as asset_ids
 from app.services.exports import (
+    NOT_DEFINED,
     VERIFICATION_COLUMNS,
     VERIFICATION_SHEETS,
     TooManyRows,
@@ -359,7 +360,7 @@ REGISTER_COLUMNS = [
 
 
 def _register_row(number: int, item: Item, *, department: bool) -> list[Any]:
-    where = location_label(item)
+    where = location_label(item) or NOT_DEFINED
     return [
         number,
         item.asset_id,

@@ -83,7 +83,7 @@ export function NotificationPrompt() {
       <Card title={tr('Get notifications on this iPhone')} onClose={seen}>
         <p>
           {tr(
-            'An iPhone only allows notifications from apps on the Home Screen. To receive them, add PIMS Inventory there:',
+            'An iPhone only allows notifications from apps on the Home Screen. To receive them, add PAMS there:',
           )}
         </p>
         <ol className="mt-2 list-decimal space-y-1 ps-5">
@@ -100,7 +100,7 @@ export function NotificationPrompt() {
           <li>
             {bold(
               tr(
-                'Open **PIMS Inventory** from the Home Screen, sign in, and tap **Turn on notifications** when it offers.',
+                'Open **PAMS** from the Home Screen, sign in, and tap **Turn on notifications** when it offers.',
               ),
             )}
           </li>
@@ -127,7 +127,7 @@ export function NotificationPrompt() {
     <Card title={tr('Turn on notifications on this device?')} onClose={later}>
       <p>
         {tr(
-          'PIMS Inventory can tell you when something needs your attention - even when the app is closed. Your browser will ask you to allow it. You can switch it off again at any time under',
+          'PAMS can tell you when something needs your attention - even when the app is closed. Your browser will ask you to allow it. You can switch it off again at any time under',
         )}{' '}
         <Link to="/notifications" className="font-medium text-primary-600 hover:underline">
           {tr('Notifications')}

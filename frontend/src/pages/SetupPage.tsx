@@ -188,7 +188,7 @@ function platforms(tr: Tr): { id: Platform; title: string; body: ReactNode }[] {
             <li>
               {rich(
                 tr(
-                  'For notifications: tap the **Share** button (the square with an arrow pointing up) > **Add to Home Screen** > **Add**. Open **PIMS Inventory** from the Home Screen, sign in, and tap **Turn on notifications**. An iPhone only allows notifications for web apps that were added to the Home Screen (iOS 16.4 or later).',
+                  'For notifications: tap the **Share** button (the square with an arrow pointing up) > **Add to Home Screen** > **Add**. Open **PAMS** from the Home Screen, sign in, and tap **Turn on notifications**. An iPhone only allows notifications for web apps that were added to the Home Screen (iOS 16.4 or later).',
                 ),
               )}
             </li>
@@ -281,7 +281,7 @@ function platforms(tr: Tr): { id: Platform; title: string; body: ReactNode }[] {
                 ),
               )}
               <Command>
-                {`certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "PIMS Inventory" -i ~/Downloads/${FILE_NAME}`}
+                {`certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "PAMS" -i ~/Downloads/${FILE_NAME}`}
               </Command>
             </li>
             <li>
@@ -351,7 +351,7 @@ export function SetupPage() {
           <PimsLogo className="size-14 shadow-sm" />
           <div>
             <h1 className="text-xl font-semibold text-primary-800">{tr('Set up this device')}</h1>
-            <p className="text-sm text-neutral-600">{tr('PIMS Inventory · secure connection')}</p>
+            <p className="text-sm text-neutral-600">{tr('PAMS · secure connection')}</p>
           </div>
         </div>
 
@@ -386,7 +386,7 @@ export function SetupPage() {
               <p className="mt-2">
                 {rich(
                   tr(
-                    'PIMS Inventory runs on a server inside the hospital. The connection to it is encrypted with a certificate the hospital issued itself, so each phone and computer has to be told **once** to trust it.',
+                    'PAMS runs on a server inside the hospital. The connection to it is encrypted with a certificate the hospital issued itself, so each phone and computer has to be told **once** to trust it.',
                   ),
                 )}
               </p>

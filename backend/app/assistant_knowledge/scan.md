@@ -9,7 +9,7 @@ Who: everyone (Staff, Department managers, Administrators).
 3. Hold the sticker inside the frame in the middle. There is nothing to press: the phone beeps and vibrates when it has read it.
 4. The item opens.
    - Administrators get the full item page with all its buttons.
-   - Staff and managers get a card: the photo, name, asset ID, category, department, location, status and condition, and big buttons.
+   - Staff and managers get a card: the name, asset ID, category, department, location, status and condition, and big buttons.
 5. Tap **Scan next** for the next item, or the **X** in the corner of the camera to leave.
 
 ## Report a problem
@@ -35,7 +35,7 @@ Who: everyone (Staff, Department managers, Administrators).
 
 ## Good to know
 - The maker's barcode on equipment (the serial number barcode) also works: the item with that serial number opens. If several items share the serial number, choose the right one from the list.
-- An item of another department is shown with the note **This item belongs to another department** and no buttons: you can look, not change anything. Its photo and condition are not shown.
+- An item of another department is shown with the note **This item belongs to another department** and no buttons: you can look, not change anything. Its condition is not shown.
 - Looking up many other departments' items within an hour (more than 30) is paused: the screen says **Too many items of other departments looked up this hour**. Your own department's items always open.
 - **Item not found** means no item has that code. Try **Type asset ID**. Administrators and managers also see **Register new item**.
 - Reporting a problem opens a repair on the item (see the item's **Repairs**). The item's status does not change; whoever looks after it decides that.

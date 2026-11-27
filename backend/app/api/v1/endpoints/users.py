@@ -16,6 +16,7 @@ from app.schemas.common import Page
 from app.schemas.user import PasswordReset, UserCreate, UserRead, UserUpdate
 from app.services import area_checks as area_checks_service
 from app.services import auth as auth_service
+from app.services import condition_ratings
 from app.services.items import like_pattern
 
 # For administrators (every account) and department managers (their own staff).
@@ -187,6 +188,10 @@ def create_user(body: UserCreate, actor: Manager, db: DbSession) -> UserRead:
         role, department_id = Role.STAFF, team
     _check_department(db, department_id)
     _check_manager_seat(db, role, department_id, True, None)
+    experts = body.expert_category_ids or []
+    if experts:
+        _may_choose_experts(actor)
+        run_service(lambda: condition_ratings.check_expert_categories(db, role, experts))
     user = User(
         full_name=body.full_name,
         username=body.username,
@@ -200,8 +205,22 @@ def create_user(body: UserCreate, actor: Manager, db: DbSession) -> UserRead:
         must_change_password=get_settings().app_env == "production",
     )
     db.add(user)
+    if experts:
+        try:
+            db.flush()  # the user's id, for the assignments
+        except IntegrityError:
+            db.rollback()
+            raise DUPLICATE from None
+        condition_ratings.set_expert_categories(db, actor, user, experts)
     _commit_or_conflict(db)
     return user
+
+
+def _may_choose_experts(actor: User) -> None:
+    if not has_permission(actor, Permission.REFERENCE_MANAGE):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail="Only an administrator chooses category experts"
+        )
 
 
 @router.get("/{user_id}", summary="Get a user")
@@ -218,6 +237,11 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
     change anyone's role or department."""
     user = _get_user_or_404(db, user_id, actor)
     changes = body.model_dump(exclude_unset=True)
+    # Not a column: applied after the user's own fields.
+    experts: list[int] | None = changes.pop("expert_category_ids", None)
+    if "expert_category_ids" in body.model_fields_set:
+        _may_choose_experts(actor)
+        experts = experts or []
 
     for required in ("full_name", "role", "is_active", "area_check_exempt"):
         if required in changes and changes[required] is None:
@@ -271,6 +295,12 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
         user.id,
     )
 
+    new_role = changes.get("role", user.role)
+    if experts:
+        run_service(lambda: condition_ratings.check_expert_categories(db, new_role, experts))
+    if new_role != Role.MANAGER and user.role == Role.MANAGER and experts is None:
+        experts = []  # only a manager is an expert (an administrator rates everything)
+
     deactivating = changes.get("is_active") is False and user.is_active
     _keep_an_admin(db, user, changes)
     for field, value in changes.items():
@@ -281,6 +311,8 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
         user.deactivated_by_id = None
     if changes.get("is_active") is False:
         auth_service.revoke_all_refresh_tokens(db, user.id)
+    if experts is not None:
+        condition_ratings.set_expert_categories(db, actor, user, experts)
 
     _commit_or_conflict(db)
     db.refresh(user)  # reload relationships (department) after the FK changed

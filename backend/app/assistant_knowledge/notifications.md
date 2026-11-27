@@ -19,7 +19,7 @@ Administrators are notified when the daily check raises new alerts.
 ## Turn on notifications on an iPhone or iPad
 1. Open the system in **Safari**.
 2. Tap the **Share** button (the square with an arrow pointing up), then **Add to Home Screen**, then **Add**.
-3. Open **PIMS Inventory** from the Home Screen and sign in.
+3. Open **PAMS** from the Home Screen and sign in.
 4. Tap **Turn on notifications**, then **Allow**.
 
 ## Turn notifications off on a device

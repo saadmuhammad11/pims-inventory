@@ -1,4 +1,4 @@
-# Running PIMS Inventory in production
+# Running PAMS in production
 
 For whoever looks after the server. Everyday use is three commands:
 

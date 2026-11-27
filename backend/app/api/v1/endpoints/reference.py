@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import CurrentUser, DbSession, require, run_service
 from app.core.permissions import Permission, has_permission
 from app.models import Category, CategoryField, Department, Location, User
+from app.models.enums import ListKind
 from app.schemas.reference import (
     CategoryCreate,
     CategoryFieldCreate,
@@ -30,6 +31,7 @@ from app.schemas.reference import (
 )
 from app.schemas.user import DepartmentRead
 from app.services import area_analysis
+from app.services import lists as list_service
 from app.services import reference as reference_service
 from app.services.custom_fields import field_error
 
@@ -190,7 +192,12 @@ def update_category_field(
     summary="Create a department",
 )
 def create_department(body: DepartmentCreate, _: Manager, db: DbSession) -> DepartmentRead:
+    """`hospital_component` is matched to the spelling on the
+    hospital_component list; a value not on the list is kept as given."""
     department = Department(**body.model_dump())
+    department.hospital_component = list_service.canonical(
+        db, ListKind.HOSPITAL_COMPONENT, department.hospital_component
+    )
     db.add(department)
     run_service(
         lambda: reference_service.commit_or_conflict(
@@ -209,7 +216,9 @@ def update_department(
     department = _get(db, Department, department_id, "Department")
     changes = body.model_dump(exclude_unset=True)
     for field, value in changes.items():
-        if value is None:
+        if field == "hospital_component":
+            value = list_service.canonical(db, ListKind.HOSPITAL_COMPONENT, value)
+        elif value is None:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, detail=[field_error(field, "Cannot be null")]
             )

@@ -4,7 +4,11 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal, PartialList, SelectField, TextField } from '@/components/ui'
 import type { Role, User } from '@/features/auth/types'
 import { useAuth } from '@/features/auth/useAuth'
-import { useDepartments } from '@/features/reference/api'
+import {
+  useAllCategoryExperts,
+  useUserExpertCategories,
+} from '@/features/conditionRatings/api'
+import { useCategories, useDepartments } from '@/features/reference/api'
 import {
   useCreateUser,
   useResetPassword,
@@ -85,6 +89,49 @@ function RoleSelect({
   )
 }
 
+/** Category expert: the categories whose items' condition this person rates
+ * (every department). Only managers can be experts: shown for that role only. */
+function ExpertCategoriesField({
+  role,
+  value,
+  onChange,
+}: {
+  role: Role
+  value: number[]
+  onChange: (value: number[]) => void
+}) {
+  const { tr } = useTr()
+  const { data: categories } = useCategories()
+  if (role !== 'manager') return null
+  const toggle = (id: number) =>
+    onChange(value.includes(id) ? value.filter((other) => other !== id) : [...value, id])
+  return (
+    <fieldset>
+      <legend className="mb-1 text-sm font-medium text-neutral-700">
+        {tr('Category expert for')}
+      </legend>
+      <p className="mb-2 text-xs text-neutral-500">
+        {tr(
+          'Only experts rate condition. Tick the categories this manager will rate, in every department. Leave empty if they are not an expert.',
+        )}
+      </p>
+      <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-neutral-200 p-2">
+        {categories?.map((category) => (
+          <label key={category.id} className="flex items-center gap-2 text-sm text-neutral-800">
+            <input
+              type="checkbox"
+              className="size-4 accent-secondary-600"
+              checked={value.includes(category.id)}
+              onChange={() => toggle(category.id)}
+            />
+            {category.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 function FormActions({
   onCancel,
   submitLabel,
@@ -120,6 +167,7 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<Role>('staff')
   const [departmentId, setDepartmentId] = useState('')
+  const [experts, setExperts] = useState<number[]>([])
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -131,6 +179,7 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
         password,
         role,
         department_id: departmentId ? Number(departmentId) : null,
+        ...(anyUser && role === 'manager' && experts.length ? { expert_category_ids: experts } : {}),
       },
       { onSuccess: onClose },
     )
@@ -170,6 +219,7 @@ function CreateUserForm({ onClose }: { onClose: () => void }) {
         <>
           <RoleSelect value={role} onChange={setRole} />
           <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+          <ExpertCategoriesField role={role} value={experts} onChange={setExperts} />
         </>
       ) : (
         <p className="text-sm text-neutral-600">{tr('They will join your department as staff.')}</p>
@@ -189,6 +239,9 @@ function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
   const [email, setEmail] = useState(user.email ?? '')
   const [role, setRole] = useState<Role>(user.role)
   const [departmentId, setDepartmentId] = useState(String(user.department?.id ?? ''))
+  const current = useUserExpertCategories(user.id, anyUser).data
+  const [experts, setExperts] = useState<number[] | null>(null) // null = not changed
+  const shownExperts = experts ?? current?.map((expert) => expert.category.id) ?? []
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -199,6 +252,8 @@ function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
         email: email.trim() || null,
         role,
         department_id: departmentId ? Number(departmentId) : null,
+        // Changing a manager to another role ends their categories on the server.
+        ...(experts !== null && role === 'manager' ? { expert_category_ids: experts } : {}),
       },
       { onSuccess: onClose },
     )
@@ -218,6 +273,7 @@ function EditUserForm({ user, onClose }: { user: User; onClose: () => void }) {
         <>
           <RoleSelect value={role} onChange={setRole} disabled={me?.id === user.id} />
           <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
+          <ExpertCategoriesField role={role} value={shownExperts} onChange={setExperts} />
         </>
       )}
       <ErrorNote>{updateUser.isError && errorMessage(updateUser.error)}</ErrorNote>
@@ -367,6 +423,14 @@ export function UsersPage() {
   const { data, isPending, isError, error } = useUsers(useDebounced(search.trim(), 300))
   const close = () => setDialog(null)
   const users = data?.items ?? []
+  // Who rates the condition of which categories (administrators only).
+  const canExperts = can('reference:manage')
+  const allExperts = useAllCategoryExperts(canExperts).data
+  const expertsOf = new Map<number, string>()
+  for (const expert of allExperts ?? []) {
+    const before = expertsOf.get(expert.user.id)
+    expertsOf.set(expert.user.id, before ? `${before}, ${expert.category.name}` : expert.category.name)
+  }
 
   return (
     <>
@@ -419,6 +483,11 @@ export function UsersPage() {
             <div className="mt-2 text-sm text-neutral-600">
               {tr(ROLE_LABEL[user.role])} · {user.department?.name ?? tr('No department')}
             </div>
+            {expertsOf.get(user.id) && (
+              <div className="mt-1 text-xs text-neutral-600">
+                {tr('Expert for: {categories}', { categories: expertsOf.get(user.id)! })}
+              </div>
+            )}
             <div className="mt-3 border-t border-neutral-100 pt-3">
               <RowActions user={user} open={setDialog} />
             </div>
@@ -435,6 +504,9 @@ export function UsersPage() {
                 <th className="px-4 py-3 font-medium">{tr('Name')}</th>
                 <th className="px-4 py-3 font-medium">{tr('Role')}</th>
                 <th className="px-4 py-3 font-medium">{tr('Department')}</th>
+                {canExperts && (
+                  <th className="px-4 py-3 font-medium">{tr('Category expert for')}</th>
+                )}
                 <th className="px-4 py-3 font-medium">{tr('Status')}</th>
                 <th className="px-4 py-3 font-medium">{tr('Actions')}</th>
               </tr>
@@ -450,6 +522,9 @@ export function UsersPage() {
                   </td>
                   <td className="px-4 py-3 text-neutral-700">{tr(ROLE_LABEL[user.role])}</td>
                   <td className="px-4 py-3 text-neutral-700">{user.department?.name ?? '—'}</td>
+                  {canExperts && (
+                    <td className="px-4 py-3 text-neutral-700">{expertsOf.get(user.id) ?? '—'}</td>
+                  )}
                   <td className="px-4 py-3">
                     <StatusBadge active={user.is_active} />
                   </td>

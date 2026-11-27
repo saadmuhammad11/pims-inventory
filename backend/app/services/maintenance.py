@@ -9,13 +9,21 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
-from app.models import Item
+from app.models import Item, RepairLog
 from app.models.enums import AlertType
-from app.schemas.maintenance import MaintenanceDue, MaintenanceRecord, MaintenanceSummary
+from app.schemas.alerts import ItemRef
+from app.schemas.lifecycle import RepairRead
+from app.schemas.maintenance import (
+    MaintenanceDue,
+    MaintenanceRecord,
+    MaintenanceRepair,
+    MaintenanceSummary,
+    RepairState,
+)
 from app.services import items as item_service
 from app.services import lifecycle
 from app.services.custom_fields import field_error
@@ -141,7 +149,75 @@ def summary(
         overdue=sum(left < 0 for left in days),
         due_30=sum(0 <= left <= 30 for left in days),
         due_90=sum(left >= 0 for left in days),
+        open_repairs=db.scalar(
+            select(func.count()).select_from(_repairs(department_id, "open").subquery())
+        )
+        or 0,
     )
+
+
+# --- repairs ---------------------------------------------------------------------------
+
+
+def _repairs(department_id: int | None, state: RepairState) -> Any:
+    query = (
+        select(RepairLog)
+        .join(Item, Item.id == RepairLog.item_id)
+        .where(RepairLog.deleted_at.is_(None), Item.deleted_at.is_(None))
+    )
+    if department_id is not None:
+        query = query.where(Item.department_id == department_id)
+    if state == "open":
+        query = query.where(RepairLog.closed_at.is_(None))
+    elif state == "closed":
+        query = query.where(RepairLog.closed_at.is_not(None))
+    return query
+
+
+def repairs_page(
+    db: Session,
+    *,
+    department_id: int | None,
+    state: RepairState = "open",
+    limit: int,
+    offset: int = 0,
+    today: date | None = None,
+) -> tuple[list[MaintenanceRepair], int]:
+    """Repairs of items not deleted: open ones first, the longest-open at the
+    top; then closed ones, the latest first. `department_id` None = all."""
+    today = today or clock.today()
+    query = _repairs(department_id, state)
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    repairs = db.scalars(
+        query.order_by(
+            RepairLog.closed_at.is_not(None),
+            RepairLog.repair_date.asc(),
+            RepairLog.closed_at.desc(),
+            RepairLog.id,
+        )
+        .options(selectinload(RepairLog.logged_by), selectinload(RepairLog.closed_by))
+        .limit(limit)
+        .offset(offset)
+    ).all()
+    items = {
+        item.id: item
+        for item in db.scalars(
+            select(Item)
+            .where(Item.id.in_({repair.item_id for repair in repairs}))
+            .options(*item_service.ITEM_LOAD_OPTIONS)
+        )
+    }
+    rows = []
+    for repair in repairs:
+        until = repair.closed_at.date() if repair.closed_at else today
+        rows.append(
+            MaintenanceRepair(
+                **RepairRead.model_validate(repair).model_dump(),
+                item=ItemRef.model_validate(items[repair.item_id]),
+                days_open=max((until - repair.repair_date).days, 0),
+            )
+        )
+    return rows, total
 
 
 def record(db: Session, item: Item, body: MaintenanceRecord, today: date | None = None) -> Item:

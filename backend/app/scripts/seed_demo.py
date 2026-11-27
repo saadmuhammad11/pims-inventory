@@ -38,8 +38,8 @@ from app.schemas.item import ItemCreate
 from app.schemas.lifecycle import RepairCreate
 from app.scripts.seed import DEV_PASSWORD
 from app.services import alerts as alert_service
+from app.services import condition_ratings, lifecycle
 from app.services import items as item_service
-from app.services import lifecycle
 
 log = structlog.get_logger(__name__)
 
@@ -276,7 +276,7 @@ def seed_inventory(db: Session, teams: dict[int, tuple[User, list[User]]], admin
                     manufacturer=maker,
                     model=model,
                     serial_number=f"{maker[:3].upper()}{rng.randint(100000, 999999)}",
-                    condition_rating=condition,
+                    # Rated by an expert below - staff do not rate condition.
                     manufacture_date=(bought - timedelta(days=rng.randint(30, 300))).replace(day=1),
                     purchase_date=bought,
                     purchase_cost=Decimal(cost),
@@ -289,6 +289,10 @@ def seed_inventory(db: Session, teams: dict[int, tuple[User, list[User]]], admin
                 author,
             )
             db.flush()
+            if condition is not None:
+                # Condition is rated by category experts; the demo has none, so
+                # the administrator rates it (fulfilling the item's request).
+                condition_ratings.rate_item(db, item, admin, condition, None)
             # Registered some time ago, not all this afternoon.
             registered = datetime.now(UTC) - timedelta(days=min(age_days, rng.randint(3, 400)))
             item.created_at = registered

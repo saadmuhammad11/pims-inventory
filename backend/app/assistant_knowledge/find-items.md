@@ -7,7 +7,7 @@
 
 ## Filter
 1. Tap **Filters**.
-2. Choose any of **Department**, **Category**, **Status**, **Condition**, **Warranty expiring**, **Has a photo**, **How it was added**.
+2. Choose any of **Department**, **Category**, **Status**, **Condition**, **Warranty expiring**, **Repairs**, **How it was added**.
 3. Switch between **Table** and **Cards** view as you prefer.
 
 ## Export what you see (Administrators)
@@ -15,5 +15,4 @@
 2. Tap **Export to Excel**. The spreadsheet contains exactly the items listed, with each category's own fields as extra columns.
 
 ## Good to know
-- **No photo yet** marks items that still need a photograph (often imported ones).
 - **Replace?** marks items repaired often.

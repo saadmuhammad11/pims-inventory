@@ -2,7 +2,6 @@ import { AreaChecksCard } from '@/pages/dashboard/AreaChecksCard'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
-import { AuthImage } from '@/components/AuthImage'
 import {
   AreaChart,
   Donut,
@@ -511,19 +510,8 @@ function RecentCard({ data, to }: { data: Dashboard; to: string }) {
           {data.recent_items.slice(0, 6).map((item) => (
             <li key={item.id}>
               <Link to={`/inventory/${item.id}`} className="group block">
-                <div className="aspect-[4/3] overflow-hidden rounded-lg border border-neutral-200 bg-primary-50">
-                  {item.primary_photo_id ? (
-                    <AuthImage
-                      path={`/photos/${item.primary_photo_id}/thumbnail`}
-                      alt=""
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex size-full flex-col items-center justify-center text-primary-400">
-                      <span className="text-lg font-semibold">{item.category.code}</span>
-                      <span className="text-[11px]">{tr('No photo yet')}</span>
-                    </div>
-                  )}
+                <div className="flex aspect-[4/3] items-center justify-center rounded-lg border border-neutral-200 bg-primary-50 text-lg font-semibold text-primary-400">
+                  {item.category.code}
                 </div>
                 <div className="mt-1.5 truncate text-sm font-medium text-neutral-900 group-hover:underline">
                   {item.name}

@@ -32,6 +32,8 @@ class DepartmentRead(BaseModel):
     id: int
     name: str
     code: str
+    # The hospital it belongs to (Islamabad Hospital, Children Hospital, ...).
+    hospital_component: str | None = None
     is_active: bool
 
 
@@ -63,6 +65,8 @@ class UserRead(BaseModel):
 class CurrentUserRead(UserRead):
     # Clients decide what to show from this list, not from the role name.
     permissions: list[Permission]
+    # Category expert: the categories whose items' condition this person rates.
+    expert_category_ids: list[int] = []
 
 
 class UserCreate(BaseModel):
@@ -72,6 +76,9 @@ class UserCreate(BaseModel):
     password: Password
     role: Role = Role.STAFF
     department_id: int | None = None
+    # Category expert (administrators only; managers only): the categories
+    # whose items' condition this person will rate, in every department.
+    expert_category_ids: list[int] | None = None
 
 
 class UserUpdate(BaseModel):
@@ -87,6 +94,10 @@ class UserUpdate(BaseModel):
     area_check_exempt: bool | None = None
     area_check_exempt_until: date | None = None
     area_check_shift_ids: list[int] | None = None
+    # Category expert (administrators only): replaces the person's expert
+    # categories with exactly these ([] = no longer an expert). Managers
+    # only: changing a manager's role to anything else ends them.
+    expert_category_ids: list[int] | None = None
 
 
 class PasswordReset(BaseModel):

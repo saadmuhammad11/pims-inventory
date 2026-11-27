@@ -119,6 +119,10 @@ function fakeApi(item: object, overrides: Record<string, Reply | ((call: Call) =
     'GET /items/9': { json: item },
     'GET /categories': { json: [MEDICAL] },
     'GET /items/duplicate-check': { json: [item] }, // itself: must not be reported
+    'GET /lists/item_name': { json: [] },
+    'GET /lists/manufacturer': { json: [] },
+    'GET /lists/supplier': { json: [] },
+    'GET /lists/funding_source': { json: [] },
     'PATCH /items/9': (call) => ({
       json: { ...item, ...(call.body as object), duplicate_warnings: [] },
     }),
@@ -189,7 +193,7 @@ test('staff edit their own item: only what changed is sent, and the page says it
   expect(screen.queryByRole('button', { name: 'Lock' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
 
-  const model = (await screen.findByLabelText('Model *')) as HTMLInputElement
+  const model = (await screen.findByLabelText('Model')) as HTMLInputElement
   expect(model.value).toBe('MX450')
   // Nothing to save yet; the item itself is not reported as its own duplicate.
   expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(

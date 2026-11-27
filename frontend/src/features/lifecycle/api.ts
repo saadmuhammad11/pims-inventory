@@ -63,6 +63,8 @@ function useLifecycleMutation<TInput, TResult>(mutationFn: (input: TInput) => Pr
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['items'] }),
         queryClient.invalidateQueries({ queryKey: REQUESTS_KEY }),
+        // Repairs are part of maintenance (GET /maintenance/repairs).
+        queryClient.invalidateQueries({ queryKey: ['maintenance'] }),
       ]),
   })
 }

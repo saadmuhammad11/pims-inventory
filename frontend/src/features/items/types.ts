@@ -1,5 +1,6 @@
 // Mirrors the OpenAPI schemas ItemSummary, ItemDetail, ItemSaved, PhotoRead.
 import type { Department } from '@/features/auth/types'
+import type { ConditionAssessment } from '@/features/conditionRatings/api'
 import type { Location } from '@/features/reference/api'
 
 export type ItemStatus = 'in_use' | 'in_store' | 'under_repair' | 'condemned' | 'disposed'
@@ -61,6 +62,9 @@ export interface ItemDetail extends ItemSummary {
   /** Status changes / transfers waiting for an administrator. */
   pending_requests: ChangeRequest[]
   can_edit: boolean
+  /** Who rated the condition (experts only), whether a rating is awaited,
+   * and whether this user may rate it. */
+  condition_assessment?: ConditionAssessment | null
 }
 
 // --- lifecycle (mirrors schemas/lifecycle.py) -----------------------------------

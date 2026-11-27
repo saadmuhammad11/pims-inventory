@@ -28,7 +28,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(extra="ignore")
 
-    app_name: str = "PIMS Inventory API"
+    app_name: str = "PAMS API (PIMS Asset Management System)"
     app_env: Literal["development", "production", "test"] = "development"
     log_level: str = "INFO"
     log_json: bool = False
@@ -126,13 +126,10 @@ class Settings(BaseSettings):
     # Fields that must be filled in when an item is registered (POST /items),
     # beyond the always-required category, name and department. A JSON list;
     # [] switches the rule off. They can be changed later but not cleared.
-    item_required_fields: list[str] = [
-        "manufacturer",
-        "model",
-        "manufacture_date",
-        "purchase_date",
-        "purchase_cost",
-    ]
+    # The hospital's own list (PIMS_Inventory_System_Master.xlsx, "Fields per
+    # Category", 2026-11-26): make and location. Name, category and department
+    # are always required.
+    item_required_fields: list[str] = ["manufacturer", "location_id"]
 
     # --- Item lifecycle ---
     # true: a staff transfer waits for an admin. false: it is applied at once.

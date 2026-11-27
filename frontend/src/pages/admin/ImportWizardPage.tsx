@@ -794,12 +794,9 @@ function DoneStep({ batch }: { batch: ImportBatch }) {
               })}
         </h2>
         <p className="mt-1 text-sm text-success-900">
-          {fill(
-            tr(
-              "Each has its own asset ID and is marked as imported. They have no photos yet: staff can find them under {path}, or by scanning the QR sticker, and add a photo from the item's page.",
-            ),
-            { path: <strong>{tr('Inventory → Filters → Photos → No photo yet')}</strong> },
-          )}
+          {fill(tr('Each has its own asset ID and is marked as imported: find them under {path}.'), {
+            path: <strong>{tr('Inventory → Filters → How it was added')}</strong>,
+          })}
         </p>
       </div>
 

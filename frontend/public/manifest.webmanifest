@@ -1,6 +1,6 @@
 {
-  "name": "PIMS Inventory",
-  "short_name": "PIMS",
+  "name": "PAMS - PIMS Asset Management System",
+  "short_name": "PAMS",
   "description": "Inventory of the Pakistan Institute of Medical Sciences.",
   "id": "/",
   "start_url": "/",

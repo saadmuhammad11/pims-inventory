@@ -1,11 +1,10 @@
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 
-import { AuthImage } from '@/components/AuthImage'
 import { STATUS_LABELS, STATUS_STYLES } from '@/features/items/format'
 import { useDecideRequest } from '@/features/lifecycle/api'
 import { type ScanItem, useConfirmHere } from '@/features/scan/api'
-import { locationLabel } from '@/features/reference/api'
+import { locationLabel, placeLabel } from '@/features/reference/api'
 import { fillIsolated } from '@/features/scan/Isolated'
 import { fill, useStaffText } from '@/lib/i18n/staffText'
 import { useTr } from '@/lib/i18n/tr'
@@ -57,13 +56,6 @@ export function ScanItemCard({
   return (
     <div lang={language} dir={dir} className="mx-auto flex w-full max-w-md flex-col gap-4">
       <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-        {item.primary_photo_id !== null ? (
-          <AuthImage
-            path={`/photos/${item.primary_photo_id}/thumbnail`}
-            alt=""
-            className="aspect-[4/3] w-full bg-neutral-100 object-cover"
-          />
-        ) : null}
         <div className="p-4">
           <h1 className="text-2xl font-semibold text-neutral-900">{item.name}</h1>
           <p className="mt-1 font-mono text-base text-neutral-600" dir="ltr">
@@ -78,7 +70,7 @@ export function ScanItemCard({
             <Row label={t.category}>{item.category.name}</Row>
             <Row label={t.department}>{item.department.name}</Row>
             <Row label={t.location}>
-              {item.location ? locationLabel(item.location, tr) : t.noLocation}
+              {placeLabel(item.location, tr)}
             </Row>
             {item.condition_rating !== null && (
               <Row label={t.condition}>

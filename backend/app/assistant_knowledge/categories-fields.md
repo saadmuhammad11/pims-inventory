@@ -11,6 +11,9 @@
 2. Tap **Add field**, choose a label and a type (text, number, date, choice, yes/no), and whether it is **Required**.
 3. Drag the handle to reorder. The preview on the right shows the form staff will see.
 
+## Choose the category's experts
+- On the category tap **Experts** to choose who rates the condition of its items (see the condition-ratings guide).
+
 ## Good to know
 - A category's code cannot change once it has items.
 - Nothing is deleted: **Deactivate** hides a category or field from forms and keeps existing values.

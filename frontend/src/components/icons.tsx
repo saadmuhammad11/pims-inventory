@@ -75,6 +75,12 @@ export const CategoryIcon = () => (
   </Icon>
 )
 
+export const ListIcon = () => (
+  <Icon>
+    <path d="M9 6h11M9 12h11M9 18h11M4.5 6v.01M4.5 12v.01M4.5 18v.01" strokeWidth={2} />
+  </Icon>
+)
+
 export const BuildingIcon = () => (
   <Icon>
     <path d="M4 21V5l8-2v18M12 9h8v12M2 21h20M8 8v.01M8 12v.01M8 16v.01M16 13v.01M16 17v.01" />

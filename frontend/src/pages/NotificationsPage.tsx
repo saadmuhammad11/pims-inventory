@@ -47,7 +47,7 @@ const STATE_TEXT: Record<DeviceState, { label: string; style: string; help: stri
     label: msg('Blocked in the browser'),
     style: 'bg-danger-50 text-danger-700',
     help: msg(
-      'Notifications are blocked for this site. Tap the padlock (or the icon left of the address) in the address bar, open Site settings or Permissions, set Notifications to Allow, then reload this page. On a phone with the app installed: the phone’s Settings > Apps > PIMS Inventory > Notifications.',
+      'Notifications are blocked for this site. Tap the padlock (or the icon left of the address) in the address bar, open Site settings or Permissions, set Notifications to Allow, then reload this page. On a phone with the app installed: the phone’s Settings > Apps > PAMS > Notifications.',
     ),
   },
   untrusted: {
@@ -68,7 +68,7 @@ const STATE_TEXT: Record<DeviceState, { label: string; style: string; help: stri
     label: msg('Add to Home Screen first'),
     style: 'bg-warning-50 text-warning-800',
     help: msg(
-      'An iPhone or iPad only allows notifications from apps on the Home Screen. In Safari tap Share (the square with an arrow), then Add to Home Screen. Open PIMS Inventory from the Home Screen, sign in, and come back to this page.',
+      'An iPhone or iPad only allows notifications from apps on the Home Screen. In Safari tap Share (the square with an arrow), then Add to Home Screen. Open PAMS from the Home Screen, sign in, and come back to this page.',
     ),
   },
   insecure: {

@@ -6,7 +6,7 @@ import { PoweredBy } from '@/components/PoweredBy'
 import { Button, ErrorNote, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { errorMessage } from '@/lib/api/client'
-import { PimsLogo } from '@/components/PimsLogo'
+import { PimsLogo, SYSTEM_NAME } from '@/components/PimsLogo'
 import { useTr } from '@/lib/i18n/tr'
 
 export function LoginPage() {
@@ -47,9 +47,10 @@ export function LoginPage() {
         </div>
         <div className="mb-6 text-center">
           <PimsLogo className="mx-auto mb-3 size-24 shadow-sm" />
-          <h1 className="text-xl font-semibold text-primary-800">
-            {tr('PIMS Asset Management System')}
-          </h1>
+          <h1 className="text-3xl font-bold tracking-wide text-primary-800">PAMS</h1>
+          <p className="mt-1 text-base font-medium text-primary-800" dir="ltr">
+            {SYSTEM_NAME}
+          </p>
           <p className="mt-1 text-sm text-neutral-600">
             {tr('Pakistan Institute of Medical Sciences')}
           </p>

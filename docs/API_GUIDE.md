@@ -1,4 +1,4 @@
-# PIMS Inventory API - guide for the mobile app
+# PAMS API - guide for the mobile app
 
 Everything the web app does, it does through this API; the mobile app uses the
 same endpoints. This guide walks through the flows. The exact fields of every
@@ -122,6 +122,11 @@ GET /api/v1/auth/me
 Decide what to show from `permissions`, never from `role`. The server checks
 every request anyway; this only avoids offering buttons that will be refused.
 
+`expert_category_ids` lists the categories whose items' condition this person
+rates (a **category expert** - see section 12). It is empty for most people;
+show the Condition ratings screen when it is not, or when `permissions` holds
+`conditions:rate_all` (administrators). Only these people may rate condition.
+
 Sign out with `POST /auth/logout` and the refresh token (always 204).
 
 ### Having to change the password first
@@ -156,7 +161,18 @@ still on the form.
 GET /api/v1/categories          each with its `fields` (the category's own form fields)
 GET /api/v1/departments
 GET /api/v1/locations?department_id=3
+GET /api/v1/lists/item_name?category_id=2    suggestions for the name
+GET /api/v1/lists/manufacturer               ... the make
+GET /api/v1/lists/supplier                   ... the supplier
+GET /api/v1/lists/funding_source             ... the funding source
 ```
+
+The lists (`ListValueRead`: `value`, `code`, `aliases`, `details`) are what
+to offer as the user types; the item fields stay free text. Send whatever the
+user chose or typed: the server saves a value it knows in the list's spelling
+(any capitals, or one of its `aliases`) and anything else as typed - "Other".
+A department carries its `hospital_component` (also a list:
+`GET /lists/hospital_component`).
 
 A category's `fields` define extra inputs: `key`, `label`, `field_type`
 (`text` | `number` | `date` | `select` | `boolean`), `options` (for select),
@@ -404,6 +420,11 @@ The same token model; these need admin permissions:
   `POST /alerts/{id}/acknowledge` / `/resolve`. Push notifications are not
   implemented.
 - **Dashboard:** `GET /reports/dashboard?department_id=&category_id=`.
+- **Lists** (item names, manufacturers, suppliers, funding sources, hospital
+  components; `reference:manage`): `POST /lists/{kind}`, `PATCH
+  /lists/{kind}/{id}` (`is_active: false` retires a value; nothing is
+  deleted), `GET /lists/{kind}/unlisted` (values in use that are on no list,
+  with counts).
 - **Files:** `GET /exports/items` (Excel, same filters as `GET /items`) and
   `GET /exports/asset-register` etc. (PDF) return the file itself.
 - **Equipment downtime:** `GET /reports/downtime?date_from=&date_to=&critical_only=`
@@ -492,6 +513,10 @@ the role name.
   department's requests. Approving a disposal as a manager is a `403`.
 - **Team:** users with `users:manage_department` can call `/users` for the staff of
   their own department (list, create staff, deactivate, reset password).
+- **Category experts** are not a role: an administrator assigns a manager (only
+  managers can be experts) to categories. Only they (and administrators) rate condition; they
+  see and rate those categories' items in every department (read-only item
+  facts only - the item itself stays a 404 for them). See section 12.
 
 ## 8. Activity log (administrators)
 
@@ -506,11 +531,13 @@ deleted. Managers and staff get a 403.
 
 ## 9. Compulsory details and maintenance records
 
-- **`POST /items` requires** `manufacturer`, `model`, `manufacture_date`,
-  `purchase_date` and `purchase_cost` as well as category, name and department.
-  Missing ones come back as a normal 422, one entry per field
-  (`"Required: enter the purchase price"`). They can be corrected with
-  `PATCH /items/{id}` but not set to null.
+- **`POST /items` requires** `manufacturer` and `location_id` (the hospital's
+  list, `ITEM_REQUIRED_FIELDS` on the server) as well as category, name and
+  department, and the category's own fields marked `is_required`. Missing ones
+  come back as a normal 422, one entry per field
+  (`"Required: enter the make (manufacturer)"`). They can be corrected with
+  `PATCH /items/{id}` but not set to null. Items from a bulk import may lack
+  them (`is_imported`).
 - **`GET /maintenance`** lists calibrations, services and maintenance contracts
   that are overdue or due within `within_days` (default 90), most urgent first:
   `item`, `kind` (`calibration`, `service`, `amc`), `due_date`, `days_left`
@@ -637,6 +664,45 @@ is done. `GET /area-checks/review/summary` includes
 who was asked and who was `skipped` (inactive, excused, or a role that does not
 send checks). `GET /area-checks/test-rounds` shows the latest ten and how each
 person fared. Test rounds are left out of the compliance figures.
+
+## 12. Condition ratings (category experts)
+
+**Only an expert of the item's category rates its condition** - a manager
+(only managers can be experts; anyone else is a 422) an administrator has
+assigned to that category
+(`GET/POST /category-experts`, `DELETE /category-experts/{id}`, permission
+`reference:manage`; or `expert_category_ids` on `POST /users` / `PATCH
+/users/{id}`, which replaces the person's list - `[]` ends it) - and
+administrators (`conditions:rate_all`). Show the
+rating input only when `expert_category_ids` (from `GET /auth/me`) contains
+the item's category, or the user has `conditions:rate_all`.
+
+- `POST /items` / `PATCH /items/{id}` with a `condition_rating` from anyone
+  else is a 422 on `condition_rating` ("Only an expert of this category rates
+  condition"). Send it null or leave it out. A rating cannot be set back to
+  null by anyone (rate again instead).
+- **A new item without a rating is a rating request:** the category's experts
+  are notified (kind `condition_rating`; while the category has none, the
+  administrators). Imported items become requests too.
+- `ItemDetail.condition_assessment`: `pending` (a request is waiting),
+  `rated_by`, `rated_at`, `note`, and `can_rate` - offer "Rate condition"
+  when it is true.
+- **The expert's queue:** `GET /condition-ratings?status=pending` (default:
+  requests this user may fulfil, oldest first) or `status=rated` (ratings
+  given, newest first), in the usual `Page` envelope;
+  `GET /condition-ratings/summary` gives `{pending}` for a badge. Each row
+  carries `item` (id, asset id, name, category, department, location,
+  status), who registered it, and `can_rate` / `can_open_item` - do not link
+  to the item when `can_open_item` is false (another department's item stays
+  a 404 everywhere else).
+- **Earlier items:** `GET /condition-ratings/items?q=&category_id=&unrated=true`
+  lists every item in service of the user's categories, every department,
+  with its current rating, who rated it and whether a request is waiting.
+- **Rating:** `POST /items/{id}/condition-rating {condition_rating, note?}`
+  (201) - any item of the expert's categories, request or not; it fulfils a
+  waiting request and writes the rating to the item. 403 for a non-expert of
+  the item's department, 404 for anyone else, 409 for a disposed or deleted
+  item. `GET /items/{id}/condition-ratings` is the item's rating history.
 
 ## Checklist before release
 

@@ -85,6 +85,7 @@ class NotificationKind(StrEnum):
     MAINTENANCE = "maintenance"  # planned maintenance became due soon or overdue
     CONTRACT = "contract"  # a service contract expires soon, or has expired
     TICKET = "ticket"  # a fault ticket was assigned to you, or yours was updated
+    CONDITION_RATING = "condition_rating"  # an item waits for a category expert's rating
 
 
 class TicketStatus(StrEnum):
@@ -103,6 +104,13 @@ class TicketEventKind(StrEnum):
     COMMENT = "comment"
     RESOLVED = "resolved"
     CANCELLED = "cancelled"
+
+
+class ConditionRatingStatus(StrEnum):
+    """Condition is rated by a category expert only."""
+
+    PENDING = "pending"  # a request: the item waits for an expert of its category
+    RATED = "rated"  # an expert (or an administrator) gave the rating
 
 
 class ContractType(StrEnum):
@@ -145,6 +153,18 @@ class ImportStatus(StrEnum):
     # connection), the rows done so far are in; importing again continues.
     IMPORTING = "importing"
     IMPORTED = "imported"
+
+
+class ListKind(StrEnum):
+    """The managed lists (services/lists.py): values a form offers to choose
+    from. A text field is matched to its list's spelling when saved; a value
+    not on the list is still accepted (the "Other" choice)."""
+
+    ITEM_NAME = "item_name"  # items.name
+    MANUFACTURER = "manufacturer"  # items.manufacturer
+    SUPPLIER = "supplier"  # items.supplier (suppliers and contractors)
+    FUNDING_SOURCE = "funding_source"  # items.funding_source
+    HOSPITAL_COMPONENT = "hospital_component"  # departments.hospital_component
 
 
 # --- area checks ------------------------------------------------------------------

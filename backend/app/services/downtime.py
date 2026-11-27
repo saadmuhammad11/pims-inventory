@@ -30,6 +30,7 @@ from app.schemas.planning import (
     VendorTurnaround,
 )
 from app.services.due_dates import RETIRED
+from app.services.exports import place_label
 
 
 def _local_date(moment: datetime) -> date:
@@ -68,9 +69,7 @@ def plan_item(item: Item) -> PlanningItem:
         name=item.name,
         category=item.category.name,
         department=item.department.name,
-        location=", ".join(filter(None, [location.block, f"Floor {location.floor}", location.room]))
-        if location
-        else None,
+        location=place_label(location),
         status=item.status.value,
     )
 

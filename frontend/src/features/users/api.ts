@@ -17,6 +17,8 @@ export interface UserCreate {
   password: string
   role: Role
   department_id: number | null
+  /** Category expert (administrators only): the categories this person rates. */
+  expert_category_ids?: number[]
 }
 
 export type UserUpdate = Partial<{
@@ -28,6 +30,8 @@ export type UserUpdate = Partial<{
   location_id: number | null
   area_check_exempt: boolean
   area_check_exempt_until: string | null
+  /** Replaces the person's expert categories ([] = no longer an expert). */
+  expert_category_ids: number[]
   area_check_shift_ids: number[] | null
 }>
 
@@ -49,7 +53,12 @@ function useUserMutation<TInput>(mutationFn: (input: TInput) => Promise<unknown>
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: USERS_KEY }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: USERS_KEY }),
+        // The user forms also choose category experts.
+        queryClient.invalidateQueries({ queryKey: ['category-experts'] }),
+      ]),
   })
 }
 

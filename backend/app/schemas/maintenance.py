@@ -4,8 +4,10 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.alerts import ItemRef
+from app.schemas.lifecycle import RepairRead
 
 MaintenanceKind = Literal["calibration", "service", "amc"]
+RepairState = Literal["open", "closed", "all"]
 
 
 class MaintenanceDue(BaseModel):
@@ -27,6 +29,17 @@ class MaintenanceSummary(BaseModel):
     overdue: int
     due_30: int  # due today or within the next 30 days
     due_90: int  # due today or within the next 90 days
+    # Repairs logged and not closed yet.
+    open_repairs: int = 0
+
+
+class MaintenanceRepair(RepairRead):
+    """A repair with the item it is for: the repairs part of maintenance."""
+
+    item: ItemRef
+    # Days since the repair was logged (to today while open, to the day it
+    # was closed once closed).
+    days_open: int
 
 
 class MaintenanceRecord(BaseModel):

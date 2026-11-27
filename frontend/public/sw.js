@@ -1,4 +1,4 @@
-/* PIMS Inventory service worker.
+/* PAMS service worker.
  *
  * It does two things: shows the notifications the server pushes, and opens the
  * right page when one is tapped. It caches nothing - the app needs the server
@@ -41,7 +41,7 @@ self.addEventListener('push', (event) => {
     // Not JSON: still show something. Browsers (iOS above all) withdraw the
     // permission from a site that receives a push and shows nothing.
   }
-  const show = self.registration.showNotification(data.title || 'PIMS Inventory', {
+  const show = self.registration.showNotification(data.title || 'PAMS', {
     body: data.body || 'You have a new notification.',
     icon: ICON,
     badge: ICON,

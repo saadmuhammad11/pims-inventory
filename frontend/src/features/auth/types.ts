@@ -42,11 +42,17 @@ export type Permission =
   | 'verifications:manage'
   | 'contracts:manage'
   | 'tickets:manage'
+  /** Rate items' condition - only once made a category expert. */
+  | 'conditions:rate'
+  /** Rate the condition of every category's items (administrators). */
+  | 'conditions:rate_all'
 
 export interface Department {
   id: number
   name: string
   code: string
+  /** The hospital it belongs to (a value of the hospital_component list). */
+  hospital_component: string | null
   is_active: boolean
 }
 
@@ -77,4 +83,6 @@ export interface User {
 
 export interface CurrentUser extends User {
   permissions: Permission[]
+  /** Category expert: the categories whose items' condition this person rates. */
+  expert_category_ids?: number[]
 }

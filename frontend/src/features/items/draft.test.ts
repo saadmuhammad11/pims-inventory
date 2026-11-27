@@ -80,16 +80,14 @@ test('detailProblems lists missing required fields, including custom ones', () =
   expect(detailProblems(emptyDraft(), category)).toEqual([
     'Item name is required.',
     'Department is required.',
+    'Location is required.',
     'Make (manufacturer) is required.',
-    'Model is required.',
-    'Date of manufacture is required.',
-    'Purchase date is required.',
-    'Purchase price is required.',
     'asset_tag is required.',
   ])
   const complete = {
     ...emptyDraft(1),
     name: 'x',
+    locationId: '4',
     manufacturer: 'Dell',
     model: 'OptiPlex',
     manufacture_date: '2023-04-01',

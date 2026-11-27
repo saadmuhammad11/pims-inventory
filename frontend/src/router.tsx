@@ -34,6 +34,7 @@ const AreaCheckSettingsPage = page(
   'AreaCheckSettingsPage',
 )
 const CategoriesPage = page(() => import('@/pages/admin/CategoriesPage'), 'CategoriesPage')
+const ListsPage = page(() => import('@/pages/admin/ListsPage'), 'ListsPage')
 const CategoryFieldsPage = page(
   () => import('@/pages/admin/CategoryFieldsPage'),
   'CategoryFieldsPage',
@@ -57,6 +58,10 @@ const DowntimePage = page(() => import('@/pages/admin/DowntimePage'), 'DowntimeP
 const ContractsPage = page(() => import('@/pages/admin/ContractsPage'), 'ContractsPage')
 const TicketsPage = page(() => import('@/pages/TicketsPage'), 'TicketsPage')
 const TicketPage = page(() => import('@/pages/TicketPage'), 'TicketPage')
+const ConditionRatingsPage = page(
+  () => import('@/pages/ConditionRatingsPage'),
+  'ConditionRatingsPage',
+)
 const ContractPage = page(() => import('@/pages/admin/ContractPage'), 'ContractPage')
 const ReplacementPlanPage = page(
   () => import('@/pages/admin/ReplacementPlanPage'),
@@ -158,6 +163,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'condition-ratings',
+        element: (
+          <RequireAuth permission="inventory:view">
+            <ConditionRatingsPage />
+          </RequireAuth>
+        ),
+      },
+      {
         path: 'tickets/:id',
         element: (
           <RequireAuth permission="inventory:view">
@@ -210,6 +223,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="reference:manage">
             <CategoryFieldsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'admin/lists',
+        element: (
+          <RequireAuth permission="reference:manage">
+            <ListsPage />
           </RequireAuth>
         ),
       },

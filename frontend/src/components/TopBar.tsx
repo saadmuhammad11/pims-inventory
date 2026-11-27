@@ -118,7 +118,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
       <span className="flex items-center gap-2 text-sm font-semibold text-neutral-900 lg:hidden">
         <PimsLogo className="size-7" />
         {/* On a phone the language switch needs the room. */}
-        <span className="hidden sm:inline">PIMS Inventory</span>
+        <span className="hidden sm:inline">PAMS</span>
       </span>
       <div className="ml-auto flex items-center gap-1 sm:gap-3">
         <LanguageToggle language={language} label={t.language} compact />

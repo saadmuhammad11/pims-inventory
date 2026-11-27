@@ -251,7 +251,7 @@ export const dashboard: Record<string, string> = {
   // --- set up this device ---
   Language: 'زبان',
   'Set up this device': 'اس فون یا کمپیوٹر کو تیار کریں',
-  'PIMS Inventory · secure connection': 'PIMS Inventory · محفوظ کنکشن',
+  'PAMS · secure connection': 'PAMS · محفوظ کنکشن',
   'This server uses a certificate that phones and computers already trust. There is nothing to install on this device.':
     'اس سرور کا سرٹیفکیٹ فون اور کمپیوٹر پہلے ہی مانتے ہیں۔ یہاں کچھ انسٹال نہیں کرنا۔',
   'If your browser still shows a warning, check that the address is typed exactly as your administrator gave it, and that the device’s date and time are right.':
@@ -264,8 +264,8 @@ export const dashboard: Record<string, string> = {
   'This browser cannot check by itself. If it shows no warning beside the address, the certificate is trusted.':
     'یہ براؤزر خود جانچ نہیں کر سکتا۔ اگر ایڈریس کے ساتھ کوئی وارننگ نہیں تو سرٹیفکیٹ ٹھیک ہے۔',
   'Why this is needed': 'یہ کیوں ضروری ہے',
-  'PIMS Inventory runs on a server inside the hospital. The connection to it is encrypted with a certificate the hospital issued itself, so each phone and computer has to be told **once** to trust it.':
-    'PIMS Inventory ہسپتال کے اندر ایک سرور پر چلتا ہے۔ اس کا کنکشن ہسپتال کے اپنے بنائے سرٹیفکیٹ سے محفوظ ہے، اس لیے ہر فون اور کمپیوٹر کو **ایک بار** بتانا پڑتا ہے کہ اسے مان لے۔',
+  'PAMS runs on a server inside the hospital. The connection to it is encrypted with a certificate the hospital issued itself, so each phone and computer has to be told **once** to trust it.':
+    'PAMS ہسپتال کے اندر ایک سرور پر چلتا ہے۔ اس کا کنکشن ہسپتال کے اپنے بنائے سرٹیفکیٹ سے محفوظ ہے، اس لیے ہر فون اور کمپیوٹر کو **ایک بار** بتانا پڑتا ہے کہ اسے مان لے۔',
   '**Tapping “Advanced” and “Proceed anyway” is not enough.** The pages will open, but the browser refuses to start the app’s background service on a site with a certificate error - so the app cannot be installed and **notifications cannot be turned on** until the certificate is trusted on this device.':
     '**صرف “Advanced” اور “Proceed anyway” دبانا کافی نہیں۔** صفحے کھل جائیں گے، لیکن سرٹیفکیٹ کی خرابی والی سائٹ پر براؤزر ایپ کی پیچھے چلنے والی سروس شروع نہیں کرتا - اس لیے جب تک یہ فون یا کمپیوٹر سرٹیفکیٹ کو نہ مانے، ایپ انسٹال نہیں ہو سکتی اور **پیغامات چالو نہیں ہو سکتے**۔',
   'Download the certificate': 'سرٹیفکیٹ ڈاؤن لوڈ کریں',
@@ -306,8 +306,8 @@ export const dashboard: Record<string, string> = {
     '**یہ قدم نہ چھوڑیں۔** **Settings** > **General** > **About** > **Certificate Trust Settings** پر جائیں (بالکل نیچے)۔ “Enable full trust for root certificates” کے نیچے “mkcert” سے شروع ہونے والے نام کا بٹن **on** کریں اور **Continue** دبائیں۔ جب تک یہ بٹن آن نہ ہو، آئی فون سرٹیفکیٹ کو نہیں مانتا چاہے وہ انسٹال ہو چکا ہو۔',
   'Return to Safari and reload this page. The check at the top should turn green.':
     'Safari میں واپس آئیں اور یہ صفحہ دوبارہ کھولیں۔ اوپر والی پٹی ہری ہو جانی چاہیے۔',
-  'For notifications: tap the **Share** button (the square with an arrow pointing up) > **Add to Home Screen** > **Add**. Open **PIMS Inventory** from the Home Screen, sign in, and tap **Turn on notifications**. An iPhone only allows notifications for web apps that were added to the Home Screen (iOS 16.4 or later).':
-    'پیغامات کے لیے: **Share** کا بٹن دبائیں (ڈبہ جس میں اوپر کو تیر ہے) > **Add to Home Screen** > **Add**۔ ہوم اسکرین سے **PIMS Inventory** کھولیں، لاگ اِن کریں اور **Turn on notifications** دبائیں۔ آئی فون صرف اسی ویب ایپ کے پیغامات آنے دیتا ہے جو ہوم اسکرین پر لگائی گئی ہو (iOS 16.4 یا اس سے نیا)۔',
+  'For notifications: tap the **Share** button (the square with an arrow pointing up) > **Add to Home Screen** > **Add**. Open **PAMS** from the Home Screen, sign in, and tap **Turn on notifications**. An iPhone only allows notifications for web apps that were added to the Home Screen (iOS 16.4 or later).':
+    'پیغامات کے لیے: **Share** کا بٹن دبائیں (ڈبہ جس میں اوپر کو تیر ہے) > **Add to Home Screen** > **Add**۔ ہوم اسکرین سے **PAMS** کھولیں، لاگ اِن کریں اور **Turn on notifications** دبائیں۔ آئی فون صرف اسی ویب ایپ کے پیغامات آنے دیتا ہے جو ہوم اسکرین پر لگائی گئی ہو (iOS 16.4 یا اس سے نیا)۔',
 
   'Windows PC': 'ونڈوز کمپیوٹر',
   'Click **Download the certificate** above and open the downloaded file `{file}` (if the browser warns about the file type, choose **Keep**). Windows may ask “Do you want to open this file?” - click **Open**.':

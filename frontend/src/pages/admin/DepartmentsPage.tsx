@@ -21,6 +21,7 @@ import {
   useUpdateDepartment,
   useUpdateLocation,
 } from '@/features/reference/api'
+import { ListTextField } from '@/features/lists/ListTextField'
 import { errorMessage } from '@/lib/api/client'
 import { msg, useTr } from '@/lib/i18n/tr'
 
@@ -36,12 +37,14 @@ function DepartmentForm({ department, onClose }: { department?: Department; onCl
   const mutation = department ? update : create
   const [name, setName] = useState(department?.name ?? '')
   const [code, setCode] = useState(department?.code ?? '')
+  const [component, setComponent] = useState(department?.hospital_component ?? '')
   const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (department) update.mutate({ id: department.id, name, code }, { onSuccess: onClose })
-    else create.mutate({ name, code }, { onSuccess: onClose })
+    const body = { name, code, hospital_component: component.trim() || null }
+    if (department) update.mutate({ id: department.id, ...body }, { onSuccess: onClose })
+    else create.mutate(body, { onSuccess: onClose })
   }
 
   return (
@@ -66,6 +69,15 @@ function DepartmentForm({ department, onClose }: { department?: Department; onCl
         placeholder={tr('e.g. RAD')}
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase())}
+      />
+      <ListTextField
+        kind="hospital_component"
+        label={tr('Hospital component')}
+        maxLength={120}
+        hint={tr('The hospital or unit of PIMS this department belongs to.')}
+        placeholder={tr('e.g. Children Hospital')}
+        value={component}
+        onChange={(e) => setComponent(e.target.value)}
       />
       <ErrorNote>{mutation.isError && errorMessage(mutation.error)}</ErrorNote>
       <FormActions
@@ -326,6 +338,11 @@ export function DepartmentsPage() {
                   <span className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-neutral-700">
                     {department.code}
                   </span>
+                  {department.hospital_component && (
+                    <span className="ms-2 text-xs text-neutral-600">
+                      {department.hospital_component}
+                    </span>
+                  )}
                 </div>
                 <ActiveBadge active={department.is_active} />
               </div>

@@ -1,4 +1,4 @@
-# PIMS Inventory Management System
+# PAMS - PIMS Asset Management System
 
 Asset inventory for the Pakistan Institute of Medical Sciences. Staff photograph
 an asset, on-machine AI pre-fills what it can read, staff complete the record,
@@ -45,6 +45,15 @@ Three roles. What each may do is defined in one place,
 | Area checks | sends them | sends them | reviews them, manages the checklist |
 | Scan a sticker (report a problem, "this item is here") | yes | yes, and approves from the scan | yes (opens the full item page) |
 | Stock-take of a room or ward | no | own department's locations | any location |
+| Rate an item's condition | no | only if a category expert: their categories, every department | every category; assigns the experts |
+
+**Category experts** (2026-11-27, provisional - built before the client
+confirmed the hierarchy) are not a fourth role: an administrator assigns a
+**manager** (only managers can be experts) to one or more categories. **Only experts (and
+administrators) rate condition**: every new item is a rating request for its
+category's experts, and they can rate any earlier item of their categories,
+in every department (Categories & fields > Experts; the Condition ratings
+page).
 
 **Managers** were added on 2026-11-17 at the owner's request (the first version
 had Admin and Staff only): one per department, to run that department's staff
@@ -159,7 +168,7 @@ On this machine itself (for a browser running here):
 
 ```bash
 # Chrome / Chromium / Edge (needs libnss3-tools)
-certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "PIMS Inventory" -i certs/ca/rootCA.pem
+certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "PAMS" -i certs/ca/rootCA.pem
 # curl and other system tools
 sudo cp certs/ca/rootCA.pem /usr/local/share/ca-certificates/pims-root-ca.crt && sudo update-ca-certificates
 ```

@@ -5,6 +5,7 @@ import { AuthImage } from '@/components/AuthImage'
 import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, SelectField, TextAreaField, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
+import { canRate } from '@/features/conditionRatings/api'
 import {
   deletePhoto,
   uploadPhotos,
@@ -20,7 +21,10 @@ import {
   customFieldValues,
   detailProblems,
   type Draft,
+  detailLabel,
   emptyDraft,
+  isRequiredDetail,
+  REQUIRE_LOCATION,
   type TextFieldName,
   toPayload,
 } from '@/features/items/draft'
@@ -33,6 +37,7 @@ import {
 } from '@/features/items/format'
 import { type Extraction, type ExtractionState, useExtraction } from '@/features/items/extraction'
 import { PrintStickers } from '@/features/items/PrintStickers'
+import { ListTextField } from '@/features/lists/ListTextField'
 import type { ItemSaved, ItemStatus, PhotoKind } from '@/features/items/types'
 import {
   type Category,
@@ -59,8 +64,12 @@ const ALL_STEPS = [
   { key: 'review', label: msg('Review') },
 ] as const
 type StepKey = (typeof ALL_STEPS)[number]['key']
-const STEPS = ALL_STEPS.filter((s) => SHOW_PHOTO_STEP || s.key !== 'photos')
-const stepIndex = (key: StepKey) => STEPS.findIndex((s) => s.key === key)
+// Condition is rated by the category's experts (and administrators) only:
+// for anyone else there is no Condition step - the experts are asked instead.
+const stepsFor = (rater: boolean) =>
+  ALL_STEPS.filter(
+    (s) => (SHOW_PHOTO_STEP || s.key !== 'photos') && (rater || s.key !== 'condition'),
+  )
 type SetDraft = (update: (draft: Draft) => Draft) => void
 
 // --- shared bits ---------------------------------------------------------------
@@ -422,20 +431,32 @@ function DetailsStep({
       <Card title={tr('Identification')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <TextField
+            <ListTextField
+              kind="item_name"
+              categoryId={category.id}
               label={`${tr('Item name')} *`}
               placeholder={tr('e.g. Patient monitor, Office chair')}
+              hint={tr('Choose from the list, or type another name.')}
               required
               {...text('name')}
             />
           </div>
-          <TextField label={`${tr('Make (manufacturer)')} *`} required {...text('manufacturer')} />
-          <TextField label={`${tr('Model')} *`} required {...text('model')} />
+          <ListTextField
+            kind="manufacturer"
+            label={detailLabel('manufacturer', tr('Make (manufacturer)'))}
+            required={isRequiredDetail('manufacturer')}
+            {...text('manufacturer')}
+          />
+          <TextField
+            label={detailLabel('model', tr('Model'))}
+            required={isRequiredDetail('model')}
+            {...text('model')}
+          />
           <div className="sm:col-span-2">
             <TextField
-              label={`${tr('Date of manufacture')} *`}
+              label={detailLabel('manufacture_date', tr('Date of manufacture'))}
               type="date"
-              required
+              required={isRequiredDetail('manufacture_date')}
               hint={tr('From the label or serial plate. If it shows only a month, choose the 1st.')}
               {...text('manufacture_date')}
             />
@@ -501,7 +522,7 @@ function DetailsStep({
             ))}
           </SelectField>
           <SelectField
-            label={tr('Location')}
+            label={REQUIRE_LOCATION ? `${tr('Location')} *` : tr('Location')}
             value={draft.locationId}
             disabled={!draft.departmentId}
             onChange={(e) => setDraft((current) => ({ ...current, locationId: e.target.value }))}
@@ -534,33 +555,37 @@ function DetailsStep({
         </div>
       </Card>
 
-      {/* Open from the start: the purchase date and price in it are compulsory. */}
       <details open className="rounded-xl border border-neutral-200 bg-white p-4 sm:p-5">
         <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
-          {tr('Purchase and warranty')}{' '}
-          <span className="font-normal text-neutral-500">
-            {tr('(date and price are required)')}
-          </span>
+          {tr('Purchase and warranty')}
         </summary>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <TextField
-            label={`${tr('Purchase date')} *`}
+            label={detailLabel('purchase_date', tr('Purchase date'))}
             type="date"
-            required
+            required={isRequiredDetail('purchase_date')}
             {...text('purchase_date')}
           />
           <TextField
-            label={`${tr('Purchase price (PKR)')} *`}
+            label={detailLabel('purchase_cost', tr('Purchase price (PKR)'))}
             type="number"
             min="0"
             step="0.01"
             inputMode="decimal"
-            required
+            required={isRequiredDetail('purchase_cost')}
             {...text('purchase_cost')}
           />
-          <TextField label={tr('Supplier / vendor')} {...text('supplier')} />
+          <ListTextField
+            kind="supplier"
+            label={detailLabel('supplier', tr('Supplier / vendor'))}
+            {...text('supplier')}
+          />
           <TextField label={tr('PO or invoice number')} {...text('po_invoice_number')} />
-          <TextField label={tr('Funding source / budget head')} {...text('funding_source')} />
+          <ListTextField
+            kind="funding_source"
+            label={detailLabel('funding_source', tr('Funding source / budget head'))}
+            {...text('funding_source')}
+          />
           <TextField label={tr('Warranty expiry')} type="date" {...text('warranty_expiry')} />
         </div>
       </details>
@@ -647,7 +672,15 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
-function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
+function ReviewStep({
+  draft,
+  category,
+  rater,
+}: {
+  draft: Draft
+  category: Category
+  rater: boolean
+}) {
   const { tr, locale } = useTr()
   const { data: departments } = useDepartments()
   const { data: locations } = useLocations(draft.departmentId ? Number(draft.departmentId) : null)
@@ -696,8 +729,10 @@ function ReviewStep({ draft, category }: { draft: Draft; category: Category }) {
           <Row
             label={tr('Condition')}
             value={
-              draft.condition &&
-              `${draft.condition}/10 — ${tr(conditionBand(draft.condition).description)}`
+              rater
+                ? draft.condition &&
+                  `${draft.condition}/10 — ${tr(conditionBand(draft.condition).description)}`
+                : tr('Rated by an expert of this category after saving')
             }
           />
           {category.fields.map((field) => (
@@ -846,6 +881,10 @@ export function AddItemPage() {
 
   const setDraft: SetDraft = (update) => setDraftState(update)
   const category = categories?.find((candidate) => candidate.id === draft.categoryId) ?? null
+  const { can } = useAuth()
+  const rater = category !== null && canRate(user, can, category.id)
+  const STEPS = stepsFor(rater)
+  const stepIndex = (key: StepKey) => STEPS.findIndex((s) => s.key === key)
 
   function goTo(next: number) {
     setProblems([])
@@ -930,7 +969,11 @@ export function AddItemPage() {
   function save() {
     if (!category) return
     setProblems([])
-    const body = toPayload(draft, category, aiExtractionId)
+    const body = {
+      ...toPayload(draft, category, aiExtractionId),
+      // Only someone who may rate this category sends a rating.
+      condition_rating: rater ? draft.condition : null,
+    }
     // Saving the same form again (double tap, or a retry after the connection
     // dropped) reuses the key, so the item is registered once. Any change to
     // the form is a new request and gets a new key.
@@ -1028,7 +1071,9 @@ export function AddItemPage() {
         </div>
       )}
       {category && current === 'condition' && <ConditionStep draft={draft} setDraft={setDraft} />}
-      {category && current === 'review' && <ReviewStep draft={draft} category={category} />}
+      {category && current === 'review' && (
+        <ReviewStep draft={draft} category={category} rater={rater} />
+      )}
 
       {problems.length > 0 && (
         <div role="alert" className="mt-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-700">

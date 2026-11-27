@@ -52,11 +52,20 @@ def location_label(item: Item) -> str | None:
     return place_label(item.location)
 
 
+# What a document says when an item has no location (the owner, 2026-11-27).
+NOT_DEFINED = "Location not defined"
+# Floors the hospital's inventory lists did not record are stored as this.
+FLOOR_NOT_RECORDED = "Not recorded"
+
+
 def place_label(location: Any) -> str | None:
-    """ "Block A, Floor 2, Room 14" for a location (model or schema)."""
+    """ "Block A, Floor 2, Room 14" for a location (model or schema); a floor
+    that was not recorded is left out. None for no location."""
     if location is None:
         return None
-    return ", ".join(filter(None, [location.block, f"Floor {location.floor}", location.room]))
+    recorded = location.floor and location.floor != FLOOR_NOT_RECORDED
+    floor = f"Floor {location.floor}" if recorded else None
+    return ", ".join(filter(None, [location.block, floor, location.room]))
 
 
 def _local_date(moment: datetime | None) -> date | None:
@@ -72,7 +81,7 @@ def _core_columns() -> list[tuple[str, float, Any]]:
         ("Name", 32, lambda i, r: i.name),
         ("Category", 20, lambda i, r: i.category.name),
         ("Department", 20, lambda i, r: i.department.name),
-        ("Location", 28, lambda i, r: location_label(i)),
+        ("Location", 28, lambda i, r: location_label(i) or NOT_DEFINED),
         ("Status", 14, lambda i, r: status_label(i.status.value)),
         ("Condition (1-10)", 11, lambda i, r: i.condition_rating),
         ("Manufacturer", 18, lambda i, r: i.manufacturer),
@@ -357,7 +366,7 @@ def verification_row(number: int, entry: VerificationEntryRead) -> list[Any]:
         entry.item.name,
         entry.item.category.name,
         entry.item.department.name,
-        place_label(entry.registered_location) or "No location",
+        place_label(entry.registered_location) or NOT_DEFINED,
         status_label(entry.item.status.value),
         local_time(entry.scanned_at),
         "Yes" if entry.flagged else None,

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 
+import { placeLabel } from '@/features/reference/api'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorNote, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
@@ -112,7 +113,7 @@ export function PlannedMaintenancePage() {
                   {row.item.asset_id}
                 </span>{' '}
                 · {row.item.department}
-                {row.item.location && ` · ${row.item.location}`} ·{' '}
+                {` · ${placeLabel(row.item.location, tr)}`} ·{' '}
                 {row.last_done_on
                   ? tr('last done {date}', { date: formatDate(row.last_done_on, locale) })
                   : tr('never recorded')}

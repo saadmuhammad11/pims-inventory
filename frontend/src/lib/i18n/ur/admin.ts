@@ -202,7 +202,9 @@ export const admin: Record<string, string> = {
   '{count} items imported': '{count} سامان آ گئے',
   "Each has its own asset ID and is marked as imported. They have no photos yet: staff can find them under {path}, or by scanning the QR sticker, and add a photo from the item's page.":
     'ہر ایک کا اپنا نمبر ہے اور اس پر لکھا ہے کہ یہ فائل سے آیا ہے۔ ابھی ان کی تصویر نہیں: عملہ انہیں {path} میں، یا QR اسٹیکر اسکین کر کے ڈھونڈ سکتا ہے، اور سامان کے صفحے سے تصویر لگا سکتا ہے۔',
-  'Inventory → Filters → Photos → No photo yet': 'سامان کی فہرست ← فلٹر ← تصویر ← ابھی تصویر نہیں',
+  'Inventory → Filters → How it was added': 'سامان کی فہرست ← فلٹر ← کیسے لکھا گیا',
+  'Each has its own asset ID and is marked as imported: find them under {path}.':
+    'ہر ایک کا اپنا نمبر ہے اور اس پر فائل سے لایا گیا لکھا ہے: یہ {path} میں ملیں گے۔',
   '1 row was left out': '1 لائن چھوڑ دی گئی',
   '{count} rows were left out': '{count} لائنیں چھوڑ دی گئیں',
   '{failed} with errors, {skipped} skipped (duplicates or held back). The report lists each with the reason; correct the cells and upload that same file.':
@@ -295,4 +297,49 @@ export const admin: Record<string, string> = {
   'Stock-takes': 'سامان کی گنتیاں',
   'Problem reports': 'خرابی کی اطلاعات',
   'Voided asset numbers': 'منسوخ شدہ سامان نمبر',
+
+  // --- lists ---
+  'Item names': 'سامان کے نام',
+  'Standard names, so the same kind of item is always called the same.':
+    'طے شدہ نام، تاکہ ایک جیسے سامان کا نام ہمیشہ ایک ہی ہو۔',
+  Manufacturers: 'کمپنیاں',
+  'Makes and brands.': 'بنانے والی کمپنیاں اور برانڈ۔',
+  'Suppliers & contractors': 'بیچنے والے اور ٹھیکیدار',
+  'Vendors, installers and maintenance contractors.':
+    'بیچنے والے، لگانے والے اور مرمت کے ٹھیکیدار۔',
+  'Funding sources': 'پیسے کہاں سے آئے',
+  'Budget heads, grants and donors.': 'بجٹ ہیڈ، گرانٹ اور عطیہ دینے والے۔',
+  'Hospital components': 'ہسپتال کے حصے',
+  'The hospitals and units of PIMS; each department belongs to one.':
+    'PIMS کے ہسپتال اور یونٹ؛ ہر شعبہ ان میں سے کسی ایک کا ہے۔',
+  'Hospital component': 'ہسپتال کا حصہ',
+  'The hospital or unit of PIMS this department belongs to.':
+    'PIMS کا وہ ہسپتال یا یونٹ جس کا یہ شعبہ ہے۔',
+  'e.g. Children Hospital': 'مثلاً Children Hospital',
+  'Value *': 'نام *',
+  'Spelled exactly as it should appear on every record.':
+    'بالکل ویسے لکھیں جیسے ہر ریکارڈ پر نظر آنا چاہیے۔',
+  Code: 'کوڈ',
+  'The hospital’s own code for it, if any.': 'ہسپتال کا اپنا کوڈ، اگر ہو۔',
+  'Any category': 'کوئی بھی قسم',
+  'Other names': 'دوسرے نام',
+  'Separated by commas. Typed on a form, they are saved as the value above.':
+    'کاما لگا کر لکھیں۔ فارم میں یہ لکھا جائے تو اوپر والا نام محفوظ ہوگا۔',
+  'Add to the list': 'فہرست میں ڈالیں',
+  '{count} values in use are not on this list': '{count} نام استعمال میں ہیں جو اس فہرست میں نہیں',
+  'Typed on items as “Other”. Add the right ones to the list; correct misspellings on the items.':
+    'یہ سامان پر "دوسرا" کے طور پر لکھے گئے۔ صحیح ناموں کو فہرست میں ڈالیں؛ غلط ہجے سامان پر ٹھیک کریں۔',
+  '({count} items)': '({count} سامان)',
+  Lists: 'فہرستیں',
+  'The choices forms offer: item names, makes, suppliers, funding sources and hospital components.':
+    'فارم میں چننے کے لیے نام: سامان کے نام، کمپنیاں، بیچنے والے، پیسے کہاں سے آئے اور ہسپتال کے حصے۔',
+  'Add a value': 'نیا نام ڈالیں',
+  'This list is empty. Add the first value.': 'یہ فہرست خالی ہے۔ پہلا نام ڈالیں۔',
+  'Also: {names}': 'دوسرے نام: {names}',
+  'Edit value': 'نام بدلیں',
+  'Deactivate value': 'نام بند کریں',
+  'Reactivate value': 'نام دوبارہ چالو کریں',
+  '{value} will no longer be offered on forms. Items that have it keep it.':
+    '{value} اب فارم میں نظر نہیں آئے گا۔ جن سامان پر یہ لکھا ہے، ان پر رہے گا۔',
+  '{value} will be offered on forms again.': '{value} فارم میں پھر سے نظر آئے گا۔',
 }

@@ -77,6 +77,8 @@ def test_every_role_is_in_the_matrix() -> None:
         Permission.NOTIFICATIONS_TEST,
         Permission.AREA_CHECKS_REVIEW,
         Permission.AREA_CHECKS_MANAGE,
+        Permission.CONDITIONS_RATE_ALL,
+        Permission.CONDITIONS_RATE,  # only managers can be category experts
     ],
 )
 def test_staff_lack_admin_permissions(permission: Permission) -> None:

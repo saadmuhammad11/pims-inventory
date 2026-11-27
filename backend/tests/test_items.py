@@ -75,7 +75,6 @@ def payload(category: Category, department: Department) -> dict:
         "manufacturer": "Dell",
         "model": "OptiPlex 7010",
         "serial_number": "SN-12345",
-        "condition_rating": 8,
         "custom_fields": {"asset_tag": "OLD-1"},
     }
 
@@ -314,7 +313,7 @@ def inventory(
     db.commit()
     today = clock.today()
     return {
-        "pc": create(client, admin_headers, payload, location_id=location.id,
+        "pc": create(client, admin_headers, payload, location_id=location.id, condition_rating=8,
                      warranty_expiry=str(today + timedelta(days=20))),
         "monitor": create(client, admin_headers, payload, name="Samsung Monitor",
                           manufacturer="Samsung", model="S24R350", serial_number="ZX-777",

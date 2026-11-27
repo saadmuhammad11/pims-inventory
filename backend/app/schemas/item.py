@@ -6,6 +6,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstr
 
 from app.models.enums import ItemStatus, PhotoKind
 from app.schemas.common import PersonBrief
+from app.schemas.condition_ratings import ConditionAssessment
 from app.schemas.lifecycle import ChangeRequestRead
 from app.schemas.reference import CategoryBrief, LocationRead
 from app.schemas.user import DepartmentRead
@@ -173,6 +174,9 @@ class ItemDetail(ItemSummary):
     pending_requests: list[ChangeRequestRead]
     # Whether the calling user may edit this item.
     can_edit: bool
+    # Condition is rated by experts of the item's category: who rated it,
+    # whether a rating is awaited, and whether the caller may rate it.
+    condition_assessment: ConditionAssessment | None = None
 
 
 class ItemSaved(ItemDetail):

@@ -2,6 +2,8 @@ import { type ReactNode, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { PageHeader } from '@/components/PageHeader'
+import { useAuth } from '@/features/auth/useAuth'
+import { canRate } from '@/features/conditionRatings/api'
 import { Button, ErrorNote, SelectField, TextAreaField, TextField } from '@/components/ui'
 import { useDuplicateCheck, useItem, useUpdateItem } from '@/features/items/api'
 import { CustomFieldInput } from '@/features/items/CustomFieldInput'
@@ -10,9 +12,11 @@ import {
   type Draft,
   draftFromItem,
   editProblems,
+  isRequiredDetail,
   type TextFieldName,
   toUpdatePayload,
 } from '@/features/items/draft'
+import { ListTextField } from '@/features/lists/ListTextField'
 import { conditionBand } from '@/features/items/format'
 import type { ItemDetail, ItemSummary } from '@/features/items/types'
 import { type Category, useCategories } from '@/features/reference/api'
@@ -36,6 +40,7 @@ export interface SavedNotice {
 }
 
 function EditForm({ item, categories }: { item: ItemDetail; categories: Category[] }) {
+  const { user, can } = useAuth()
   const { tr } = useTr()
   const navigate = useNavigate()
   const update = useUpdateItem(item.id)
@@ -61,6 +66,8 @@ function EditForm({ item, categories }: { item: ItemDetail; categories: Category
     useDebounced(draft.serial_number, 400),
   )
   const others = duplicates.data?.filter((other) => other.id !== item.id)
+  // Condition is rated by experts of the category (and administrators) only.
+  const rater = canRate(user, can, category.id)
 
   const text = (field: TextFieldName) => ({
     value: draft[field],
@@ -68,8 +75,11 @@ function EditForm({ item, categories }: { item: ItemDetail; categories: Category
       setDraft((current) => ({ ...current, [field]: e.target.value })),
   })
   // Compulsory once the item has it: it can be corrected, never emptied.
+  // Compulsory details (ITEM_REQUIRED_FIELDS) the item already has cannot be cleared.
   const required = (field: TextFieldName, label: string) =>
-    item[field] !== null ? { label: `${label} *`, required: true } : { label }
+    isRequiredDetail(field) && item[field] !== null
+      ? { label: `${label} *`, required: true }
+      : { label }
 
   const changes = toUpdatePayload(draft, category, item)
   const untouched = Object.keys(changes).length === 0
@@ -101,9 +111,16 @@ function EditForm({ item, categories }: { item: ItemDetail; categories: Category
       <Card title={tr('Identification')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <TextField label={`${tr('Item name')} *`} required {...text('name')} />
+            <ListTextField
+              kind="item_name"
+              categoryId={category.id}
+              label={`${tr('Item name')} *`}
+              required
+              {...text('name')}
+            />
           </div>
-          <TextField
+          <ListTextField
+            kind="manufacturer"
             {...required('manufacturer', tr('Make (manufacturer)'))}
             {...text('manufacturer')}
           />
@@ -171,26 +188,43 @@ function EditForm({ item, categories }: { item: ItemDetail; categories: Category
 
       <Card title={tr('Condition and custodian')}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            label={tr('Condition rating')}
-            value={draft.condition ?? ''}
-            hint={
-              draft.condition === null ? undefined : tr(conditionBand(draft.condition).description)
-            }
-            onChange={(e) =>
-              setDraft((current) => ({
-                ...current,
-                condition: e.target.value === '' ? null : Number(e.target.value),
-              }))
-            }
-          >
-            <option value="">{tr('Not rated')}</option>
-            {Array.from({ length: 10 }, (_, index) => 10 - index).map((rating) => (
-              <option key={rating} value={rating}>
-                {rating}/10
-              </option>
-            ))}
-          </SelectField>
+          {rater ? (
+            <SelectField
+              label={tr('Condition rating')}
+              value={draft.condition ?? ''}
+              hint={
+                draft.condition === null
+                  ? undefined
+                  : tr(conditionBand(draft.condition).description)
+              }
+              onChange={(e) =>
+                setDraft((current) => ({
+                  ...current,
+                  condition: e.target.value === '' ? null : Number(e.target.value),
+                }))
+              }
+            >
+              {/* A rating can be changed, not removed. */}
+              {item.condition_rating === null && <option value="">{tr('Not rated')}</option>}
+              {Array.from({ length: 10 }, (_, index) => 10 - index).map((rating) => (
+                <option key={rating} value={rating}>
+                  {rating}/10
+                </option>
+              ))}
+            </SelectField>
+          ) : (
+            <div>
+              <p className="mb-1 text-sm font-medium text-neutral-700">{tr('Condition rating')}</p>
+              <p className="text-sm text-neutral-900">
+                {item.condition_rating === null
+                  ? tr('Not rated')
+                  : `${item.condition_rating}/10 — ${tr(conditionBand(item.condition_rating).description)}`}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500">
+                {tr('Only an expert of this category rates condition.')}
+              </p>
+            </div>
+          )}
           <TextField
             label={tr('Custodian')}
             hint={
@@ -225,9 +259,13 @@ function EditForm({ item, categories }: { item: ItemDetail; categories: Category
             {...required('purchase_cost', tr('Purchase price (PKR)'))}
             {...text('purchase_cost')}
           />
-          <TextField label={tr('Supplier / vendor')} {...text('supplier')} />
+          <ListTextField kind="supplier" label={tr('Supplier / vendor')} {...text('supplier')} />
           <TextField label={tr('PO or invoice number')} {...text('po_invoice_number')} />
-          <TextField label={tr('Funding source / budget head')} {...text('funding_source')} />
+          <ListTextField
+            kind="funding_source"
+            label={tr('Funding source / budget head')}
+            {...text('funding_source')}
+          />
           <TextField label={tr('Warranty expiry')} type="date" {...text('warranty_expiry')} />
         </div>
       </Card>

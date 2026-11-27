@@ -1,5 +1,7 @@
-"""Compulsory details when registering an item: make, model, manufacture date,
-purchase date and purchase price (ITEM_REQUIRED_FIELDS)."""
+"""Compulsory details when registering an item (ITEM_REQUIRED_FIELDS): by
+default the hospital's list - make and location. The tests below run the
+mechanism with a longer list (make, model, manufacture date, purchase date and
+price), which a hospital may set in .env."""
 # ruff: noqa: F811 (pytest fixtures imported from another test module)
 
 import pytest
@@ -22,8 +24,8 @@ COMPLETE = {
 
 @pytest.fixture
 def strict(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The rule as it runs in production (the other tests switch it off)."""
-    monkeypatch.setattr(get_settings(), "item_required_fields", list(REQUIRED))
+    """The rule switched on (the other tests switch it off), with five details."""
+    monkeypatch.setattr(get_settings(), "item_required_fields", list(COMPLETE))
 
 
 @pytest.fixture
@@ -31,8 +33,8 @@ def bare(category: Category, department: Department) -> dict:
     return {"category_id": category.id, "department_id": department.id, "name": "Ventilator"}
 
 
-def test_the_five_details_are_compulsory_by_default() -> None:
-    assert set(REQUIRED) == set(COMPLETE)
+def test_make_and_location_are_compulsory_by_default() -> None:
+    assert REQUIRED == ["manufacturer", "location_id"]
     with pytest.raises(ValueError, match="Unknown item field"):
         Settings(item_required_fields=["colour"])
 

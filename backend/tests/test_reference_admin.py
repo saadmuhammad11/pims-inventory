@@ -490,7 +490,13 @@ def test_manage_departments(
     created = call(
         client, "POST", "/departments", admin_headers, {"name": "Oncology", "code": "onc"}, 201
     )
-    assert created == {"id": created["id"], "name": "Oncology", "code": "ONC", "is_active": True}
+    assert created == {
+        "id": created["id"],
+        "name": "Oncology",
+        "code": "ONC",
+        "hospital_component": None,
+        "is_active": True,
+    }
     call(client, "POST", "/departments", admin_headers, {"name": "Oncology 2", "code": "ONC"}, 409)
     call(client, "POST", "/departments", admin_headers, {"name": "", "code": "X1"}, 422)
 

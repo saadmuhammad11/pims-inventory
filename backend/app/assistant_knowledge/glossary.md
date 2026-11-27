@@ -18,6 +18,8 @@
 | 4-6 | Working, with issues |
 | 1-3 | Barely working / needs replacement |
 
+The rating is given by an expert of the item's category (or an administrator), not by the person who registers the item.
+
 ## Terms
 - **Asset id** - the item's permanent number, e.g. PIMS-MED-2026-000123 (category code, year registered, running number).
 - **AMC** - Annual Maintenance Contract with a vendor.
@@ -25,3 +27,4 @@
 - **Custodian** - the person responsible for the item.
 - **Replacement candidate** - an item repaired often or in poor condition.
 - **Imported** - an item loaded from an existing register rather than registered by hand.
+- **Category expert** - a manager who rates the condition of one or more categories' items, in every department. Only experts and administrators rate condition.

@@ -41,7 +41,7 @@ from app.services import pm as pm_service
 from app.services import replacement_plan as replacement_service
 from app.services import tickets as ticket_service
 from app.services.errors import Forbidden
-from app.services.exports import location_label
+from app.services.exports import NOT_DEFINED, location_label
 
 log = structlog.get_logger(__name__)
 
@@ -295,7 +295,7 @@ def _row(item: Item) -> dict[str, Any]:
         "serial_number": item.serial_number,
         "category": item.category.name,
         "department": item.department.name,
-        "location": location_label(item),
+        "location": location_label(item) or NOT_DEFINED,
         "status": item.status.value,
         "condition": item.condition_rating,
         "warranty_expiry": item.warranty_expiry,

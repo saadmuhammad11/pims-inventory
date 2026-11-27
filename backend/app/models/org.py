@@ -11,6 +11,9 @@ class Department(TimestampMixin, Base):
     id: Mapped[intpk]
     name: Mapped[str] = mapped_column(unique=True)
     code: Mapped[str] = mapped_column(unique=True)
+    # The hospital it belongs to (Islamabad Hospital, Children Hospital, ...):
+    # a value of the hospital_component list. NULL = not set.
+    hospital_component: Mapped[str | None]
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
 
     locations: Mapped[list["Location"]] = relationship(back_populates="department")

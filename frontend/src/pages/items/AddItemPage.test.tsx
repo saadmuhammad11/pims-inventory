@@ -73,7 +73,13 @@ function fakeApi(overrides: Record<string, Reply | ((call: Call) => Reply)> = {}
     'GET /auth/me': { json: ME },
     'GET /categories': { json: [MEDICAL] },
     'GET /departments': { json: [RADIOLOGY] },
-    'GET /locations': { json: [] },
+    'GET /locations': {
+      json: [{ id: 5, department_id: 3, block: 'Block A', floor: '1', room: 'X-Ray 1', area_type: null, is_active: true }],
+    },
+    'GET /lists/item_name': { json: [] },
+    'GET /lists/manufacturer': { json: [] },
+    'GET /lists/supplier': { json: [] },
+    'GET /lists/funding_source': { json: [] },
     'GET /items/duplicate-check': { json: [] },
     'POST /photos': { status: 201, json: [{ id: 41, item_id: null, kind: 'product', is_primary: false }] },
     'GET /photos/41/thumbnail': { blob: new Blob(['x'], { type: 'image/jpeg' }) },
@@ -108,10 +114,13 @@ function fakeApi(overrides: Record<string, Reply | ((call: Call) => Reply)> = {}
   return { calls, sent: (key: string) => calls.filter((c) => `${c.method} ${c.path}` === key) }
 }
 
-function renderPage() {
+/** The expert of Medical Equipment (category 2): only experts rate condition. */
+const EXPERT = { ...ME, expert_category_ids: [2], permissions: [...ME.permissions, 'conditions:rate'] }
+
+function renderPage(me: object = ME) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   // In the app the route guard only shows the page once the user is loaded.
-  client.setQueryData(['auth', 'me'], ME)
+  client.setQueryData(['auth', 'me'], me)
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/inventory/new']}>
@@ -123,28 +132,32 @@ function renderPage() {
 
 const next = () => userEvent.click(screen.getByRole('button', { name: /^(Next|Skip photos)$/ }))
 
-/** The details every item must have, beyond its name. */
+/** The details every item must have beyond its name (make and location), and some optional ones. */
 async function fillRequiredDetails({ make = true } = {}) {
   if (make) await userEvent.type(screen.getByLabelText('Make (manufacturer) *'), 'Philips')
-  const model = screen.getByLabelText(/^Model \*/) as HTMLInputElement
+  await userEvent.selectOptions(await screen.findByLabelText('Location *'), '5')
+  const model = screen.getByLabelText(/^Model/) as HTMLInputElement
   if (!model.value) await userEvent.type(model, 'MX450')
-  fireEvent.change(screen.getByLabelText(/^Date of manufacture \*/), { target: { value: '2023-04-01' } })
-  fireEvent.change(screen.getByLabelText('Purchase date *'), { target: { value: '2023-09-12' } })
-  await userEvent.type(screen.getByLabelText('Purchase price (PKR) *'), '1250000')
+  fireEvent.change(screen.getByLabelText(/^Date of manufacture/), { target: { value: '2023-04-01' } })
+  fireEvent.change(screen.getByLabelText('Purchase date'), { target: { value: '2023-09-12' } })
+  await userEvent.type(screen.getByLabelText('Purchase price (PKR)'), '1250000')
 }
 
 // The photo step is switched off (SHOW_PHOTO_STEP): Category -> Details ->
-// Condition -> Review. With it on there is a Photos step after Category.
-const STEPS = SHOW_PHOTO_STEP ? 5 : 4
-const at = (name: 'details' | 'condition' | 'review') =>
-  new RegExp(`Step ${{ details: 3, condition: 4, review: 5 }[name] - (SHOW_PHOTO_STEP ? 0 : 1)} of ${STEPS}`)
+// Review, plus Condition before Review for an expert of the category (only
+// experts rate condition). With it on there is a Photos step after Category.
+const at = (name: 'details' | 'condition' | 'review', rater = false) => {
+  const order = ['category', ...(SHOW_PHOTO_STEP ? ['photos'] : []), 'details',
+    ...(rater ? ['condition'] : []), 'review']  // prettier-ignore
+  return new RegExp(`Step ${order.indexOf(name) + 1} of ${order.length}`)
+}
 
 /** Category -> (photos) -> the details step. */
-async function reachDetails({ withPhoto = false } = {}) {
-  const view = renderPage()
+async function reachDetails({ withPhoto = false, me = ME as object } = {}) {
+  const view = renderPage(me)
   await userEvent.click(await screen.findByRole('button', { name: /Medical Equipment/ }))
   if (SHOW_PHOTO_STEP) {
-    await screen.findByText(/Step 2 of 5/)
+    await screen.findByText(/Step 2 of/)
     if (withPhoto) {
       const gallery = view.container.querySelectorAll<HTMLInputElement>('input[type=file]')[1]
       await userEvent.upload(gallery, new File(['jpeg bytes'], 'monitor.jpg', { type: 'image/jpeg' }))
@@ -152,7 +165,7 @@ async function reachDetails({ withPhoto = false } = {}) {
     }
     await next()
   }
-  await screen.findByText(at('details'))
+  await screen.findByText(at('details', me === EXPERT))
   return view
 }
 
@@ -197,13 +210,11 @@ test('a user can register an item from category to saved asset id', async () => 
   expect(screen.getByText('How many leads')).toBeTruthy()
   expect((screen.getByLabelText('Department *') as HTMLSelectElement).value).toBe('3') // the user's own
 
+  // Staff do not rate condition: straight on to Review, which says who will.
   await next()
-  await screen.findByText(at('condition'))
-  await userEvent.click(screen.getByRole('radio', { name: '8' }))
-  await next()
-
-  // Review shows what will be saved.
   await screen.findByText(at('review'))
+  expect(screen.queryByRole('radio', { name: '8' })).toBeNull()
+  expect(screen.getByText('Rated by an expert of this category after saving')).toBeTruthy()
   expect(screen.getAllByText('Patient monitor').length).toBeGreaterThan(0)
   expect(screen.getByText('PM-77')).toBeTruthy()
 
@@ -215,6 +226,7 @@ test('a user can register an item from category to saved asset id', async () => 
   expect(request.body).toMatchObject({
     category_id: 2,
     department_id: 3,
+    location_id: 5,
     name: 'Patient monitor', // trimmed
     manufacturer: 'Philips',
     model: 'MX450',
@@ -222,7 +234,7 @@ test('a user can register an item from category to saved asset id', async () => 
     purchase_date: '2023-09-12',
     purchase_cost: '1250000',
     serial_number: 'PM-77',
-    condition_rating: 8,
+    condition_rating: null,
     status: 'in_use',
     photo_ids: SHOW_PHOTO_STEP ? [41] : [],
     custom_fields: { criticality: 'high', channels: 12 }, // a number, not "12"
@@ -231,7 +243,7 @@ test('a user can register an item from category to saved asset id', async () => 
   expect(api.sent('POST /items')).toHaveLength(1)
 })
 
-test('required details and the condition rating are asked for before moving on', async () => {
+test('required details are asked for before moving on', async () => {
   const api = fakeApi()
   await reachDetails()
 
@@ -241,24 +253,36 @@ test('required details and the condition rating are asked for before moving on',
 
   await userEvent.type(screen.getByLabelText('Item name *'), 'Wheelchair')
   await next()
-  // Make, model, manufacture date, purchase date and price are compulsory too.
-  for (const message of [
-    'Make (manufacturer) is required.',
-    'Model is required.',
-    'Date of manufacture is required.',
-    'Purchase date is required.',
-    'Purchase price is required.',
-  ]) {
+  // The make and the location are compulsory too (the hospital's list); the model,
+  // dates and price are not.
+  for (const message of ['Make (manufacturer) is required.', 'Location is required.']) {
     expect(await screen.findByText(message)).toBeTruthy()
   }
+  expect(screen.queryByText('Model is required.')).toBeNull()
+  expect(screen.queryByText('Purchase price is required.')).toBeNull()
   expect(screen.getByText(at('details'))).toBeTruthy()
 
   await fillRequiredDetails()
   await next()
-  await screen.findByText(at('condition'))
+  await screen.findByText(at('review'))
+  expect(api.sent('POST /items')).toHaveLength(0)
+})
+
+test('an expert of the category rates the condition while registering', async () => {
+  const api = fakeApi()
+  await reachDetails({ me: EXPERT })
+  await userEvent.type(screen.getByLabelText('Item name *'), 'Patient monitor')
+  await fillRequiredDetails()
+  await next()
+  await screen.findByText(at('condition', true))
   await next()
   expect(await screen.findByText('Choose a condition rating to continue.')).toBeTruthy()
-  expect(api.sent('POST /items')).toHaveLength(0)
+  await userEvent.click(screen.getByRole('radio', { name: '8' }))
+  await next()
+  await screen.findByText(at('review', true))
+  await userEvent.click(screen.getByRole('button', { name: 'Save item' }))
+  await screen.findByText('Item saved')
+  expect(api.sent('POST /items')[0].body).toMatchObject({ condition_rating: 8 })
 })
 
 // AI reads the photos taken in the photo step: nothing to read while it is off.
@@ -298,8 +322,6 @@ test.skipIf(!SHOW_PHOTO_STEP)('AI suggestions fill empty fields, are marked, and
   await userEvent.type(screen.getByLabelText('Item name *'), 'Patient monitor')
   await fillRequiredDetails({ make: false }) // AI already filled in the make
   await next()
-  await userEvent.click(await screen.findByRole('radio', { name: '9' }))
-  await next()
   await userEvent.click(await screen.findByRole('button', { name: 'Save item' }))
   await screen.findByText('Item saved')
 
@@ -324,8 +346,6 @@ test('a rejected save shows the reasons, and saving again reuses the same key', 
   await userEvent.type(screen.getByLabelText('Item name *'), 'Patient monitor')
   await fillRequiredDetails()
   await next()
-  await userEvent.click(await screen.findByRole('radio', { name: '7' }))
-  await next()
   await userEvent.click(await screen.findByRole('button', { name: 'Save item' }))
 
   expect(await screen.findByText('channels: Must be a number')).toBeTruthy()
@@ -342,7 +362,7 @@ test('a rejected save shows the reasons, and saving again reuses the same key', 
 test.skipIf(SHOW_PHOTO_STEP)('with the photo step off, choosing a category goes straight to the details', async () => {
   fakeApi()
   renderPage()
-  expect(await screen.findByText(`Step 1 of ${STEPS}`)).toBeTruthy()
+  expect(await screen.findByText(/Step 1 of /)).toBeTruthy()
   expect(screen.queryByText('Not sure? Take photos first')).toBeNull()
   await userEvent.click(await screen.findByRole('button', { name: /Medical Equipment/ }))
   expect(await screen.findByText(at('details'))).toBeTruthy()

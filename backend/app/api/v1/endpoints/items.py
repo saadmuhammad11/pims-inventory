@@ -29,7 +29,7 @@ from app.schemas.item import (
     QrSheetRequest,
 )
 from app.schemas.lifecycle import ItemRestore
-from app.services import idempotency, lifecycle
+from app.services import condition_ratings, idempotency, lifecycle
 from app.services import items as item_service
 from app.services import qr as qr_service
 
@@ -89,6 +89,7 @@ def _detail(db: Session, item: Item, user: User) -> dict:
         "total_repair_cost": repair_cost,
         "pending_requests": pending,
         "can_edit": can_edit_item(user, item),
+        "condition_assessment": condition_ratings.assessment(db, item, user),
     }
 
 
@@ -207,6 +208,7 @@ def create_item(
         if stored is None:
             raise
         return _replay(stored)  # type: ignore[return-value]
+    condition_ratings.notify_new(db)
     return saved  # type: ignore[return-value]
 
 
@@ -311,6 +313,7 @@ def update_item(item_id: int, body: ItemUpdate, user: Viewer, db: DbSession) -> 
         )
     _run(lambda: item_service.update_item(db, item, body, user))
     db.commit()
+    condition_ratings.notify_new(db)
     return _saved(db, item, user)
 
 

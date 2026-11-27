@@ -51,7 +51,7 @@ def test_overdue_and_upcoming_maintenance_most_urgent_first(
     assert len(due(client, admin_headers, within_days=365)) == 4  # now the pump too
 
     summary = client.get(f"{API}/maintenance/summary", headers=admin_headers).json()
-    assert summary == {"overdue": 1, "due_30": 1, "due_90": 2}
+    assert summary == {"overdue": 1, "due_30": 1, "due_90": 2, "open_repairs": 0}
 
 
 def test_staff_see_only_their_departments_maintenance(
@@ -220,7 +220,7 @@ def test_the_list_is_paged_before_items_are_loaded_and_the_badge_loads_none(
     assert len(loaded) == 2  # only the page
     loaded.clear()
     summary = client.get(f"{API}/maintenance/summary", headers=admin_headers).json()
-    assert summary == {"overdue": 5, "due_30": 0, "due_90": 0} and loaded == []
+    assert summary == {"overdue": 5, "due_30": 0, "due_90": 0, "open_repairs": 0} and loaded == []
 
 
 def test_a_locked_item_still_takes_maintenance_and_repairs_but_not_photos(
@@ -274,3 +274,50 @@ def test_a_locked_item_still_takes_maintenance_and_repairs_but_not_photos(
     assert client.post(f"{url}/unlock", headers=staff_headers).status_code == 403
     assert client.post(f"{url}/unlock", headers=admin_headers).status_code == 200
     assert add_photo(staff_headers).status_code == 201
+
+
+def test_repairs_are_part_of_maintenance(
+    client: TestClient,
+    staff_headers: dict,
+    admin_headers: dict,
+    med: Category,
+    icu: Department,
+    department: Department,
+) -> None:
+    ours = register(client, admin_headers, med, department, name="Ours")
+    theirs = register(client, admin_headers, med, icu, name="Theirs")
+    url = f"{API}/maintenance/repairs"
+
+    def log(item: dict, days_ago: int, issue: str) -> dict:
+        response = client.post(
+            f"{API}/items/{item['id']}/repairs",
+            json={"repair_date": day(-days_ago), "issue": issue, "set_under_repair": True},
+            headers=admin_headers,
+        )
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    newer = log(ours, 2, "Fan noisy")
+    older = log(ours, 9, "Not cooling")
+    log(theirs, 5, "Screen dead")
+
+    page = client.get(url, headers=admin_headers).json()
+    assert page["total"] == 3
+    assert [row["issue"] for row in page["items"]] == ["Not cooling", "Screen dead", "Fan noisy"]
+    first = page["items"][0]
+    assert first["item"]["name"] == "Ours" and first["days_open"] == 9 and first["is_open"]
+
+    # Staff: their own department only; a closed repair leaves the open list.
+    assert [r["issue"] for r in client.get(url, headers=staff_headers).json()["items"]] == [
+        "Not cooling",
+        "Fan noisy",
+    ]
+    closed = client.post(f"{API}/repairs/{older['id']}/close", json={}, headers=admin_headers)
+    assert closed.status_code == 200, closed.text
+    still_open = client.get(url, headers=staff_headers).json()["items"]
+    assert [row["id"] for row in still_open] == [newer["id"]]
+    done = client.get(url, params={"state": "closed"}, headers=staff_headers).json()["items"]
+    assert [row["id"] for row in done] == [older["id"]] and not done[0]["is_open"]
+    summary = client.get(f"{API}/maintenance/summary", headers=admin_headers).json()
+    assert summary["open_repairs"] == 2
+    assert client.get(url).status_code == 401

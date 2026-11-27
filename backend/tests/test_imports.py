@@ -966,3 +966,27 @@ def test_a_workbook_that_unpacks_too_large_or_too_wide_is_refused(monkeypatch) -
     monkeypatch.setattr(import_parsing, "MAX_UNPACKED_BYTES", 1000)
     with pytest.raises(import_parsing.ImportFileError, match="too large"):
         import_parsing.read_file("register.xlsx", data, max_rows=100)
+
+
+def test_a_place_another_department_looks_after_is_found_by_its_full_name(
+    client: TestClient, admin_headers: dict, med: Category, department: Department, db: Session
+) -> None:
+    engineering = Department(name="Engineering", code="ENG")
+    db.add(engineering)
+    db.flush()
+    plant = Location(department_id=engineering.id, block="Main", floor="Ground", room="Plant Room")
+    twin = Location(department_id=engineering.id, block="Annex", floor="1", room="Store")
+    other = Location(department_id=department.id, block="Annex", floor="1", room="Store")
+    db.add_all([plant, twin, other])
+    db.commit()
+    rows = [
+        ["Item", "Location"],
+        ["Chiller", "Main, Floor Ground, Plant Room"],  # engineering's: found by full label
+        ["Pump", "Plant Room"],  # a bare room of another department: not guessed
+    ]
+    batch = upload(client, admin_headers, med, rows)
+    result = preview(client, admin_headers, batch, mapping(batch, department))
+    chiller, pump = result["rows"]
+    assert chiller["values"]["Location / room"] == "Main, Floor Ground, Plant Room"
+    assert "Location / room" not in pump["values"]
+    assert "kept in the notes" in problems(pump, "warnings")[0]

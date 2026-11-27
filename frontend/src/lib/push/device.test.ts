@@ -49,12 +49,14 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 test('the manifest names the app, uses the brand colour token and lists icons that exist', () => {
   const manifest = JSON.parse(read('../../../public/manifest.webmanifest')) as {
     name: string
+    short_name: string
     display: string
     start_url: string
     theme_color: string
     icons: { src: string; sizes: string; purpose: string }[]
   }
-  expect(manifest.name).toBe('PIMS Inventory')
+  expect(manifest.name).toBe('PAMS - PIMS Asset Management System')
+  expect(manifest.short_name).toBe('PAMS')
   expect(manifest.display).toBe('standalone')
   expect(manifest.start_url).toBe('/')
   // JSON cannot use a CSS variable: keep it equal to the token by test.
@@ -128,7 +130,7 @@ test('a push is always shown, with the page to open kept for the tap', async () 
   await worker.fire('push', { data: { json: () => { throw new Error('not json') } } })
   await worker.fire('push', { data: null })
   expect(worker.shown).toHaveLength(3)
-  expect(worker.shown[2].title).toBe('PIMS Inventory')
+  expect(worker.shown[2].title).toBe('PAMS')
 })
 
 test('tapping a notification opens its page: in the open window, else in a new one', async () => {

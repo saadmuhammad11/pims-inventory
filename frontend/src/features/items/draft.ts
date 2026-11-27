@@ -78,15 +78,24 @@ export function customFieldValues(draft: Draft, category: Category): Record<stri
 
 /**
  * Compulsory for every item, as the API enforces (ITEM_REQUIRED_FIELDS on the
- * server): what it is, when it was made, and what it cost and when.
+ * server, the hospital's list): the make. The location is compulsory too
+ * (`REQUIRE_LOCATION`); name, category and department always are.
  */
 export const REQUIRED_DETAILS: [TextFieldName, string][] = [
   ['manufacturer', msg('Make (manufacturer)')],
-  ['model', msg('Model')],
-  ['manufacture_date', msg('Date of manufacture')],
-  ['purchase_date', msg('Purchase date')],
-  ['purchase_cost', msg('Purchase price')],
 ]
+/** `location_id` is in ITEM_REQUIRED_FIELDS on the server. */
+export const REQUIRE_LOCATION = true
+
+/** Whether a detail is compulsory (shows the * and the `required` attribute). */
+export function isRequiredDetail(field: TextFieldName): boolean {
+  return REQUIRED_DETAILS.some(([name]) => name === field)
+}
+
+/** A field's label (already translated), with * when it is compulsory. */
+export function detailLabel(field: TextFieldName, label: string): string {
+  return isRequiredDetail(field) ? `${label} *` : label
+}
 
 const english: Tr = trNow
 
@@ -95,6 +104,7 @@ export function detailProblems(draft: Draft, category: Category, tr: Tr = englis
   const problems: string[] = []
   if (!draft.name.trim()) problems.push(tr('Item name is required.'))
   if (!draft.departmentId) problems.push(tr('Department is required.'))
+  if (REQUIRE_LOCATION && !draft.locationId) problems.push(tr('Location is required.'))
   for (const [field, label] of REQUIRED_DETAILS) {
     if (!draft[field].trim()) problems.push(tr('{label} is required.', { label: tr(label) }))
   }

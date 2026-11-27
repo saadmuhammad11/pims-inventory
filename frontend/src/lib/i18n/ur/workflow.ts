@@ -173,6 +173,19 @@ export const workflow: Record<string, string> = {
   'Record renewal': 'نئی تاریخ لکھیں',
   'Record as done': 'ہو گیا، لکھ دیں',
   'Maintenance records': 'مرمت اور سروس',
+  'Loading repairs…': 'مرمت کی فہرست آ رہی ہے…',
+  'No item is under repair.': 'کوئی سامان مرمت میں نہیں۔',
+  'No repairs have been closed yet.': 'ابھی کوئی مرمت بند نہیں ہوئی۔',
+  'Open 1 day': '1 دن سے کھلی ہے',
+  'Open {count} days': '{count} دن سے کھلی ہے',
+  'Logged {date}': '{date} کو لکھی گئی',
+  'Repairs, and calibrations, services and maintenance contracts that have passed their deadline or are coming up, across the hospital.':
+    'پورے ہسپتال میں مرمت، اور وہ کیلیبریشن، سروس اور مینٹیننس کنٹریکٹ جن کی تاریخ گزر گئی ہے یا آنے والی ہے۔',
+  'Repairs, and calibrations, services and maintenance contracts for {department} that have passed their deadline or are coming up.':
+    '{department} میں مرمت، اور وہ کیلیبریشن، سروس اور مینٹیننس کنٹریکٹ جن کی تاریخ گزر گئی ہے یا آنے والی ہے۔',
+  'Due dates': 'آنے والی تاریخیں',
+  'Open repairs': 'جاری مرمت',
+  'Closed repairs': 'مکمل مرمت',
   'Calibrations, services and maintenance contracts that have passed their deadline or are coming up, across the hospital.':
     'پورے ہسپتال کی کیلیبریشن، سروس اور مرمت کے ٹھیکے جن کی تاریخ گزر گئی ہے یا قریب ہے۔',
   'Calibrations, services and maintenance contracts for {department} that have passed their deadline or are coming up.':
@@ -237,8 +250,8 @@ export const workflow: Record<string, string> = {
   'Notifications still appear in the app. Turn them on to be told on this device as well.':
     'پیغام ایپ کے اندر تو آتے ہیں۔ اس فون پر بھی آئیں، اس کے لیے چالو کریں۔',
   'Blocked in the browser': 'براؤزر نے روک رکھا ہے',
-  'Notifications are blocked for this site. Tap the padlock (or the icon left of the address) in the address bar, open Site settings or Permissions, set Notifications to Allow, then reload this page. On a phone with the app installed: the phone’s Settings > Apps > PIMS Inventory > Notifications.':
-    'اس سائٹ کے پیغام رکے ہوئے ہیں۔ اوپر ایڈریس کے ساتھ تالے (یا اس کے ساتھ والے نشان) کو دبائیں، Site settings یا Permissions کھولیں، Notifications کو Allow کریں، پھر یہ صفحہ دوبارہ کھولیں۔ اگر فون میں ایپ لگی ہے: فون کی Settings > Apps > PIMS Inventory > Notifications۔',
+  'Notifications are blocked for this site. Tap the padlock (or the icon left of the address) in the address bar, open Site settings or Permissions, set Notifications to Allow, then reload this page. On a phone with the app installed: the phone’s Settings > Apps > PAMS > Notifications.':
+    'اس سائٹ کے پیغام رکے ہوئے ہیں۔ اوپر ایڈریس کے ساتھ تالے (یا اس کے ساتھ والے نشان) کو دبائیں، Site settings یا Permissions کھولیں، Notifications کو Allow کریں، پھر یہ صفحہ دوبارہ کھولیں۔ اگر فون میں ایپ لگی ہے: فون کی Settings > Apps > PAMS > Notifications۔',
   'Certificate not trusted': 'سرٹیفکیٹ نہیں لگا',
   'This device does not trust the server’s certificate yet, so the browser will not allow notifications - even though the pages open. Install the certificate once, then come back here.':
     'اس فون یا کمپیوٹر میں سرور کا سرٹیفکیٹ ابھی نہیں لگا، اس لیے براؤزر پیغام نہیں آنے دے گا - حالانکہ صفحے کھل رہے ہیں۔ ایک بار سرٹیفکیٹ لگا لیں، پھر یہاں واپس آئیں۔',
@@ -246,8 +259,8 @@ export const workflow: Record<string, string> = {
   'Push notifications are not switched on for this server. Notifications still appear in the app.':
     'اس سرور پر فون پر پیغام بھیجنا بند ہے۔ پیغام ایپ کے اندر پھر بھی آتے ہیں۔',
   'Add to Home Screen first': 'پہلے Home Screen پر لگائیں',
-  'An iPhone or iPad only allows notifications from apps on the Home Screen. In Safari tap Share (the square with an arrow), then Add to Home Screen. Open PIMS Inventory from the Home Screen, sign in, and come back to this page.':
-    'آئی فون یا آئی پیڈ پر پیغام صرف ان ایپس کے آتے ہیں جو Home Screen پر ہوں۔ Safari میں Share (تیر والا ڈبہ) دبائیں، پھر Add to Home Screen۔ اب Home Screen سے PIMS Inventory کھولیں، اندر آئیں، اور اس صفحے پر واپس آئیں۔',
+  'An iPhone or iPad only allows notifications from apps on the Home Screen. In Safari tap Share (the square with an arrow), then Add to Home Screen. Open PAMS from the Home Screen, sign in, and come back to this page.':
+    'آئی فون یا آئی پیڈ پر پیغام صرف ان ایپس کے آتے ہیں جو Home Screen پر ہوں۔ Safari میں Share (تیر والا ڈبہ) دبائیں، پھر Add to Home Screen۔ اب Home Screen سے PAMS کھولیں، اندر آئیں، اور اس صفحے پر واپس آئیں۔',
   'Needs HTTPS': 'HTTPS چاہیے',
   'Notifications only work when the address starts with https://. Ask your administrator for the right address.':
     'پیغام تبھی آتے ہیں جب ایڈریس https:// سے شروع ہو۔ صحیح ایڈریس ایڈمن سے پوچھیں۔',
@@ -290,18 +303,18 @@ export const workflow: Record<string, string> = {
   'It is also in your notifications in the app.': 'یہ ایپ میں آپ کے پیغامات میں بھی ہے۔',
   'It is also in their notifications in the app.': 'یہ ایپ میں ان کے پیغامات میں بھی ہے۔',
   'Get notifications on this iPhone': 'اس آئی فون پر پیغام پائیں',
-  'An iPhone only allows notifications from apps on the Home Screen. To receive them, add PIMS Inventory there:':
-    'آئی فون پر پیغام صرف ان ایپس کے آتے ہیں جو Home Screen پر ہوں۔ پیغام پانے کے لیے PIMS Inventory کو وہاں لگائیں:',
+  'An iPhone only allows notifications from apps on the Home Screen. To receive them, add PAMS there:':
+    'آئی فون پر پیغام صرف ان ایپس کے آتے ہیں جو Home Screen پر ہوں۔ پیغام پانے کے لیے PAMS کو وہاں لگائیں:',
   'Open this page in **Safari** and tap the **Share** button (the square with an arrow pointing up).':
     'یہ صفحہ **Safari** میں کھولیں اور **Share** کا بٹن دبائیں (ڈبہ جس میں اوپر کو تیر ہے)۔',
   'Scroll down and tap **Add to Home Screen**, then **Add**.':
     'نیچے جائیں اور **Add to Home Screen** دبائیں، پھر **Add**۔',
-  'Open **PIMS Inventory** from the Home Screen, sign in, and tap **Turn on notifications** when it offers.':
-    'Home Screen سے **PIMS Inventory** کھولیں، اندر آئیں، اور جب پوچھے تو **پیغام چالو کریں** دبائیں۔',
+  'Open **PAMS** from the Home Screen, sign in, and tap **Turn on notifications** when it offers.':
+    'Home Screen سے **PAMS** کھولیں، اندر آئیں، اور جب پوچھے تو **پیغام چالو کریں** دبائیں۔',
   'Got it': 'ٹھیک ہے',
   'Turn on notifications on this device?': 'اس فون پر پیغام چالو کریں؟',
-  'PIMS Inventory can tell you when something needs your attention - even when the app is closed. Your browser will ask you to allow it. You can switch it off again at any time under':
-    'جب کوئی چیز آپ کے دیکھنے کی ہو تو PIMS Inventory آپ کو بتا سکتا ہے - ایپ بند ہو تب بھی۔ براؤزر آپ سے اجازت مانگے گا۔ جب چاہیں دوبارہ بند کر سکتے ہیں، یہاں سے:',
+  'PAMS can tell you when something needs your attention - even when the app is closed. Your browser will ask you to allow it. You can switch it off again at any time under':
+    'جب کوئی چیز آپ کے دیکھنے کی ہو تو PAMS آپ کو بتا سکتا ہے - ایپ بند ہو تب بھی۔ براؤزر آپ سے اجازت مانگے گا۔ جب چاہیں دوبارہ بند کر سکتے ہیں، یہاں سے:',
   'Not now': 'ابھی نہیں',
   Dismiss: 'ہٹائیں',
 
@@ -316,7 +329,6 @@ export const workflow: Record<string, string> = {
   'Confirm new password': 'نیا پاس ورڈ دوبارہ لکھیں',
   'Password changed.': 'پاس ورڈ بدل گیا۔',
   Language: 'زبان',
-  'PIMS Asset Management System': 'PIMS سامان کا نظام',
   'Pakistan Institute of Medical Sciences': 'پاکستان انسٹیٹیوٹ آف میڈیکل سائنسز',
   Username: 'یوزر نیم',
   Password: 'پاس ورڈ',

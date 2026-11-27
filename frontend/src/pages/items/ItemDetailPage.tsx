@@ -1,11 +1,10 @@
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 
 import { AuthImage } from '@/components/AuthImage'
 import { Button, ErrorNote, Modal, TextAreaField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import {
-  useAddPhotos,
   useDeleteItem,
   useItem,
   useLockItem,
@@ -13,6 +12,7 @@ import {
 } from '@/features/items/api'
 import { DuplicateWarning } from '@/features/items/DuplicateWarning'
 import { conditionBand, formatDate, formatMoney } from '@/features/items/format'
+import { ConditionAssessmentNote } from '@/features/conditionRatings/ConditionAssessmentNote'
 import { itemActions } from '@/features/items/permissions'
 import { PrintStickers } from '@/features/items/PrintStickers'
 import { StatusBadge } from '@/features/items/StatusBadge'
@@ -30,7 +30,7 @@ import {
   StatusTimeline,
   TransfersTimeline,
 } from '@/features/lifecycle/Timelines'
-import { locationLabel, useCategories } from '@/features/reference/api'
+import { placeLabel, useCategories } from '@/features/reference/api'
 import { ApiError, errorMessage } from '@/lib/api/client'
 import { msg, type Tr, useTr } from '@/lib/i18n/tr'
 
@@ -104,101 +104,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const GRID = 'grid grid-cols-2 gap-x-6 divide-neutral-100 sm:grid-cols-3'
-
-/** Take or choose photos for an item that already exists - how imported
- *  items (which arrive without any) get theirs. */
-function AddPhotos({ item, prominent }: { item: ItemDetail; prominent?: boolean }) {
-  const { user } = useAuth()
-  const { tr } = useTr()
-  const addPhotos = useAddPhotos(item.id)
-  const input = useRef<HTMLInputElement>(null)
-  // Same rule as the API (can_add_item_photos): read-only and locked items
-  // get no button, except locked ones for administrators.
-  if (!user || !itemActions(user, item).addPhotos) return null
-
-  return (
-    <div className={prominent ? 'text-center' : 'mt-2'}>
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        className="hidden"
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])]
-          event.target.value = ''
-          if (files.length > 0) addPhotos.mutate({ files, kind: 'product' })
-        }}
-      />
-      <Button
-        variant={prominent ? 'primary' : 'secondary'}
-        disabled={addPhotos.isPending}
-        onClick={() => input.current?.click()}
-      >
-        {addPhotos.isPending ? tr('Uploading…') : prominent ? tr('Add a photo') : tr('Add photos')}
-      </Button>
-      {addPhotos.isError && (
-        <div className="mt-2 text-start">
-          <ErrorNote>{errorMessage(addPhotos.error)}</ErrorNote>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Gallery({ item }: { item: ItemDetail }) {
-  const { tr } = useTr()
-  const [selectedId, setSelectedId] = useState<number | null>(null)
-  if (item.photos.length === 0) {
-    return (
-      <div className="flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-neutral-300 p-4 text-sm text-neutral-500">
-        <p className="text-center">
-          {item.is_imported ? tr('Imported from a register - no photo yet.') : tr('No photos')}
-        </p>
-        <AddPhotos item={item} prominent />
-      </div>
-    )
-  }
-  const current =
-    item.photos.find((photo) => photo.id === selectedId) ??
-    item.photos.find((photo) => photo.is_primary) ??
-    item.photos[0]
-
-  return (
-    <div>
-      <AuthImage
-        key={current.id}
-        path={`/photos/${current.id}/file`}
-        alt={current.kind === 'label' ? tr('Label of {name}', { name: item.name }) : item.name}
-        className="aspect-[4/3] w-full rounded-xl bg-neutral-100 object-contain"
-      />
-      {item.photos.length > 1 && (
-        <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
-          {item.photos.map((photo) => (
-            <li key={photo.id} className="shrink-0">
-              <button
-                type="button"
-                onClick={() => setSelectedId(photo.id)}
-                aria-label={photo.kind === 'label' ? tr('Show label photo') : tr('Show item photo')}
-                aria-pressed={photo.id === current.id}
-                className={`block overflow-hidden rounded-lg ring-2 ${
-                  photo.id === current.id ? 'ring-secondary-600' : 'ring-transparent'
-                }`}
-              >
-                <AuthImage
-                  path={`/photos/${photo.id}/thumbnail`}
-                  alt=""
-                  className="size-16 object-cover"
-                />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <AddPhotos item={item} />
-    </div>
-  )
-}
 
 const TABS = [
   { key: 'repairs', label: msg('Repairs'), Panel: RepairsTimeline },
@@ -520,10 +425,8 @@ export function ItemDetailPage() {
       <PendingRequests requests={item.pending_requests} />
       <ItemActions item={item} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Gallery item={item} />
-
-        <div className="space-y-4">
+      <div>
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           <Section title={tr('QR code')}>
             <div className="flex items-center gap-4">
               <AuthImage
@@ -551,6 +454,9 @@ export function ItemDetailPage() {
                 </span>{' '}
                 — {tr(conditionBand(item.condition_rating).description)}
               </p>
+            )}
+            {item.condition_assessment && (
+              <ConditionAssessmentNote item={item} assessment={item.condition_assessment} />
             )}
           </Section>
 
@@ -619,7 +525,7 @@ export function ItemDetailPage() {
       <Section title={tr('Location')}>
         <dl className={GRID}>
           <Field label={tr('Department')}>{item.department.name}</Field>
-          <Field label={tr('Location')}>{item.location && locationLabel(item.location)}</Field>
+          <Field label={tr('Location')}>{placeLabel(item.location, tr)}</Field>
           <Field label={tr('Custodian')}>{item.custodian_user?.full_name ?? item.custodian_name}</Field>
         </dl>
       </Section>

@@ -16,7 +16,7 @@ from app.schemas.auth import ChangePasswordRequest, LoginRequest, RefreshRequest
 from app.schemas.common import ErrorResponse
 from app.schemas.user import CurrentUserRead, UserRead
 from app.services import auth as auth_service
-from app.services import login_throttle
+from app.services import condition_ratings, login_throttle
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 log = structlog.get_logger(__name__)
@@ -146,10 +146,14 @@ def logout(body: RefreshRequest, db: DbSession) -> None:
 
 
 @router.get("/me", summary="The signed-in user and their permissions")
-def get_me(user: CurrentUser) -> CurrentUserRead:
+def get_me(user: CurrentUser, db: DbSession) -> CurrentUserRead:
+    """`expert_category_ids`: the categories whose items this person rates the
+    condition of (category expert). Empty for most people; administrators
+    rate every category (`conditions:rate_all`)."""
     return CurrentUserRead(
         **UserRead.model_validate(user).model_dump(),
         permissions=sorted(permissions_for(user.role)),
+        expert_category_ids=condition_ratings.expert_category_ids(db, user),
     )
 
 

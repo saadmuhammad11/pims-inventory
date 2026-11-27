@@ -2,9 +2,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { msg } from '@/lib/i18n/tr'
 
 import type { ItemRef } from '@/features/alerts/api'
+import type { Repair } from '@/features/items/types'
 import { api } from '@/lib/api/client'
 
-// Mirrors the OpenAPI schemas MaintenanceDue, MaintenanceSummary, MaintenanceRecord.
+// Mirrors the OpenAPI schemas MaintenanceDue, MaintenanceSummary, MaintenanceRecord,
+// MaintenanceRepair.
 
 export type MaintenanceKind = 'calibration' | 'service' | 'amc'
 
@@ -23,6 +25,34 @@ export interface MaintenanceSummary {
   overdue: number
   due_30: number
   due_90: number
+  /** Repairs logged and not closed yet. */
+  open_repairs: number
+}
+
+/** A repair with the item it is for. */
+export interface MaintenanceRepair extends Repair {
+  item: ItemRef
+  /** Days since it was logged (to today while open). */
+  days_open: number
+}
+
+/** Repairs, open ones first (the longest-open at the top). */
+export function useMaintenanceRepairs(
+  state: 'open' | 'closed',
+  departmentId?: string,
+) {
+  return useQuery({
+    queryKey: ['maintenance', 'repairs', state, departmentId ?? null],
+    queryFn: () => {
+      const params = new URLSearchParams({ state, limit: '200' })
+      if (departmentId) params.set('department_id', departmentId)
+      return api.get<{ items: MaintenanceRepair[]; total: number; limit: number; offset: number }>(
+        `/maintenance/repairs?${params}`,
+      )
+    },
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  })
 }
 
 // English keys: show them with `tr(KIND_LABELS[kind])`.

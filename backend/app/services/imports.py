@@ -42,6 +42,7 @@ from app.services import asset_id as asset_ids
 from app.services import import_parsing as parsing
 from app.services import import_values as values
 from app.services import items as item_service
+from app.services import lists as list_service
 from app.services.custom_fields import validate_custom_fields
 from app.services.errors import Conflict, ValidationFailed
 
@@ -357,16 +358,22 @@ def validate(db: Session, batch: ImportBatch, mapping: ImportMapping) -> list[Ch
         for key in (department.name.lower(), department.code.lower())
     }
     locations: dict[int, dict[str, Location]] = {}
+    # By full label across every department: an item may sit in a place
+    # another department looks after (a plant room, a ward's AC).
+    anywhere: dict[str, Location | None] = {}
     for location in db.scalars(select(Location).where(Location.is_active)):
         known = locations.setdefault(location.department_id, {})
-        known[_location_label(location).lower()] = location
+        label = _location_label(location).lower()
+        known[label] = location
         if location.room:
             known.setdefault(location.room.lower(), location)
+        anywhere[label] = None if label in anywhere else location  # None: ambiguous
     default_department = (
         db.get(Department, mapping.default_department_id)
         if mapping.default_department_id is not None
         else None
     )
+    matcher = list_service.Matcher(db)
 
     checked: list[CheckedRow] = []
     for number, cells in parsing.data_rows(batch.raw_rows, mapping.header_row - 1):
@@ -442,6 +449,7 @@ def validate(db: Session, batch: ImportBatch, mapping: ImportMapping) -> list[Ch
         location: Location | None = None
         if location_text and department is not None:
             location = locations.get(department.id, {}).get(location_text.lower())
+            location = location or anywhere.get(location_text.lower())
             if location is None:
                 extra_notes.append(f"Location: {location_text}")
                 row.warnings.append(
@@ -456,6 +464,12 @@ def validate(db: Session, batch: ImportBatch, mapping: ImportMapping) -> list[Ch
         if location is not None:
             row.display["Location / room"] = _location_label(location)
 
+        # Name, make, supplier and funding source in their list's spelling,
+        # so the dry run shows what will be saved.
+        for key, value in list_service.canonical_item_fields(db, core, matcher).items():
+            core[key] = value
+            if key in targets:
+                row.display[targets[key].label] = value
         notes = "\n".join(filter(None, [core.pop("notes", None), *extra_notes])) or None
         if notes:
             row.display["Notes"] = notes

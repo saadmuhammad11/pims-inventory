@@ -10,7 +10,9 @@ from app.schemas.maintenance import (
     MaintenanceDue,
     MaintenanceKind,
     MaintenanceRecord,
+    MaintenanceRepair,
     MaintenanceSummary,
+    RepairState,
 )
 from app.services import alerts as alert_service
 from app.services import items as item_service
@@ -53,6 +55,31 @@ def list_maintenance(
         kind=kind,
         within_days=within_days,
         overdue_only=overdue_only,
+        limit=limit,
+        offset=offset,
+    )
+    return Page(items=rows, total=total, limit=limit, offset=offset)
+
+
+@router.get("/maintenance/repairs", summary="Repairs: open ones first")
+def list_maintenance_repairs(
+    user: Viewer,
+    db: DbSession,
+    state: RepairState = "open",
+    department_id: Annotated[
+        int | None, Query(description="Only this department (administrators)")
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Page[MaintenanceRepair]:
+    """Repairs are part of maintenance: every repair logged on an item
+    (`POST /items/{id}/repairs`), with the item. `state`: `open` (default,
+    the longest-open first), `closed` (latest first) or `all`. Close one with
+    `POST /repairs/{id}/close`. Managers and staff see their own department."""
+    rows, total = maintenance.repairs_page(
+        db,
+        department_id=_department(user, department_id),
+        state=state,
         limit=limit,
         offset=offset,
     )

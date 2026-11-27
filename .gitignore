@@ -24,3 +24,8 @@ backend/eval_area/
 !/backend/wheelhouse/README.md
 # Test runner output
 .vitest/
+
+# Hospital data returned by PIMS (never committed)
+/PIMS_Inventory_System_Master*.xlsx
+/PIMS_master_load_*.xlsx
+/OneDrive_*.zip

@@ -1,6 +1,7 @@
 import { admin } from '@/lib/i18n/ur/admin'
 import { areaChecks } from '@/lib/i18n/ur/areaChecks'
 import { common } from '@/lib/i18n/ur/common'
+import { conditionRatings } from '@/lib/i18n/ur/conditionRatings'
 import { dashboard } from '@/lib/i18n/ur/dashboard'
 import { items } from '@/lib/i18n/ur/items'
 import { planning } from '@/lib/i18n/ur/planning'
@@ -16,4 +17,5 @@ export const UR: Record<string, string> = {
   ...admin,
   ...areaChecks,
   ...planning,
+  ...conditionRatings,
 }

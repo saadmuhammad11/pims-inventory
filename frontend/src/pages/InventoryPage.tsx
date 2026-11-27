@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { AuthImage } from '@/components/AuthImage'
 import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, SelectField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
@@ -11,7 +10,7 @@ import { PrintStickers } from '@/features/items/PrintStickers'
 import { queryString, useDownload } from '@/features/reports/api'
 import { ConditionBadge, StatusBadge } from '@/features/items/StatusBadge'
 import type { ItemStatus, ItemSummary } from '@/features/items/types'
-import { locationLabel, useCategories, useDepartments } from '@/features/reference/api'
+import { placeLabel, useCategories, useDepartments } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
 import { useDebounced } from '@/lib/hooks/useDebounced'
 import { useTr } from '@/lib/i18n/tr'
@@ -26,7 +25,6 @@ const FILTER_KEYS = [
   'condition_max',
   'warranty_expiring_days',
   'replacement_candidate',
-  'has_photo',
   'imported',
   'import_batch_id',
 ] as const
@@ -39,26 +37,6 @@ function initialView(): View {
     // fall through to the screen-size default
   }
   return window.matchMedia('(min-width: 768px)').matches ? 'table' : 'cards'
-}
-
-function Thumb({ item, className }: { item: ItemSummary; className: string }) {
-  const { tr } = useTr()
-  if (item.primary_photo_id === null) {
-    return (
-      <div
-        className={`flex items-center justify-center bg-neutral-100 text-[10px] text-neutral-400 ${className}`}
-      >
-        {tr('No photo')}
-      </div>
-    )
-  }
-  return (
-    <AuthImage
-      path={`/photos/${item.primary_photo_id}/thumbnail`}
-      alt=""
-      className={`object-cover ${className}`}
-    />
-  )
 }
 
 /** A small padlock after the name of a record an administrator has locked. */
@@ -90,20 +68,6 @@ function ReplaceBadge() {
       title={tr('Repaired frequently - consider replacing')}
     >
       {tr('Replace?')}
-    </span>
-  )
-}
-
-/** Imported from a register and not photographed yet. */
-function NeedsPhotoBadge({ item }: { item: ItemSummary }) {
-  const { tr } = useTr()
-  if (!item.is_imported || item.primary_photo_id !== null) return null
-  return (
-    <span
-      className="inline-flex rounded-full bg-ai-100 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ai-800"
-      title={tr('Imported from a register - open it to add a photo')}
-    >
-      {tr('No photo yet')}
     </span>
   )
 }
@@ -332,15 +296,6 @@ export function InventoryPage() {
             <option value="true">{tr('Replacement candidates (frequent repairs)')}</option>
           </SelectField>
           <SelectField
-            label={tr('Photos')}
-            value={filterValue('has_photo')}
-            onChange={(e) => update({ has_photo: e.target.value })}
-          >
-            <option value="">{tr('All items')}</option>
-            <option value="false">{tr('No photo yet')}</option>
-            <option value="true">{tr('Has a photo')}</option>
-          </SelectField>
-          <SelectField
             label={tr('How it was added')}
             value={filterValue('import_batch_id') ? 'batch' : filterValue('imported')}
             onChange={(e) => update({ imported: e.target.value, import_batch_id: '' })}
@@ -429,7 +384,6 @@ export function InventoryPage() {
                 key={item.id}
                 className="relative flex gap-3 rounded-xl border border-neutral-200 bg-white p-3"
               >
-                <Thumb item={item} className="size-20 shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <Link
                     to={`/inventory/${item.id}`}
@@ -444,11 +398,13 @@ export function InventoryPage() {
                   <div className="mt-1 truncate text-sm text-neutral-600">
                     {item.department.name} · {makeModel(item)}
                   </div>
+                  <div className="truncate text-xs text-neutral-500">
+                    {placeLabel(item.location, tr)}
+                  </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <StatusBadge status={item.status} />
                     <ConditionBadge rating={item.condition_rating} />
                     {item.is_replacement_candidate && <ReplaceBadge />}
-                    <NeedsPhotoBadge item={item} />
                   </div>
                 </div>
                 <input
@@ -500,7 +456,6 @@ export function InventoryPage() {
                     </td>
                     <td className="px-3 py-2">
                       <Link to={`/inventory/${item.id}`} className="flex items-center gap-3">
-                        <Thumb item={item} className="size-10 shrink-0 rounded-md" />
                         <span>
                           <span className="block font-medium text-neutral-900">
                             {item.name}
@@ -518,11 +473,9 @@ export function InventoryPage() {
                     </td>
                     <td className="px-3 py-2 text-neutral-700">
                       {item.department.name}
-                      {item.location && (
-                        <span className="block text-xs text-neutral-500">
-                          {locationLabel(item.location)}
-                        </span>
-                      )}
+                      <span className="block text-xs text-neutral-500">
+                        {placeLabel(item.location, tr)}
+                      </span>
                     </td>
                     <td className="px-3 py-2">
                       <StatusBadge status={item.status} />
@@ -532,7 +485,6 @@ export function InventoryPage() {
                         </span>
                       )}
                       <span className="mt-1 block empty:hidden">
-                        <NeedsPhotoBadge item={item} />
                       </span>
                     </td>
                     <td className="px-3 py-2">
