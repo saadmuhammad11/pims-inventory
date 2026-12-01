@@ -29,3 +29,8 @@ backend/eval_area/
 /PIMS_Inventory_System_Master*.xlsx
 /PIMS_master_load_*.xlsx
 /OneDrive_*.zip
+
+# Hospital data - never commit (client registers, data-request workbooks)
+/ALL DEPARTMENT CLIENT DATA.zip
+/ALL DEPARTMENT CLIENT DATA/
+/docs/data-request/*.xlsx
