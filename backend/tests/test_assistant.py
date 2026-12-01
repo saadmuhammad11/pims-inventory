@@ -343,6 +343,9 @@ def test_asset_ids_of_other_departments_and_deleted_items_count_as_invented(
     text = f"See {mine.asset_id} and {theirs.asset_id}."
     assert _invented(db, admin, text) == []
     assert _invented(db, staff, text) == [theirs.asset_id]
+    # Any capitals: a lower-case id is checked like the real spelling.
+    assert _invented(db, staff, text.lower()) == [theirs.asset_id]
+    assert _invented(db, admin, "See pims-pmp-2026-999999.") == ["PIMS-PMP-2026-999999"]
     mine.deleted_at = datetime.now(UTC)
     db.flush()
     assert _invented(db, admin, text) == [mine.asset_id]
@@ -437,3 +440,30 @@ def test_an_item_tells_who_to_call_and_what_is_due(client, admin_headers, use_mo
     assert facts["service_contracts"][0]["comes_within_days"] == 2
     assert facts["planned_maintenance"][0]["task"] == "Service"
     assert facts["open_fault_tickets"] == []
+
+
+def test_an_item_shows_only_the_tickets_the_asker_may_open(
+    client, db, admin_headers, staff_headers, use_model, med, department
+):
+    """The ticket API shows a ticket to its reporter, its assignee and who
+    manages it - ANA's item facts follow the same rule."""
+    from app.models.enums import Role
+    from tests.conftest import auth_headers, make_user
+
+    item = register(client, admin_headers, med, department, name="Monitor")
+    colleague = make_user(db, "colleague", Role.STAFF, department_id=department.id)
+    reported = client.post(
+        f"/api/v1/items/{item['id']}/problems",
+        headers=auth_headers(client, colleague),
+        json={"problem_type": "not_working", "note": "No display"},
+    )
+    assert reported.status_code == 201, reported.text
+
+    def tickets_seen(headers: dict) -> list:
+        fake = use_model(call("get_item", asset_id=item["asset_id"]), say("Done."))
+        ask(client, headers, "Tell me about the monitor")
+        return tool_result(fake)["open_fault_tickets"]
+
+    assert tickets_seen(staff_headers) == []  # someone else's report
+    assert len(tickets_seen(auth_headers(client, colleague))) == 1
+    assert len(tickets_seen(admin_headers)) == 1

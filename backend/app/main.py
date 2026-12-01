@@ -1,6 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from sqlalchemy.exc import DataError
 
 from app import __version__
 from app.api.v1.router import api_router
@@ -30,6 +32,31 @@ def _operation_id(route: APIRoute) -> str:
     # operationId == endpoint function name, so generated API clients (mobile,
     # TypeScript) get readable method names like `getHealth`.
     return route.name
+
+
+def _is_nul_character(exc: DataError) -> bool:
+    """Postgres stores no NUL character in text or JSONB: psycopg refuses one
+    in a text value, the server one written as \\u0000 in JSON (22P05)."""
+    return getattr(exc.orig, "sqlstate", None) == "22P05" or "NUL (0x00)" in str(exc.orig)
+
+
+async def _nul_character_handler(request: Request, exc: Exception) -> JSONResponse:
+    """A NUL character in submitted text (any field) is the client's error, a
+    422 - not a 500. Any other DataError is still a server error."""
+    if not isinstance(exc, DataError) or not _is_nul_character(exc):
+        raise exc
+    return JSONResponse(
+        {
+            "detail": [
+                {
+                    "loc": ["body"],
+                    "msg": "Text cannot contain the NUL character (\\u0000)",
+                    "type": "value_error",
+                }
+            ]
+        },
+        status_code=422,
+    )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -62,5 +89,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.middleware("http")(http_guard_middleware)
     app.middleware("http")(request_logging_middleware)
 
+    app.add_exception_handler(DataError, _nul_character_handler)
     app.include_router(api_router, prefix=API_V1_PREFIX, responses=ERROR_RESPONSES)
     return app

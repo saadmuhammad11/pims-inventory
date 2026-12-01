@@ -9,6 +9,7 @@ heading row is and what each column is called.
 
 import csv
 import io
+import math
 import re
 import zipfile
 from dataclasses import dataclass
@@ -40,6 +41,10 @@ def _cell(value: Any) -> Cell:
     if value is None or isinstance(value, bool | int):
         return value
     if isinstance(value, float):
+        if not math.isfinite(value):
+            # inf / nan cannot be stored as JSON: kept as text, so the value
+            # check reports it as unreadable rather than guessing.
+            return str(value)
         return int(value) if value.is_integer() else value
     if isinstance(value, datetime):
         return value.date().isoformat()
@@ -47,7 +52,8 @@ def _cell(value: Any) -> Cell:
         return value.isoformat()
     if isinstance(value, time):
         return value.isoformat(timespec="minutes")
-    text = _SPACE.sub(" ", str(value).replace("\xa0", " ")).strip()
+    # Postgres stores no NUL character in text or JSONB.
+    text = _SPACE.sub(" ", str(value).replace("\xa0", " ").replace("\x00", "")).strip()
     return text or None
 
 

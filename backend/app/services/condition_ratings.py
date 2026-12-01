@@ -150,6 +150,12 @@ def list_experts(
     return [expert_read(row) for row in rows]
 
 
+def _lock_person(db: Session, user_id: int) -> None:
+    """Locks the user's row until the commit without re-reading the object
+    (a refresh would drop changes the user forms have not flushed yet)."""
+    db.execute(select(User.id).where(User.id == user_id).with_for_update())
+
+
 def assign_expert(db: Session, actor: User, user_id: int, category_id: int) -> CategoryExpert:
     errors = []
     person = db.get(User, user_id)
@@ -164,6 +170,10 @@ def assign_expert(db: Session, actor: User, user_id: int, category_id: int) -> C
         errors.append(field_error("category_id", "Not an active category"))
     if errors:
         raise ValidationFailed(errors)
+    # Two assignments of this person at once take turns (the user forms'
+    # `set_expert_categories` locks the same row): the second sees the first
+    # and gets a 409, not the unique index's 500.
+    _lock_person(db, user_id)
     existing = db.scalar(
         select(CategoryExpert).where(
             CategoryExpert.removed_at.is_(None),
@@ -213,6 +223,9 @@ def set_expert_categories(db: Session, actor: User, user: User, category_ids: li
     assignments and ends the others (never deleted). Call
     `check_expert_categories` first; `user` must have an id."""
     wanted = set(category_ids)
+    # Locks the person (see assign_expert): locking only their current rows
+    # would not stop a concurrent insert of the same new category.
+    _lock_person(db, user.id)
     current = db.scalars(
         select(CategoryExpert)
         .where(CategoryExpert.removed_at.is_(None), CategoryExpert.user_id == user.id)

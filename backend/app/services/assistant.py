@@ -51,7 +51,8 @@ MAX_TOOL_ROUNDS = 5
 MAX_ROWS = 15
 MAX_OFFSET = 100_000  # far past any inventory this hospital has
 MAX_SECONDS = 90  # for one whole answer, however many steps it takes
-ASSET_ID = re.compile(r"\bPIMS-[A-Z0-9]{2,8}-\d{4}-\d{6}\b")
+# Any capitals: "pims-icu-2026-000123" in an answer is checked like the real spelling.
+ASSET_ID = re.compile(r"\bPIMS-[A-Z0-9]{2,8}-\d{4}-\d{6}\b", re.IGNORECASE)
 
 PERSONA = """You are ANA, the assistant built into the PIMS Asset Management System, made by TMC \
 for the Pakistan Institute of Medical Sciences (PIMS), Islamabad. The system is the hospital's \
@@ -395,7 +396,7 @@ def _item_facts(run: _Run, item: Item) -> dict[str, Any]:
         "notes": item.notes,
         "photos": len(item.photos),
         "locked": item.locked_at is not None,
-        "registered_on": item.created_at.date(),
+        "registered_on": clock.local_date(item.created_at),
         # Who to call, what is due, what is open - read-only, as the item page shows them.
         "service_contracts": [
             {
@@ -419,6 +420,8 @@ def _item_facts(run: _Run, item: Item) -> dict[str, Any]:
             for t in pm_service.item_schedule(run.db, item)
             if t.is_active
         ],
+        # Only the tickets this person could open themselves (reported, assigned
+        # or managed) - the same rule as GET /tickets/{id}.
         "open_fault_tickets": [
             {"number": ticket_service.number(t.id), "status": t.status.value}
             for t in run.db.scalars(
@@ -426,6 +429,7 @@ def _item_facts(run: _Run, item: Item) -> dict[str, Any]:
                     Ticket.item_id == item.id, Ticket.status.not_in(ticket_service.CLOSED)
                 )
             )
+            if ticket_service.can_see(run.user, t)
         ],
         "repairs": {
             "count": repairs,
@@ -746,7 +750,8 @@ def _tickets(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
                         "number": t.number, "status": t.status, "asset_id": t.item.asset_id,
                         "item": t.item.name, "department": t.item.department,
                         "problem": t.problem_type, "note": t.note,
-                        "reported": t.created_at.date(), "reported_by": t.reported_by.full_name,
+                        "reported": clock.local_date(t.created_at),
+                        "reported_by": t.reported_by.full_name,
                         "assigned_to": t.assignee.full_name if t.assignee else None,
                     }
                     for t in rows

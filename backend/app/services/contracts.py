@@ -165,6 +165,9 @@ def update(db: Session, contract: Contract, body: ContractUpdate) -> None:
 
 def add_items(db: Session, contract: Contract, item_ids: list[int]) -> None:
     wanted = _check_items(db, item_ids)
+    # Two additions to one contract at once take turns, so the second sees
+    # the first's links instead of hitting the unique index (a 500).
+    db.execute(select(Contract.id).where(Contract.id == contract.id).with_for_update())
     already = set(
         db.scalars(
             select(ContractItem.item_id).where(

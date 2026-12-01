@@ -5,7 +5,9 @@ backend/wheelhouse, so the image build does not have to download them.
     make wheels         runs it on its own
 
 It runs inside a python:3.12-slim container (nothing is installed on the
-host) with the project mounted at /work.
+host), as the operator's user, with only this script, backend/uv.lock and
+backend/wheelhouse mounted under /work - not the whole project, which holds
+.env and the certificate authority's private key.
 
 The link here limits each connection to a few kB/s, but not the number of
 connections. So each file is fetched as many 1 MB ranges in parallel, every

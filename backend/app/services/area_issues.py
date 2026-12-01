@@ -179,15 +179,23 @@ def is_evidence_for(db: Session, photo_id: int, user_id: int) -> bool:
 # --- opening ----------------------------------------------------------------------
 
 
-def open_issue_for(db: Session, location_id: int, checklist_item_id: int) -> AreaIssue | None:
-    """The issue already being tracked for this problem at this place, if any."""
-    return db.scalar(
-        select(AreaIssue).where(
-            AreaIssue.location_id == location_id,
-            AreaIssue.checklist_item_id == checklist_item_id,
-            AreaIssue.status.in_(NOT_CLOSED),
-        )
+def open_issue_for(
+    db: Session, location_id: int, checklist_item_id: int, *, lock: bool = False
+) -> AreaIssue | None:
+    """The issue already being tracked for this problem at this place, if any.
+
+    `lock`: before attaching evidence to it. The row stays locked until the
+    commit, and an issue closed while this waited is not returned (Postgres
+    checks the condition again on the row it waited for) - so a flag is never
+    attached to an issue that is closing."""
+    query = select(AreaIssue).where(
+        AreaIssue.location_id == location_id,
+        AreaIssue.checklist_item_id == checklist_item_id,
+        AreaIssue.status.in_(NOT_CLOSED),
     )
+    if lock:
+        query = query.with_for_update().execution_options(populate_existing=True)
+    return db.scalar(query)
 
 
 def add_evidence(

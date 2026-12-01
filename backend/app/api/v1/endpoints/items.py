@@ -305,7 +305,7 @@ def update_item(item_id: int, body: ItemUpdate, user: Viewer, db: DbSession) -> 
     department and location are changed with `POST /items/{id}/status-changes`
     and `POST /items/{id}/transfers`, not here. The asset id never changes."""
     item = _load(db, item_id, user)
-    _run(lambda: lifecycle.ensure_mutable(item))
+    _run(lambda: lifecycle.ensure_mutable(item, viewer=user))
     if not can_edit_item(user, item):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
@@ -357,7 +357,7 @@ def lock_item(
     db: DbSession,
 ) -> ItemDetail:
     item = _load(db, item_id, user)
-    _run(lambda: lifecycle.ensure_mutable(item))
+    _run(lambda: lifecycle.ensure_mutable(item, viewer=user))
     if item.locked_at is None:
         item.locked_at = datetime.now(UTC)
         item.locked_by_id = user.id
@@ -372,7 +372,7 @@ def unlock_item(
     db: DbSession,
 ) -> ItemDetail:
     item = _load(db, item_id, user)
-    _run(lambda: lifecycle.ensure_mutable(item))
+    _run(lambda: lifecycle.ensure_mutable(item, viewer=user))
     if item.locked_at is not None:
         item.locked_at = None
         item.locked_by_id = None

@@ -16,5 +16,5 @@
 
 ## Good to know
 - Only one request per item can be waiting at a time.
-- A disposed item becomes read-only: no more changes or repairs.
+- A disposed item becomes read-only: no more changes or repairs. Its open repairs are closed and its open fault tickets cancelled.
 - Every change is kept in the item's **Status history**.

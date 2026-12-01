@@ -84,6 +84,32 @@ def _apply_status(
     if new_status == ItemStatus.DISPOSED:
         # Nothing further can happen to a disposed item.
         _cancel_pending(db, item, "Cancelled automatically: the item was disposed", keep=request)
+        _close_open_repairs(db, item, user)
+
+
+def _close_open_repairs(db: Session, item: Item, user: User) -> None:
+    """A disposed item is read-only, so a repair left open on it could never be
+    closed, nor its fault ticket resolved or cancelled - and it would go on
+    counting as downtime to today. Close each one now (the day of disposal
+    ends its downtime) and cancel its ticket."""
+    from app.services import tickets  # tickets -> lifecycle: import late
+
+    repairs = db.scalars(
+        select(RepairLog)
+        .where(
+            RepairLog.item_id == item.id,
+            RepairLog.closed_at.is_(None),
+            RepairLog.deleted_at.is_(None),
+        )
+        .order_by(RepairLog.id)
+        .with_for_update()
+    )
+    for repair in repairs:
+        repair.closed_at = datetime.now(UTC)
+        repair.closed_by_id = user.id
+        if repair.downtime_days is None:
+            repair.downtime_days = max((clock.today() - repair.repair_date).days, 0)
+        tickets.on_item_disposed(db, repair, user)
 
 
 def _cancel_pending(

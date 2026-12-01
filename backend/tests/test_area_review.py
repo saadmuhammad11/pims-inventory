@@ -721,3 +721,26 @@ def test_a_flag_is_decided_once(
     assert late.status_code == 409
     again = client.post(f"{BASE}/flags/{flag_id}/confirm", json={}, headers=admin_headers)
     assert again.status_code == 409
+
+
+def test_changing_an_issue_locks_it_first(
+    client: TestClient, db: Session, admin_headers: dict, issue_id: int
+) -> None:
+    """Two people changing one issue at once must take turns: a close and a
+    reopen racing each other, or two "after" photos, cannot both pass."""
+    from sqlalchemy import event
+
+    statements: list[str] = []
+    listen = lambda conn, cursor, statement, *rest: statements.append(statement)  # noqa: E731
+    engine = db.get_bind().engine
+    event.listen(engine, "before_cursor_execute", listen)
+    try:
+        started = client.post(
+            f"/api/v1/area-checks/issues/{issue_id}/status",
+            json={"status": "in_progress"},
+            headers=admin_headers,
+        )
+    finally:
+        event.remove(engine, "before_cursor_execute", listen)
+    assert started.status_code == 200, started.text
+    assert any("FROM area_issues" in sql and "FOR UPDATE" in sql for sql in statements)

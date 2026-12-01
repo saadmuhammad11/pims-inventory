@@ -140,7 +140,7 @@ def _cell(sheet: WriteOnlyWorksheet, value: Any) -> Cell | None:
         cell.value = float(value)
         cell.number_format = MONEY_FORMAT
     elif isinstance(value, datetime):
-        cell.value = value.date()
+        cell.value = clock.local_date(value)
         cell.number_format = DATE_FORMAT
     elif isinstance(value, date):
         cell.value = value
@@ -216,7 +216,7 @@ def _write(sheet: Worksheet, row: int, column: int, value: Any) -> None:
         cell.value = float(value)
         cell.number_format = MONEY_FORMAT
     elif isinstance(value, datetime):
-        cell.value = value.date()
+        cell.value = clock.local_date(value)
         cell.number_format = DATE_FORMAT
     elif isinstance(value, date):
         cell.value = value

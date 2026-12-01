@@ -769,6 +769,7 @@ def test_dashboard_compares_with_the_start_of_the_month(
 ) -> None:
     from datetime import datetime, timedelta
 
+    from app.db.history import allow_backdating
     from app.models import Item, StatusHistory
 
     board = get(client, admin_headers, "/reports/dashboard").json()
@@ -778,6 +779,7 @@ def test_dashboard_compares_with_the_start_of_the_month(
     moved = register(client, admin_headers, med, icu)
     register(client, admin_headers, med, icu)  # registered this month
     long_ago = datetime.now(get_settings().timezone) - timedelta(days=70)
+    allow_backdating(db)
     for item in (old, moved):
         db.get(Item, item["id"]).created_at = long_ago
         for row in db.query(StatusHistory).filter_by(item_id=item["id"]):

@@ -166,7 +166,7 @@ class AreaCheckAssignment(CreatedAtMixin, Base):
     round_id: Mapped[int] = mapped_column(ForeignKey("area_check_rounds.id"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     # The person's department then (compliance is reported per department).
-    department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"))
+    department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True)
     status: Mapped[AssignmentStatus] = mapped_column(
         str_enum(AssignmentStatus, "status"),
         server_default=AssignmentStatus.PENDING.value,
@@ -174,7 +174,9 @@ class AreaCheckAssignment(CreatedAtMixin, Base):
     )
     notified_at: Mapped[datetime | None]
     reminded_at: Mapped[datetime | None]
-    submission_id: Mapped[int | None] = mapped_column(ForeignKey("area_check_submissions.id"))
+    submission_id: Mapped[int | None] = mapped_column(
+        ForeignKey("area_check_submissions.id"), index=True
+    )
 
     round: Mapped[AreaCheckRound] = relationship()
 
@@ -365,9 +367,11 @@ class AreaIssue(TimestampMixin, Base):
     overdue_notified_at: Mapped[datetime | None]
     # Equipment issues: the inventory item concerned, and a repair logged for it.
     item_id: Mapped[int | None] = mapped_column(ForeignKey("items.id"), index=True)
-    repair_log_id: Mapped[int | None] = mapped_column(ForeignKey("repair_logs.id"))
+    repair_log_id: Mapped[int | None] = mapped_column(ForeignKey("repair_logs.id"), index=True)
     # The latest "after" check (see AreaCheckSubmission.purpose).
-    after_submission_id: Mapped[int | None] = mapped_column(ForeignKey("area_check_submissions.id"))
+    after_submission_id: Mapped[int | None] = mapped_column(
+        ForeignKey("area_check_submissions.id"), index=True
+    )
     resolved_at: Mapped[datetime | None]
     closed_at: Mapped[datetime | None]
 
@@ -394,7 +398,7 @@ class AreaIssueEvidence(CreatedAtMixin, Base):
     id: Mapped[intpk]
     issue_id: Mapped[int] = mapped_column(ForeignKey("area_issues.id"), index=True)
     photo_id: Mapped[int] = mapped_column(ForeignKey("area_check_photos.id"), index=True)
-    flag_id: Mapped[int | None] = mapped_column(ForeignKey("area_check_flags.id"))
+    flag_id: Mapped[int | None] = mapped_column(ForeignKey("area_check_flags.id"), index=True)
     kind: Mapped[EvidenceKind] = mapped_column(str_enum(EvidenceKind, "kind"))
 
     issue: Mapped[AreaIssue] = relationship(back_populates="evidence")
@@ -409,7 +413,9 @@ class AreaIssueEvent(CreatedAtMixin, Base):
 
     id: Mapped[intpk]
     issue_id: Mapped[int] = mapped_column(ForeignKey("area_issues.id"), index=True)
-    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))  # NULL = the system
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )  # NULL = the system
     kind: Mapped[IssueEventKind] = mapped_column(str_enum(IssueEventKind, "kind"))
     from_value: Mapped[str | None]
     to_value: Mapped[str | None]

@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.v1.endpoints import area_capture as area_capture_endpoint
 from app.models import (
     AreaCheckAssignment,
     AreaCheckPhoto,
@@ -404,6 +405,24 @@ def test_no_database_connection_is_held_while_faces_are_blurred(
     monkeypatch.setattr(area_capture, "prepare_photo", watched)
     assert upload(client, staff_headers, scene(31)).status_code == 201
     assert seen == [False], "the upload still held a transaction open while blurring"
+
+
+def test_no_database_connection_is_held_while_the_photo_arrives(
+    client: TestClient, staff_headers: dict, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A slow phone sends its photo for up to RECEIVE_SECONDS, and more uploads
+    may wait at once than the pool has connections. Loading the user opened a
+    transaction; it must be closed before the body is read."""
+    seen: list[bool] = []
+    real = area_capture_endpoint._read_body
+
+    async def watched(request: object) -> bytes:
+        seen.append(db.in_transaction())
+        return await real(request)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(area_capture_endpoint, "_read_body", watched)
+    assert upload(client, staff_headers, scene(32)).status_code == 201
+    assert seen == [False], "the upload held a transaction open while receiving the photo"
 
 
 def test_upload_is_refused_when_faces_cannot_be_checked(

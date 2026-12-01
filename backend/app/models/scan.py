@@ -23,7 +23,7 @@ class ItemSighting(CreatedAtMixin, Base):
 
     id: Mapped[intpk]
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
-    location_id: Mapped[int] = mapped_column(ForeignKey("locations.id"))
+    location_id: Mapped[int] = mapped_column(ForeignKey("locations.id"), index=True)
     # Was it where the inventory says it is, at that moment?
     matches_registered: Mapped[bool]
     seen_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
@@ -42,8 +42,8 @@ class ProblemReport(CreatedAtMixin, Base):
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     problem_type: Mapped[ProblemType] = mapped_column(str_enum(ProblemType, "problem_type"))
     note: Mapped[str | None]
-    photo_id: Mapped[int | None] = mapped_column(ForeignKey("item_photos.id"))
-    repair_log_id: Mapped[int] = mapped_column(ForeignKey("repair_logs.id"))
+    photo_id: Mapped[int | None] = mapped_column(ForeignKey("item_photos.id"), index=True)
+    repair_log_id: Mapped[int] = mapped_column(ForeignKey("repair_logs.id"), index=True)
     reported_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
     photo: Mapped[ItemPhoto | None] = relationship()
@@ -101,7 +101,9 @@ class VerificationEntry(CreatedAtMixin, Base):
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     outcome: Mapped[VerificationOutcome] = mapped_column(str_enum(VerificationOutcome, "outcome"))
     # Where the inventory said the item was when it was scanned (or found missing).
-    registered_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))
+    registered_location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("locations.id"), index=True
+    )
     scanned_at: Mapped[datetime | None]
     scanned_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     # "Look into this" - set from the results; the note says why.

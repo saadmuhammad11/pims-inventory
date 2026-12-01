@@ -131,3 +131,43 @@ def test_the_item_filter_of_the_activity_log_and_the_scan_lookup_can_use_an_inde
     )
     assert "items_asset_id" in plan and "Seq Scan" not in plan
     assert db.scalar(select(text("1"))) == 1
+
+
+def test_every_enum_check_constraint_allows_exactly_the_enum_values(db: Session) -> None:
+    """`alembic check` does not compare CHECK constraints: an enum value added
+    in Python without a migration for its CHECK would pass every other test
+    and fail in use (and one removed would linger in the database)."""
+    import re
+
+    from sqlalchemy import Enum, text
+
+    from app.db.base import Base
+
+    definitions = {
+        name: definition
+        for name, definition in db.execute(
+            text(
+                "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint "
+                "WHERE contype = 'c' AND connamespace = current_schema()::regnamespace"
+            )
+        )
+    }
+    checked, wrong = 0, []
+    for table in Base.metadata.sorted_tables:
+        for column in table.columns:
+            kind = column.type
+            if not isinstance(kind, Enum) or kind.native_enum or kind.enum_class is None:
+                continue
+            name = f"ck_{table.name}_{kind.name}"
+            if name not in definitions:
+                wrong.append(f"{table.name}.{column.name}: no CHECK constraint {name}")
+                continue
+            allowed = set(re.findall(r"'([^']*)'", definitions[name]))
+            expected = {member.value for member in kind.enum_class}
+            if allowed != expected:
+                wrong.append(
+                    f"{name}: database allows {sorted(allowed)}, the enum has {sorted(expected)}"
+                )
+            checked += 1
+    assert checked > 20, checked  # the test is looking at the real columns
+    assert not wrong, "\n".join(wrong)

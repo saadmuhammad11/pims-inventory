@@ -120,9 +120,16 @@ def detail(db: Session, ticket: Ticket, user: User) -> TicketDetail:
 
 
 def load(db: Session, ticket_id: int, user: User, *, lock: bool = False) -> Ticket | None:
+    """`lock`: for a change. The item's row is locked first, then the ticket's -
+    the order closing or removing a repair takes (item, repair, then the
+    ticket in `_for_repair`). Locking the ticket first deadlocked against it."""
     query = select(Ticket).where(Ticket.id == ticket_id).options(*LOAD)
     if lock:
-        query = query.with_for_update(of=Ticket)
+        item_id = db.scalar(select(Ticket.item_id).where(Ticket.id == ticket_id))
+        if item_id is None:
+            return None
+        db.execute(select(Item.id).where(Item.id == item_id).with_for_update())
+        query = query.with_for_update(of=Ticket).execution_options(populate_existing=True)
     ticket = db.scalar(query)
     if ticket is None or ticket.item.deleted_at is not None or not can_see(user, ticket):
         return None
@@ -315,6 +322,18 @@ def on_repair_removed(db: Session, repair: RepairLog, user: User) -> None:
     ticket.closed_at = datetime.now(UTC)
     _event(db, ticket, user, TicketEventKind.CANCELLED, status=ticket.status,
            text="The repair entry was removed")  # fmt: skip
+
+
+def on_item_disposed(db: Session, repair: RepairLog, user: User) -> None:
+    """The item was disposed with this repair open: the fault was not fixed,
+    so the ticket is cancelled, not resolved."""
+    ticket = _for_repair(db, repair)
+    if ticket is None or ticket.status in CLOSED:
+        return
+    ticket.status = TicketStatus.CANCELLED
+    ticket.closed_at = datetime.now(UTC)
+    _event(db, ticket, user, TicketEventKind.CANCELLED, status=ticket.status,
+           text="The item was disposed")  # fmt: skip
 
 
 # --- telling people (after the commit) --------------------------------------------------

@@ -108,7 +108,7 @@ def record_maintenance(
     item = item_service.get_item(db, item_id)
     if item is None or not can_view_item(user, item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Item not found")
-    run_service(lambda: maintenance.record(db, item, body))
+    run_service(lambda: maintenance.record(db, item, body, viewer=user))
     db.flush()
     # Closes the alert the old date had raised (and raises the new date's, if
     # it is already inside its lead time) - for this item only, not the whole

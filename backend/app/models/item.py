@@ -65,7 +65,7 @@ class VoidedAssetNumber(CreatedAtMixin, Base):
     year: Mapped[int] = mapped_column(Integer)
     number: Mapped[int] = mapped_column(Integer)
     reason: Mapped[str]
-    import_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.id"))
+    import_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.id"), index=True)
 
 
 class Item(TimestampMixin, SoftDeleteMixin, Base):
@@ -117,7 +117,9 @@ class Item(TimestampMixin, SoftDeleteMixin, Base):
     # What AI suggested and whether the user kept it, per field:
     # {"manufacturer": {"value": "Dell", "confidence": 0.93, "user_changed": false},
     #  "custom.screen_size": {...}}. Written once, at registration.
-    ai_extraction_id: Mapped[int | None] = mapped_column(ForeignKey("ai_extractions.id"))
+    ai_extraction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("ai_extractions.id"), index=True
+    )
     ai_filled_fields: Mapped[dict[str, Any]] = mapped_column(
         JSONB, server_default=text("'{}'::jsonb"), default=dict
     )
@@ -274,14 +276,16 @@ class Transfer(Base):
 
     id: Mapped[intpk]
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
-    from_department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"))
-    from_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))
-    to_department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"))
-    to_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))
+    from_department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"), index=True)
+    from_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"), index=True)
+    to_department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"), index=True)
+    to_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"), index=True)
     reason: Mapped[str | None]
     transferred_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     transferred_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    change_request_id: Mapped[int | None] = mapped_column(ForeignKey("change_requests.id"))
+    change_request_id: Mapped[int | None] = mapped_column(
+        ForeignKey("change_requests.id"), index=True
+    )
 
     from_department: Mapped[Department] = relationship(foreign_keys=[from_department_id])
     from_location: Mapped[Location | None] = relationship(foreign_keys=[from_location_id])
@@ -304,7 +308,9 @@ class StatusHistory(Base):
     reason: Mapped[str | None]
     changed_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     changed_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    change_request_id: Mapped[int | None] = mapped_column(ForeignKey("change_requests.id"))
+    change_request_id: Mapped[int | None] = mapped_column(
+        ForeignKey("change_requests.id"), index=True
+    )
 
     changed_by: Mapped[User] = relationship()
     change_request: Mapped["ChangeRequest | None"] = relationship()
@@ -330,12 +336,12 @@ class ChangeRequest(Base):
 
     # Where the item was when the request was made (for display).
     from_status: Mapped[ItemStatus | None] = mapped_column(str_enum(ItemStatus, "from_status"))
-    from_department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"))
-    from_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))
+    from_department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True)
+    from_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"), index=True)
     # What is being asked for: target_status for a status change, to_* for a transfer.
     target_status: Mapped[ItemStatus | None] = mapped_column(str_enum(ItemStatus, "target_status"))
-    to_department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"))
-    to_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))
+    to_department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True)
+    to_location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"), index=True)
 
     decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None]

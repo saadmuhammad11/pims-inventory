@@ -181,7 +181,7 @@ def delete_photo(photo_id: int, user: Viewer, db: DbSession) -> None:
     else:
         item = item_service.get_item(db, photo.item_id, include_deleted=True)
         if item is not None:
-            run_service(lambda: lifecycle.ensure_mutable(item))
+            run_service(lambda: lifecycle.ensure_mutable(item, viewer=user))
         allowed = item is not None and can_edit_item(user, item)
     if not allowed:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="You cannot remove this photo")

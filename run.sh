@@ -316,23 +316,39 @@ $(ls -1t backups/db/pims-*.dump 2>/dev/null | head -n 10 | sed 's/^/         /' 
   step "Bringing the restored database up to date"
   migrate run --rm --no-deps -T backend
 
-  step "Starting the application"
-  "${COMPOSE[@]}" up -d
-  wait_for_backend
+  local photos_failed=0
   if [ -d backups/photos ] && [ -n "$(ls -A backups/photos 2>/dev/null)" ]; then
     # Item photos are copied back over the photo store: a file that is
     # already there is replaced by the same picture (a stored photo never
     # changes), and nothing is removed. Area-check photos are never copied
     # back - they are deleted on a retention schedule and must not return.
-    local entry copied=0
-    if "${COMPOSE[@]}" exec -T backend sh -c 'ls /data/photos >/dev/null'; then
-      for entry in backups/photos/* backups/photos/.[!.]*; do
-        [ -e "$entry" ] || continue
-        [ "$(basename "$entry")" = "area-checks" ] && continue
-        "${COMPOSE[@]}" cp "$entry" backend:/data/photos/ >/dev/null 2>&1 && copied=1
-      done
+    # The copy runs in a one-off backend container as the backend's own user,
+    # so the files belong to the user that reads them (`docker cp` would
+    # make them root's, unreadable by the API).
+    step "Copying item photos back from backups/photos"
+    if "${COMPOSE[@]}" run --rm --no-deps -T -u "${HOST_UID}:${HOST_GID}" \
+        -v "$PWD/backups/photos:/restore:ro" --entrypoint /bin/sh backend -c '
+          set -e
+          n=0
+          for entry in /restore/* /restore/.[!.]*; do
+            [ -e "$entry" ] || continue
+            [ "$(basename "$entry")" = "area-checks" ] && continue
+            cp -a "$entry" /data/photos/
+            n=$((n + 1))
+          done
+          echo "Item photos copied back ($(find /data/photos -path /data/photos/area-checks -prune -o -type f -print | wc -l) files in the store)"'; then
+      :
+    else
+      photos_failed=1
     fi
-    [ "$copied" = "0" ] || echo "Item photos from backups/photos copied back"
+  fi
+
+  step "Starting the application"
+  "${COMPOSE[@]}" up -d
+  wait_for_backend
+  if [ "$photos_failed" = "1" ]; then
+    die "The database was restored and the system is running, but copying the item photos back FAILED (see the error above).
+       Items will show missing photos until it succeeds. Fix the cause, then run the restore again."
   fi
   printf '\n%s%sRestored.%s Everyone must sign in again if the backup predates their session.\n\n' "$BOLD" "$GREEN" "$OFF"
 }
@@ -418,8 +434,14 @@ step "Fetching large Python packages"
 # (resumable, checked against uv.lock); the build then installs from there.
 # Not fatal: without them the build downloads everything itself, slowly.
 mkdir -p backend/wheelhouse
-if docker run --rm -v "$PWD":/work -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
-  python:3.12-slim python /work/scripts/fetch_wheels.py; then
+# The container sees only what it needs - the lock file and the wheelhouse,
+# not the project (which holds .env and the CA's private key) - runs as the
+# operator, not root, and uses the backend's pinned base image.
+if docker run --rm -u "$(id -u):$(id -g)" \
+  -v "$PWD/scripts/fetch_wheels.py:/work/scripts/fetch_wheels.py:ro" \
+  -v "$PWD/backend/uv.lock:/work/backend/uv.lock:ro" \
+  -v "$PWD/backend/wheelhouse:/work/backend/wheelhouse" \
+  python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b python /work/scripts/fetch_wheels.py; then
   echo "Large packages are ready"
 else
   echo "Some packages could not be fetched ahead: the build will download them itself"

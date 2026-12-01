@@ -260,3 +260,29 @@ def test_compliance_counts_on_time_late_and_overdue(
     assert totals["compliance_percent"] == round(100 / 3, 1)
     assert report.json()["by_category"][0]["name"] == "Ventilators"
     assert client.get(f"{API}/reports/pm-compliance", headers=staff_headers).status_code == 403
+
+
+def test_a_disposed_items_maintenance_records_cannot_be_removed(
+    client: TestClient, admin_headers: dict, department: Department, vents: Category
+) -> None:
+    """Disposed items are read-only for everyone, administrators included."""
+    service = task(client, admin_headers, vents, "Preventive service", 6)
+    vent = create(
+        client,
+        admin_headers,
+        {"category_id": vents.id, "department_id": department.id, "name": "V"},
+    )
+    done = client.post(
+        f"{API}/items/{vent['id']}/pm/{service['id']}/records",
+        headers=admin_headers,
+        json={"done_on": str(clock.today())},
+    )
+    assert done.status_code == 201, done.text
+    disposed = client.post(
+        f"{API}/items/{vent['id']}/status-changes",
+        headers=admin_headers,
+        json={"status": "disposed", "reason": "Scrapped"},
+    )
+    assert disposed.status_code == 200, disposed.text
+    refused = client.delete(f"{API}/pm-records/{done.json()['id']}", headers=admin_headers)
+    assert refused.status_code == 409, refused.text

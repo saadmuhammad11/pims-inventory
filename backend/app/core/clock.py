@@ -15,3 +15,12 @@ def now() -> datetime:
 
 def today() -> date:
     return now().date()
+
+
+def local_date(moment: datetime) -> date:
+    """The hospital's calendar day of a stored timestamp (stored in UTC: its
+    own `.date()` is a day early for the first hours of the local day). A
+    naive value is taken as already local."""
+    if moment.tzinfo is None:
+        return moment.date()
+    return moment.astimezone(get_settings().timezone).date()

@@ -170,7 +170,7 @@ def confirm(
     if severity is not None:
         flag.severity = severity
     saved: list[Notification] = []
-    issue = area_issues.open_issue_for(db, flag.location_id, flag.checklist_item_id)
+    issue = area_issues.open_issue_for(db, flag.location_id, flag.checklist_item_id, lock=True)
     if issue is not None:
         area_issues.add_evidence(db, issue, flag.photo_id, EvidenceKind.BEFORE, user, flag)
         _decide(flag, FlagDecision.ATTACHED, user, note)
@@ -185,7 +185,9 @@ def confirm(
             # joins that issue, as it would have a second later.
             if "uq_area_issues_one_open_per_location_item" not in str(exc.orig):
                 raise
-            issue = area_issues.open_issue_for(db, flag.location_id, flag.checklist_item_id)
+            issue = area_issues.open_issue_for(
+                db, flag.location_id, flag.checklist_item_id, lock=True
+            )
             if issue is None:
                 raise Conflict("This problem is already being tracked. Try again.") from None
             area_issues.add_evidence(db, issue, flag.photo_id, EvidenceKind.BEFORE, user, flag)

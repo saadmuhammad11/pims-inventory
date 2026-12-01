@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
-from app.models import Item, RepairLog
+from app.models import Item, RepairLog, User
 from app.models.enums import AlertType
 from app.schemas.alerts import ItemRef
 from app.schemas.lifecycle import RepairRead
@@ -209,7 +209,7 @@ def repairs_page(
     }
     rows = []
     for repair in repairs:
-        until = repair.closed_at.date() if repair.closed_at else today
+        until = clock.local_date(repair.closed_at) if repair.closed_at else today
         rows.append(
             MaintenanceRepair(
                 **RepairRead.model_validate(repair).model_dump(),
@@ -220,11 +220,18 @@ def repairs_page(
     return rows, total
 
 
-def record(db: Session, item: Item, body: MaintenanceRecord, today: date | None = None) -> Item:
+def record(
+    db: Session,
+    item: Item,
+    body: MaintenanceRecord,
+    today: date | None = None,
+    *,
+    viewer: User | None = None,
+) -> Item:
     """Writes the work into the item: when it was done and when it is next
     due. The item is changed through the ORM, so the audit trail has it. The
-    caller commits."""
-    lifecycle.ensure_mutable(item)
+    caller commits. `viewer`: the person recording (see `ensure_mutable`)."""
+    lifecycle.ensure_mutable(item, viewer=viewer)
     today = today or clock.today()
     kind = KINDS[body.kind]
     if current_due_date(item, SOURCE_BY_TYPE[kind.alert_type]) is None and not _tracks(item, kind):

@@ -60,7 +60,7 @@ class PmItemSetting(TimestampMixin, Base):
 
     id: Mapped[intpk]
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
-    task_id: Mapped[int] = mapped_column(ForeignKey("pm_tasks.id"))
+    task_id: Mapped[int] = mapped_column(ForeignKey("pm_tasks.id"), index=True)
     # NULL = the task's own interval.
     interval_months: Mapped[int | None] = mapped_column(SmallInteger)
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
@@ -78,7 +78,7 @@ class PmRecord(CreatedAtMixin, Base):
 
     id: Mapped[intpk]
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
-    task_id: Mapped[int] = mapped_column(ForeignKey("pm_tasks.id"))
+    task_id: Mapped[int] = mapped_column(ForeignKey("pm_tasks.id"), index=True)
     done_on: Mapped[date]
     # The day it was due when it was done: what on time / late is judged by.
     due_on: Mapped[date]
@@ -101,6 +101,6 @@ class PmDueNotice(CreatedAtMixin, Base):
 
     id: Mapped[intpk]
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
-    task_id: Mapped[int] = mapped_column(ForeignKey("pm_tasks.id"))
+    task_id: Mapped[int] = mapped_column(ForeignKey("pm_tasks.id"), index=True)
     due_on: Mapped[date]
     level: Mapped[str]  # "due_soon" | "overdue"

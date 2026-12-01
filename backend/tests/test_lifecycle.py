@@ -350,6 +350,10 @@ def test_open_repair_cannot_be_closed_once_the_item_is_disposed(
     repair = log_repair(client, staff_headers, item)
     change_status(client, admin_headers, item, "disposed")
     post(client, staff_headers, f"/repairs/{repair['id']}/close", expect=409)
+    # Disposal closed it: otherwise it would stay open for ever, counting as downtime.
+    [closed] = timeline(client, staff_headers, item, "repairs")
+    assert closed["is_open"] is False
+    assert get_item(client, staff_headers, item)["open_repair_count"] == 0
 
 
 # --- transfers -----------------------------------------------------------------------------

@@ -13,6 +13,7 @@ import {
   pushSupport,
   subscribeBrowser,
   UntrustedCertificateError,
+  unsubscribeBrowser,
 } from '@/lib/push/device'
 
 // Mirrors the OpenAPI schemas NotificationRead, NotificationSummary, PushConfig,
@@ -160,6 +161,8 @@ export function describeTest(result: TestResult, self: boolean, tr: Tr = EN): st
 //   off.<user>    "1": the user switched push off here - do not switch it back on for them
 //   later.<user>  when they answered "Not now" to the prompt
 //   id.<user>     the server's id for this device's subscription, to remove it at sign-out
+//   owner         the user this browser's subscription was last registered for (the
+//                 server gives a device to whoever registered it last)
 
 const SNOOZE_MS = 7 * 24 * 3600_000
 
@@ -170,6 +173,7 @@ async function registerDevice(userId: number, subscription: PushSubscription): P
     device_label: deviceLabel(),
   })
   deviceMemory.set(`id.${userId}`, String(device.id))
+  deviceMemory.set('owner', String(userId))
 }
 
 /**
@@ -194,6 +198,21 @@ export async function releaseDevice(userId: number): Promise<void> {
   if (!id) return
   deviceMemory.remove(`id.${userId}`)
   await api.delete<void>(`/push/subscriptions/${id}`).catch(() => undefined)
+}
+
+/**
+ * When a session ends by itself (idle too long, signed out elsewhere) the token
+ * no longer works, so the server cannot be asked to forget the device. Instead
+ * this browser's subscription is cancelled - if it is this user's: the push
+ * service then refuses it, and the server deletes it at its next push. The
+ * next person to sign in here gets a new one (`syncDevice`).
+ */
+export async function abandonDevice(userId: number): Promise<void> {
+  const id = deviceMemory.get(`id.${userId}`)
+  deviceMemory.remove(`id.${userId}`)
+  if (!id || deviceMemory.get('owner') !== String(userId)) return
+  deviceMemory.remove('owner')
+  await unsubscribeBrowser().catch(() => undefined)
 }
 
 export type DeviceState =

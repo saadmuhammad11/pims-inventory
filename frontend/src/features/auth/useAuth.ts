@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 
 import type { CurrentUser, Permission } from '@/features/auth/types'
-import { releaseDevice } from '@/features/notifications/api'
+import { abandonDevice, releaseDevice } from '@/features/notifications/api'
 import { api, type TokenPair } from '@/lib/api/client'
 import {
   clearTokens,
@@ -29,6 +29,24 @@ export function useAuth() {
     staleTime: 5 * 60_000,
   })
   const user = isAuthenticated ? (me.data ?? null) : null
+
+  // The session ended without `logout` (idle too long, the refresh refused):
+  // on a shared ward phone the next person must not see this user's cached
+  // data or get their notifications. Every caller of this hook runs this; both
+  // steps are safe to repeat, and after `logout` (which releases the device
+  // while its token still works) abandonDevice finds nothing left to do.
+  const lastUserId = useRef<number | null>(null)
+  useEffect(() => {
+    if (user) {
+      lastUserId.current = user.id
+      return
+    }
+    if (isAuthenticated || lastUserId.current === null) return
+    const endedId = lastUserId.current
+    lastUserId.current = null
+    queryClient.clear()
+    void abandonDevice(endedId)
+  }, [isAuthenticated, user, queryClient])
 
   const login = useCallback(
     async (username: string, password: string) => {

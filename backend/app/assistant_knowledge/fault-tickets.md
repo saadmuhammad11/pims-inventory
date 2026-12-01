@@ -23,4 +23,5 @@ Who: Anyone reports. The department's Manager and Administrators assign and canc
 ## Good to know
 - Everyone involved can **Add a comment**. The reporter and the person assigned are notified when the ticket changes.
 - Closing the repair from the item page also resolves its ticket.
+- When an item is disposed, its open tickets are cancelled and its open repairs closed.
 - Each ticket has a number like **T-000123** - use it on the phone.

@@ -18,7 +18,7 @@ class AiExtraction(CreatedAtMixin, Base):
 
     id: Mapped[intpk]
     requested_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"))
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"), index=True)
     photo_ids: Mapped[list[int]] = mapped_column(JSONB)
     status: Mapped[ExtractionStatus] = mapped_column(
         str_enum(ExtractionStatus, "status"), default=ExtractionStatus.PENDING

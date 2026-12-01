@@ -173,18 +173,28 @@ def store_photo(
 def prune_unattached(db: Session, storage: Storage, *, older_than_hours: int = 48) -> int:
     """Photos uploaded for an item that was then never saved (the form was
     abandoned). After two days they are marked deleted and their files removed.
-    Photos attached to an item are never touched."""
+    Photos attached to an item are never touched.
+
+    A photo being claimed right now (`POST /items`, a problem report: both
+    lock it) is skipped, and one claimed while this ran is no longer
+    unattached when its lock is taken. Files go only after the commit, so a
+    failed commit leaves them in place. Commits."""
     cutoff = datetime.now(UTC) - timedelta(hours=older_than_hours)
     abandoned = db.scalars(
-        select(ItemPhoto).where(
+        select(ItemPhoto)
+        .where(
             ItemPhoto.item_id.is_(None),
             ItemPhoto.deleted_at.is_(None),
             ItemPhoto.created_at < cutoff,
         )
+        .with_for_update(skip_locked=True)
     ).all()
+    keys = []
     for photo in abandoned:
         photo.deleted_at = datetime.now(UTC)
-        for key in (photo.storage_key, photo.thumbnail_key):
-            if storage.exists(key):
-                storage.delete(key)
+        keys += [photo.storage_key, photo.thumbnail_key]
+    db.commit()
+    for key in keys:
+        if storage.exists(key):
+            storage.delete(key)
     return len(abandoned)

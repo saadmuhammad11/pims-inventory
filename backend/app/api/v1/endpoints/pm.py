@@ -25,7 +25,7 @@ from app.schemas.pm import (
     PmTaskUpdate,
 )
 from app.services import items as item_service
-from app.services import pm
+from app.services import lifecycle, pm
 
 router = APIRouter(tags=["planned maintenance"])
 
@@ -178,7 +178,13 @@ def delete_pm_record(
     record = db.get(PmRecord, record_id)
     if record is None or record.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Record not found")
-    _item(db, record.item_id, user)
+    item = _item(db, record.item_id, user)
+    # Disposed and deleted items are read-only, admins included; this also
+    # locks the item, so the removal is serialised with its other changes.
+    run_service(lambda: lifecycle.ensure_mutable(item, viewer=user))
+    db.refresh(record, with_for_update=True)
+    if record.deleted_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Record not found")
     record.deleted_at = datetime.now(UTC)
     db.commit()
 

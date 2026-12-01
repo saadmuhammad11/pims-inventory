@@ -30,6 +30,7 @@ from app.core import clock
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.security import hash_password
+from app.db.history import allow_backdating
 from app.db.session import get_sessionmaker
 from app.models import Category, Department, Item, Location, StatusHistory, User
 from app.models.enums import ItemStatus, Role
@@ -296,8 +297,10 @@ def seed_inventory(db: Session, teams: dict[int, tuple[User, list[User]]], admin
             # Registered some time ago, not all this afternoon.
             registered = datetime.now(UTC) - timedelta(days=min(age_days, rng.randint(3, 400)))
             item.created_at = registered
+            allow_backdating(db)
             for row in db.scalars(select(StatusHistory).where(StatusHistory.item_id == item.id)):
                 row.changed_at = registered
+            db.flush()
             created += 1
 
             # Repairs: older and worse items break more.

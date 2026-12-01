@@ -300,8 +300,15 @@ def _issue_detail(db: Session, issue: AreaIssue, user: User) -> IssueDetail:
     )
 
 
-def _issue(db: Session, issue_id: int, user: User) -> AreaIssue:
-    issue = db.get(AreaIssue, issue_id)
+def _issue(db: Session, issue_id: int, user: User, *, lock: bool = False) -> AreaIssue:
+    """`lock`: for a change - the row is locked until the commit and read
+    afresh, so two people changing one issue at once take turns (a close and a
+    reopen racing each other, or two "after" photos, cannot both pass)."""
+    issue = (
+        db.get(AreaIssue, issue_id, with_for_update=True, populate_existing=True)
+        if lock
+        else db.get(AreaIssue, issue_id)
+    )
     if issue is None or not area_issues.can_see(user, issue):
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Issue not found")
     return issue
@@ -366,7 +373,7 @@ def update_area_issue(
 ) -> IssueDetail:
     """Changing the severity resets the due date to the time allowed for the
     new severity; send `due_date` as well to set it by hand."""
-    issue = _issue(db, issue_id, user)
+    issue = _issue(db, issue_id, user, lock=True)
     changes = body.model_dump(exclude_unset=True)
     saved = []
 
@@ -391,7 +398,7 @@ def update_area_issue(
 def change_area_issue_status(
     issue_id: int, body: IssueStatusChange, user: Submitter, db: DbSession
 ) -> IssueDetail:
-    issue = _issue(db, issue_id, user)
+    issue = _issue(db, issue_id, user, lock=True)
     run_service(lambda: area_issues.change_status(db, issue, body.status, user, body.comment))
     db.commit()
     return _issue_detail(db, issue, user)
@@ -414,7 +421,7 @@ def resolve_area_issue(
     """Upload the photo(s) with `POST /area-checks/photos` first. The issue
     becomes `resolved`; the photo is analysed for this issue's checklist item
     only, and `after_result` fills in once that is done."""
-    issue = _issue(db, issue_id, user)
+    issue = _issue(db, issue_id, user, lock=True)
     run_service(lambda: area_issues.resolve_with_photos(db, issue, body.photo_ids, user))
     db.commit()
     return _issue_detail(db, issue, user)

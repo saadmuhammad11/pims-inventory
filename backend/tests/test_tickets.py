@@ -166,3 +166,77 @@ def test_ticket_and_repair_stay_in_step(
     repair = db.get(RepairLog, second["repair"]["id"])
     db.refresh(repair)
     assert repair.deleted_at is not None
+
+
+def test_disposing_the_item_cancels_its_open_ticket(
+    client: TestClient,
+    db: Session,
+    staff_headers: dict,
+    manager_headers: dict,
+    admin_headers: dict,
+    category: Category,
+    department: Department,
+) -> None:
+    """A disposed item is read-only, so its ticket could never be resolved or
+    cancelled afterwards: disposal cancels it (the fault was not fixed)."""
+    monitor = create(
+        client,
+        admin_headers,
+        {"category_id": category.id, "department_id": department.id, "name": "Monitor"},
+    )
+    reported = report(client, staff_headers, monitor)
+    disposed = client.post(
+        f"{API}/items/{monitor['id']}/status-changes",
+        headers=admin_headers,
+        json={"status": "disposed", "reason": "Beyond economic repair"},
+    )
+    assert disposed.status_code == 200, disposed.text
+
+    ticket = client.get(f"{API}/tickets/{reported['ticket_id']}", headers=manager_headers).json()
+    assert ticket["status"] == "cancelled"
+    assert ticket["closed_at"] is not None
+    assert "The item was disposed" in [event["text"] for event in ticket["events"]]
+    repair = db.get(RepairLog, ticket["repair_id"])
+    assert repair is not None and repair.closed_at is not None
+
+
+def test_a_ticket_locks_its_item_before_itself(
+    client: TestClient,
+    db: Session,
+    staff_headers: dict,
+    manager_headers: dict,
+    admin_headers: dict,
+    category: Category,
+    department: Department,
+) -> None:
+    """Closing a repair locks the item, the repair, then its ticket. Resolving
+    a ticket must take the same order, or the two deadlock."""
+    import re
+
+    from sqlalchemy import event
+
+    monitor = create(
+        client,
+        admin_headers,
+        {"category_id": category.id, "department_id": department.id, "name": "Monitor"},
+    )
+    reported = report(client, staff_headers, monitor)
+    statements: list[str] = []
+    listen = lambda conn, cursor, statement, *rest: statements.append(statement)  # noqa: E731
+    engine = db.get_bind().engine
+    event.listen(engine, "before_cursor_execute", listen)
+    try:
+        resolved = client.post(
+            f"{API}/tickets/{reported['ticket_id']}/resolve",
+            json={"action_taken": "Reseated the cable"},
+            headers=manager_headers,
+        )
+    finally:
+        event.remove(engine, "before_cursor_execute", listen)
+    assert resolved.status_code == 200, resolved.text
+    locked = [
+        re.search(r"\bFROM (\w+)", sql).group(1)  # type: ignore[union-attr]
+        for sql in statements
+        if "FOR UPDATE" in sql
+    ]
+    assert locked.index("items") < locked.index("tickets"), locked

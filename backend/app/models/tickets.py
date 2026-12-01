@@ -48,9 +48,9 @@ class TicketEvent(CreatedAtMixin, Base):
     kind: Mapped[TicketEventKind] = mapped_column(str_enum(TicketEventKind, "kind"))
     # The status it moved to (status changes, resolve, cancel).
     status: Mapped[TicketStatus | None] = mapped_column(str_enum(TicketStatus, "status"))
-    assignee_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    assignee_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     text: Mapped[str | None]
-    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
 
     ticket: Mapped[Ticket] = relationship(back_populates="events")
     actor: Mapped[User] = relationship(foreign_keys=[actor_id])

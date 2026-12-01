@@ -56,7 +56,11 @@ lock: ## Re-resolve backend/uv.lock after editing pyproject.toml
 
 wheels: ## Fetch the largest Python packages ahead of a build (slow links; see backend/wheelhouse)
 	@mkdir -p backend/wheelhouse
-	docker run --rm -v "$(CURDIR)":/work -e HOST_UID=$$(id -u) -e HOST_GID=$$(id -g) python:3.12-slim python /work/scripts/fetch_wheels.py
+	docker run --rm -u "$$(id -u):$$(id -g)" \
+		-v "$(CURDIR)/scripts/fetch_wheels.py:/work/scripts/fetch_wheels.py:ro" \
+		-v "$(CURDIR)/backend/uv.lock:/work/backend/uv.lock:ro" \
+		-v "$(CURDIR)/backend/wheelhouse:/work/backend/wheelhouse" \
+		python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b python /work/scripts/fetch_wheels.py
 
 eval-ai: ## Score AI auto-fill on test photos: make eval-ai dir=eval_data [args="--model x"]
 	@test -n "$(dir)" || (echo 'usage: make eval-ai dir=<folder inside backend/> [args="..."]' && exit 1)

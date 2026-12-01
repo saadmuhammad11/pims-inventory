@@ -103,6 +103,11 @@ async def upload_area_photo(
     _uploads_in_flight += 1
     _uploads_by_user[user.id] = mine + 1
     try:
+        # Loading the signed-in user opened a transaction, which holds a pooled
+        # connection. Hand it back before waiting for the body: a slow phone
+        # takes up to RECEIVE_SECONDS, and more uploads may wait at once than
+        # the pool has connections.
+        await run_in_threadpool(db.commit)
         async with asyncio.timeout(RECEIVE_SECONDS):
             body = await _read_body(request)
         return await _receive_area_photo(body, user, db, storage)

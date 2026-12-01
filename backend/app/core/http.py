@@ -5,7 +5,8 @@ from collections.abc import Awaitable, Callable
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 
-from app.core.config import get_settings
+from app.core import security
+from app.core.config import Settings, get_settings
 
 JSON_BODY_LIMIT = 1024 * 1024  # no JSON request in this API comes near 1 MB
 BODY_METHODS = {"POST", "PUT", "PATCH"}
@@ -25,14 +26,50 @@ def _too_large(limit_bytes: int) -> JSONResponse:
     )
 
 
+def _upload_limit(path: str, settings: Settings) -> int:
+    """Bytes allowed for one upload route: what its own setting allows plus
+    room for the form around it, never more than REQUEST_MAX_BODY_MB. (Item
+    photos: up to ten files a request, so the general ceiling.)"""
+    own_mb = {
+        "/api/v1/imports": settings.import_max_file_mb + 1,
+        "/api/v1/area-checks/photos": settings.photo_max_upload_mb + 1,
+    }.get(path, settings.request_max_body_mb)
+    return min(own_mb, settings.request_max_body_mb) * 1024 * 1024
+
+
+def _unauthenticated(request: Request) -> JSONResponse | None:
+    """Uploads only: refuse a request without a valid access token before its
+    body is read. FastAPI parses a multipart form - spooling large files to
+    /tmp - before any dependency runs, so without this anyone could fill /tmp
+    with uploads that are refused only afterwards. Only the token's signature
+    and expiry are checked here; the endpoint still loads the user and checks
+    their permission."""
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    try:
+        if scheme.lower() != "bearer" or not token:
+            raise security.TokenError("no bearer token")
+        security.decode_token(token.strip(), "access")
+    except security.TokenError:
+        return JSONResponse(
+            {"detail": "Not authenticated"},
+            status_code=401,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return None
+
+
 def _refusal(request: Request) -> JSONResponse | None:
-    """A response refusing the request because of its size, or None if it may proceed."""
+    """A response refusing the request because of its size (or, for an upload,
+    its missing sign-in), or None if it may proceed."""
     if request.method not in BODY_METHODS:
         return None
     settings = get_settings()
     length = request.headers.get("content-length")
-    is_upload = request.method == "POST" and request.url.path.rstrip("/") in UPLOAD_PATHS
-    limit = settings.request_max_body_mb * 1024 * 1024 if is_upload else JSON_BODY_LIMIT
+    path = request.url.path.rstrip("/")
+    is_upload = request.method == "POST" and path in UPLOAD_PATHS
+    if is_upload and (refused := _unauthenticated(request)):
+        return refused
+    limit = _upload_limit(path, settings) if is_upload else JSON_BODY_LIMIT
     if length is None:
         if "chunked" in request.headers.get("transfer-encoding", "").lower():
             # Cannot be bounded up front; no client of this API needs it.

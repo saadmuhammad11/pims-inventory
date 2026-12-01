@@ -26,6 +26,7 @@ export PGUSER="$POSTGRES_USER" PGPASSWORD="$POSTGRES_PASSWORD" PGDATABASE="$POST
 
 SUCCESS=/backups/last-success
 FAILURE=/backups/last-failure
+PHOTOS_PENDING=/backups/.photos-pending
 
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) backup: $*"; }
 
@@ -54,40 +55,59 @@ backup_once() {
     failed "the database dump could not be read back - no database backup was made"
     return 1
   fi
-  mv "${target}.partial" "$target"
+  # This function is called as `backup_once || true`, where `set -e` does
+  # not apply: every step that matters is checked by hand.
+  if ! mv "${target}.partial" "$target"; then
+    rm -f "${target}.partial"
+    failed "the database dump could not be put in place - no database backup was made"
+    return 1
+  fi
   log "database saved to db/pims-${stamp}.dump ($(du -h "$target" | cut -f1)), read back and checked"
 
-  if [ -d /data/photos ]; then
-    # Item photos only. Area-check photos (area-checks/) are deliberately not
-    # backed up: they are deleted on a retention schedule, and a copy here
-    # would outlive that. The records about them are in the database dump.
-    # Files are only ever added to the mirror: one that has gone from the
-    # live store stays here, so a damaged or emptied store cannot empty the
-    # backup as well.
-    for entry in /data/photos/* /data/photos/.[!.]*; do
-      [ -e "$entry" ] || continue
-      [ "$(basename "$entry")" = "area-checks" ] && continue
-      if ! cp -a -u "$entry" /backups/photos/; then
-        failed "the database was saved, but copying the photos failed"
-        return 1
-      fi
-    done
-    rm -rf /backups/photos/area-checks
-    chmod -R go-rwx /backups/photos 2>/dev/null || true
-    log "photos mirrored ($(find /backups/photos -type f | wc -l) files)"
-  fi
-
-  # The certificate authority is deliberately NOT backed up here: its private
-  # key can sign for any website on every device that trusts it, and backups
-  # get copied to other disks. It lives in ./certs/ca only; the operator keeps
-  # a separate copy with `./run.sh ca-export` (docs/OPERATIONS.md).
+  mirror_photos || return 1
 
   # Old database dumps go; the newest one is always kept, whatever its age.
   newest="$(ls -1t /backups/db/pims-*.dump 2>/dev/null | head -n 1)"
   find /backups/db -name 'pims-*.dump' -mtime "+${BACKUP_KEEP_DAYS}" ! -path "$newest" -print -delete |
     while read -r old; do log "removed old backup $(basename "$old")"; done
 
-  date -u +%s >"$SUCCESS"
+  mark_success
+}
+
+# Item photos only. Area-check photos (area-checks/) are deliberately not
+# backed up: they are deleted on a retention schedule, and a copy here would
+# outlive that. The records about them are in the database dump.
+# Files are only ever added to the mirror: one that has gone from the live
+# store stays here, so a damaged or emptied store cannot empty the backup as
+# well. While a copy has failed, PHOTOS_PENDING exists and the loop tries the
+# photos again every half hour (without another database dump).
+mirror_photos() {
+  [ -d /data/photos ] || return 0
+  for entry in /data/photos/* /data/photos/.[!.]*; do
+    [ -e "$entry" ] || continue
+    [ "$(basename "$entry")" = "area-checks" ] && continue
+    if ! cp -a -u "$entry" /backups/photos/; then
+      touch "$PHOTOS_PENDING" 2>/dev/null || true
+      failed "the database was saved, but copying the photos failed"
+      return 1
+    fi
+  done
+  rm -rf /backups/photos/area-checks
+  chmod -R go-rwx /backups/photos 2>/dev/null || true
+  rm -f "$PHOTOS_PENDING"
+  log "photos mirrored ($(find /backups/photos -type f | wc -l) files)"
+
+  # The certificate authority is deliberately NOT backed up here: its private
+  # key can sign for any website on every device that trusts it, and backups
+  # get copied to other disks. It lives in ./certs/ca only; the operator keeps
+  # a separate copy with `./run.sh ca-export` (docs/OPERATIONS.md).
+}
+
+mark_success() {
+  if ! date -u +%s >"$SUCCESS"; then
+    failed "the backup was made, but its success could not be recorded in last-success"
+    return 1
+  fi
   rm -f "$FAILURE"
 }
 
@@ -130,6 +150,9 @@ case "${1:-loop}" in
       # is back, and a failed attempt is tried again half an hour later.
       if [ "$(newest_stamp)" -lt "$(last_due_stamp)" ]; then
         backup_once || true
+      elif [ -f "$PHOTOS_PENDING" ]; then
+        # Tonight's dump is made; only the photo copy failed. Try that again.
+        { mirror_photos && mark_success; } || true
       fi
       sleep 1800
     done

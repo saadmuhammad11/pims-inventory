@@ -21,7 +21,7 @@ class ImportBatch(CreatedAtMixin, Base):
     __tablename__ = "import_batches"
 
     id: Mapped[intpk]
-    category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
+    category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), index=True)
     filename: Mapped[str]
     sheet: Mapped[str | None]  # the worksheet read; NULL for CSV
     sheet_names: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))

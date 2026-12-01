@@ -310,6 +310,43 @@ def test_oversized_requests_are_refused_before_being_read(
     assert lied.status_code in (400, 422)
 
 
+def test_uploads_without_a_valid_token_are_refused_before_being_read(
+    client: TestClient, admin_headers: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """FastAPI parses a multipart form (spooling big files to /tmp) before any
+    dependency runs: an upload's token is checked before its body is read."""
+    from starlette.formparsers import MultiPartParser
+
+    async def must_not_parse(self: object) -> None:
+        raise AssertionError("the upload's body was read before its token was checked")
+
+    monkeypatch.setattr(MultiPartParser, "parse", must_not_parse)
+    photo = {"files": ("big.jpg", b"\xff\xd8\xff" + b"0" * 2_000_000, "image/jpeg")}
+    for headers in ({}, {"Authorization": "Bearer not-a-token"}, {"Authorization": "Basic eDp5"}):
+        for path in ("/photos", "/imports", "/area-checks/photos"):
+            refused = client.post(f"{API}{path}", files=photo, headers=headers)
+            assert refused.status_code == 401, (path, headers)
+            assert refused.headers["www-authenticate"] == "Bearer"
+    # A refresh token is not an access token.
+    refresh = client.post(
+        f"{API}/auth/login", json={"username": "admin", "password": PASSWORD}
+    ).json()["refresh_token"]
+    wrong_kind = client.post(
+        f"{API}/photos", files=photo, headers={"Authorization": f"Bearer {refresh}"}
+    )
+    assert wrong_kind.status_code == 401
+
+    # Each upload route is held to its own size, not the general ceiling.
+    monkeypatch.setattr(get_settings(), "import_max_file_mb", 1)
+    too_big = client.post(
+        f"{API}/imports",
+        files={"file": ("big.csv", b"a,b\n" + b"1,2\n" * 600_000, "text/csv")},
+        data={"category_id": "1"},
+        headers=admin_headers,
+    )
+    assert too_big.status_code == 413 and "2 MB" in too_big.json()["detail"]
+
+
 # --- uploads: what the bytes are, not what the name says ---------------------------------
 
 
