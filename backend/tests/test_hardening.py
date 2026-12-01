@@ -551,6 +551,7 @@ def test_list_endpoints_page_the_same_way(schema: dict) -> None:
             "area-checks/my/history",
             "area-checks/issues",
             "verifications",
+            "store-materials",
         )
     }
     for path in paged:

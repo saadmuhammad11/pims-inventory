@@ -46,6 +46,7 @@ Three roles. What each may do is defined in one place,
 | Scan a sticker (report a problem, "this item is here") | yes | yes, and approves from the scan | yes (opens the full item page) |
 | Stock-take of a room or ward | no | own department's locations | any location |
 | Rate an item's condition | no | only if a category expert: their categories, every department | every category; assigns the experts |
+| Store catalogue (materials a store keeps - not assets) | sees own department's store | own department's store: add, edit, retire | every store |
 
 **Category experts** (2026-11-27, provisional - built before the client
 confirmed the hierarchy) are not a fourth role: an administrator assigns a

@@ -125,6 +125,13 @@ const NAV: NavSection[] = [
         badge: 'conditionRatings',
       },
       {
+        to: '/stores',
+        label: 'Store catalogue',
+        text: 'navStores',
+        icon: <ListIcon />,
+        permission: 'stores:view',
+      },
+      {
         to: '/maintenance/planned',
         label: 'Planned maintenance',
         text: 'navPlannedMaintenance',

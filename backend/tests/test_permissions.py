@@ -48,6 +48,7 @@ def test_staff_permissions_are_exactly_the_agreed_set() -> None:
         Permission.ASSISTANT_USE,
         Permission.DASHBOARD_VIEW,
         Permission.AREA_CHECKS_SUBMIT,
+        Permission.STORES_VIEW,
     }
 
 

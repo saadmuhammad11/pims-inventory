@@ -25,6 +25,7 @@ from app.api.v1.endpoints import (
     reference,
     reports,
     scan,
+    stores,
     tickets,
     users,
 )
@@ -36,6 +37,7 @@ api_router.include_router(users.router)
 api_router.include_router(departments.router)
 api_router.include_router(reference.router)
 api_router.include_router(lists.router)
+api_router.include_router(stores.router)
 api_router.include_router(items.router)
 api_router.include_router(lifecycle.router)
 api_router.include_router(photos.router)

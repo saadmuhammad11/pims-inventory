@@ -25,6 +25,7 @@ Every member of staff and every manager belongs to one department. They see and 
 | Work on an area-check issue | When assigned to them | When assigned to them | Any |
 | Rate an item's condition (Condition ratings) | No | Only if made a category expert: that category, every department | Every category |
 | Make someone a category expert | No | No | Yes |
+| Store catalogue (materials a store keeps) | See own department's store | See and change own department's store | Every store |
 
 Notes:
 - Each department has one manager.

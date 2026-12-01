@@ -1,0 +1,37 @@
+// Urdu for the Store catalogue page (pages/StoresPage, features/stores).
+// English -> everyday Urdu. See lib/i18n/tr.ts.
+export const stores: Record<string, string> = {
+  'Store catalogue': 'اسٹور کی فہرست',
+  'The materials each store keeps - consumables, spare parts, stationery. These are not assets: they have no asset ID or sticker.':
+    'ہر اسٹور میں رکھا جانے والا سامان - استعمال کی چیزیں، فالتو پرزے، اسٹیشنری۔ یہ اثاثے نہیں ہیں: ان کا ایسٹ آئی ڈی یا اسٹیکر نہیں ہوتا۔',
+  'Store *': 'اسٹور *',
+  'All stores': 'سب اسٹور',
+  'Choose a store': 'اسٹور چنیں',
+  '{store} ({count})': '{store} ({count})',
+  'Material group': 'سامان کا گروپ',
+  'Material type': 'سامان کی قسم',
+  'All groups': 'سب گروپ',
+  'Not grouped': 'بغیر گروپ',
+  'Name or code': 'نام یا کوڈ',
+  'Show retired': 'ہٹایا گیا سامان بھی دکھائیں',
+  'Add material': 'سامان شامل کریں',
+  'Edit material': 'سامان میں تبدیلی',
+  'No materials found.': 'کوئی سامان نہیں ملا۔',
+  '{total} materials': '{total} چیزیں',
+  'The store’s own or SAP material code, if any.': 'اسٹور کا اپنا یا SAP کا کوڈ، اگر ہو۔',
+  'e.g. Trading Goods, Spare Part': 'مثلاً Trading Goods، Spare Part',
+  Unit: 'اکائی',
+  'e.g. pcs, box, kg': 'مثلاً pcs، box، kg',
+  'Unit: {unit}': 'اکائی: {unit}',
+  'Price control': 'قیمت کا طریقہ',
+  'Moving average': 'اوسط قیمت',
+  Standard: 'مقررہ قیمت',
+  Retire: 'ہٹائیں',
+  'Bring back': 'واپس لائیں',
+  Retired: 'ہٹایا گیا',
+  'Retire material': 'سامان ہٹائیں',
+  'Bring back material': 'سامان واپس لائیں',
+  '{name} will be hidden from the catalogue. Nothing is deleted.':
+    '{name} فہرست سے چھپ جائے گا۔ کچھ مٹایا نہیں جاتا۔',
+  '{name} will be listed in the catalogue again.': '{name} دوبارہ فہرست میں آ جائے گا۔',
+}

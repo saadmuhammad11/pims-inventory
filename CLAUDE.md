@@ -44,6 +44,8 @@ item is here") and stock-take (physical verification of a location, with PDF
 Category experts and condition ratings are built (see "Condition ratings") -
 provisional: built on 2026-11-27 before the client confirmed the hierarchy
 (Lead Users above departments, deputies, the user roster are still open).
+The store catalogue is built (see "Store catalogue"): the materials each
+store keeps, from the hospital's SAP material sheets - not assets.
 Not built yet: email/SMS delivery; push for the native mobile app (FCM/APNs - the
 channel layer is ready for it). (The whole-system activity log is the
 Activity log page; a deleted item is restored with `POST /items/{id}/restore`.)
@@ -1005,6 +1007,42 @@ previous items."
   shows the rating read-only to everyone else. Urdu in
   `lib/i18n/ur/conditionRatings.ts`. ANA: `condition-ratings.md`;
   `roles.md`, `register-item.md` and the README "Roles" table say the same.
+
+## Store catalogue
+
+The user, 2026-12-01: the stores' material sheets (SAP material-master
+template, "ALL DEPARTMENT CLIENT DATA.zip") are stored, not dropped - a
+department per store.
+
+- **Not assets.** `store_materials` (`models/stores.py`): one row per
+  material per store (a department): name, code, material type, material
+  group, unit, `price_control` (`moving_average` / `standard` = SAP V / S),
+  notes. No asset id, sticker, quantity or condition; never counted in the
+  inventory, dashboard or reports. One name per store (unique on
+  `department_id, lower(name)`). Retired with `is_active`, never deleted;
+  audited like every record ("store material" in the activity log).
+- **Permissions:** `stores:view` (every role), `stores:manage` (managers,
+  administrators). Scope follows `department_scope`: managers and staff
+  their own department's store, administrators every store; another store's
+  material is a 404, creating in another department's store a 403
+  (`services/stores.can_view` / `can_manage`).
+- **API** (`endpoints/stores.py`, `/store-materials`): paged list (filters
+  store, search, group, type, `ungrouped`, retired), `/summary` (stores and
+  counts per group - "Not grouped" for none), get, create, patch.
+- **Frontend:** `features/stores/api.ts`, `pages/StoresPage` (`/stores`;
+  store picker, group chips, search, Show retired, Add material / Edit /
+  Retire / Bring back by `can_edit`). Menu label in `staffText.ts`. ANA:
+  `store-catalogue.md`.
+- **Loading the sheets:** `python -m app.scripts.load_store_catalogue --dir
+  <folder> --as <admin> --report /tmp/r.xlsx [--apply]` (dry run without
+  `--apply`; re-running adds only what is missing). Which file goes to which
+  store, and the stores it creates (`D-STR-01..06`), are the constants at the
+  top. It leaves out the template's example rows (Pen Ball Point Blue,
+  Notebook A4, LED Bulb 12W, USB Keyboard), merges repeated names, and skips
+  "Harticulure 2 Store" (a copy of the Engineering Store file - to be
+  confirmed by the hospital). The Radiology `.xls` is read from an `.xlsx`
+  copy (the image has no `.xls` reader). The clinical equipment registers of
+  the same zip are loaded as items by `load_department_registers`.
 
 ## Fault tickets
 

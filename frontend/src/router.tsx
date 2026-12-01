@@ -62,6 +62,7 @@ const ConditionRatingsPage = page(
   () => import('@/pages/ConditionRatingsPage'),
   'ConditionRatingsPage',
 )
+const StoresPage = page(() => import('@/pages/StoresPage'), 'StoresPage')
 const ContractPage = page(() => import('@/pages/admin/ContractPage'), 'ContractPage')
 const ReplacementPlanPage = page(
   () => import('@/pages/admin/ReplacementPlanPage'),
@@ -159,6 +160,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="inventory:view">
             <TicketsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'stores',
+        element: (
+          <RequireAuth permission="stores:view">
+            <StoresPage />
           </RequireAuth>
         ),
       },

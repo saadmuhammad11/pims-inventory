@@ -46,6 +46,10 @@ export type Permission =
   | 'conditions:rate'
   /** Rate the condition of every category's items (administrators). */
   | 'conditions:rate_all'
+  /** The store catalogue: own department's store (every store with inventory:view_all). */
+  | 'stores:view'
+  /** Change a store catalogue: managers their own department's, administrators any. */
+  | 'stores:manage'
 
 export interface Department {
   id: number

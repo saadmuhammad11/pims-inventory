@@ -284,3 +284,11 @@ class VerificationOutcome(StrEnum):
     FOUND = "found"  # scanned here, and registered here
     ELSEWHERE = "elsewhere"  # scanned here, registered somewhere else (or nowhere)
     MISSING = "missing"  # registered here, not scanned before the session finished
+
+
+class PriceControl(StrEnum):
+    """How a store values a material (SAP's price control): V = moving
+    average, S = standard price."""
+
+    MOVING_AVERAGE = "moving_average"
+    STANDARD = "standard"

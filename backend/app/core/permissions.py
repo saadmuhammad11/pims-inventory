@@ -57,6 +57,11 @@ class Permission(StrEnum):
     # services/condition_ratings.py. Administrators rate any category.
     CONDITIONS_RATE = "conditions:rate"
     CONDITIONS_RATE_ALL = "conditions:rate_all"
+    # The store catalogue (materials a store keeps: consumables, spare parts),
+    # own department unless INVENTORY_VIEW_ALL; managing it is a manager's for
+    # their own department, an administrator's for every one.
+    STORES_VIEW = "stores:view"
+    STORES_MANAGE = "stores:manage"
 
 
 STAFF_PERMISSIONS = frozenset(
@@ -71,6 +76,7 @@ STAFF_PERMISSIONS = frozenset(
         Permission.ASSISTANT_USE,
         Permission.DASHBOARD_VIEW,
         Permission.AREA_CHECKS_SUBMIT,
+        Permission.STORES_VIEW,
     }
 )
 
@@ -86,6 +92,7 @@ MANAGER_PERMISSIONS = STAFF_PERMISSIONS | {
     # Only a manager can be a category expert (the user, 2026-11-27); the
     # permission does nothing until an administrator assigns categories.
     Permission.CONDITIONS_RATE,
+    Permission.STORES_MANAGE,
 }
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {

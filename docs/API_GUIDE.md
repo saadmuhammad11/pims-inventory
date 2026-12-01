@@ -704,6 +704,32 @@ the item's category, or the user has `conditions:rate_all`.
   the item's department, 404 for anyone else, 409 for a disposed or deleted
   item. `GET /items/{id}/condition-ratings` is the item's rating history.
 
+## 13. Store catalogue
+
+The materials each store keeps - consumables, spare parts, stationery,
+furniture lines - one entry per material per store (a department). **Not
+assets:** no asset id, sticker, quantity or condition, and not counted in the
+inventory or the dashboard. Permissions `stores:view` (every role) and
+`stores:manage` (managers for their own department, administrators any).
+
+- `GET /store-materials?department_id=&q=&material_group=&material_type=&ungrouped=&include_inactive=&limit=&offset=`
+  - the usual `Page`, alphabetical. Managers and staff always get their own
+  department's store, whatever `department_id` says. `q` searches name and
+  code; `ungrouped=true` = materials with no group.
+- `GET /store-materials/summary` - the stores this user may see with active
+  materials, and the count per group (`"Not grouped"` for none): build the
+  store picker and group chips from it.
+- `GET /store-materials/{id}` - 404 for another department's material.
+- `POST /store-materials {department_id, name, code?, material_type?,
+  material_group?, unit?, price_control?, notes?}` (201). `price_control` is
+  `moving_average` or `standard` (SAP's V / S). 409 when the store already has
+  that name (capitals and spaces aside), 403 for another department's store.
+- `PATCH /store-materials/{id}` - any of those fields, plus `is_active:
+  false` to retire (nothing is deleted). Offer Edit / Retire only when the
+  row's `can_edit` is true.
+
+Every change is in the activity log (`entity_type=store_materials`).
+
 ## Checklist before release
 
 - [ ] Tokens in secure storage; refresh is serialised; 401 -> refresh once -> retry.
