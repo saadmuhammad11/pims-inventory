@@ -172,7 +172,12 @@ to offer as the user types; the item fields stay free text. Send whatever the
 user chose or typed: the server saves a value it knows in the list's spelling
 (any capitals, or one of its `aliases`) and anything else as typed - "Other".
 A department carries its `hospital_component` (also a list:
-`GET /lists/hospital_component`).
+`GET /lists/hospital_component`). The hospital has six departments
+(Islamabad Hospital, Children Hospital, MCH, Cardiac Center, Burn Care
+Center, New 200 Bedded Emergency); a ward or unit inside one is a location's
+`unit` (nullable, e.g. "Pharmacy"). Show a place as block, unit, floor, room
+(leave out a floor of "Not recorded"). `GET /items?unit=Pharmacy` lists the
+items at a unit's places (any capitals).
 
 A category's `fields` define extra inputs: `key`, `label`, `field_type`
 (`text` | `number` | `date` | `select` | `boolean`), `options` (for select),
@@ -707,28 +712,38 @@ the item's category, or the user has `conditions:rate_all`.
 ## 13. Store catalogue
 
 The materials each store keeps - consumables, spare parts, stationery,
-furniture lines - one entry per material per store (a department). **Not
-assets:** no asset id, sticker, quantity or condition, and not counted in the
-inventory or the dashboard. Permissions `stores:view` (every role) and
-`stores:manage` (managers for their own department, administrators any).
+furniture lines - one entry per material per store. A store belongs to a
+department (several stores may belong to one). **Not assets:** no asset id,
+sticker, quantity or condition, and not counted in the inventory or the
+dashboard. Permissions `stores:view` (every role) and `stores:manage`
+(managers for their own department's stores, administrators any).
 
-- `GET /store-materials?department_id=&q=&material_group=&material_type=&ungrouped=&include_inactive=&limit=&offset=`
+- `GET /stores?include_inactive=` - the stores this user may see (`StoreRead`:
+  `id`, `code`, `name`, `department_id`, `department_name`, `is_active`).
+  `POST /stores {code, name, department_id}` and `PATCH /stores/{id}` (any of
+  those, plus `is_active`) need `reference:manage`; moving a store to another
+  department takes its catalogue along.
+- `GET /store-materials?store_id=&department_id=&q=&material_group=&material_type=&ungrouped=&include_inactive=&limit=&offset=`
   - the usual `Page`, alphabetical. Managers and staff always get their own
-  department's store, whatever `department_id` says. `q` searches name and
-  code; `ungrouped=true` = materials with no group.
-- `GET /store-materials/summary` - the stores this user may see with active
-  materials, and the count per group (`"Not grouped"` for none): build the
-  store picker and group chips from it.
+  department's stores only. `department_id` = every store of that department.
+  `q` searches name and code; `ungrouped=true` = materials with no group.
+- `GET /store-materials/summary` - per store this user may see with active
+  materials (`store_id`, `store_name`, `department_id`, `department_name`),
+  and the count per group (`"Not grouped"` for none): build the store picker
+  and group chips from it.
 - `GET /store-materials/{id}` - 404 for another department's material.
-- `POST /store-materials {department_id, name, code?, material_type?,
+- `POST /store-materials {store_id, name, code?, material_type?,
   material_group?, unit?, price_control?, notes?}` (201). `price_control` is
-  `moving_average` or `standard` (SAP's V / S). 409 when the store already has
-  that name (capitals and spaces aside), 403 for another department's store.
-- `PATCH /store-materials/{id}` - any of those fields, plus `is_active:
-  false` to retire (nothing is deleted). Offer Edit / Retire only when the
-  row's `can_edit` is true.
+  `moving_average` or `standard` (SAP's V / S). Instead of `store_id`, a
+  `department_id` is still accepted when that department has exactly one
+  store (422 otherwise). 409 when the store already has that name (capitals
+  and spaces aside), 403 for another department's store.
+- `PATCH /store-materials/{id}` - any of those fields (not the store), plus
+  `is_active: false` to retire (nothing is deleted). Offer Edit / Retire only
+  when the row's `can_edit` is true. A material carries `store_id`,
+  `store_name` and its store's `department_id` / `department_name`.
 
-Every change is in the activity log (`entity_type=store_materials`).
+Every change is in the activity log (`entity_type=store_materials`, `stores`).
 
 ## Checklist before release
 

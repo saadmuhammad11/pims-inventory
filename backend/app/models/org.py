@@ -28,9 +28,10 @@ class Location(TimestampMixin, Base):
         UniqueConstraint(
             "department_id",
             "block",
+            "unit",
             "floor",
             "room",
-            name="uq_locations_department_block_floor_room",
+            name="uq_locations_department_block_unit_floor_room",
             postgresql_nulls_not_distinct=True,
         ),
     )
@@ -38,6 +39,9 @@ class Location(TimestampMixin, Base):
     id: Mapped[intpk]
     department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"), index=True)
     block: Mapped[str]
+    # The ward or unit it is part of (Pharmacy, Medical Ward 3, ENT Clinic, ...)
+    # - these were departments until 2026-12-02. NULL = none.
+    unit: Mapped[str | None]
     floor: Mapped[str]
     room: Mapped[str | None]
     # What kind of place this is; decides which area-check items apply here.

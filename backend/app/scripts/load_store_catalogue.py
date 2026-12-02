@@ -7,8 +7,13 @@ CLIENT DATA.zip") into the store catalogue.
 
 The sheets are the SAP material-master template ("Material Data": item name,
 material type, material group, unit, price control V / S), one file per
-store. Each file goes to one store (a department, created when the store has
-none yet - the user's choice, 2026-12-01):
+store. Each file goes to one store (`stores`, found by its code and created
+when there is none yet). A store belongs to one of the hospital's six
+departments (app/scripts/hospital_departments.py, 2026-12-02): the Children
+Hospital Store to Children Hospital, the others to Islamabad Hospital (Main).
+Only those six departments are ever created or switched on. The store codes
+are the codes the stores had while they were departments (D-IH-47,
+D-STR-01, ...), as app.scripts.merge_departments keeps them.
 
 - the template's own example rows (Pen Ball Point Blue, Notebook A4,
   LED Bulb 12W, USB Keyboard - the first rows of almost every file) are left out;
@@ -39,9 +44,10 @@ from sqlalchemy.orm import Session
 
 from app.core.logging import configure_logging
 from app.db.session import get_sessionmaker
-from app.models import Department, StoreMaterial, User
+from app.models import Department, Store, StoreMaterial, User
 from app.models.enums import PriceControl
 from app.schemas.stores import StoreMaterialCreate
+from app.scripts import hospital_departments as six
 from app.services import stores as store_service
 
 
@@ -50,30 +56,41 @@ class SheetError(Exception):
 
 
 @dataclass(frozen=True)
-class Store:
+class StoreSpec:
     code: str
-    name: str  # used when the department has to be created
+    # The name it gets when it has to be created (hospital_departments.STORE_NAMES
+    # wins: the merge gives a store that name too).
+    name: str
+    # Decides which of the six departments it belongs to (six.target).
     hospital_component: str | None = None
+
+    @property
+    def store_name(self) -> str:
+        return six.STORE_NAMES.get(self.code, self.name)
 
 
 # file -> the store that keeps what it lists
-FILES: dict[str, Store] = {
-    "CIVIL Store Data_Collection_Sheet_PIMS.xlsx": Store("D-IH-47", "Civil Dept (IH)"),
-    "EM Store Data_Collection_Sheet_PIMS.xlsx": Store("D-IH-40", "Electromedical Engg. Dept (IH)"),
+FILES: dict[str, StoreSpec] = {
+    "CIVIL Store Data_Collection_Sheet_PIMS.xlsx": StoreSpec("D-IH-47", "Civil Dept (IH)"),
+    "EM Store Data_Collection_Sheet_PIMS.xlsx": StoreSpec(
+        "D-IH-40", "Electromedical Engg. Dept (IH)"
+    ),
     # No store named in the file; furniture is bought by the main store.
-    "Data_Collection_Sheet_PIMS.xlsx": Store("D-IH-45", "Stores (IH)"),
-    "Data_Collection_Sheet_PIMS (Computer, Printing,Stationary.xlsx": Store(
+    "Data_Collection_Sheet_PIMS.xlsx": StoreSpec("D-IH-45", "Stores (IH)"),
+    "Data_Collection_Sheet_PIMS (Computer, Printing,Stationary.xlsx": StoreSpec(
         "D-STR-01", "Computer, Printing & Stationery Store"
     ),
-    "Data_Collection_Sheet_PIMS (Houskeeping Store).xlsx": Store("D-STR-02", "Housekeeping Store"),
-    "Data_Collection_Sheet_PIMS CH.xlsx": Store(
+    "Data_Collection_Sheet_PIMS (Houskeeping Store).xlsx": StoreSpec(
+        "D-STR-02", "Housekeeping Store"
+    ),
+    "Data_Collection_Sheet_PIMS CH.xlsx": StoreSpec(
         "D-STR-03", "Children Hospital Store (CH)", "Children Hospital"
     ),
-    "Engineering Store Data_Collection_Sheet_PIMS.xlsx": Store("D-STR-04", "Engineering Store"),
-    "HVAC  Store Data_Collection_Sheet_PIMS.xlsx": Store("D-STR-05", "HVAC Store"),
-    "Mechinical Store Data_Collection_Sheet_PIMS.xlsx": Store("D-STR-06", "Mechanical Store"),
+    "Engineering Store Data_Collection_Sheet_PIMS.xlsx": StoreSpec("D-STR-04", "Engineering Store"),
+    "HVAC  Store Data_Collection_Sheet_PIMS.xlsx": StoreSpec("D-STR-05", "HVAC Store"),
+    "Mechinical Store Data_Collection_Sheet_PIMS.xlsx": StoreSpec("D-STR-06", "Mechanical Store"),
     # An old .xls; give it as an .xlsx copy (the image has no .xls reader).
-    "RADIOLOGY items DAP 2026-27.xlsx": Store(
+    "RADIOLOGY items DAP 2026-27.xlsx": StoreSpec(
         "D-IH-06", "Radiology & Imaging (X-Ray, CT Scan, MRI, USG)"
     ),
 }
@@ -180,7 +197,7 @@ class Report:
             ("Left out", ["File", "Sheet", "Row", "Name", "Why"], self.left_out),
             (
                 "Stores",
-                ["Department code", "Store", "Created now?", "Materials added"],
+                ["Store code", "Store", "Department", "Created now?", "Materials added"],
                 self.stores,
             ),
         ]
@@ -198,20 +215,21 @@ class Report:
         book.save(path)
 
 
-def _store(db: Session, store: Store, report: Report) -> tuple[Department, bool]:
-    department = db.scalar(select(Department).where(Department.code == store.code))
-    if department is not None:
-        if not department.is_active:
-            raise SheetError(f"department {store.code} is switched off")
-        return department, False
-    if db.scalar(select(Department).where(func.lower(Department.name) == store.name.lower())):
-        raise SheetError(f"a department named '{store.name}' exists with another code")
-    department = Department(
-        code=store.code, name=store.name, hospital_component=store.hospital_component
-    )
-    db.add(department)
+def _store(db: Session, spec: StoreSpec, departments: dict[str, Department]) -> tuple[Store, bool]:
+    """The store with this code, or a new one in its department of the six."""
+    store = db.scalar(select(Store).where(Store.code == spec.code))
+    if store is not None:
+        if not store.is_active:
+            raise SheetError(f"store {spec.code} '{store.name}' is retired")
+        return store, False
+    name = spec.store_name
+    if db.scalar(select(Store).where(func.lower(Store.name) == name.lower())):
+        raise SheetError(f"a store named '{name}' exists with another code")
+    department = departments[six.target(spec.hospital_component)]
+    store = Store(code=spec.code, name=name, department_id=department.id)
+    db.add(store)
     db.flush()
-    return department, True
+    return store, True
 
 
 def load(db: Session, folder: Path, username: str, *, apply: bool, report_path: str) -> Report:
@@ -222,16 +240,17 @@ def load(db: Session, folder: Path, username: str, *, apply: bool, report_path: 
     db.info["actor_id"] = user.id
     for name, why in NOT_LOADED.items():
         report.left_out.append([name, "", "", "", f"Whole file not loaded: {why}"])
+    departments, _ = six.ensure_departments(db)
 
-    for filename, store in FILES.items():
+    for filename, spec in FILES.items():
         path = folder / filename
         if not path.exists():
             raise SheetError(f"{filename} is not in {folder}")
-        department, created = _store(db, store, report)
+        store, created = _store(db, spec, departments)
         existing = {
             n.lower()
             for n in db.scalars(
-                select(StoreMaterial.name).where(StoreMaterial.department_id == department.id)
+                select(StoreMaterial.name).where(StoreMaterial.store_id == store.id)
             )
         }
         firsts: dict[str, StoreMaterial | Row] = {}
@@ -278,7 +297,7 @@ def load(db: Session, folder: Path, username: str, *, apply: bool, report_path: 
                 )
                 continue
             body = StoreMaterialCreate(
-                department_id=department.id,
+                store_id=store.id,
                 name=row.name,
                 material_type=row.material_type,
                 material_group=row.material_group,
@@ -292,7 +311,9 @@ def load(db: Session, folder: Path, username: str, *, apply: bool, report_path: 
             firsts[key] = material
             added += 1
             report.lines.append([*values, "added" if apply else "would be added"])
-        report.stores.append([store.code, department.name, "yes" if created else "no", added])
+        report.stores.append(
+            [store.code, store.name, store.department.name, "yes" if created else "no", added]
+        )
 
     if apply:
         db.commit()
@@ -320,12 +341,13 @@ def main() -> None:
             sys.exit(f"Stopped, nothing saved: {problem}")
     verb = "Added" if args.apply else "Dry run - would add"
     print(
-        f"{verb} {sum(s[3] for s in report.stores)} materials; {len(report.left_out)} rows / "
+        f"{verb} {sum(s[4] for s in report.stores)} materials; {len(report.left_out)} rows / "
         f"files left out. Report: {args.report}"
     )
-    for code, name, created, added in report.stores:
+    for code, name, department, created, added in report.stores:
         print(
-            f"  {code} {name}: {added} materials" + (" (store created)" if created == "yes" else "")
+            f"  {code} {name} ({department}): {added} materials"
+            + (" (store created)" if created == "yes" else "")
         )
     reasons = Counter(
         row[-1].split(":")[0] for row in report.lines if row[-1] not in ("added", "would be added")

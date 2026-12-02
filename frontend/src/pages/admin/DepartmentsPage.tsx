@@ -102,13 +102,17 @@ function LocationForm({
   const update = useUpdateLocation()
   const mutation = location ? update : create
   const [block, setBlock] = useState(location?.block ?? '')
+  const [unit, setUnit] = useState(location?.unit ?? '')
   const [floor, setFloor] = useState(location?.floor ?? '')
   const [room, setRoom] = useState(location?.room ?? '')
+  const { data: places } = useAdminLocations(department.id)
+  const units = [...new Set((places ?? []).map((p) => p.unit).filter((u): u is string => !!u))]
+  const unitsId = `units-${department.id}`
   const { tr } = useTr()
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
-    const body = { block, floor, room: room.trim() || null }
+    const body = { block, unit: unit.trim() || null, floor, room: room.trim() || null }
     if (location) update.mutate({ id: location.id, ...body }, { onSuccess: onClose })
     else create.mutate({ department_id: department.id, ...body }, { onSuccess: onClose })
   }
@@ -126,6 +130,20 @@ function LocationForm({
         value={block}
         onChange={(e) => setBlock(e.target.value)}
       />
+      <TextField
+        label={tr('Ward / unit')}
+        maxLength={120}
+        list={unitsId}
+        placeholder={tr('e.g. Pharmacy, Medical Ward 3')}
+        hint={tr('The ward or unit this place is part of.')}
+        value={unit}
+        onChange={(e) => setUnit(e.target.value)}
+      />
+      <datalist id={unitsId}>
+        {units.sort().map((u) => (
+          <option key={u} value={u} />
+        ))}
+      </datalist>
       <TextField
         label={tr('Floor *')}
         required
@@ -220,6 +238,18 @@ function ToggleLocation({ location, onClose }: { location: Location; onClose: ()
   )
 }
 
+/** Places grouped by unit, units alphabetical, places without a unit last. */
+function byUnit(locations: Location[]): [string | null, Location[]][] {
+  const groups = new Map<string | null, Location[]>()
+  for (const location of locations) {
+    const unit = location.unit ?? null
+    groups.set(unit, [...(groups.get(unit) ?? []), location])
+  }
+  return [...groups.entries()].sort(([a], [b]) =>
+    a === null ? 1 : b === null ? -1 : a.localeCompare(b),
+  )
+}
+
 function Locations({
   department,
   open,
@@ -236,8 +266,13 @@ function Locations({
       {locations?.length === 0 && (
         <p className="text-sm text-neutral-500">{tr('No locations yet for this department.')}</p>
       )}
+      {byUnit(locations ?? []).map(([unit, places]) => (
+        <section key={unit ?? ''} className="mt-2 first:mt-0">
+          <h4 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+            {unit ?? tr('No unit')} · {places.length}
+          </h4>
       <ul className="divide-y divide-neutral-100">
-        {locations?.map((location) => (
+        {places.map((location) => (
           <li
             key={location.id}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2"
@@ -248,7 +283,7 @@ function Locations({
                   location.is_active ? 'text-neutral-800' : 'text-neutral-500 line-through'
                 }`}
               >
-                {locationLabel(location)}
+                {locationLabel({ ...location, unit: null })}
               </span>
               {!location.is_active && <ActiveBadge active={false} />}
             </div>
@@ -271,6 +306,8 @@ function Locations({
           </li>
         ))}
       </ul>
+        </section>
+      ))}
       <Button
         variant="secondary"
         className="mt-3 w-full sm:w-auto"

@@ -25,6 +25,8 @@ export const items: Record<string, string> = {
   Cards: 'کارڈ',
   'All categories': 'سب قسمیں',
   'All departments': 'سب شعبے',
+  'Ward / unit': 'وارڈ / یونٹ',
+  'All wards and units': 'سب وارڈ اور یونٹ',
   'Any status': 'کوئی بھی حالت',
   'Condition from': 'کنڈیشن کم سے کم',
   Any: 'کوئی بھی',

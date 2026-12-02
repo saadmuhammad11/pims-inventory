@@ -19,13 +19,21 @@ The other files are SAP material-master templates of store consumables
 Nothing is guessed. Every item keeps the register's line word for word in
 its notes ("As written: ..."). Obvious spelling slips in names and makers
 are corrected (the original stays in the notes); a room is filled in only
-when it matches one of the department's locations, otherwise the ward
-itself when the block names one, otherwise it is left empty. A machine
-listed in two areas (same serial number and name) is one item, with the
-other listing in its notes. Items go in through the bulk import
-(services.imports), one import per category, so they get asset numbers,
-history, audit rows and the "imported, no photo yet" flag. Re-running skips
-an import that is already done.
+when it matches one of the unit's places, otherwise the ward itself when
+the block names one, otherwise it is left empty. A machine listed in two
+areas (same serial number and name) is one item, with the other listing in
+its notes. Items go in through the bulk import (services.imports), one
+import per category, so they get asset numbers, history, audit rows and the
+"imported, no photo yet" flag. Re-running skips an import that is already
+done.
+
+The hospital has six departments (app/scripts/hospital_departments.py,
+2026-12-02). The blocks below still name the earlier department codes
+(D-IH-03, D-CC-01, ...); `EARLIER_DEPARTMENTS` says what each was, and so
+which of the six owns the items and which unit's places they are in - the
+same translation as app.scripts.merge_departments. Only the six departments
+are created or switched on. A database that still has those earlier
+departments switched on is refused (run merge_departments first).
 """
 
 import argparse
@@ -46,6 +54,7 @@ from app.db.session import get_sessionmaker
 from app.models import Category, Department, ImportBatch, Location, User
 from app.models.enums import ImportStatus
 from app.schemas.imports import ColumnMapping, ImportMapping
+from app.scripts import hospital_departments as six
 from app.services import imports as import_service
 
 FILES = {
@@ -148,9 +157,41 @@ def read_sections(path: Path) -> list[Section]:
 # --- where each block belongs -----------------------------------------------------------
 
 
+# The earlier departments the blocks below name: code -> (name, hospital
+# component), as they were in the system before 2026-12-02 (the Departments
+# sheet of docs/data-request "Updated Required Data.xlsx", matched by the
+# items each held). The department of the six is six.target(component), the
+# unit six.unit_name(name). When the database still records the earlier
+# department, the two must agree or the run stops.
+EARLIER_DEPARTMENTS = {
+    "D-IH-02": ("Medical Wards (MW-01 to MW-08)", "Islamabad Hospital (Main)"),
+    "D-IH-03": ("Surgical Wards (SW-01 to SW-06)", "Islamabad Hospital (Main)"),
+    "D-IH-04": ("Intensive Care Units (MICU, SICU, Liver ICU)", "Islamabad Hospital (Main)"),
+    "D-IH-08": ("Dialysis Center & Nephrology", "Islamabad Hospital (Main)"),
+    "D-IH-16": ("Physiotherapy (IH)", "Islamabad Hospital (Main)"),
+    "D-IH-22": ("NCS EEG (IH)", "Islamabad Hospital (Main)"),
+    "D-IH-23": ("Maxillofacial And Neuro Surgical (IH)", "Islamabad Hospital (Main)"),
+    "D-IH-25": ("Ophthalmology (IH)", "Islamabad Hospital (Main)"),
+    "D-IH-29": ("Endoscopy (IH)", "Islamabad Hospital (Main)"),
+    "D-CC-01": ("Cardiac Surgery & Cardiology Wards", "Cardiac Center"),
+    "D-CC-02": ("Angiography & Cath Labs", "Cardiac Center"),
+    "D-CC-08": ("Emergency (CC)", "Cardiac Center"),
+    "D-CC-09": ("Operation Theater (CC)", "Cardiac Center"),
+    "D-MCH-03": ("MCH Nursery & Kangaroo Mother Care (KMC)", "Mother & Child Health (MCH)"),
+}
+
+
+def unit_of(code: str) -> tuple[str, str]:
+    """An earlier department code -> (code of one of the six, unit name)."""
+    if code not in EARLIER_DEPARTMENTS:
+        raise BookError(f"department {code} is not in EARLIER_DEPARTMENTS")
+    name, component = EARLIER_DEPARTMENTS[code]
+    return six.target(component), six.unit_name(name)
+
+
 @dataclass
 class Place:
-    department: str  # department code
+    department: str  # the earlier department's code (see EARLIER_DEPARTMENTS)
     area: str  # how the report and the notes name it
     base_room: str | None = None  # the location used when the row's room is not known
 
@@ -205,19 +246,24 @@ def _bed_numbers(room: str) -> set[int]:
 
 
 class Rooms:
-    def __init__(self, db: Session) -> None:
-        self.by_department: dict[str, dict[str, Location]] = defaultdict(dict)
-        self.departments: dict[str, Department] = {
-            d.code: d for d in db.scalars(select(Department).where(Department.is_active))
-        }
-        ids = {d.id: code for code, d in self.departments.items()}
+    """The places of each unit of the six departments, by room name."""
+
+    def __init__(self, db: Session, departments: dict[str, Department]) -> None:
+        self.departments = departments
+        self.by_unit: dict[tuple[int, str | None], dict[str, Location]] = defaultdict(dict)
         for location in db.scalars(select(Location).where(Location.is_active)):
-            code = ids.get(location.department_id)
-            if code and location.room:
-                self.by_department[code].setdefault(location.room.lower(), location)
+            if location.room:
+                known = self.by_unit[(location.department_id, location.unit)]
+                known.setdefault(location.room.lower(), location)
+
+    def where(self, place: Place) -> tuple[Department, str]:
+        """The department of the six that owns the block's items, and its unit."""
+        code, unit = unit_of(place.department)
+        return self.departments[code], unit
 
     def find(self, place: Place, room: str | None) -> Location | None:
-        known = self.by_department[place.department]
+        department, unit = self.where(place)
+        known = self.by_unit[(department.id, unit)]
         if room:
             r = room.lower()
             ward = (
@@ -464,12 +510,26 @@ def _heading_for(section: Section, index: int) -> str:
     return section.headings[index].strip() if known else "Note"
 
 
+def _check_earlier(db: Session, code: str) -> None:
+    """EARLIER_DEPARTMENTS must say what the database says (when it still
+    records that department): otherwise the unit names would not match the
+    places merge_departments made."""
+    recorded = db.scalar(select(Department).where(Department.code == code))
+    if recorded is None:
+        return
+    found = (six.target(recorded.hospital_component), six.unit_name(recorded.name))
+    if found != unit_of(code):
+        raise BookError(
+            f"department {code} is '{recorded.name}' ({recorded.hospital_component}) in the "
+            f"database, not what EARLIER_DEPARTMENTS says: correct EARLIER_DEPARTMENTS"
+        )
+
+
 def build_units(sections: list[Section], rooms: Rooms, report: "Report") -> list[Unit]:
     units: list[Unit] = []
     for section in sections:
         place = place_for(section.file, section.title)
-        if place.department not in rooms.departments:
-            raise BookError(f"department {place.department} does not exist")
+        rooms.where(place)  # an unknown earlier department stops the run here
         prev_group: list[Unit] = []
         prev_raw, prev_name = "", ""
         for line, cells in section.rows:
@@ -665,7 +725,7 @@ class Report:
                     u.section.sheet,
                     u.section.title,
                     u.line,
-                    u.place.department,
+                    "{} ({})".format(*unit_of(u.place.department)),
                     import_service._location_label(u.location) if u.location else "",
                     u.name,
                     u.raw_name,
@@ -727,7 +787,7 @@ def _cells(unit: Unit, category: str) -> list[Any]:
         unit.make,
         unit.model,
         unit.serial,
-        unit.place.department,
+        unit_of(unit.place.department)[0],
         location,
         unit.status,
         unit.supplier,
@@ -802,7 +862,15 @@ def load(db: Session, folder: Path, username: str, *, apply: bool, report_path: 
             seen[section.signature()] = section
             sections.append(section)
 
-    units = build_units(sections, Rooms(db), report)
+    if active := six.still_active(db, set(EARLIER_DEPARTMENTS)):
+        raise BookError(
+            f"departments {', '.join(active)} are still switched on: merge them into the "
+            "hospital's six first (python -m app.scripts.merge_departments)"
+        )
+    for code in EARLIER_DEPARTMENTS:
+        _check_earlier(db, code)
+    departments, _ = six.ensure_departments(db)
+    units = build_units(sections, Rooms(db, departments), report)
     report.units = units
     by_category: dict[str, list[tuple[int, Unit]]] = defaultdict(list)
     for index, unit in enumerate(units):
@@ -858,7 +926,9 @@ def load(db: Session, folder: Path, username: str, *, apply: bool, report_path: 
                     report.outcomes[(code, entries[position][0])] = outcome
         report.imports.append({"id": batch.id, "category": category.name, "result": result})
 
-    if not apply:
+    if apply:
+        db.commit()  # the six departments, if this run created one
+    else:
         db.rollback()
     report.save(report_path, applied=apply)
     return report

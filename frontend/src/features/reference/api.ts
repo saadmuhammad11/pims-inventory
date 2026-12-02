@@ -45,6 +45,8 @@ export interface Location {
   id: number
   department_id: number
   block: string
+  /** The ward or unit it is part of (Pharmacy, Medical Ward 3, ...). Null = none. */
+  unit?: string | null
   floor: string
   room: string | null
   /** What kind of place it is (area checks). Null = not set. */
@@ -83,15 +85,16 @@ export function useLocations(departmentId: number | null) {
 /** Floors the inventory lists did not record are stored as this. */
 export const FLOOR_NOT_RECORDED = 'Not recorded'
 
+/** "Main Hospital Building, Pharmacy, Floor 1st, Office": block, unit, floor, room. */
 export function locationLabel(
-  location: Pick<Location, 'block' | 'floor' | 'room'>,
+  location: Pick<Location, 'block' | 'unit' | 'floor' | 'room'>,
   tr: Tr = trNow,
 ): string {
   const floor =
     location.floor && location.floor !== FLOOR_NOT_RECORDED
       ? tr('Floor {floor}', { floor: location.floor })
       : null
-  return [location.block, floor, location.room].filter(Boolean).join(', ')
+  return [location.block, location.unit, floor, location.room].filter(Boolean).join(', ')
 }
 
 /**
@@ -100,7 +103,7 @@ export function locationLabel(
  * or the ready-made text of a planning row (`PlanningItem.location`).
  */
 export function placeLabel(
-  location: Pick<Location, 'block' | 'floor' | 'room'> | string | null | undefined,
+  location: Pick<Location, 'block' | 'unit' | 'floor' | 'room'> | string | null | undefined,
   tr: Tr = trNow,
 ): string {
   if (!location) return tr('Location not defined')
@@ -267,6 +270,7 @@ export const useUpdateDepartment = () =>
 
 export interface LocationInput {
   block: string
+  unit: string | null
   floor: string
   room: string | null
 }

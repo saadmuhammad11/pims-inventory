@@ -12,6 +12,8 @@ class LocationRead(BaseModel):
     id: int
     department_id: int
     block: str
+    # The ward or unit it is part of (Pharmacy, Medical Ward 3, ...). Null = none.
+    unit: str | None = None
     floor: str
     room: str | None
     # What kind of place it is (decides which area-check items apply). Null = not set.
@@ -195,6 +197,9 @@ class DepartmentUpdate(BaseModel):
 class LocationCreate(BaseModel):
     department_id: int
     block: PlaceText
+    unit: Annotated[
+        Annotated[str, StringConstraints(max_length=120)] | None, BeforeValidator(_blank_to_none)
+    ] = None
     floor: PlaceText
     room: Annotated[
         Annotated[str, StringConstraints(max_length=80)] | None, BeforeValidator(_blank_to_none)
@@ -206,6 +211,9 @@ class LocationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     block: PlaceText | None = None
+    unit: Annotated[
+        Annotated[str, StringConstraints(max_length=120)] | None, BeforeValidator(_blank_to_none)
+    ] = None
     floor: PlaceText | None = None
     room: Annotated[
         Annotated[str, StringConstraints(max_length=80)] | None, BeforeValidator(_blank_to_none)

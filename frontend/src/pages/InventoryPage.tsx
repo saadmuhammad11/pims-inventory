@@ -10,7 +10,7 @@ import { PrintStickers } from '@/features/items/PrintStickers'
 import { queryString, useDownload } from '@/features/reports/api'
 import { ConditionBadge, StatusBadge } from '@/features/items/StatusBadge'
 import type { ItemStatus, ItemSummary } from '@/features/items/types'
-import { placeLabel, useCategories, useDepartments } from '@/features/reference/api'
+import { placeLabel, useCategories, useDepartments, useLocations } from '@/features/reference/api'
 import { errorMessage } from '@/lib/api/client'
 import { useDebounced } from '@/lib/hooks/useDebounced'
 import { useTr } from '@/lib/i18n/tr'
@@ -20,6 +20,7 @@ const VIEW_KEY = 'pims.inventoryView'
 const FILTER_KEYS = [
   'category_id',
   'department_id',
+  'unit',
   'status',
   'condition_min',
   'condition_max',
@@ -77,7 +78,7 @@ function makeModel(item: ItemSummary): string {
 }
 
 export function InventoryPage() {
-  const { can } = useAuth()
+  const { can, user } = useAuth()
   const { tr, locale } = useTr()
   const [params, setParams] = useSearchParams()
   const { data: categories } = useCategories()
@@ -102,6 +103,12 @@ export function InventoryPage() {
   const filters: ItemFilters = { q: params.get('q') ?? undefined }
   for (const key of FILTER_KEYS) filters[key] = params.get(key) ?? undefined
   const activeFilters = FILTER_KEYS.filter((key) => params.get(key)).length
+  // Wards and units of the chosen department (or one's own): its places' units.
+  const unitDepartment = Number(params.get('department_id')) || user?.department?.id || null
+  const { data: unitPlaces } = useLocations(unitDepartment)
+  const units = [
+    ...new Set((unitPlaces ?? []).map((p) => p.unit).filter((u): u is string => !!u)),
+  ].sort((a, b) => a.localeCompare(b))
 
   function update(changes: Record<string, string>) {
     setParams(
@@ -229,7 +236,7 @@ export function InventoryPage() {
           <SelectField
             label={tr('Department')}
             value={filterValue('department_id')}
-            onChange={(e) => update({ department_id: e.target.value })}
+            onChange={(e) => update({ department_id: e.target.value, unit: '' })}
           >
             <option value="">{tr('All departments')}</option>
             {departments?.map((department) => (
@@ -238,6 +245,20 @@ export function InventoryPage() {
               </option>
             ))}
           </SelectField>
+          {units.length > 0 && (
+            <SelectField
+              label={tr('Ward / unit')}
+              value={filterValue('unit')}
+              onChange={(e) => update({ unit: e.target.value })}
+            >
+              <option value="">{tr('All wards and units')}</option>
+              {units.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </SelectField>
+          )}
           <SelectField
             label={tr('Status')}
             value={filterValue('status')}

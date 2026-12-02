@@ -530,7 +530,7 @@ service module; keep them apart.
   `app/api/deps.py`). Check permissions, never `user.role == ...`. A new
   capability means a new `Permission` member added to the role map.
 - **Managers** (`Role.MANAGER`, at most one active per department - a partial
-  unique index): staff permissions plus `status:approve`, `transfers:approve`,
+  unique index; with six departments a manager runs a whole hospital): staff permissions plus `status:approve`, `transfers:approve`,
   `users:manage_department` and `verifications:manage` (stock-take of their own
   department's locations, `can_verify_location`, with its PDF / Excel report). Those permissions alone are not enough - always ask
   `can_approve_status` / `can_approve_transfer`, which limit a manager to their
@@ -826,7 +826,11 @@ service module; keep them apart.
   repeats nothing). Its choices - category codes, which department owns and
   looks after what, audit names mapped to the Item Names list, one item per
   unit, lots kept whole - are constants at the top of the script, and the
-  report lists every line and decision. Items go in through
+  report lists every line and decision. **Six hospital components** (the
+  hospital, 2026-12-02: Islamabad Hospital, Children Hospital, MCH, Cardiac
+  Center, Burn Care Center, New 200 Bedded Emergency) are `HOSPITAL_COMPONENTS`,
+  not the sheet's nine; departments of the retired ones are placed by
+  `DEPARTMENT_COMPONENTS`. Items go in through
   `services/imports` (one batch per category). The workbook is hospital
   data: it is not committed.
 - **Import locations:** a location of another department is found by its
@@ -1008,27 +1012,53 @@ previous items."
   `lib/i18n/ur/conditionRatings.ts`. ANA: `condition-ratings.md`;
   `roles.md`, `register-item.md` and the README "Roles" table say the same.
 
+## Six departments, units and stores
+
+The hospital, 2026-12-02: **only six departments** - Islamabad Hospital
+(Main), Children Hospital, Mother & Child Health (MCH), Cardiac Center, Burn
+Care Center (BCC), New 200 Bedded Emergency (codes D-IH, D-CH, D-MCH, D-CC,
+D-BCC, D-NBE; the name is also the department's `hospital_component`). The
+wards and units loaded earlier as departments are now **`locations.unit`**
+(nullable text; unique with department, block, floor, room), shown as
+"block, unit, floor, room" (`exports.place_label`, `locationLabel` in the
+web app) and filtered with `GET /items?unit=` ("Ward / unit" in the
+Inventory filters). Do not add departments for wards or units.
+`app/scripts/hospital_departments.py` holds the six and the old -> new
+mapping (`target`, `unit_name`, `STORE_NAMES`); `app/scripts/merge_departments.py`
+moved the live data (dry run without `--apply`): places got the unit, items
+moved by recorded lifecycle transfers, people and stores moved, the old
+departments switched off (never deleted - history points at them). The
+loaders write the same layout. Import matching takes the full label, or a
+shorter one (no unit, the room, "unit, room") only when it fits one place of
+the department - an ambiguous one is a warning, never a guess.
+
 ## Store catalogue
 
 The user, 2026-12-01: the stores' material sheets (SAP material-master
-template, "ALL DEPARTMENT CLIENT DATA.zip") are stored, not dropped - a
-department per store.
+template, "ALL DEPARTMENT CLIENT DATA.zip") are stored, not dropped.
+**A store belongs to a department** (2026-12-02: stores are not departments;
+a department may have several).
 
-- **Not assets.** `store_materials` (`models/stores.py`): one row per
-  material per store (a department): name, code, material type, material
-  group, unit, `price_control` (`moving_average` / `standard` = SAP V / S),
-  notes. No asset id, sticker, quantity or condition; never counted in the
-  inventory, dashboard or reports. One name per store (unique on
-  `department_id, lower(name)`). Retired with `is_active`, never deleted;
-  audited like every record ("store material" in the activity log).
+- **Not assets.** `stores` (`models/stores.py`: code, name, department,
+  `is_active`) and `store_materials`: one row per material per store
+  (`store_id`): name, code, material type, material group, unit,
+  `price_control` (`moving_average` / `standard` = SAP V / S), notes. No
+  asset id, sticker, quantity or condition; never counted in the inventory,
+  dashboard or reports. One name per store (unique on `store_id,
+  lower(name)`). Retired with `is_active`, never deleted; audited like every
+  record ("store" / "store material" in the activity log).
 - **Permissions:** `stores:view` (every role), `stores:manage` (managers,
-  administrators). Scope follows `department_scope`: managers and staff
-  their own department's store, administrators every store; another store's
-  material is a 404, creating in another department's store a 403
+  administrators) for catalogues; adding, moving or retiring a store is
+  `reference:manage`. Scope follows `department_scope` on the store's
+  department: managers and staff their own department's stores,
+  administrators every store; another department's store or material is a
+  404, creating in another department's store a 403
   (`services/stores.can_view` / `can_manage`).
-- **API** (`endpoints/stores.py`, `/store-materials`): paged list (filters
-  store, search, group, type, `ungrouped`, retired), `/summary` (stores and
-  counts per group - "Not grouped" for none), get, create, patch.
+- **API** (`endpoints/stores.py`): `/stores` (list, create, patch) and
+  `/store-materials`: paged list (filters store, department, search, group,
+  type, `ungrouped`, retired), `/summary` (per store, counts per group -
+  "Not grouped" for none), get, create (`store_id`; `department_id` alone
+  still accepted when that department has exactly one store), patch.
 - **Frontend:** `features/stores/api.ts`, `pages/StoresPage` (`/stores`;
   store picker, group chips, search, Show retired, Add material / Edit /
   Retire / Bring back by `can_edit`). Menu label in `staffText.ts`. ANA:
@@ -1036,13 +1066,14 @@ department per store.
 - **Loading the sheets:** `python -m app.scripts.load_store_catalogue --dir
   <folder> --as <admin> --report /tmp/r.xlsx [--apply]` (dry run without
   `--apply`; re-running adds only what is missing). Which file goes to which
-  store, and the stores it creates (`D-STR-01..06`), are the constants at the
-  top. It leaves out the template's example rows (Pen Ball Point Blue,
-  Notebook A4, LED Bulb 12W, USB Keyboard), merges repeated names, and skips
-  "Harticulure 2 Store" (a copy of the Engineering Store file - to be
-  confirmed by the hospital). The Radiology `.xls` is read from an `.xlsx`
-  copy (the image has no `.xls` reader). The clinical equipment registers of
-  the same zip are loaded as items by `load_department_registers`.
+  store, and the stores it creates (`D-STR-01..06`, belonging to D-IH, the
+  Children Hospital Store to D-CH), are the constants at the top. It leaves
+  out the template's example rows (Pen Ball Point Blue, Notebook A4, LED
+  Bulb 12W, USB Keyboard), merges repeated names, and skips "Harticulure 2
+  Store" (a copy of the Engineering Store file - to be confirmed by the
+  hospital). The Radiology `.xls` is read from an `.xlsx` copy (the image
+  has no `.xls` reader). The clinical equipment registers of the same zip
+  are loaded as items by `load_department_registers`.
 
 ## Fault tickets
 

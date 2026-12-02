@@ -24,8 +24,10 @@ const MANAGER = { ...base, full_name: 'Store Manager', username: 'mgr1', role: '
 
 const material = (id: number, name: string, extra: object = {}) => ({
   id,
+  store_id: 3,
+  store_name: 'HVAC Store',
   department_id: 7,
-  department_name: 'HVAC Store',
+  department_name: 'Islamabad Hospital',
   name,
   code: null,
   material_type: 'Trading Goods',
@@ -49,7 +51,12 @@ function fakeApi(canEdit: boolean) {
   const calls: Call[] = []
   const routes: Record<string, unknown> = {
     'GET /store-materials/summary': [
-      { department_id: 7, department_name: 'HVAC Store', materials: 2, groups: { 'HVAC Items': 2 } },
+      { store_id: 3, store_name: 'HVAC Store', department_id: 7,
+        department_name: 'Islamabad Hospital', materials: 2, groups: { 'HVAC Items': 2 } },
+    ],
+    'GET /stores': [
+      { id: 3, code: 'D-STR-05', name: 'HVAC Store', department_id: 7,
+        department_name: 'Islamabad Hospital', is_active: true },
     ],
     'GET /store-materials': {
       items: [
@@ -115,7 +122,7 @@ test('staff see their store’s materials and cannot change them', async () => {
   expect(screen.queryByRole('button', { name: 'Retire' })).toBeNull()
   // One store only: the list is asked for that store.
   await waitFor(() =>
-    expect(calls.some((c) => c.path === '/store-materials' && c.search.includes('department_id=7'))).toBe(true),
+    expect(calls.some((c) => c.path === '/store-materials' && c.search.includes('store_id=3'))).toBe(true),
   )
 })
 
@@ -134,7 +141,7 @@ test('a manager adds a material to their own store', async () => {
   await waitFor(() => expect(calls.some((c) => c.method === 'POST')).toBe(true))
   const sent = calls.find((c) => c.method === 'POST')!.body
   expect(sent).toMatchObject({
-    department_id: 7,
+    store_id: 3,
     name: 'Copper Pipe 1/2"',
     unit: 'ft',
     price_control: 'standard',

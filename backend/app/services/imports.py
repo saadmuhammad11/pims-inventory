@@ -333,8 +333,10 @@ def _check_mapping(batch: ImportBatch, mapping: ImportMapping, db: Session) -> d
     return chosen
 
 
-def _location_label(location: Location) -> str:
-    return ", ".join(filter(None, [location.block, f"Floor {location.floor}", location.room]))
+def _location_label(location: Location, *, unit: bool = True) -> str:
+    """ "Block, Unit, Floor F, Room" - the unit left out with `unit=False`."""
+    parts = [location.block, location.unit if unit else None, f"Floor {location.floor}"]
+    return ", ".join(filter(None, [*parts, location.room]))
 
 
 def _pydantic_messages(error: ValidationError, labels: dict[str, str]) -> list[RowMessage]:
@@ -357,17 +359,28 @@ def validate(db: Session, batch: ImportBatch, mapping: ImportMapping) -> list[Ch
         for department in db.scalars(select(Department).where(Department.is_active))
         for key in (department.name.lower(), department.code.lower())
     }
-    locations: dict[int, dict[str, Location]] = {}
+    locations: dict[int, dict[str, Location | None]] = {}
     # By full label across every department: an item may sit in a place
     # another department looks after (a plant room, a ward's AC).
     anywhere: dict[str, Location | None] = {}
-    for location in db.scalars(select(Location).where(Location.is_active)):
-        known = locations.setdefault(location.department_id, {})
+    active = db.scalars(select(Location).where(Location.is_active)).all()
+    for location in active:
         label = _location_label(location).lower()
-        known[label] = location
-        if location.room:
-            known.setdefault(location.room.lower(), location)
+        locations.setdefault(location.department_id, {})[label] = location
         anywhere[label] = None if label in anywhere else location  # None: ambiguous
+    # Shorter ways a register names a place (no unit, the room alone, unit and
+    # room). A full label always wins; a shorter one that fits several places
+    # of the department is ambiguous (None) - never a guess.
+    full = {key for known in locations.values() for key in known}
+    for location in active:
+        known = locations[location.department_id]
+        shorter = {_location_label(location, unit=False).lower()}
+        if location.room:
+            shorter.add(location.room.lower())
+            if location.unit:
+                shorter.add(f"{location.unit}, {location.room}".lower())
+        for key in shorter - full:
+            known[key] = location if known.get(key, location) is location else None
     default_department = (
         db.get(Department, mapping.default_department_id)
         if mapping.default_department_id is not None
@@ -448,15 +461,22 @@ def validate(db: Session, batch: ImportBatch, mapping: ImportMapping) -> list[Ch
             row.display.setdefault("Department", department.name)
         location: Location | None = None
         if location_text and department is not None:
-            location = locations.get(department.id, {}).get(location_text.lower())
+            own = locations.get(department.id, {})
+            location = own.get(location_text.lower())
             location = location or anywhere.get(location_text.lower())
             if location is None:
+                several = location_text.lower() in own
                 extra_notes.append(f"Location: {location_text}")
                 row.warnings.append(
                     RowMessage(
                         column=headers[next(i for i, k in chosen.items() if k == "location")],
-                        message=f"'{location_text}' is not a known location of "
-                        f"{department.name}; kept in the notes instead",
+                        message=(
+                            f"'{location_text}' fits several places of {department.name} "
+                            "(give the unit too)"
+                            if several
+                            else f"'{location_text}' is not a known location of {department.name}"
+                        )
+                        + "; kept in the notes instead",
                     )
                 )
         if location is None and mapping.default_location_id is not None:

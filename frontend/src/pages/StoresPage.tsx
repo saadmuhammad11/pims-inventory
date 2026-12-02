@@ -4,13 +4,13 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button, ErrorNote, Modal, SelectField, TextAreaField, TextField } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { ActiveBadge, ConfirmDialog, EmptyState, FormActions, LINK, fill } from '@/features/reference/adminUi'
-import { useDepartments } from '@/features/reference/api'
 import {
   PRICE_CONTROL_LABEL,
   type PriceControl,
   type StoreMaterial,
   useCreateStoreMaterial,
   useStoreMaterials,
+  useStores,
   useStoreSummary,
   useUpdateStoreMaterial,
 } from '@/features/stores/api'
@@ -25,23 +25,20 @@ type Dialog =
 
 function MaterialForm({
   material,
-  defaultDepartmentId,
+  defaultStoreId,
   onClose,
 }: {
   material?: StoreMaterial
-  defaultDepartmentId: number | null
+  defaultStoreId: number | null
   onClose: () => void
 }) {
-  const { user, can } = useAuth()
   const { tr } = useTr()
   const create = useCreateStoreMaterial()
   const update = useUpdateStoreMaterial()
   const mutation = material ? update : create
-  const allStores = can('inventory:view_all')
-  const { data: departments } = useDepartments()
-  const [departmentId, setDepartmentId] = useState(
-    String(defaultDepartmentId ?? (allStores ? '' : (user?.department?.id ?? ''))),
-  )
+  const { data: stores } = useStores()
+  const onlyOne = stores?.length === 1 ? stores[0].id : null
+  const [storeId, setStoreId] = useState(String(defaultStoreId ?? onlyOne ?? ''))
   const [name, setName] = useState(material?.name ?? '')
   const [code, setCode] = useState(material?.code ?? '')
   const [materialType, setMaterialType] = useState(material?.material_type ?? '')
@@ -62,22 +59,22 @@ function MaterialForm({
       notes: notes.trim() || null,
     }
     if (material) update.mutate({ id: material.id, ...body }, { onSuccess: onClose })
-    else create.mutate({ department_id: Number(departmentId), ...body }, { onSuccess: onClose })
+    else create.mutate({ store_id: Number(storeId || onlyOne), ...body }, { onSuccess: onClose })
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {!material && allStores && (
+      {!material && (stores?.length ?? 0) > 1 && (
         <SelectField
           label={tr('Store *')}
           required
-          value={departmentId}
-          onChange={(e) => setDepartmentId(e.target.value)}
+          value={storeId}
+          onChange={(e) => setStoreId(e.target.value)}
         >
           <option value="">{tr('Choose a store')}</option>
-          {departments?.map((department) => (
-            <option key={department.id} value={department.id}>
-              {department.name}
+          {stores?.map((store) => (
+            <option key={store.id} value={store.id}>
+              {store.name}
             </option>
           ))}
         </SelectField>
@@ -149,7 +146,7 @@ export function StoresPage() {
   const { can } = useAuth()
   const { tr } = useTr()
   const summary = useStoreSummary()
-  const [departmentId, setDepartmentId] = useState<number | null>(null)
+  const [storeId, setStoreId] = useState<number | null>(null)
   const [group, setGroup] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [showRetired, setShowRetired] = useState(false)
@@ -160,10 +157,10 @@ export function StoresPage() {
 
   const stores = summary.data ?? []
   const onlyStore = stores.length === 1 ? stores[0] : null
-  const store = stores.find((s) => s.department_id === departmentId) ?? onlyStore
+  const store = stores.find((s) => s.store_id === storeId) ?? onlyStore
   const groups = store ? Object.keys(store.groups) : []
   const materials = useStoreMaterials({
-    department_id: store?.department_id ?? null,
+    store_id: store?.store_id ?? null,
     q: search,
     material_group: group && group !== 'Not grouped' ? group : null,
     ungrouped: group === 'Not grouped',
@@ -188,23 +185,23 @@ export function StoresPage() {
         <div className="mb-4 sm:w-80">
           <SelectField
             label={tr('Store')}
-            value={departmentId ?? ''}
+            value={storeId ?? ''}
             onChange={(e) => {
-              setDepartmentId(e.target.value ? Number(e.target.value) : null)
+              setStoreId(e.target.value ? Number(e.target.value) : null)
               setGroup(null)
               reset()
             }}
           >
             <option value="">{tr('All stores')}</option>
             {stores.map((s) => (
-              <option key={s.department_id} value={s.department_id}>
-                {tr('{store} ({count})', { store: s.department_name, count: s.materials })}
+              <option key={s.store_id} value={s.store_id}>
+                {tr('{store} ({count})', { store: s.store_name, count: s.materials })}
               </option>
             ))}
           </SelectField>
         </div>
       )}
-      {onlyStore && <p className="mb-4 text-sm font-medium text-neutral-800">{onlyStore.department_name}</p>}
+      {onlyStore && <p className="mb-4 text-sm font-medium text-neutral-800">{onlyStore.store_name}</p>}
 
       {groups.length > 1 && (
         <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label={tr('Material group')}>
@@ -297,7 +294,7 @@ export function StoresPage() {
                   {m.material_type && <span>{m.material_type}</span>}
                   {m.unit && <span>{tr('Unit: {unit}', { unit: m.unit })}</span>}
                   {m.price_control && <span>{tr(PRICE_CONTROL_LABEL[m.price_control])}</span>}
-                  {!store && <span>{m.department_name}</span>}
+                  {!store && <span>{m.store_name}</span>}
                 </div>
                 {m.can_edit && <RowActions material={m} onOpen={setDialog} />}
               </li>
@@ -326,7 +323,7 @@ export function StoresPage() {
                       {m.name}
                       {m.code && <span className="ms-2 font-mono text-xs text-neutral-500">{m.code}</span>}
                     </td>
-                    {!store && <td className="px-3 py-2">{m.department_name}</td>}
+                    {!store && <td className="px-3 py-2">{m.store_name}</td>}
                     <td className="px-3 py-2">{m.material_group ?? '-'}</td>
                     <td className="px-3 py-2">{m.material_type ?? '-'}</td>
                     <td className="px-3 py-2">{m.unit ?? '-'}</td>
@@ -361,12 +358,12 @@ export function StoresPage() {
 
       {dialog?.kind === 'create' && (
         <Modal title={tr('Add material')} onClose={close}>
-          <MaterialForm defaultDepartmentId={store?.department_id ?? null} onClose={close} />
+          <MaterialForm defaultStoreId={store?.store_id ?? null} onClose={close} />
         </Modal>
       )}
       {dialog?.kind === 'edit' && (
         <Modal title={tr('Edit material')} onClose={close}>
-          <MaterialForm material={dialog.material} defaultDepartmentId={null} onClose={close} />
+          <MaterialForm material={dialog.material} defaultStoreId={null} onClose={close} />
         </Modal>
       )}
       {dialog?.kind === 'toggle' && (

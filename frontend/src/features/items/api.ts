@@ -15,6 +15,8 @@ export interface ItemFilters {
   q?: string
   category_id?: string
   department_id?: string
+  /** A ward or unit: items at places of it. */
+  unit?: string
   status?: string
   condition_min?: string
   condition_max?: string

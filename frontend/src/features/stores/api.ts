@@ -4,8 +4,18 @@ import { queryString } from '@/features/reports/api'
 import { api } from '@/lib/api/client'
 import { msg } from '@/lib/i18n/tr'
 
-// Mirrors the OpenAPI schemas StoreMaterialRead, StoreMaterialCreate,
+// Mirrors the OpenAPI schemas StoreRead, StoreMaterialRead, StoreMaterialCreate,
 // StoreMaterialUpdate, StoreSummary and Page_StoreMaterialRead_.
+
+/** A store and the department it belongs to. */
+export interface Store {
+  id: number
+  code: string
+  name: string
+  department_id: number
+  department_name: string
+  is_active: boolean
+}
 
 export type PriceControl = 'moving_average' | 'standard'
 
@@ -17,6 +27,9 @@ export const PRICE_CONTROL_LABEL: Record<PriceControl, string> = {
 /** One material in a store's catalogue. Not an asset: no asset id, no quantity. */
 export interface StoreMaterial {
   id: number
+  store_id: number
+  store_name: string
+  /** The department the store belongs to. */
   department_id: number
   department_name: string
   name: string
@@ -42,7 +55,7 @@ export interface StoreMaterialInput {
 }
 
 export interface StoreMaterialCreate extends StoreMaterialInput {
-  department_id: number
+  store_id: number
 }
 
 export type StoreMaterialUpdate = Partial<StoreMaterialInput & { is_active: boolean }> & {
@@ -50,6 +63,8 @@ export type StoreMaterialUpdate = Partial<StoreMaterialInput & { is_active: bool
 }
 
 export interface StoreSummary {
+  store_id: number
+  store_name: string
   department_id: number
   department_name: string
   materials: number
@@ -64,7 +79,7 @@ export interface StoreMaterialPage {
 }
 
 export interface StoreMaterialFilters {
-  department_id?: number | null
+  store_id?: number | null
   q?: string
   material_group?: string | null
   material_type?: string | null
@@ -77,7 +92,7 @@ export interface StoreMaterialFilters {
 
 export function useStoreMaterials(filters: StoreMaterialFilters) {
   const params = {
-    department_id: filters.department_id ? String(filters.department_id) : undefined,
+    store_id: filters.store_id ? String(filters.store_id) : undefined,
     q: filters.q?.trim() || undefined,
     material_group: filters.material_group || undefined,
     material_type: filters.material_type || undefined,
@@ -90,6 +105,14 @@ export function useStoreMaterials(filters: StoreMaterialFilters) {
     queryKey: ['stores', 'materials', params],
     queryFn: () => api.get<StoreMaterialPage>(`/store-materials${queryString(params)}`),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** The stores this user may see (their own department's; administrators all). */
+export function useStores() {
+  return useQuery({
+    queryKey: ['stores', 'list'],
+    queryFn: () => api.get<Store[]>('/stores'),
   })
 }
 

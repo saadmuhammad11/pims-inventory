@@ -6,6 +6,23 @@ from app.models.enums import PriceControl, str_enum
 from app.models.org import Department
 
 
+class Store(TimestampMixin, Base):
+    """A store (Engineering Store, HVAC Store, Children Hospital Store, ...)
+    and the department it belongs to (the hospital, 2026-12-02: stores are
+    not departments). Its catalogue is its store_materials. Retired with
+    is_active, never deleted. Audited."""
+
+    __tablename__ = "stores"
+
+    id: Mapped[intpk]
+    department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"), index=True)
+    code: Mapped[str] = mapped_column(unique=True)
+    name: Mapped[str] = mapped_column(unique=True)
+    is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
+
+    department: Mapped[Department] = relationship()
+
+
 class StoreMaterial(TimestampMixin, Base):
     """One kind of material a store keeps - a consumable, a spare part, a
     stationery item - as the store's catalogue lists it (the hospital's SAP
@@ -16,8 +33,8 @@ class StoreMaterial(TimestampMixin, Base):
     __tablename__ = "store_materials"
 
     id: Mapped[intpk]
-    # The store that keeps it (a department).
-    department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"), index=True)
+    # The store that keeps it; its department is the store's.
+    store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"), index=True)
     name: Mapped[str]
     # The store's own (or SAP) material code, if it has one.
     code: Mapped[str | None]
@@ -34,13 +51,13 @@ class StoreMaterial(TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(server_default=true(), default=True)
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
 
-    department: Mapped[Department] = relationship()
+    store: Mapped[Store] = relationship()
 
 
 # One entry per name in a store, whatever the capitals.
 Index(
-    "uq_store_materials_department_name",
-    StoreMaterial.department_id,
+    "uq_store_materials_store_name",
+    StoreMaterial.store_id,
     func.lower(StoreMaterial.name),
     unique=True,
 )

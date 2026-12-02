@@ -37,6 +37,7 @@ LABELS = {
     "verification_entries": "stock-take entry",
     "voided_asset_numbers": "voided asset number",
     "store_materials": "store material",
+    "stores": "store",
 }
 VERBS = {AuditAction.CREATE: "Added", AuditAction.UPDATE: "Changed", AuditAction.DELETE: "Deleted"}
 BOOKKEEPING = {"id", "created_at", "updated_at"}

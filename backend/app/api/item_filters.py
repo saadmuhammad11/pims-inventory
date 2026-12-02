@@ -15,6 +15,7 @@ from app.api.deps import require
 from app.core.permissions import Permission, department_scope, has_permission
 from app.models import Category, Department, Item, Location, User
 from app.models.enums import ItemStatus
+from app.services import exports
 from app.services import items as item_service
 
 Viewer = Annotated[User, Depends(require(Permission.INVENTORY_VIEW))]
@@ -26,6 +27,7 @@ class ItemFilter:
     category_id: int | None
     department_id: int | None
     location_id: int | None
+    unit: str | None
     statuses: list[ItemStatus] | None
     condition_min: int | None
     condition_max: int | None
@@ -52,6 +54,7 @@ class ItemFilter:
             category_id=self.category_id,
             department_id=self.department_id,
             location_id=self.location_id,
+            unit=self.unit,
             statuses=self.statuses,
             condition_min=self.condition_min,
             condition_max=self.condition_max,
@@ -80,12 +83,10 @@ class ItemFilter:
             lines.append(f"Department: {name(Department, self.department_id)}")
         if self.location_id is not None:
             location = db.get(Location, self.location_id)
-            where = (
-                ", ".join(filter(None, [location.block, f"Floor {location.floor}", location.room]))
-                if location
-                else f"#{self.location_id}"
-            )
+            where = exports.place_label(location) if location else f"#{self.location_id}"
             lines.append(f"Location: {where}")
+        if self.unit:
+            lines.append(f"Unit: {self.unit}")
         if self.statuses:
             labels = ", ".join(s.value.replace("_", " ") for s in self.statuses)
             lines.append(f"Status: {labels}")
@@ -124,6 +125,10 @@ def item_filter(
     category_id: int | None = None,
     department_id: int | None = None,
     location_id: int | None = None,
+    unit: Annotated[
+        str | None,
+        Query(max_length=120, description="Only items at places of this unit (any capitals)"),
+    ] = None,
     status: Annotated[list[ItemStatus] | None, Query(description="Repeat for several")] = None,
     condition_min: Annotated[int | None, Query(ge=1, le=10)] = None,
     condition_max: Annotated[int | None, Query(ge=1, le=10)] = None,
@@ -156,6 +161,7 @@ def item_filter(
         category_id=category_id,
         department_id=department_id,
         location_id=location_id,
+        unit=unit,
         statuses=status,
         condition_min=condition_min,
         condition_max=condition_max,

@@ -233,7 +233,7 @@ def update_department(
 
 # --- locations -------------------------------------------------------------------------------
 
-DUPLICATE_LOCATION = "This department already has a location with that block, floor and room"
+DUPLICATE_LOCATION = "This department already has a location with that block, unit, floor and room"
 
 
 @router.get("/locations", tags=["locations"], summary="List locations")
@@ -243,7 +243,9 @@ def list_locations(
     department_id: int | None = None,
     include_inactive: bool = False,
 ) -> list[LocationRead]:
-    query = select(Location).order_by(Location.block, Location.floor, Location.room)
+    query = select(Location).order_by(
+        Location.block, Location.unit.nulls_first(), Location.floor, Location.room
+    )
     if department_id is not None:
         query = query.where(Location.department_id == department_id)
     if not include_inactive:
@@ -273,7 +275,7 @@ def update_location(
     location = _get(db, Location, location_id, "Location")
     changes = body.model_dump(exclude_unset=True)
     for field, value in changes.items():
-        if value is None and field not in ("room", "area_type"):
+        if value is None and field not in ("room", "unit", "area_type"):
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, detail=[field_error(field, "Cannot be null")]
             )

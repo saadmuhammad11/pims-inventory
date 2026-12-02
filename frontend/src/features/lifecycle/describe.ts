@@ -12,7 +12,7 @@ type Place = {
 
 export function placeLabel(
   department: Place,
-  location: { block: string; floor: string; room: string | null } | null,
+  location: { block: string; unit?: string | null; floor: string; room: string | null } | null,
 ): string {
   if (!department) return '—'
   return location ? `${department.name} (${locationLabel(location)})` : department.name

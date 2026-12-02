@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Category, CategoryField, Department, Item, ListValue, Location, User
 from app.models.enums import ItemStatus, ListKind
+from app.scripts import hospital_departments as six
 from app.scripts import load_master_workbook as loader
 
 
@@ -415,16 +416,23 @@ def test_loading_the_workbook(db: Session, admin: User, small: None, tmp_path: P
     assert status_field.is_required and fields[(tel.id, "operational_status")].is_required
     assert fields[(hvac.id, "compressor_inverter_type")].is_required
     assert not fields[(tel.id, "extension_number")].is_required
-    # Departments with their component; components and the other lists.
-    engineering = db.scalar(select(Department).where(Department.code == "D-IH-10"))
+    # Only the hospital's six departments; the sheet's departments are units of them.
+    assert set(db.scalars(select(Department.code))) == set(six.DEPARTMENTS)
+    engineering = db.scalar(select(Department).where(Department.code == "D-IH"))
     assert engineering.hospital_component == "Islamabad Hospital (Main)"
     component = db.scalar(
         select(ListValue).where(ListValue.kind == ListKind.HOSPITAL_COMPONENT,
                                 ListValue.value == "Islamabad Hospital (Main)")
     )  # fmt: skip
     assert component is not None and "Islamabad Hospital" in component.aliases
+    # Only the hospital's six components; a retired one's department is moved.
+    components = db.scalars(
+        select(ListValue.value).where(ListValue.kind == ListKind.HOSPITAL_COMPONENT)
+    ).all()
+    assert set(components) == set(loader.HOSPITAL_COMPONENTS)
     plant = db.scalar(select(Location).where(Location.room == "Central HVAC Plant Room"))
     assert plant.department_id == engineering.id and plant.floor == "Ground"
+    assert plant.unit == "HVAC, Boiler & Electrical Engineering"
 
     items = {item.serial_number or item.name: item for item in db.scalars(select(Item))}
     assert len(items) == 3 + 2 + 1 + 2
@@ -446,10 +454,49 @@ def test_loading_the_workbook(db: Session, admin: User, small: None, tmp_path: P
     assert "Tag(s) on the audit line: BMS-CC-01" in bms.notes
     radio = items["RAD-HYT-01"]
     assert radio.category_id == tel.id and radio.manufacturer == "Hytera"
+    # D-UTL-03 ("PIMS Utilities", no longer a component) is a unit of the main hospital.
+    assert radio.department_id == engineering.id
 
     # Running it again adds nothing.
     loader.load(db, workbook(), admin.username, apply=True, report_path=str(tmp_path / "2.xlsx"))
-    assert _count(db, Item) == 8
+    assert _count(db, Item) == 8 and _count(db, Location) == 1
+    assert set(db.scalars(select(Department.code))) == set(six.DEPARTMENTS)
+
+
+def test_a_merged_database_keeps_six_departments(
+    db: Session, admin: User, small: None, tmp_path: Path
+) -> None:
+    """After merge_departments: the earlier department is switched off and its
+    place is a unit of D-IH. The loader uses that place and never switches the
+    earlier department back on."""
+    main = Department(code="D-IH", name="Islamabad Hospital (Main)",
+                      hospital_component="Islamabad Hospital (Main)")  # fmt: skip
+    old = Department(code="D-IH-10", name="HVAC, Boiler & Electrical Engineering",
+                     hospital_component="Islamabad Hospital (Main)", is_active=False)  # fmt: skip
+    db.add_all([main, old])
+    db.flush()
+    plant = Location(department_id=main.id, block="Main Hospital Building", floor="Ground",
+                     unit="HVAC, Boiler & Electrical Engineering",
+                     room="Central HVAC Plant Room")  # fmt: skip
+    db.add(plant)
+    db.commit()
+
+    loader.load(db, workbook(), admin.username, apply=True, report_path=str(tmp_path / "r.xlsx"))
+    db.refresh(old)
+    assert not old.is_active
+    assert db.scalars(select(Location)).all() == [plant]
+    chiller = db.scalar(select(Item).where(Item.serial_number == "EBARA-01"))
+    assert chiller.location_id == plant.id and chiller.department_id == main.id
+
+
+def test_an_unmerged_database_is_refused(
+    db: Session, admin: User, small: None, tmp_path: Path
+) -> None:
+    db.add(Department(code="D-IH-10", name="HVAC, Boiler & Electrical Engineering"))
+    db.commit()
+    with pytest.raises(loader.BookError, match="merge_departments"):
+        loader.load(db, workbook(), admin.username, apply=True,
+                    report_path=str(tmp_path / "r.xlsx"))  # fmt: skip
 
 
 def test_an_unknown_category_stops_everything(

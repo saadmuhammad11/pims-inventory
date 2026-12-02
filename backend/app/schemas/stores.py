@@ -26,6 +26,50 @@ Text = Annotated[
 ]
 
 
+class StoreRead(BaseModel):
+    """A store and the department it belongs to."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    department_id: int
+    department_name: str
+    is_active: bool
+
+
+class StoreCreate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "example": {"code": "D-STR-05", "name": "HVAC Store", "department_id": 1}
+        },
+    )
+
+    code: Annotated[str, BeforeValidator(_tidy), StringConstraints(min_length=1, max_length=20)]
+    name: Annotated[str, BeforeValidator(_tidy), StringConstraints(min_length=1, max_length=120)]
+    department_id: int
+
+
+class StoreUpdate(BaseModel):
+    """Partial update. `is_active: false` retires the store; nothing is
+    deleted. Its materials go with it to another department."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: (
+        Annotated[str, BeforeValidator(_tidy), StringConstraints(min_length=1, max_length=20)]
+        | None
+    ) = None
+    name: (
+        Annotated[str, BeforeValidator(_tidy), StringConstraints(min_length=1, max_length=120)]
+        | None
+    ) = None
+    department_id: int | None = None
+    is_active: bool | None = None
+
+
 class StoreMaterialRead(BaseModel):
     """One material in a store's catalogue. Not an asset: it has no asset id
     and no quantity."""
@@ -33,6 +77,9 @@ class StoreMaterialRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    store_id: int
+    store_name: str
+    # The department the store belongs to.
     department_id: int
     department_name: str
     name: str
@@ -52,7 +99,7 @@ class StoreMaterialCreate(BaseModel):
         extra="forbid",
         json_schema_extra={
             "example": {
-                "department_id": 12,
+                "store_id": 5,
                 "name": 'Diaphragm Valve 1/2" for chiller vacuum',
                 "material_type": "Spare Part",
                 "material_group": "HVAC Items",
@@ -62,8 +109,11 @@ class StoreMaterialCreate(BaseModel):
         },
     )
 
-    # The store (a department). A manager may only give their own.
-    department_id: int
+    # The store. A manager may only give a store of their own department.
+    store_id: int | None = None
+    # Before stores were their own records (2026-12-02) a store was a
+    # department: still accepted when that department has exactly one store.
+    department_id: int | None = None
     name: Name
     code: Short = None
     material_type: Short = None
@@ -90,9 +140,11 @@ class StoreMaterialUpdate(BaseModel):
 
 
 class StoreSummary(BaseModel):
-    """A store (department) that has a catalogue, with its active materials
-    per group."""
+    """A store that has a catalogue, with its active materials per group."""
 
+    store_id: int
+    store_name: str
+    # The department the store belongs to.
     department_id: int
     department_name: str
     materials: int

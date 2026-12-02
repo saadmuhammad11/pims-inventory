@@ -59,13 +59,15 @@ FLOOR_NOT_RECORDED = "Not recorded"
 
 
 def place_label(location: Any) -> str | None:
-    """ "Block A, Floor 2, Room 14" for a location (model or schema); a floor
-    that was not recorded is left out. None for no location."""
+    """ "Main Building, Pharmacy, Floor 2, Room 14" for a location (model or
+    schema): block, unit, floor, room; a floor that was not recorded is left
+    out. None for no location."""
     if location is None:
         return None
     recorded = location.floor and location.floor != FLOOR_NOT_RECORDED
     floor = f"Floor {location.floor}" if recorded else None
-    return ", ".join(filter(None, [location.block, floor, location.room]))
+    unit = getattr(location, "unit", None)
+    return ", ".join(filter(None, [location.block, unit, floor, location.room]))
 
 
 def _local_date(moment: datetime | None) -> date | None:

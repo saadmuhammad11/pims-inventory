@@ -15,7 +15,16 @@ What it does, in this order:
      own on an item (Operational Status, Installation Date) become a custom
      field of every category. Existing fields are left as they are;
    - the lists (item names, manufacturers, suppliers & contractors, funding
-     sources, hospital components) and departments and locations.
+     sources, hospital components);
+   - departments and locations. The hospital has six departments
+     (app/scripts/hospital_departments.py, 2026-12-02); only those are created
+     or switched on. Each row of "List - Departments" (a ward, a unit, an
+     engineering section) is a *unit* of one of them - the department of its
+     hospital component - and its places carry the unit's name
+     (`locations.unit`). The sheet's department codes (D-IH-10, D-UTL-03, ...)
+     stay the language of the constants below; `_unit_of` translates them.
+     A database that still has those earlier departments switched on is
+     refused: run app.scripts.merge_departments first.
 2. Items ("Master Consolidated Inventory"): one line of the audit often counts
    many units ("577 split ACs, IH-AC-001 to 577"). Every unit becomes its own
    item, with its own asset id - the system tracks single things - unless the
@@ -65,6 +74,7 @@ from app.models import (
 )
 from app.models.enums import AreaType, FieldType, ImportStatus, ItemStatus, ListKind
 from app.schemas.imports import ColumnMapping, ImportMapping
+from app.scripts import hospital_departments as six
 from app.services import imports as import_service
 from app.services.reference import key_from_label
 
@@ -136,9 +146,10 @@ SYSTEM_STATUS = {
 
 # --- who owns what, and where it is ----------------------------------------------------
 
-# Owning department of the master inventory's plant, by category: the
-# engineering departments of the "List - Departments" sheet, which look after
-# it. (A line of ACs spans many wards, so a ward cannot own it.)
+# Owning unit of the master inventory's plant, by category: the engineering
+# sections of the "List - Departments" sheet, which look after it. (A line of
+# ACs spans many wards, so a ward cannot own it.) The item is owned by the
+# department that unit belongs to (`_unit_of`).
 OWNER_BY_CATEGORY = {
     "HVC": "D-IH-10",  # HVAC, Boiler & Electrical Engineering
     "BLR": "D-IH-10",
@@ -147,9 +158,9 @@ OWNER_BY_CATEGORY = {
     "WTR": "D-UTL-02",  # Water Supply, Tube Wells & Plumbing
     "ITE": "D-UTL-03",  # Central Telephone Exchange & Telecom
 }
-# Which department looks after each location of "List - Locations" (the sheet
-# gives the hospital component only; a location in this system belongs to a
-# department).
+# Which unit of the Departments sheet looks after each location of "List -
+# Locations" (the sheet gives the hospital component only; a location in this
+# system belongs to a department and a unit).
 LOCATION_DEPARTMENTS = {
     "LOC-IH-001": "D-IH-10", "LOC-IH-002": "D-IH-10", "LOC-IH-003": "D-IH-01",
     "LOC-IH-004": "D-IH-06", "LOC-IH-005": "D-IH-09", "LOC-IH-006": "D-IH-07",
@@ -166,6 +177,31 @@ LOCATION_DEPARTMENTS = {
     "LOC-SUB-001": "D-UTL-01", "LOC-SUB-002": "D-UTL-01", "LOC-SUB-003": "D-UTL-01",
     "LOC-TEL-001": "D-UTL-03",
 }  # fmt: skip
+# The hospital's major departments (the hospital_component list), as PIMS
+# named them on 2026-12-02 - the sheet's own column had nine. Value -> other
+# spellings the sheets use for it. Only these are added or switched back on;
+# a sheet value that matches none of them is not added.
+HOSPITAL_COMPONENTS = {
+    "Islamabad Hospital (Main)": "Islamabad Hospital",
+    "Children Hospital": None,
+    "Mother & Child Health (MCH)": "MCH, Mother & Child Health",
+    "Cardiac Center": None,
+    "Burn Care Center (BCC)": "BCC, Burn Care Center",
+    "New 200 Bedded Emergency": None,
+}
+# Departments the sheet puts under a component that is no longer one
+# (2026-12-02): the Extension split by side (the user's choice); Breast
+# Cancer, the college and the utilities under the main hospital
+# (provisional - to be confirmed by the hospital).
+DEPARTMENT_COMPONENTS = {
+    "D-EXT-01": "Children Hospital",
+    "D-EXT-02": "Mother & Child Health (MCH)",
+    "D-BC-01": "Islamabad Hospital (Main)",
+    "D-EDU-01": "Islamabad Hospital (Main)",
+    "D-UTL-01": "Islamabad Hospital (Main)",
+    "D-UTL-02": "Islamabad Hospital (Main)",
+    "D-UTL-03": "Islamabad Hospital (Main)",
+}
 # Facility type -> area type (decides the area-check checklist). Plant rooms
 # and mixed clinical areas have none: an administrator sets it if checks
 # are wanted there.
@@ -410,7 +446,8 @@ def _safe(value: Any) -> Any:
 @dataclass
 class Context:
     categories: dict[str, Category] = field(default_factory=dict)  # by sheet name
-    departments: dict[str, Department] = field(default_factory=dict)  # by code
+    # The sheet's department code -> (one of the six departments, unit name).
+    units: dict[str, tuple[Department, str]] = field(default_factory=dict)
     locations: dict[str, Location] = field(default_factory=dict)  # by LOC code
     required_fields: list[CategoryField] = field(default_factory=list)
 
@@ -532,25 +569,20 @@ def setup_fields(db: Session, book: Book, ctx: Context, report: Report) -> None:
     db.flush()
 
 
-def _components(book: Book) -> dict[str, set[str]]:
-    """Hospital component -> other spellings the sheets use for it
-    ('Islamabad Hospital (Main)' is also 'Islamabad Hospital' and 'IH')."""
-    found: dict[str, set[str]] = {}
-    for row in [*book.departments, *book.locations]:
-        name = row.get("Hospital Component")
-        if not name:
-            continue
-        short = re.sub(r"\s*\(.*?\)\s*", "", name).strip()
-        known = next((key for key in found if key == name or short in found[key] | {key}), None)
-        if known is None:
-            found[name] = set()
-            known = name
-        if short != known:
-            found[known].add(short)
-        bracket = re.search(r"\(([A-Z]{2,5})\)", name)
-        if bracket:
-            found[known].add(bracket.group(1))
-    return found
+def _component(code: str, name: str | None) -> str | None:
+    """A department's hospital component: DEPARTMENT_COMPONENTS, else the
+    sheet's value matched to HOSPITAL_COMPONENTS (any capitals, or an alias),
+    else None."""
+    if code in DEPARTMENT_COMPONENTS:
+        return DEPARTMENT_COMPONENTS[code]
+    if not name:
+        return None
+    wanted = name.strip().lower()
+    for value, aliases in HOSPITAL_COMPONENTS.items():
+        spellings = [value, *(aliases or "").split(",")]
+        if wanted in {s.strip().lower() for s in spellings}:
+            return value
+    return None
 
 
 def _ensure_value(
@@ -609,44 +641,49 @@ def setup_lists(db: Session, book: Book, ctx: Context, report: Report) -> None:
             details=_details(row, "Agency / Entity Type", "Associated PIMS Projects in Sources",
                              "Accounting Treatment", "Comments / Audit Rules"),
         )  # fmt: skip
-    for name, spellings in _components(book).items():
-        _ensure_value(
-            db, ListKind.HOSPITAL_COMPONENT, name, report,
-            aliases=", ".join(sorted(spellings)) or None,
-        )  # fmt: skip
+    for value, aliases in HOSPITAL_COMPONENTS.items():
+        _ensure_value(db, ListKind.HOSPITAL_COMPONENT, value, report, aliases=aliases)
     db.flush()
 
 
-def setup_departments(db: Session, book: Book, ctx: Context, report: Report) -> None:
-    components = _components(book)
+def _unit_of(ctx: Context, code: str) -> tuple[Department, str]:
+    """The sheet's department code -> (the department of the six, unit name)."""
+    try:
+        return ctx.units[code]
+    except KeyError:
+        raise BookError(f"Department {code} is used but is not on the Departments sheet") from None
 
-    def component(name: str | None) -> str | None:
-        if not name:
-            return None
-        return next((k for k, v in components.items() if name == k or name in v), name)
+
+def setup_departments(db: Session, book: Book, ctx: Context, report: Report) -> None:
+    sheet_codes = {row["Dept Code"] for row in book.departments}
+    if active := six.still_active(db, sheet_codes):
+        raise BookError(
+            f"Departments {', '.join(active)} are still switched on: merge them into the "
+            "hospital's six first (python -m app.scripts.merge_departments)"
+        )
+    departments, changes = six.ensure_departments(db)
+    for code, department in departments.items():
+        report.ref("Department", f"{code} {department.name}", changes.get(code, "unchanged"))
 
     for row in book.departments:
         code, name = row["Dept Code"], row["Department / Ward Name"]
         if (row.get("Action (Keep/Remove/Rename)") or "").lower() == "remove":
             report.notes.append(f"Department {code} '{name}' is marked Remove: not added.")
             continue
-        department = db.scalar(select(Department).where(Department.code == code))
-        hospital = component(row.get("Hospital Component"))
-        if department is None:
-            department = Department(code=code, name=name, hospital_component=hospital)
-            db.add(department)
-            report.ref("Department", f"{code} {name}", "created", hospital or "")
-        else:
-            changed = department.name != name or department.hospital_component != hospital
-            department.name, department.hospital_component = name, hospital
-            department.is_active = True
-            report.ref("Department", f"{code} {name}", "updated" if changed else "unchanged",
-                       hospital or "")  # fmt: skip
-        ctx.departments[code] = department
-    db.flush()
+        sheet = row.get("Hospital Component")
+        hospital = _component(code, sheet)
+        if sheet and hospital is None:
+            report.notes.append(
+                f"Department {code} '{name}': hospital component '{sheet}' is not one of "
+                f"HOSPITAL_COMPONENTS - put under {six.DEFAULT}; add it to DEPARTMENT_COMPONENTS."
+            )
+        department = departments[six.target(hospital)]
+        unit = six.unit_name(name)
+        ctx.units[code] = (department, unit)
+        report.ref("Unit", f"{code} {name}", "unit of a department",
+                   f"'{unit}' of {department.code} {department.name}")  # fmt: skip
     for code in {*OWNER_BY_CATEGORY.values(), *LOCATION_DEPARTMENTS.values()}:
-        if code not in ctx.departments:
-            raise BookError(f"Department {code} is used below but is not on the Departments sheet")
+        _unit_of(ctx, code)
 
     for row in book.locations:
         code = row["Location Code"]
@@ -659,7 +696,7 @@ def setup_departments(db: Session, book: Book, ctx: Context, report: Report) -> 
                 "department looks after it to LOCATION_DEPARTMENTS; not added."
             )
             continue
-        department = ctx.departments[owner]
+        department, unit = _unit_of(ctx, owner)
         block = row.get("Building / Block") or row.get("Hospital Component") or "-"
         # "Ground Floor" -> "Ground": the system shows it as "Floor Ground".
         floor = re.sub(r"\s+Floor$", "", row.get("Floor / Level") or "-") or "-"
@@ -668,6 +705,7 @@ def setup_departments(db: Session, book: Book, ctx: Context, report: Report) -> 
             select(Location).where(
                 Location.department_id == department.id,
                 Location.block == block,
+                Location.unit == unit,
                 Location.floor == floor,
                 Location.room == room,
             )
@@ -675,15 +713,17 @@ def setup_departments(db: Session, book: Book, ctx: Context, report: Report) -> 
         area = AREA_TYPES.get(row.get("Facility Type") or "")
         if location is None:
             location = Location(
-                department_id=department.id, block=block, floor=floor, room=room, area_type=area
-            )
+                department_id=department.id, block=block, unit=unit, floor=floor, room=room,
+                area_type=area,
+            )  # fmt: skip
             db.add(location)
             report.ref("Location", f"{code} {room}", "created",
-                       f"{department.code}; {block}, {floor}; area type "
+                       f"{department.code}, unit '{unit}'; {block}, {floor}; area type "
                        f"{area.value if area else 'not set'}")  # fmt: skip
         else:
             location.is_active = True
-            report.ref("Location", f"{code} {room}", "unchanged", department.code)
+            report.ref("Location", f"{code} {room}", "unchanged",
+                       f"{department.code}, unit '{unit}'")  # fmt: skip
         ctx.locations[code] = location
     db.flush()
 
@@ -753,7 +793,7 @@ def build_rows(db: Session, book: Book, ctx: Context, report: Report) -> list[Un
     for line in book.lines:
         line_id = line["Asset ID"]
         category = _master_category(line["Asset Category"] or "", ctx)
-        owner = ctx.departments[OWNER_BY_CATEGORY[category.code]]
+        owner, owner_unit = _unit_of(ctx, OWNER_BY_CATEGORY[category.code])
         quantity_text = line.get("Qty") or "1"
         try:
             quantity = int(float(quantity_text))
@@ -834,7 +874,7 @@ def build_rows(db: Session, book: Book, ctx: Context, report: Report) -> list[Un
                 "tags": (f"{tags[0]} ... {tags[-1]}" if tags and len(tags) > 1
                          else tags[0] if tags else f"(in notes) {tag or ''}"),
                 "make": make or "(empty - see notes)",
-                "department": owner.code,
+                "department": f"{owner.code} ({owner_unit})",
                 "location": location.room if location else "(none - places in notes)",
                 "operational": operational,
                 "status": status.value,
@@ -939,9 +979,12 @@ DECISIONS = [
     'Several makes on one line ("Dawlance, Haier, Gree ..."): the make is left empty and the '
     "list is in the notes - fill it in when the unit is stickered. The make is compulsory, so "
     "the item will ask for it when edited.",
-    "Plant equipment is owned by the engineering departments of the Departments list (HVAC, "
-    "boilers and medical gases: D-IH-10; electrical: D-UTL-01; water: D-UTL-02; telecom: "
-    "D-UTL-03). Their managers see it; ward staff see it read-only when they scan it.",
+    "Plant equipment is owned by the department of the engineering section that looks after "
+    "it (HVAC, boilers and medical gases: D-IH-10; electrical: D-UTL-01; water: D-UTL-02; "
+    "telecom: D-UTL-03 - all units of Islamabad Hospital (Main), D-IH). Its manager sees it; "
+    "other departments' staff see it read-only when they scan it.",
+    "The hospital has six departments (2026-12-02). Every row of the Departments sheet is a "
+    "unit of the department of its hospital component; its places carry the unit's name.",
     "Operational status is kept as given, in the new 'Operational Status' field. Out of Order "
     "and Under Maintenance also set the system status to 'under repair'.",
     "'Template - ...' sheets were not loaded: their rows are the workbook's examples (the same "
