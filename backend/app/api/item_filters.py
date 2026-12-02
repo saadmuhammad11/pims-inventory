@@ -28,6 +28,7 @@ class ItemFilter:
     department_id: int | None
     location_id: int | None
     unit: str | None
+    has_location: bool | None
     statuses: list[ItemStatus] | None
     condition_min: int | None
     condition_max: int | None
@@ -55,6 +56,7 @@ class ItemFilter:
             department_id=self.department_id,
             location_id=self.location_id,
             unit=self.unit,
+            has_location=self.has_location,
             statuses=self.statuses,
             condition_min=self.condition_min,
             condition_max=self.condition_max,
@@ -87,6 +89,8 @@ class ItemFilter:
             lines.append(f"Location: {where}")
         if self.unit:
             lines.append(f"Unit: {self.unit}")
+        if self.has_location is not None:
+            lines.append("With a location" if self.has_location else "Location not defined")
         if self.statuses:
             labels = ", ".join(s.value.replace("_", " ") for s in self.statuses)
             lines.append(f"Status: {labels}")
@@ -129,6 +133,9 @@ def item_filter(
         str | None,
         Query(max_length=120, description="Only items at places of this unit (any capitals)"),
     ] = None,
+    has_location: Annotated[
+        bool | None, Query(description="false = items whose location is not defined")
+    ] = None,
     status: Annotated[list[ItemStatus] | None, Query(description="Repeat for several")] = None,
     condition_min: Annotated[int | None, Query(ge=1, le=10)] = None,
     condition_max: Annotated[int | None, Query(ge=1, le=10)] = None,
@@ -162,6 +169,7 @@ def item_filter(
         department_id=department_id,
         location_id=location_id,
         unit=unit,
+        has_location=has_location,
         statuses=status,
         condition_min=condition_min,
         condition_max=condition_max,

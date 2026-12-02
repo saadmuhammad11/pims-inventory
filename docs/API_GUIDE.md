@@ -177,7 +177,8 @@ A department carries its `hospital_component` (also a list:
 Center, New 200 Bedded Emergency); a ward or unit inside one is a location's
 `unit` (nullable, e.g. "Pharmacy"). Show a place as block, unit, floor, room
 (leave out a floor of "Not recorded"). `GET /items?unit=Pharmacy` lists the
-items at a unit's places (any capitals).
+items at a unit's places (any capitals); `has_location=false` the items
+whose location is not defined.
 
 A category's `fields` define extra inputs: `key`, `label`, `field_type`
 (`text` | `number` | `date` | `select` | `boolean`), `options` (for select),

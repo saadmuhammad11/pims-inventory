@@ -27,6 +27,7 @@ export const items: Record<string, string> = {
   'All departments': 'سب شعبے',
   'Ward / unit': 'وارڈ / یونٹ',
   'All wards and units': 'سب وارڈ اور یونٹ',
+  'With a location': 'جگہ طے ہے',
   'Any status': 'کوئی بھی حالت',
   'Condition from': 'کنڈیشن کم سے کم',
   Any: 'کوئی بھی',

@@ -17,6 +17,8 @@ export interface ItemFilters {
   department_id?: string
   /** A ward or unit: items at places of it. */
   unit?: string
+  /** 'false' = items whose location is not defined. */
+  has_location?: string
   status?: string
   condition_min?: string
   condition_max?: string

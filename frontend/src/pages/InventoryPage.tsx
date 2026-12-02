@@ -21,6 +21,7 @@ const FILTER_KEYS = [
   'category_id',
   'department_id',
   'unit',
+  'has_location',
   'status',
   'condition_min',
   'condition_max',
@@ -259,6 +260,15 @@ export function InventoryPage() {
               ))}
             </SelectField>
           )}
+          <SelectField
+            label={tr('Location')}
+            value={filterValue('has_location')}
+            onChange={(e) => update({ has_location: e.target.value })}
+          >
+            <option value="">{tr('Any')}</option>
+            <option value="false">{tr('Location not defined')}</option>
+            <option value="true">{tr('With a location')}</option>
+          </SelectField>
           <SelectField
             label={tr('Status')}
             value={filterValue('status')}

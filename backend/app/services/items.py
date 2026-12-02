@@ -115,6 +115,7 @@ def filter_items(
     department_id: int | None = None,
     location_id: int | None = None,
     unit: str | None = None,
+    has_location: bool | None = None,
     statuses: list[ItemStatus] | None = None,
     condition_min: int | None = None,
     condition_max: int | None = None,
@@ -143,6 +144,10 @@ def filter_items(
         query = query.where(Item.department_id == department_id)
     if location_id is not None:
         query = query.where(Item.location_id == location_id)
+    if has_location is not None:
+        query = query.where(
+            Item.location_id.is_not(None) if has_location else Item.location_id.is_(None)
+        )
     if unit and unit.strip():
         query = query.where(
             Item.location_id.in_(

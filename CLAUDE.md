@@ -1023,6 +1023,12 @@ wards and units loaded earlier as departments are now **`locations.unit`**
 "block, unit, floor, room" (`exports.place_label`, `locationLabel` in the
 web app) and filtered with `GET /items?unit=` ("Ward / unit" in the
 Inventory filters). Do not add departments for wards or units.
+Items with no location are not given a made-up one: `GET /items?has_location=false`
+("Location: Location not defined" in the filters) finds them.
+`app/scripts/place_register_items.py` put the register items whose room was
+unknown at the ward the register names (2026-12-02, 445 items); the rest
+(700 telephones and 8 plant items from audit lines with no place) wait for a
+person to place them.
 `app/scripts/hospital_departments.py` holds the six and the old -> new
 mapping (`target`, `unit_name`, `STORE_NAMES`); `app/scripts/merge_departments.py`
 moved the live data (dry run without `--apply`): places got the unit, items

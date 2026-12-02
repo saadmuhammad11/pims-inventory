@@ -13,5 +13,5 @@ The hospital has six departments: **Islamabad Hospital (Main)**, **Children Hosp
 - Deactivating a department or location hides it from forms; items already there keep it.
 - The hospital components offered are the list on the **Lists** page.
 - An item belongs to one department but can physically sit in a location of another.
-- In **Inventory**, **Filters** -> **Ward / unit** shows only the items at that ward's or unit's places.
+- In **Inventory**, **Filters** -> **Ward / unit** shows only the items at that ward's or unit's places, and **Location** -> **Location not defined** shows the items nobody has placed yet (move them with **Transfer** on the item page).
 - Managers run a whole department; there is at most one manager per department.

@@ -22,6 +22,7 @@ from app.models import (
     User,
 )
 from app.models.enums import FieldType, Role
+from app.services import exports
 from app.services.asset_id import next_asset_id
 from app.storage.local import LocalStorage
 from tests.conftest import auth_headers, make_user
@@ -373,6 +374,20 @@ def test_filters(client: TestClient, admin_headers: dict, inventory: dict) -> No
     # Expiring within 30 days: not the one 200 days out, not the already-expired one.
     assert names(client, h, warranty_expiring_days=30) == ["Dell OptiPlex 7010"]
     assert names(client, h, q="dell", status="in_store") == []
+    assert names(client, h, has_location=True) == ["Dell OptiPlex 7010"]
+    assert names(client, h, has_location=False) == ["Office chair", "Samsung Monitor"]
+
+
+def test_unit_filter_and_label(
+    client: TestClient, db: Session, admin_headers: dict, inventory: dict, location: Location
+) -> None:
+    location.unit = "Pharmacy"
+    db.commit()
+    assert names(client, admin_headers, unit="PHARMACY") == ["Dell OptiPlex 7010"]
+    assert names(client, admin_headers, unit="Radiology") == []
+    pc = client.get(f"{API}/items/{inventory['pc']['id']}", headers=admin_headers).json()
+    assert pc["location"]["unit"] == "Pharmacy"
+    assert exports.place_label(location) == "A, Pharmacy, Floor 1, 101"
 
 
 def test_pagination_and_sorting(client: TestClient, admin_headers: dict, inventory: dict) -> None:
