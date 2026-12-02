@@ -15,7 +15,6 @@ APPEND_ONLY = (
     "ticket_events",
     "area_issue_events",
     "item_sightings",
-    "problem_reports",
     "voided_asset_numbers",
 )
 

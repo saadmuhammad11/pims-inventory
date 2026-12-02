@@ -26,8 +26,8 @@ from app.core.permissions import (
     department_scope,
     has_permission,
 )
-from app.models import Item, ProblemReport, RepairLog, Ticket, TicketEvent, User
-from app.models.enums import NotificationKind, Role, TicketEventKind, TicketStatus
+from app.models import Item, RepairLog, Ticket, TicketEvent, User
+from app.models.enums import NotificationKind, ProblemType, Role, TicketEventKind, TicketStatus
 from app.schemas.lifecycle import RepairClose
 from app.schemas.tickets import TicketDetail, TicketEventRead, TicketRead
 from app.services import lifecycle, notifications
@@ -40,7 +40,6 @@ LOAD = (
     selectinload(Ticket.item).selectinload(Item.category),
     selectinload(Ticket.item).selectinload(Item.department),
     selectinload(Ticket.item).selectinload(Item.location),
-    selectinload(Ticket.problem_report),
     selectinload(Ticket.reported_by),
     selectinload(Ticket.assignee),
 )
@@ -86,15 +85,14 @@ def assignable(db: Session, ticket: Ticket) -> list[User]:
 
 
 def read(ticket: Ticket) -> TicketRead:
-    report = ticket.problem_report
     return TicketRead(
         id=ticket.id,
         number=number(ticket.id),
         status=ticket.status,
         item=plan_item(ticket.item),
-        problem_type=report.problem_type,
-        note=report.note,
-        photo_id=report.photo_id,
+        problem_type=ticket.problem_type,
+        note=ticket.note,
+        photo_id=ticket.photo_id,
         repair_id=ticket.repair_log_id,
         reported_by=ticket.reported_by,  # type: ignore[arg-type]
         assignee=ticket.assignee,  # type: ignore[arg-type]
@@ -213,12 +211,24 @@ def _open(ticket: Ticket) -> None:
         raise Conflict(f"This ticket is {ticket.status.value}")
 
 
-def create_for(db: Session, report: ProblemReport, user: User) -> Ticket:
+def create_for(
+    db: Session,
+    user: User,
+    *,
+    item: Item,
+    repair: RepairLog,
+    problem_type: ProblemType,
+    note: str | None,
+    photo_id: int | None,
+) -> Ticket:
     """From `scan.report_problem`, in its transaction."""
     ticket = Ticket(
-        problem_report_id=report.id,
-        item_id=report.item_id,
-        repair_log_id=report.repair_log_id,
+        item_id=item.id,
+        repair=repair,
+        repair_log_id=repair.id,
+        problem_type=problem_type,
+        note=note,
+        photo_id=photo_id,
         status=TicketStatus.OPEN,
         reported_by_id=user.id,
     )

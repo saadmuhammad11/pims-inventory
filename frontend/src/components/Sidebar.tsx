@@ -27,7 +27,6 @@ import { useMyIssues, useReviewSummary } from '@/features/areaChecks/review'
 import { useAuth } from '@/features/auth/useAuth'
 import { isRater, useRatingSummary } from '@/features/conditionRatings/api'
 import { useChangeRequests } from '@/features/lifecycle/api'
-import { useMaintenanceSummary } from '@/features/maintenance/api'
 import { usePmSummary } from '@/features/pm/api'
 import { useTicketSummary } from '@/features/tickets/api'
 import { PimsLogo, SYSTEM_NAME } from '@/components/PimsLogo'
@@ -49,7 +48,6 @@ interface NavItem {
   badge?:
     | 'approvals'
     | 'alerts'
-    | 'maintenance'
     | 'pm'
     | 'tickets'
     | 'review'
@@ -97,15 +95,6 @@ const NAV: NavSection[] = [
         text: 'navAddItem',
         icon: <PlusIcon />,
         permission: 'items:create',
-      },
-      {
-        to: '/maintenance',
-        end: true,
-        label: 'Maintenance records',
-        text: 'navMaintenance',
-        icon: <WrenchIcon />,
-        permission: 'inventory:view',
-        badge: 'maintenance',
       },
       {
         to: '/tickets',
@@ -237,20 +226,6 @@ const NAV: NavSection[] = [
         permission: 'contracts:manage',
       },
       {
-        to: '/admin/downtime',
-        label: 'Equipment downtime',
-        text: 'navDowntime',
-        icon: <WrenchIcon />,
-        permission: 'reports:view',
-      },
-      {
-        to: '/admin/replacement-plan',
-        label: 'Replacement plan',
-        text: 'navReplacementPlan',
-        icon: <InventoryIcon />,
-        permission: 'reports:view',
-      },
-      {
         to: '/admin/import',
         label: 'Import',
         text: 'navImport',
@@ -318,8 +293,6 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
   // Alerts nobody has acknowledged yet (the same number as the bell).
   const alerts = useAlertSummary(can('alerts:manage')).data?.open ?? 0
-  // Maintenance already past its deadline, for what this user may see.
-  const maintenance = useMaintenanceSummary(can('inventory:view')).data?.overdue ?? 0
   // Flags waiting for a decision; issues assigned to this person.
   const review = useReviewSummary(can('area_checks:review')).data?.pending ?? 0
   const myIssues =
@@ -328,7 +301,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const ticketCounts = useTicketSummary(can('inventory:view')).data
   const tickets = (ticketCounts?.unassigned ?? 0) + (ticketCounts?.assigned_to_me ?? 0)
   const conditionRatings = useRatingSummary(rater).data?.pending ?? 0
-  const badges = { approvals, alerts, maintenance, pm, tickets, review, myIssues, conditionRatings }
+  const badges = { approvals, alerts, pm, tickets, review, myIssues, conditionRatings }
 
   // The menu in the language chosen in the top bar.
   const { t, language, dir } = useShellText(

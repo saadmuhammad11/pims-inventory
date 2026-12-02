@@ -17,4 +17,4 @@
 ## Good to know
 - Every PDF records when it was generated and by whom, with a signature block.
 - To export a narrower list, filter the **Inventory** and use **Export to Excel** there.
-- How long critical machines were out of service, and vendor turnaround: see the **Equipment downtime** guide. What to replace next year with costs, for the budget: see the **Replacement plan** guide.
+- The **Equipment downtime** and **Replacement plan** pages are switched off until items have purchase costs and condition ratings - without them both reports came out empty.

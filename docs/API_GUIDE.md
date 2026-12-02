@@ -361,7 +361,7 @@ At the item:
 | Action | Request |
 |---|---|
 | Report a problem | `POST /items/{id}/problems` `{ "problem_type": "not_working", "note": "...", "photo_id": 41 }` - `broken`, `not_working`, `damaged`, `missing_parts`, `other`. Opens a repair (status unchanged) and tells the manager. A photo: `POST /photos` without `item_id`, `kind=other`, first |
-| "This item is here" | `POST /items/{id}/sightings` `{}` (at its registered location) or `{ "location_id": 12 }`. Never moves the item; `matches_registered: false` = offer a transfer |
+| "This item is here" | `POST /items/{id}/sightings` `{}` (at its registered location) or `{ "location_id": 12 }`. Never moves the item; `matches_registered: false` = offer a transfer. The web app no longer offers it (2026-12-02); the endpoint stays |
 
 ### Stock-take (physical verification)
 
@@ -445,7 +445,8 @@ The same token model; these need admin permissions:
 in Urdu anyway); `GET /assistant?language=ur` gives Urdu starter questions.
 
 **Fault tickets:** reporting a problem (`POST /items/{id}/problems`) returns
-`ticket_id`. `GET /tickets?view=reported|assigned|queue&status=active|closed|...`
+`ticket_id`. Since 2026-12-02 the report *is* the ticket: the response's `id`
+equals `ticket_id` (it used to be a separate problem-report number). `GET /tickets?view=reported|assigned|queue&status=active|closed|...`
 (paged), `GET /tickets/summary` (badge), `GET /tickets/{id}` (with its
 history, `can_manage`, `can_work`), `POST /tickets/{id}/comments`
 `{ "text": "..." }`, `/status` `{ "status": "in_progress" | "waiting_vendor" }`,

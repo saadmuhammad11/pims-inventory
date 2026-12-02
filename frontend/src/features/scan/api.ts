@@ -6,7 +6,7 @@ import type { Location } from '@/features/reference/api'
 import { api } from '@/lib/api/client'
 
 // Mirrors the OpenAPI schemas ScanResult, ScanItem, ScanSuggestion,
-// ProblemReportRead, SightingRead, VerificationRead, VerificationDetail,
+// ProblemReportRead, VerificationRead, VerificationDetail,
 // VerificationEntryRead, VerificationScanRead (backend/app/schemas/scan.py).
 
 type CategoryBrief = { id: number; name: string; code: string }
@@ -48,14 +48,6 @@ export interface ScanSuggestion {
 
 export type ProblemType = 'broken' | 'not_working' | 'damaged' | 'missing_parts' | 'other'
 
-export interface Sighting {
-  id: number
-  item_id: number
-  location: Location
-  matches_registered: boolean
-  created_at: string
-}
-
 /** Looks a code up. The server logs every call, so: once per read. */
 export function lookUp(code: string): Promise<ScanResult> {
   return api.post<ScanResult>('/scan', { code })
@@ -91,13 +83,6 @@ export async function uploadProblemPhoto(image: Blob): Promise<number> {
   form.append('kind', 'other')
   const [photo] = await api.post<{ id: number }[]>('/photos', form)
   return photo.id
-}
-
-export function useConfirmHere(itemId: number) {
-  return useMutation({
-    mutationFn: (body: { location_id?: number | null }) =>
-      api.post<Sighting>(`/items/${itemId}/sightings`, body),
-  })
 }
 
 // --- stock-take ---------------------------------------------------------------------

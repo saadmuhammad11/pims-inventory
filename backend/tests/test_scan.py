@@ -256,6 +256,15 @@ def test_report_a_problem_opens_a_repair_and_tells_the_manager(
     )
     assert report["problem_type"] == "not_working" and report["photo_id"] == photo["id"]
     assert report["repair"]["is_open"] and report["repair"]["issue"] == "Not working: No display"
+    # The report is the fault ticket: one id, and the ticket shows what was reported.
+    assert report["id"] == report["ticket_id"] and report["note"] == "No display"
+    ticket = client.get(f"{API}/tickets/{report['ticket_id']}", headers=staff_headers).json()
+    assert (ticket["problem_type"], ticket["note"], ticket["photo_id"]) == (
+        "not_working",
+        "No display",
+        photo["id"],
+    )
+    assert ticket["repair_id"] == report["repair"]["id"]
     detail = client.get(f"{API}/items/{item['id']}", headers=staff_headers).json()
     assert detail["status"] == "in_use" and detail["open_repair_count"] == 1
     assert photo["id"] in [p["id"] for p in detail["photos"]]

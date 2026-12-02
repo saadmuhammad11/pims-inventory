@@ -12,8 +12,9 @@ Administrators also get a reporting dashboard, Excel export, printable PDF
 registers, and daily alerts for warranty, calibration, AMC and service dates.
 Existing registers can be imported in bulk from Excel or CSV (Administration →
 Import): match the columns, check every row in a dry run, then import.
-AI auto-fill from photos is built and needs a local vision model to be
-configured (see below).
+AI auto-fill from photos is built but **parked** (2026-12-02): the web app
+takes no item photos, so it does not run there; the API keeps it for the
+mobile app (see below).
 ANA, a built-in chat assistant, answers questions about the inventory and how to
 use the system; she runs on the same local model, is read-only, and appears
 only when a model is configured.
@@ -43,7 +44,7 @@ Three roles. What each may do is defined in one place,
 | Dashboard | own department | own department | whole hospital |
 | Reports, exports, alerts, import, activity log, categories, departments | no | no | yes |
 | Area checks | sends them | sends them | reviews them, manages the checklist |
-| Scan a sticker (report a problem, "this item is here") | yes | yes, and approves from the scan | yes (opens the full item page) |
+| Scan a sticker (report a problem) | yes | yes, and approves from the scan | yes (opens the full item page) |
 | Stock-take of a room or ward | no | own department's locations | any location |
 | Rate an item's condition | no | only if a category expert: their categories, every department | every category; assigns the experts |
 | Store catalogue (materials a store keeps - not assets) | sees own department's store | own department's store: add, edit, retire | every store |
@@ -333,7 +334,11 @@ Then open:
 Set `POSTGRES_PASSWORD` before the first `make up`: Postgres stores it in its
 data volume on first start, and changing `.env` later does not change it.
 
-### AI auto-fill (optional)
+### AI auto-fill (optional, parked)
+
+Parked on 2026-12-02: the web app's Add Item form has no photo step, so
+nothing in the web app calls it. The settings below still serve the
+mobile app and area checks (the same vision model).
 
 The Add Item form can pre-fill fields by reading the photos with models served
 on this machine. In `.env` set `AI_VLM_PROVIDER`, `AI_VLM_BASE_URL` and

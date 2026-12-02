@@ -13,7 +13,7 @@ Every member of staff and every manager belongs to one department. They see and 
 | Dispose of an item | Request - an administrator approves | Request - an administrator approves | Yes |
 | Transfer an item to another department | Request - the manager approves | Yes, for own department | Yes |
 | Approve or reject requests | No | Own department's (not disposal) | All |
-| Scan a sticker; report a problem; confirm an item is here | Yes (own department's items) | Yes (own department's items) | Yes |
+| Scan a sticker; report a problem | Yes (own department's items) | Yes (own department's items) | Yes |
 | Stock-take of a room or ward | No | Own department's locations | Any location |
 | Dashboard | Own department | Own department | Whole hospital |
 | Manage user accounts | No | Own department's staff (My team) | Everyone |

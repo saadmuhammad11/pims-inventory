@@ -1,4 +1,4 @@
-"""Scanning an item's sticker: "this item is here", problem reports, and the
+"""Scanning an item's sticker: "this item is here" and the
 physical verification (stock-take) of a location. Rules are in
 app.services.scan; every row here is audited."""
 
@@ -8,8 +8,8 @@ from sqlalchemy import ForeignKey, Index, UniqueConstraint, false, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, intpk
-from app.models.enums import ProblemType, VerificationOutcome, VerificationStatus, str_enum
-from app.models.item import Item, ItemPhoto, RepairLog
+from app.models.enums import VerificationOutcome, VerificationStatus, str_enum
+from app.models.item import Item
 from app.models.org import Department, Location
 from app.models.user import User
 
@@ -29,25 +29,6 @@ class ItemSighting(CreatedAtMixin, Base):
     seen_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
 
     location: Mapped[Location] = relationship()
-
-
-class ProblemReport(CreatedAtMixin, Base):
-    """A problem reported from the Scan screen. It opens a repair (the "repair
-    request" the department and the administration see) and keeps what was
-    chosen on screen. Append-only."""
-
-    __tablename__ = "problem_reports"
-
-    id: Mapped[intpk]
-    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
-    problem_type: Mapped[ProblemType] = mapped_column(str_enum(ProblemType, "problem_type"))
-    note: Mapped[str | None]
-    photo_id: Mapped[int | None] = mapped_column(ForeignKey("item_photos.id"), index=True)
-    repair_log_id: Mapped[int] = mapped_column(ForeignKey("repair_logs.id"), index=True)
-    reported_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-
-    photo: Mapped[ItemPhoto | None] = relationship()
-    repair: Mapped[RepairLog] = relationship()
 
 
 class Verification(CreatedAtMixin, Base):

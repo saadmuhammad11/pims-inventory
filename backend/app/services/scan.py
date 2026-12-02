@@ -36,7 +36,7 @@ from app.models import (
     ItemPhoto,
     ItemSighting,
     Location,
-    ProblemReport,
+    Ticket,
     User,
     Verification,
     VerificationEntry,
@@ -258,8 +258,8 @@ def scan_item(db: Session, user: User, item: Item) -> ScanItem:
 # --- at the item ---------------------------------------------------------------------
 
 
-def report_problem(db: Session, user: User, item: Item, body: ProblemReportCreate) -> ProblemReport:
-    """Opens a repair for the item (the item keeps its status: whoever looks
+def report_problem(db: Session, user: User, item: Item, body: ProblemReportCreate) -> Ticket:
+    """Opens a repair and its fault ticket for the item (the item keeps its status: whoever looks
     after it decides whether it goes under repair) and attaches the photo.
     The caller commits, then calls `notify_problem`."""
     lifecycle.ensure_mutable(item, viewer=user)
@@ -280,20 +280,17 @@ def report_problem(db: Session, user: User, item: Item, body: ProblemReportCreat
     repair = lifecycle.log_repair(
         db, item, RepairCreate(repair_date=clock.today(), issue=issue), user
     )
-    report = ProblemReport(
-        item_id=item.id,
-        problem_type=body.problem_type,
-        note=body.note,
-        photo=photo,
-        repair=repair,
-        reported_by_id=user.id,
-    )
-    db.add(report)
-    db.flush()
     from app.services import tickets
 
-    tickets.create_for(db, report, user)
-    return report
+    return tickets.create_for(
+        db,
+        user,
+        item=item,
+        repair=repair,
+        problem_type=body.problem_type,
+        note=body.note,
+        photo_id=photo.id if photo is not None else None,
+    )
 
 
 def notify_problem(db: Session, item: Item, reporter: User, ticket_id: int | None = None) -> None:

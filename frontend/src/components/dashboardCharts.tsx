@@ -5,8 +5,15 @@
 // colours where the colour means a status or a condition.
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { niceMax } from '@/components/charts'
 import { useTr } from '@/lib/i18n/tr'
+
+/** A round number at or above `value`, so the top gridline has a clean label. */
+export function niceMax(value: number): number {
+  if (value <= 0) return 1
+  const magnitude = 10 ** Math.floor(Math.log10(value))
+  const step = [1, 2, 2.5, 5, 10].find((candidate) => candidate * magnitude >= value) ?? 10
+  return step * magnitude
+}
 
 /** The dark label that follows the pointer or sits under a tapped mark. */
 function Tip({ children }: { children: ReactNode }) {

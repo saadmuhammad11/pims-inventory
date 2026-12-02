@@ -28,5 +28,5 @@ Who: Administrators set the schedules. Everyone sees their department's list; St
 
 ## Good to know
 - The department's manager and the administrators get a notification when tasks become due soon or overdue (how many, not which).
-- **Maintenance records** (the other page) is for dates kept in an item's own fields, such as a calibration due date copied from an old register. Planned maintenance is for regular schedules set per category.
+- Calibrations, services and AMCs are all kept here: set them up as tasks on the category. (The older **Maintenance records** page was removed on 2 December 2026.) An AMC with a vendor is also a **Service contract**.
 - A record entered by mistake can be removed by an administrator in the **Maintenance done** tab.

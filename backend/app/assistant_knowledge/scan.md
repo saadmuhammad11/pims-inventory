@@ -1,5 +1,5 @@
 # Scan an item's sticker
-> Step-by-step: using Scan in the menu to open an item from its QR sticker or the maker's barcode, report a problem, confirm an item is here, and what to do when a sticker will not scan.
+> Step-by-step: using Scan in the menu to open an item from its QR sticker or the maker's barcode, report a problem, and what to do when a sticker will not scan.
 
 Who: everyone (Staff, Department managers, Administrators).
 
@@ -20,10 +20,6 @@ Who: everyone (Staff, Department managers, Administrators).
 5. Add a note if it helps (not required).
 6. Tap **Send report**. The screen says **Problem reported. Your manager has been told.**
 
-## Confirm the item is here
-1. Scan the item.
-2. Tap **This item is here**. The screen says **Saved: the item is here.**
-
 ## A sticker that will not scan
 1. On the camera screen tap **Type asset ID**.
 2. Type part of the asset ID (or the serial number). Matching items appear as you type.
@@ -39,7 +35,7 @@ Who: everyone (Staff, Department managers, Administrators).
 - Looking up many other departments' items within an hour (more than 30) is paused: the screen says **Too many items of other departments looked up this hour**. Your own department's items always open.
 - **Item not found** means no item has that code. Try **Type asset ID**. Administrators and managers also see **Register new item**.
 - Reporting a problem opens a repair on the item (see the item's **Repairs**). The item's status does not change; whoever looks after it decides that.
-- **This item is here** only records that it was seen. It never moves the item - use **Transfer** on the item page for that.
+- An item found somewhere else than its record says: move it with **Transfer** on the item page. To check a whole room, use **Stock-take**.
 - Every scan is recorded in the activity log (who scanned what, and when).
 - Scanning needs the camera. On an iPhone use Safari; on Android, Chrome. If the camera is blocked, the screen shows how to allow it.
 - Stickers printed from 23 November 2026 are made to survive more scratching. Reprint a sticker that keeps failing (see qr-stickers).

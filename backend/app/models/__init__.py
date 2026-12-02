@@ -41,7 +41,7 @@ from app.models.notifications import Notification, PushSubscription
 from app.models.ops import BackupNotice, IdempotencyKey, LoginAttempt
 from app.models.org import Department, Location
 from app.models.pm import PmDueNotice, PmItemSetting, PmRecord, PmTask
-from app.models.scan import ItemSighting, ProblemReport, Verification, VerificationEntry
+from app.models.scan import ItemSighting, Verification, VerificationEntry
 from app.models.stores import Store, StoreMaterial
 from app.models.tickets import Ticket, TicketEvent
 from app.models.user import RefreshToken, User
@@ -92,7 +92,6 @@ __all__ = [
     "Location",
     "LoginAttempt",
     "Notification",
-    "ProblemReport",
     "PushSubscription",
     "RefreshToken",
     "RepairLog",

@@ -9,19 +9,23 @@ from sqlalchemy import ForeignKey, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, CreatedAtMixin, TimestampMixin, intpk
-from app.models.enums import TicketEventKind, TicketStatus, str_enum
-from app.models.item import Item, RepairLog
-from app.models.scan import ProblemReport
+from app.models.enums import ProblemType, TicketEventKind, TicketStatus, str_enum
+from app.models.item import Item, ItemPhoto, RepairLog
 from app.models.user import User
 
 
 class Ticket(TimestampMixin, Base):
+    """One reported problem (from the Scan screen) and its repair. What was
+    chosen on screen - problem type, note, photo - is kept here as reported."""
+
     __tablename__ = "tickets"
     __table_args__ = (Index("ix_tickets_status_created_at", "status", "created_at"),)
 
     id: Mapped[intpk]
-    problem_report_id: Mapped[int] = mapped_column(ForeignKey("problem_reports.id"), unique=True)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
+    problem_type: Mapped[ProblemType] = mapped_column(str_enum(ProblemType, "problem_type"))
+    note: Mapped[str | None]
+    photo_id: Mapped[int | None] = mapped_column(ForeignKey("item_photos.id"), index=True)
     repair_log_id: Mapped[int] = mapped_column(ForeignKey("repair_logs.id"), unique=True)
     status: Mapped[TicketStatus] = mapped_column(str_enum(TicketStatus, "status"))
     reported_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
@@ -29,7 +33,7 @@ class Ticket(TimestampMixin, Base):
     closed_at: Mapped[datetime | None]
 
     item: Mapped[Item] = relationship()
-    problem_report: Mapped[ProblemReport] = relationship()
+    photo: Mapped[ItemPhoto | None] = relationship()
     repair: Mapped[RepairLog] = relationship()
     reported_by: Mapped[User] = relationship(foreign_keys=[reported_by_id])
     assignee: Mapped[User | None] = relationship(foreign_keys=[assignee_id])

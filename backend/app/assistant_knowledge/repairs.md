@@ -24,4 +24,4 @@ Who: Staff and Administrators.
 ## Good to know
 - The repair count and total repair cost on the item are worked out from these records.
 - An item repaired several times within a year is flagged **Replace?** as a replacement candidate.
-- The days a repair was open, and the vendor's **Called on** and **Came on** dates, feed the **Equipment downtime** report: fill them in for critical machines.
+- Fill in the vendor's **Called on** and **Came on** dates for critical machines: they are kept for downtime reporting.

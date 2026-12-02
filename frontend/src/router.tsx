@@ -47,14 +47,12 @@ const ImportPage = page(() => import('@/pages/admin/ImportPage'), 'ImportPage')
 const ImportWizardPage = page(() => import('@/pages/admin/ImportWizardPage'), 'ImportWizardPage')
 const IssueDetailPage = page(() => import('@/pages/areaChecks/IssueDetailPage'), 'IssueDetailPage')
 const IssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'IssuesPage')
-const MaintenancePage = page(() => import('@/pages/MaintenancePage'), 'MaintenancePage')
 const PlannedMaintenancePage = page(
   () => import('@/pages/PlannedMaintenancePage'),
   'PlannedMaintenancePage',
 )
 const MyIssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'MyIssuesPage')
 const ReportsPage = page(() => import('@/pages/admin/ReportsPage'), 'ReportsPage')
-const DowntimePage = page(() => import('@/pages/admin/DowntimePage'), 'DowntimePage')
 const ContractsPage = page(() => import('@/pages/admin/ContractsPage'), 'ContractsPage')
 const TicketsPage = page(() => import('@/pages/TicketsPage'), 'TicketsPage')
 const TicketPage = page(() => import('@/pages/TicketPage'), 'TicketPage')
@@ -64,10 +62,6 @@ const ConditionRatingsPage = page(
 )
 const StoresPage = page(() => import('@/pages/StoresPage'), 'StoresPage')
 const ContractPage = page(() => import('@/pages/admin/ContractPage'), 'ContractPage')
-const ReplacementPlanPage = page(
-  () => import('@/pages/admin/ReplacementPlanPage'),
-  'ReplacementPlanPage',
-)
 const ReviewQueuePage = page(() => import('@/pages/areaChecks/ReviewQueuePage'), 'ReviewQueuePage')
 const SetupPage = page(() => import('@/pages/SetupPage'), 'SetupPage')
 const UsersPage = page(() => import('@/pages/admin/UsersPage'), 'UsersPage')
@@ -196,14 +190,6 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'maintenance',
-        element: (
-          <RequireAuth permission="inventory:view">
-            <MaintenancePage />
-          </RequireAuth>
-        ),
-      },
-      {
         path: 'admin/approvals',
         element: (
           <RequireAuth permission="status:approve">
@@ -283,22 +269,10 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
       },
-      {
-        path: 'admin/downtime',
-        element: (
-          <RequireAuth permission="reports:view">
-            <DowntimePage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: 'admin/replacement-plan',
-        element: (
-          <RequireAuth permission="reports:view">
-            <ReplacementPlanPage />
-          </RequireAuth>
-        ),
-      },
+      // Equipment downtime and the replacement plan (pages/admin/DowntimePage,
+      // ReplacementPlanPage) are off the menu and unrouted until items carry
+      // purchase costs and condition ratings (2026-12-02): with none, both
+      // printed empty reports. Their API and pages are kept.
       {
         path: 'admin/activity',
         element: (

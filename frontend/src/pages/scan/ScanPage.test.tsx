@@ -81,8 +81,6 @@ function fakeApi(role: 'staff' | 'admin', items: object[]) {
       }
       if (path === '/scan/search') return json([])
       if (path === '/items/5/problems') return json({ id: 1 }, 201)
-      if (path === '/items/5/sightings')
-        return json({ id: 1, item_id: 5, matches_registered: true }, 201)
       return json({ detail: `no fake for ${path}` }, 404)
     }),
   )
@@ -132,8 +130,8 @@ test('the camera opens at once, and a typed asset id is looked up like a scan', 
   // Staff get the simple card, not the full page.
   expect(screen.getByText('Ward 3', { exact: false })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Report a problem' })).toBeTruthy()
-  await userEvent.click(screen.getByRole('button', { name: 'This item is here' }))
-  expect(await screen.findByText('Saved: the item is here.')).toBeTruthy()
+  // "This item is here" is gone (2026-12-02): it recorded a row nothing used.
+  expect(screen.queryByRole('button', { name: 'This item is here' })).toBeNull()
 })
 
 test('reporting a problem sends the chosen kind and the note', async () => {
@@ -170,7 +168,6 @@ test("another department's item is shown read-only, with a note and no buttons",
     'This item belongs to another department (ICU). You can only look at it.',
   )
   expect(screen.queryByRole('button', { name: 'Report a problem' })).toBeNull()
-  expect(screen.queryByRole('button', { name: 'This item is here' })).toBeNull()
   expect(screen.queryByRole('link', { name: 'Open full details' })).toBeNull()
 })
 

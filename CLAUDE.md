@@ -15,7 +15,8 @@ audits and planning.
 
 Status: auth, audit trail, admin user management and the core item flow exist
 (register an item with photos, search/filter the inventory, item detail, QR stickers).
-AI auto-fill from photos is built (needs a local vision model configured).
+AI auto-fill from photos is built but **parked** (2026-12-02): the web app
+takes no item photos, so nothing there runs it; the API stays for the mobile app.
 The item lifecycle is built: repairs, status changes, transfers, admin approvals,
 history timelines, replacement-candidate flag.
 Admin screens for categories, custom fields, departments and locations are built.
@@ -637,7 +638,7 @@ service module; keep them apart.
   number in a transaction that can commit without its item. Repair counts are `COUNT(*)` over `repair_logs`, never stored.
 - **History tables are append-only in the database** (migration
   c4e9a2f6b813): `status_history`, `transfers`, `item_restorations`,
-  `ticket_events`, `area_issue_events`, `item_sightings`, `problem_reports`,
+  `ticket_events`, `area_issue_events`, `item_sightings`,
   `voided_asset_numbers` - a trigger rejects UPDATE, DELETE and TRUNCATE, as
   on `audit_log`. Only demo data and tests back-date rows, after
   `db.history.allow_backdating(db)` (`SET LOCAL`, that transaction only;
@@ -699,7 +700,9 @@ service module; keep them apart.
   services and AMCs overdue or coming due, read from the same date fields as the
   alerts (`due_dates`), department-scoped, for every role. Recording the work
   rewrites the item's dates through the ORM, so it is audited. Warranty is not
-  maintenance and is not listed.
+  maintenance and is not listed. **Off the web app** (the user, 2026-12-02: a
+  second way of doing Planned maintenance): no page or menu entry; the API
+  stays (contract), and the alerts still read those date fields.
 - **Duplicate manufacturer + serial is a warning, never an error.** There is
   deliberately no unique constraint. `POST/PATCH /items` return
   `duplicate_warnings`; `GET /items/duplicate-check` serves live form warnings.
@@ -779,11 +782,13 @@ service module; keep them apart.
   per-person advisory lock, so parallel scans cannot all pass), then 429. A
   read-only card carries no condition, photo, requests or actions.
 - **Report a problem** (also a fault ticket - see "Fault tickets") opens an open `repair_logs` row through
-  `lifecycle.log_repair` (the status does not change), keeps a
-  `problem_reports` row, claims the photo (fresh, own, unattached - never
+  `lifecycle.log_repair` (the status does not change), opens the
+  ticket that keeps the problem type, note and photo (one record, not a
+  separate problem report - merged 2026-12-02), claims the photo (fresh, own, unattached - never
   primary) and notifies the department's manager and the administrators
   (`problem_report`, a count and a link only). **"This item is here"** is an
-  `item_sightings` row: it never moves the item.
+  `item_sightings` row: it never moves the item. Off the web app since
+  2026-12-02 (nothing read the rows; stock-take does the job); the API stays.
 - **Stock-take** (`verifications`, `verification_entries`): one open count
   per location (partial unique index). Scans add `found` / `elsewhere` rows;
   `finish` writes `missing` rows for what is registered at the location (not
@@ -922,7 +927,7 @@ service module; keep them apart.
   (everyone's notifications, plus the alerts panel for those who manage them);
   hooks in `features/reports/api.ts` and `features/alerts/api.ts`. Files are
   downloaded with `useDownload` (they need the bearer token, so never a plain
-  link). Charts are `components/charts.tsx` - hand-drawn, no chart library.
+  link). Charts are `components/dashboardCharts.tsx` - hand-drawn, no chart library.
 
 ## Planned maintenance (preventive schedules)
 
@@ -950,7 +955,8 @@ The owner's choices, 2026-11-24: tasks per category with per-item override.
   `maintenance`, counts only, to the department's manager and the
   administrators, link `/maintenance/planned`.
 - It is separate from "Maintenance records" (`services/maintenance.py`,
-  dates held in custom fields); both are kept.
+  dates held in custom fields); that one is off the web app since 2026-12-02 -
+  Planned maintenance is the way to schedule calibrations, services and AMCs.
 - **Frontend:** `features/pm/` (api, components: `ItemPmSection`,
   `PmRecordsTimeline`, `PmTasksDialog`), `pages/PlannedMaintenancePage`.
   ANA: `planned-maintenance.md`.
@@ -1086,8 +1092,9 @@ a department may have several).
 The owner, 2026-11-24: tickets go to the item's department manager and the
 administrators. No new role and no exception to hard rule 8.
 
-- **Tables** (`models/tickets.py`): `tickets` (one per problem report and its
-  repair; status open / assigned / in_progress / waiting_vendor / resolved /
+- **Tables** (`models/tickets.py`): `tickets` (one per reported problem and its
+  repair: `problem_type`, `note`, `photo_id` - the report itself, since
+  2026-12-02 there is no `problem_reports` table; status open / assigned / in_progress / waiting_vendor / resolved /
   cancelled; assignee; `closed_at`), `ticket_events` (append-only history:
   created, assigned, status, comment, resolved, cancelled).
 - **Rules** (`services/tickets.py`): `scan.report_problem` creates the ticket
@@ -1144,6 +1151,10 @@ The owner chose the full SLA, 2026-11-24.
 
 Both for the administration (`reports:view` to see, `exports:create` for the
 PDF / Excel); the owner chose each rule on 2026-11-24.
+**Switched off in the web app on 2026-12-02** (the user): no item had a
+purchase cost or a condition rating, so both printed empty reports. The
+pages are kept but unrouted (`router.tsx` says so) and off the menu; the API,
+exports and ANA's tools stay. Route them again once costs are loaded.
 
 - **Critical equipment = a category flag** (`categories.is_critical`), set in
   Categories & fields. Not per item.

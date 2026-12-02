@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { STATUS_LABELS, STATUS_STYLES } from '@/features/items/format'
 import { useDecideRequest } from '@/features/lifecycle/api'
-import { type ScanItem, useConfirmHere } from '@/features/scan/api'
+import { type ScanItem } from '@/features/scan/api'
 import { locationLabel, placeLabel } from '@/features/reference/api'
 import { fillIsolated } from '@/features/scan/Isolated'
 import { fill, useStaffText } from '@/lib/i18n/staffText'
@@ -40,18 +40,6 @@ export function ScanItemCard({
 }) {
   const { t, language, dir } = useStaffText()
   const { tr } = useTr()
-  const confirm = useConfirmHere(item.id)
-  const [here, setHere] = useState<'saved' | 'failed' | null>(null)
-
-  async function confirmHere() {
-    setHere(null)
-    try {
-      await confirm.mutateAsync({})
-      setHere('saved')
-    } catch {
-      setHere('failed')
-    }
-  }
 
   return (
     <div lang={language} dir={dir} className="mx-auto flex w-full max-w-md flex-col gap-4">
@@ -98,25 +86,6 @@ export function ScanItemCard({
         <button type="button" onClick={onReport} className={`${BIG_BUTTON} bg-warning-500 text-white`}>
           {t.reportProblem}
         </button>
-      )}
-      {item.can_confirm_here && (
-        <button
-          type="button"
-          onClick={() => void confirmHere()}
-          disabled={confirm.isPending || here === 'saved'}
-          className={`${BIG_BUTTON} bg-success-600 text-white`}
-        >
-          {here === 'saved' ? '✓ ' : ''}
-          {t.itemHere}
-        </button>
-      )}
-      {here && (
-        <p
-          role="status"
-          className={`text-center text-base ${here === 'saved' ? 'text-success-700' : 'text-danger-700'}`}
-        >
-          {here === 'saved' ? t.hereSaved : t.saveFailed}
-        </p>
       )}
       <button
         type="button"
