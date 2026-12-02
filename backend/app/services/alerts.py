@@ -20,7 +20,7 @@ from app.models.enums import AlertStatus, NotificationKind
 from app.notifications import AlertMessage, AlertSender, get_alert_senders
 from app.notifications.base import ALERT_TITLES
 from app.services import notifications
-from app.services.due_dates import SOURCE_BY_TYPE, SOURCES, current_due_date, due_dates
+from app.services.due_dates import ALERT_SOURCES, SOURCE_BY_TYPE, current_due_date, due_dates
 from app.services.errors import Conflict
 
 log = structlog.get_logger(__name__)
@@ -65,6 +65,10 @@ def check(db: Session, today: date | None = None) -> CheckResult:
         .with_for_update(of=Alert)
     )
     for alert in active:
+        if SOURCE_BY_TYPE[alert.alert_type] not in ALERT_SOURCES:
+            _retire(alert)
+            result.dismissed += 1
+            continue
         current = current_due_date(alert.item, SOURCE_BY_TYPE[alert.alert_type])
         if current == alert.due_date:
             continue
@@ -72,7 +76,7 @@ def check(db: Session, today: date | None = None) -> CheckResult:
         result.dismissed += 1
 
     # 2. New alerts.
-    for source in SOURCES:
+    for source in ALERT_SOURCES:
         due = due_dates(
             db,
             source,
@@ -116,6 +120,14 @@ def _dismiss(alert: Alert, current: date | None) -> None:
     )
 
 
+def _retire(alert: Alert) -> None:
+    alert.status = AlertStatus.DISMISSED
+    alert.resolved_at = datetime.now(UTC)
+    alert.note = (
+        "Closed automatically: calibration, service and AMC are followed in Planned maintenance."
+    )
+
+
 def check_item(db: Session, item: Item, today: date | None = None) -> CheckResult:
     """`check`, for one item: what to run after that item's dates changed
     (maintenance recorded). The same rules - an active alert whose date is no
@@ -131,11 +143,15 @@ def check_item(db: Session, item: Item, today: date | None = None) -> CheckResul
         known.add((alert.alert_type, alert.due_date))
         if alert.status not in ACTIVE:
             continue
+        if SOURCE_BY_TYPE[alert.alert_type] not in ALERT_SOURCES:
+            _retire(alert)
+            result.dismissed += 1
+            continue
         current = current_due_date(item, SOURCE_BY_TYPE[alert.alert_type])
         if current != alert.due_date:
             _dismiss(alert, current)
             result.dismissed += 1
-    for source in SOURCES:
+    for source in ALERT_SOURCES:
         due_date = current_due_date(item, source)
         if due_date is None or due_date > today + timedelta(days=source.lead_days(settings)):
             continue

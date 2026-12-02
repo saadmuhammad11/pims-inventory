@@ -242,7 +242,7 @@ def test_experts_are_managed_by_administrators_only(
         json={"user_id": staff.id, "category_id": category.id},
     )
     assert as_staff.status_code == 422
-    assert "Only a manager" in as_staff.text
+    assert "Only an HOD" in as_staff.text
     expert = make_expert(client, admin_headers, manager, category.id)
     duplicate = client.post(f"{API}/category-experts", headers=admin_headers, json=body)
     assert duplicate.status_code == 409

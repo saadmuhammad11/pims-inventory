@@ -144,7 +144,7 @@ test('reporting a problem sends the chosen kind and the note', async () => {
   await userEvent.click(screen.getByRole('radio', { name: 'Not working' }))
   await userEvent.type(screen.getByRole('textbox'), 'No display')
   await userEvent.click(send)
-  expect(await screen.findByText('Problem reported. Your manager has been told.')).toBeTruthy()
+  expect(await screen.findByText('Problem reported. Your HOD has been told.')).toBeTruthy()
   expect(calls.find((call) => call.path === '/items/5/problems')?.body).toEqual({
     problem_type: 'not_working',
     note: 'No display',

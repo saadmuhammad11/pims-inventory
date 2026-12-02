@@ -4,8 +4,8 @@ Asset inventory for the Pakistan Institute of Medical Sciences. Staff photograph
 an asset, on-machine AI pre-fills what it can read, staff complete the record,
 and it lands in a central inventory used for records, audits and planning.
 
-Built so far: sign-in with Admin, Manager and Staff roles (managers and staff see
-only their own department; each department has one manager), registering items with photos,
+Built so far: sign-in with Admin, HOD (Head of Department) and Staff roles (HODs and staff see
+only their own department; each department has one HOD), registering items with photos,
 searching and filtering the inventory, QR stickers, repairs, status changes and
 transfers with admin approval, an automatic audit trail and admin user management.
 Administrators also get a reporting dashboard, Excel export, printable PDF
@@ -31,9 +31,11 @@ told when new alerts are raised.
 ## Roles
 
 Three roles. What each may do is defined in one place,
-`backend/app/core/permissions.py`.
+`backend/app/core/permissions.py`. The HOD (Head of Department) is the role
+whose value in the API and the database is `manager`; the app shows it as HOD
+(2026-12-02). Six departments, one HOD each.
 
-| | Staff | Manager | Admin |
+| | Staff | HOD | Admin |
 |---|---|---|---|
 | Sees | own department's items | own department's items | everything |
 | Register items, add photos, log repairs | yes | yes | yes |
@@ -51,17 +53,17 @@ Three roles. What each may do is defined in one place,
 
 **Category experts** (2026-11-27, provisional - built before the client
 confirmed the hierarchy) are not a fourth role: an administrator assigns a
-**manager** (only managers can be experts) to one or more categories. **Only experts (and
+**HOD** (only HODs can be experts) to one or more categories. **Only experts (and
 administrators) rate condition**: every new item is a rating request for its
 category's experts, and they can rate any earlier item of their categories,
 in every department (Categories & fields > Experts; the Condition ratings
 page).
 
-**Managers** were added on 2026-11-17 at the owner's request (the first version
+**HODs** (role value `manager`) were added on 2026-11-17 at the owner's request (the first version
 had Admin and Staff only): one per department, to run that department's staff
 and requests without an administrator. A department has at most one active
-manager (the database enforces it). A manager **cannot** see or act on another
-department's items, change anyone's role or department, manage other managers
+HOD (the database enforces it). An HOD **cannot** see or act on another
+department's items, change anyone's role or department, manage other HODs
 or administrators, dispose of an item, or reach any administration screen.
 Disposal is the administration's alone - including registering an item as
 already disposed.
@@ -264,7 +266,7 @@ device, and is then told even when the app is closed.
 
 ## Area checks
 
-Three times a day (08:00, 16:00 and 00:00 by default) every manager and staff
+Three times a day (08:00, 16:00 and 00:00 by default) every HOD and staff
 member on that shift is notified to photograph the area they are working in.
 A vision model on this machine checks each photo against a checklist built
 from WHO standards for health facilities, and administrators turn what it

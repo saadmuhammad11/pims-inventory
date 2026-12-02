@@ -8,10 +8,10 @@
 4. Tap **Save changes**, or **Send for approval** when approval is needed.
 
 ## What happens
-| Change | Staff | Department manager | Administrator |
+| Change | Staff | HOD | Administrator |
 |---|---|---|---|
 | Between In use, In store and Under repair | Applied at once | Applied at once | Applied at once |
-| To or from Condemned | Sent to the manager | Applied at once | Applied at once |
+| To or from Condemned | Sent to the HOD | Applied at once | Applied at once |
 | To or from Disposed | Sent to an administrator | Sent to an administrator | Applied at once |
 
 ## Good to know

@@ -38,19 +38,19 @@ export const conditionRatings: Record<string, string> = {
 
   // --- Categories & fields: experts ---------------------------------------------------
   'Category experts: {category}': 'قسم کے ماہرین: {category}',
-  'Only an expert rates the condition of this category’s items, in every department. They are asked to rate each new item. Experts are managers; administrators can rate every category.':
-    'اس قسم کے سامان کی حالت کی ریٹنگ صرف ماہر دیتا ہے، ہر شعبے میں۔ ہر نئے سامان کی ریٹنگ ان سے مانگی جاتی ہے۔ ماہر مینیجر ہوتے ہیں؛ ایڈمنسٹریٹر ہر قسم کی ریٹنگ دے سکتے ہیں۔',
+  'Only an expert rates the condition of this category’s items, in every department. They are asked to rate each new item. Experts are HODs (Heads of Department); administrators can rate every category.':
+    'اس قسم کے سامان کی حالت کی ریٹنگ صرف ماہر دیتا ہے، ہر شعبے میں۔ ہر نئے سامان کی ریٹنگ ان سے مانگی جاتی ہے۔ ماہر شعبوں کے سربراہ ہوتے ہیں؛ ایڈمنسٹریٹر ہر قسم کی ریٹنگ دے سکتے ہیں۔',
   'No expert yet: the administrators are asked to rate these items.':
     'ابھی کوئی ماہر نہیں: اس سامان کی ریٹنگ ایڈمنسٹریٹر سے مانگی جائے گی۔',
   Experts: 'ماہرین',
   'account deactivated': 'اکاؤنٹ بند ہے',
   'Add an expert': 'ماہر شامل کریں',
-  'Choose a manager…': 'کسی مینیجر کو چنیں…',
+  'Choose an HOD…': 'شعبے کا سربراہ چنیں…',
   'Add expert': 'ماہر شامل کریں',
 
   // --- Users: choosing experts --------------------------------------------------------
   'Category expert for': 'ان قسموں کے ماہر',
-  'Only experts rate condition. Tick the categories this manager will rate, in every department. Leave empty if they are not an expert.':
-    'حالت کی ریٹنگ صرف ماہر دیتے ہیں۔ وہ قسمیں چنیں جن کی ریٹنگ یہ مینیجر ہر شعبے میں دے گا۔ اگر یہ ماہر نہیں تو خالی چھوڑ دیں۔',
+  'Only experts rate condition. Tick the categories this HOD will rate, in every department. Leave empty if they are not an expert.':
+    'حالت کی ریٹنگ صرف ماہر دیتے ہیں۔ وہ قسمیں چنیں جن کی ریٹنگ یہ سربراہ ہر شعبے میں دے گا۔ اگر یہ ماہر نہیں تو خالی چھوڑ دیں۔',
   'Expert for: {categories}': 'ماہر: {categories}',
 }

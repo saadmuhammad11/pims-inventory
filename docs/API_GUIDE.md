@@ -135,7 +135,7 @@ Sign out with `POST /auth/logout` and the refresh token (always 204).
 runs with `APP_ENV=production` and the person signed in with a default or weak
 password (shorter than 8 characters, a `change-me...` placeholder, `1234` and
 the like), or when somebody else set their password (an administrator's or
-manager's reset). It is never set in development.
+HOD's reset). It is never set in development.
 
 While it is `true`, **every request except `GET /auth/me` and
 `POST /auth/change-password` is answered `403`** with
@@ -349,7 +349,7 @@ POST /api/v1/scan
   Everything else about that item (`GET /items/{id}`, photos, actions) is 404
   for this user.
 - `pending_requests` = requests for this item that **this user** may approve
-  (a manager: their department's) - `POST /change-requests/{id}/approve|reject`.
+  (an HOD: their department's) - `POST /change-requests/{id}/approve|reject`.
 - A damaged sticker: `GET /scan/search?q=000123&limit=8` lists the user's own
   items whose asset id or serial contains `q` (2+ characters); then `POST
   /scan` with the chosen asset id.
@@ -360,12 +360,12 @@ At the item:
 
 | Action | Request |
 |---|---|
-| Report a problem | `POST /items/{id}/problems` `{ "problem_type": "not_working", "note": "...", "photo_id": 41 }` - `broken`, `not_working`, `damaged`, `missing_parts`, `other`. Opens a repair (status unchanged) and tells the manager. A photo: `POST /photos` without `item_id`, `kind=other`, first |
+| Report a problem | `POST /items/{id}/problems` `{ "problem_type": "not_working", "note": "...", "photo_id": 41 }` - `broken`, `not_working`, `damaged`, `missing_parts`, `other`. Opens a repair (status unchanged) and tells the HOD. A photo: `POST /photos` without `item_id`, `kind=other`, first |
 | "This item is here" | `POST /items/{id}/sightings` `{}` (at its registered location) or `{ "location_id": 12 }`. Never moves the item; `matches_registered: false` = offer a transfer. The web app no longer offers it (2026-12-02); the endpoint stays |
 
 ### Stock-take (physical verification)
 
-`verifications:manage` (administrators; managers for their own department's
+`verifications:manage` (administrators; HODs for their own department's
 locations).
 
 | Step | Request |
@@ -450,7 +450,7 @@ equals `ticket_id` (it used to be a separate problem-report number). `GET /ticke
 (paged), `GET /tickets/summary` (badge), `GET /tickets/{id}` (with its
 history, `can_manage`, `can_work`), `POST /tickets/{id}/comments`
 `{ "text": "..." }`, `/status` `{ "status": "in_progress" | "waiting_vendor" }`,
-`/resolve` `{ "action_taken", "cost" }`; managers and administrators:
+`/resolve` `{ "action_taken", "cost" }`; HODs and administrators:
 `GET /tickets/{id}/assignees`, `/assign` `{ "assignee_id" }`, `/cancel`
 `{ "reason" }`.
 
@@ -503,10 +503,14 @@ signed-in user's permissions and changes nothing. Permission: `assistant:use`
 ## 7. Roles and what a user can see
 
 There are three roles: `admin`, `manager` (one per department) and `staff`.
+The hospital calls the `manager` role **HOD** (Head of Department; 2026-12-02):
+show it as "HOD" in the app. The value stays `manager` in the API (requests,
+responses, `GET /auth/me`) - only the label changed. Six departments, one HOD each.
+Below, "HOD" means a user whose `role` is `manager`.
 Decide what to show from the `permissions` list in `GET /auth/me`, never from
 the role name.
 
-- **Managers and staff only ever get their own department's items.** `GET /items`
+- **HODs and staff only ever get their own department's items.** `GET /items`
   returns that department's items whatever filters are sent; another
   department's item, photo, repair or QR code answers `404`. An item that has
   been transferred away disappears for its old department. Users with
@@ -516,12 +520,12 @@ the role name.
   the same way. It also returns `condition.by_rating`, `condition.average` and
   `previous_month` for "change since last month".
 - **Approvals:** users with `status:approve` / `transfers:approve` see a queue at
-  `GET /change-requests?status=pending`. A manager's queue holds their
-  department's requests. Approving a disposal as a manager is a `403`.
+  `GET /change-requests?status=pending`. An HOD's queue holds their
+  department's requests. Approving a disposal as an HOD is a `403`.
 - **Team:** users with `users:manage_department` can call `/users` for the staff of
   their own department (list, create staff, deactivate, reset password).
-- **Category experts** are not a role: an administrator assigns a manager (only
-  managers can be experts) to categories. Only they (and administrators) rate condition; they
+- **Category experts** are not a role: an administrator assigns an HOD (only
+  HODs can be experts) to categories. Only they (and administrators) rate condition; they
   see and rate those categories' items in every department (read-only item
   facts only - the item itself stays a 404 for them). See section 12.
 
@@ -534,7 +538,7 @@ newest first, in the usual `Page` envelope. Each entry has a ready-to-show
 `download`, `assistant`), the `item` it concerns if any, and the `changes`
 (field, before, after). Filters: `user_id`, `action` (repeatable),
 `entity_type`, `item_id`, `date_from`, `date_to`. Entries cannot be changed or
-deleted. Managers and staff get a 403.
+deleted. HODs and staff get a 403.
 
 ## 9. Compulsory details and maintenance records
 
@@ -574,7 +578,7 @@ inbox for the rest. `kind` is one of `test`, `alerts`, `area_check`,
 completed for 26 hours) - treat unknown values as a plain notification.
 
 **Language.** The server does not know a device's language, and a push is read
-on the lock screen. Notifications that can reach staff and managers are
+on the lock screen. Notifications that can reach staff and HODs are
 therefore written in both languages in one string, Urdu first:
 `"<Urdu> / <English>"` in `title` and in `body` (an area check being due, an
 issue assigned to you, your issues overdue, the test notification). Show them
@@ -597,7 +601,7 @@ when you need it.
 
 ## 11. Area checks
 
-Three times a day managers and staff photograph where they are working; a
+Three times a day HODs and staff photograph where they are working; a
 model on the server checks the photo against a checklist; administrators
 review what it flags. Everything is under `/area-checks` (tag `area-checks`).
 
@@ -674,8 +678,8 @@ person fared. Test rounds are left out of the compliance figures.
 
 ## 12. Condition ratings (category experts)
 
-**Only an expert of the item's category rates its condition** - a manager
-(only managers can be experts; anyone else is a 422) an administrator has
+**Only an expert of the item's category rates its condition** - an HOD
+(only HODs can be experts; anyone else is a 422) an administrator has
 assigned to that category
 (`GET/POST /category-experts`, `DELETE /category-experts/{id}`, permission
 `reference:manage`; or `expert_category_ids` on `POST /users` / `PATCH
@@ -718,7 +722,7 @@ furniture lines - one entry per material per store. A store belongs to a
 department (several stores may belong to one). **Not assets:** no asset id,
 sticker, quantity or condition, and not counted in the inventory or the
 dashboard. Permissions `stores:view` (every role) and `stores:manage`
-(managers for their own department's stores, administrators any).
+(HODs for their own department's stores, administrators any).
 
 - `GET /stores?include_inactive=` - the stores this user may see (`StoreRead`:
   `id`, `code`, `name`, `department_id`, `department_name`, `is_active`).
@@ -726,7 +730,7 @@ dashboard. Permissions `stores:view` (every role) and `stores:manage`
   those, plus `is_active`) need `reference:manage`; moving a store to another
   department takes its catalogue along.
 - `GET /store-materials?store_id=&department_id=&q=&material_group=&material_type=&ungrouped=&include_inactive=&limit=&offset=`
-  - the usual `Page`, alphabetical. Managers and staff always get their own
+  - the usual `Page`, alphabetical. HODs and staff always get their own
   department's stores only. `department_id` = every store of that department.
   `q` searches name and code; `ungrouped=true` = materials with no group.
 - `GET /store-materials/summary` - per store this user may see with active

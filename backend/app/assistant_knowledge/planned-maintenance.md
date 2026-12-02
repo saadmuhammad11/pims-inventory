@@ -1,7 +1,7 @@
 # Planned maintenance (service, calibration, checks on a schedule)
 > How scheduled maintenance works: setting tasks for a category, seeing what is overdue or due soon, recording that it was done, changing one item's schedule, and the compliance figures.
 
-Who: Administrators set the schedules. Everyone sees their department's list; Staff, Managers and Administrators record work done.
+Who: Administrators set the schedules. Everyone sees their department's list; Staff, HODs and Administrators record work done.
 
 ## Set a schedule (Administrators)
 1. Open **Categories & fields** and tap **Maintenance schedule** on the category.
@@ -27,6 +27,6 @@ Who: Administrators set the schedules. Everyone sees their department's list; St
 - At the bottom of **Planned maintenance**: **Done on time** (within 7 days of the due date), **Done late**, **Overdue now**, and the **Compliance** percentage, by category and by department, for a period (default the last 12 months).
 
 ## Good to know
-- The department's manager and the administrators get a notification when tasks become due soon or overdue (how many, not which).
-- Calibrations, services and AMCs are all kept here: set them up as tasks on the category. (The older **Maintenance records** page was removed on 2 December 2026.) An AMC with a vendor is also a **Service contract**.
+- The department's HOD and the administrators get a notification when tasks become due soon or overdue (how many, not which).
+- Calibrations, services and AMCs are all kept here: set them up as tasks on the category. (The older **Maintenance records** page was removed on 2 December 2026.)
 - A record entered by mistake can be removed by an administrator in the **Maintenance done** tab.

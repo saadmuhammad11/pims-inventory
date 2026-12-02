@@ -150,7 +150,14 @@ def test_recording_work_checks_that_item_only_not_the_whole_inventory(
                     custom={"next_calibration_due": day(-12)})  # fmt: skip
     other = register(client, admin_headers, med, department, name="Pump",
                      custom={"next_calibration_due": day(-3)})  # fmt: skip
-    alert_service.check(db)
+    # Calibration alerts from before 2026-12-02 (they are no longer raised).
+    from datetime import date as _date
+
+    from app.models.enums import AlertType
+
+    for owner, days in ((item, -12), (other, -3)):
+        db.add(Alert(item_id=owner["id"], alert_type=AlertType.CALIBRATION_DUE,
+                     due_date=_date.fromisoformat(day(days))))  # fmt: skip
     db.commit()
 
     def whole_check(*args: object, **kwargs: object) -> None:
@@ -163,7 +170,8 @@ def test_recording_work_checks_that_item_only_not_the_whole_inventory(
         headers=admin_headers,
     )
     assert done.status_code == 200, done.text
-    # The new date is 10 days off: on the list, and inside the alert lead time.
+    # The new date is 10 days off: on the list. Calibration raises no alert any
+    # more; this item's old one is closed, the other item's is left to the daily check.
     assert done.json()["days_left"] == 10 and done.json()["item"]["id"] == item["id"]
 
     db.expire_all()
@@ -171,7 +179,7 @@ def test_recording_work_checks_that_item_only_not_the_whole_inventory(
         (a.due_date.isoformat(), a.status)
         for a in db.query(Alert).filter(Alert.item_id == item["id"])
     }
-    assert mine == {(day(-12), AlertStatus.DISMISSED), (day(10), AlertStatus.OPEN)}
+    assert mine == {(day(-12), AlertStatus.DISMISSED)}
     theirs = [a.status for a in db.query(Alert).filter(Alert.item_id == other["id"])]
     assert theirs == [AlertStatus.OPEN]
 
@@ -182,7 +190,7 @@ def test_recording_work_checks_that_item_only_not_the_whole_inventory(
         headers=admin_headers,
     )
     assert again.status_code == 200
-    assert db.query(Alert).filter(Alert.item_id == item["id"]).count() == 2
+    assert db.query(Alert).filter(Alert.item_id == item["id"]).count() == 1
     # Far enough away, it leaves the list (null) and raises nothing.
     far = client.post(
         f"{API}/items/{item['id']}/maintenance",

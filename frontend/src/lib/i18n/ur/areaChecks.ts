@@ -332,8 +332,8 @@ export const areaChecks: Record<string, string> = {
   'Excused from area checks': 'جگہ کی تصویر سے چھوٹ',
   'Never asked, until this is switched off.':
     'جب تک یہ بند نہ کیا جائے ان سے کبھی نہیں پوچھا جاتا۔',
-  'Managers and staff are asked for a check at each shift they work. Administrators are not.':
-    'مینیجر اور عملے سے ہر اس شفٹ میں تصویر مانگی جاتی ہے جس میں وہ کام کرتے ہیں۔ ایڈمن سے نہیں۔',
+  'HODs and staff are asked for a check at each shift they work. Administrators are not.':
+    'شعبوں کے سربراہ اور عملے سے ہر اس شفٹ میں تصویر مانگی جاتی ہے جس میں وہ کام کرتے ہیں۔ ایڈمن سے نہیں۔',
   'Find a person': 'آدمی ڈھونڈیں',
   'No department': 'کوئی شعبہ نہیں',
   'No usual location': 'کوئی جگہ نہیں چنی گئی',

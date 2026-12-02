@@ -214,7 +214,7 @@ def test_a_department_has_one_manager(
         "department_id": department.id,
     }
     refused = client.post(f"{API}/users", json=second, headers=admin_headers)
-    assert refused.status_code == 409 and "already has a manager" in refused.json()["detail"]
+    assert refused.status_code == 409 and "already has an HOD" in refused.json()["detail"]
     promote = client.patch(
         f"{API}/users/{staff.id}", json={"role": "manager"}, headers=admin_headers
     )

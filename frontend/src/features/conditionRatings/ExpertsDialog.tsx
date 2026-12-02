@@ -39,7 +39,7 @@ export function ExpertsDialog({ category, onClose }: { category: Category; onClo
       <div className="space-y-4">
         <p className="text-sm text-neutral-600">
           {tr(
-            'Only an expert rates the condition of this category’s items, in every department. They are asked to rate each new item. Experts are managers; administrators can rate every category.',
+            'Only an expert rates the condition of this category’s items, in every department. They are asked to rate each new item. Experts are HODs (Heads of Department); administrators can rate every category.',
           )}
         </p>
 
@@ -89,7 +89,7 @@ export function ExpertsDialog({ category, onClose }: { category: Category; onClo
             value={userId}
             onChange={(event) => setUserId(event.target.value)}
           >
-            <option value="">{tr('Choose a manager…')}</option>
+            <option value="">{tr('Choose an HOD…')}</option>
             {choices.map((user) => (
               <option key={user.id} value={user.id}>
                 {user.full_name} ({user.username})

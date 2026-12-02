@@ -20,6 +20,9 @@ function initials(name: string): string {
     .join('')
 }
 
+/** The role as people read it (the API value `manager` is shown as HOD). */
+const ROLE_TEXT = { staff: 'roleStaff', manager: 'roleManager', admin: 'roleAdmin' } as const
+
 function UserMenu({ isStaff }: { isStaff: boolean }) {
   const { user, logout } = useAuth()
   const { t, language, dir } = useShellText(isStaff)
@@ -48,8 +51,8 @@ function UserMenu({ isStaff }: { isStaff: boolean }) {
       >
         <span className="hidden text-right sm:block">
           <span className="block text-sm font-medium text-neutral-900">{user.full_name}</span>
-          <span className="block text-xs text-neutral-500 capitalize">
-            {user.role}
+          <span className="block text-xs text-neutral-500">
+            {t[ROLE_TEXT[user.role]]}
             {user.department && ` · ${user.department.name}`}
           </span>
         </span>
@@ -67,7 +70,7 @@ function UserMenu({ isStaff }: { isStaff: boolean }) {
         >
           <div className="border-b border-neutral-100 px-4 py-2 sm:hidden">
             <div className="text-sm font-medium text-neutral-900">{user.full_name}</div>
-            <div className="text-xs text-neutral-500 capitalize">{user.role}</div>
+            <div className="text-xs text-neutral-500">{t[ROLE_TEXT[user.role]]}</div>
           </div>
           <Link
             to="/notifications"

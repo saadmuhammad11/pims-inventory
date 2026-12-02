@@ -178,9 +178,7 @@ def seed_people(db: Session, password: str) -> dict[int, tuple[User, list[User]]
         select(Department).where(Department.is_active).order_by(Department.id)
     ):
         code = department.code.lower()
-        names = PEOPLE.get(
-            department.code, (f"{department.name} Manager", "Staff One", "Staff Two")
-        )
+        names = PEOPLE.get(department.code, (f"{department.name} HOD", "Staff One", "Staff Two"))
         manager = db.scalar(
             select(User).where(
                 User.role == Role.MANAGER, User.is_active, User.department_id == department.id

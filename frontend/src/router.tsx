@@ -53,7 +53,6 @@ const PlannedMaintenancePage = page(
 )
 const MyIssuesPage = page(() => import('@/pages/areaChecks/IssuesPage'), 'MyIssuesPage')
 const ReportsPage = page(() => import('@/pages/admin/ReportsPage'), 'ReportsPage')
-const ContractsPage = page(() => import('@/pages/admin/ContractsPage'), 'ContractsPage')
 const TicketsPage = page(() => import('@/pages/TicketsPage'), 'TicketsPage')
 const TicketPage = page(() => import('@/pages/TicketPage'), 'TicketPage')
 const ConditionRatingsPage = page(
@@ -61,7 +60,6 @@ const ConditionRatingsPage = page(
   'ConditionRatingsPage',
 )
 const StoresPage = page(() => import('@/pages/StoresPage'), 'StoresPage')
-const ContractPage = page(() => import('@/pages/admin/ContractPage'), 'ContractPage')
 const ReviewQueuePage = page(() => import('@/pages/areaChecks/ReviewQueuePage'), 'ReviewQueuePage')
 const SetupPage = page(() => import('@/pages/SetupPage'), 'SetupPage')
 const UsersPage = page(() => import('@/pages/admin/UsersPage'), 'UsersPage')
@@ -250,22 +248,6 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth permission="exports:create">
             <ReportsPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: 'admin/contracts',
-        element: (
-          <RequireAuth permission="contracts:manage">
-            <ContractsPage />
-          </RequireAuth>
-        ),
-      },
-      {
-        path: 'admin/contracts/:id',
-        element: (
-          <RequireAuth permission="contracts:manage">
-            <ContractPage />
           </RequireAuth>
         ),
       },

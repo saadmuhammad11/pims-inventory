@@ -1,7 +1,7 @@
 # Activity log: who did what, and when (Administrators)
 > Step-by-step: seeing everything that has been done in the system, and what is and is not recorded.
 
-Only administrators can open the activity log. Managers and staff cannot see it.
+Only administrators can open the activity log. HODs and staff cannot see it.
 
 ## Steps
 1. Open **Activity log** in the menu.

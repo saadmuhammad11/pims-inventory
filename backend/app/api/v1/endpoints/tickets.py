@@ -81,7 +81,7 @@ def list_ticket_assignees(ticket_id: int, user: Viewer, db: DbSession) -> list[P
     """Active people of the item's department, and the administrators."""
     ticket = _ticket(db, ticket_id, user)
     if not service.can_manage(user, ticket):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only a manager assigns tickets")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only the HOD assigns tickets")
     return service.assignable(db, ticket)  # type: ignore[return-value]
 
 

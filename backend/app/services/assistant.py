@@ -33,7 +33,6 @@ from app.models import Alert, Category, Department, Item, RepairLog, Ticket, Use
 from app.models.enums import AlertStatus, AlertType, ItemStatus
 from app.schemas.assistant import AssistantMessage, AssistantReply, AssistantSource
 from app.services import assistant_knowledge as knowledge
-from app.services import contracts as contract_service
 from app.services import downtime as downtime_service
 from app.services import items as item_service
 from app.services import lifecycle, reports
@@ -134,7 +133,7 @@ condemned, disposed), condition_max (1-10: at most this condition), replacement_
 warranty_expiring_days (warranty ends between today and N days from now), limit (default 10, max \
 15), offset (rows to skip: for "next", "more" or "the rest", repeat the same search with offset \
 = rows already shown). Returns total_matches and rows.
-- get_item: everything about one item, including its service contracts (who to call), its \
+- get_item: everything about one item, including its \
 planned maintenance and its open fault tickets. args: asset_id.
 - inventory_summary: headline totals by status, category and department (administrators also \
 get condition, repair cost, dates due and the number of replacement candidates). args: section \
@@ -156,9 +155,6 @@ department, category.
 category), most overdue first. args: state (overdue or due_soon), department, category, limit, \
 offset. section = "compliance" (administrators): done on time, late, overdue now, per category \
 and department, last 12 months.
-- contracts: service contracts (AMC, CMC, warranty) with their end dates and promises - \
-administrators only. args: state (active, expiring = ends within 60 days, expired, cancelled, \
-not_started), q (vendor name), limit. For the contracts covering one item use get_item.
 - tickets: fault tickets (problems reported from Scan) the user can see. args: view (reported = \
 by me, assigned = to me, queue = all I manage), state (active = not closed, closed, open, \
 assigned, in_progress, waiting_vendor, resolved, cancelled), limit.
@@ -176,7 +172,6 @@ TOOL_NAMES = [
     "downtime",
     "replacement_plan",
     "maintenance_due",
-    "contracts",
     "tickets",
 ]
 
@@ -244,7 +239,6 @@ ADMIN_STARTERS = [
     "Give me a summary of the inventory",
     "Which machines were out of service longest this year?",
     "What should we replace next year, and what will it cost?",
-    "Which service contracts end soon?",
 ]
 
 
@@ -258,7 +252,6 @@ URDU_ADMIN_STARTERS = [
     "سامان کا خلاصہ بتائیں",
     "اس سال کون سی مشینیں سب سے زیادہ دن بند رہیں؟",
     "اگلے سال کیا بدلنا ہے اور کتنا خرچ ہوگا؟",
-    "کون سے معاہدے جلد ختم ہو رہے ہیں؟",
 ]
 
 
@@ -397,18 +390,7 @@ def _item_facts(run: _Run, item: Item) -> dict[str, Any]:
         "photos": len(item.photos),
         "locked": item.locked_at is not None,
         "registered_on": clock.local_date(item.created_at),
-        # Who to call, what is due, what is open - read-only, as the item page shows them.
-        "service_contracts": [
-            {
-                "vendor": c.vendor,
-                "type": c.contract_type.value,
-                "status": c.status,
-                "ends": c.end_date,
-                "comes_within_days": c.response_days,
-                "planned_maintenance_included": c.pm_included,
-            }
-            for c in contract_service.item_contracts(run.db, item)
-        ],
+        # What is due, what is open - read-only, as the item page shows them.
         "planned_maintenance": [
             {
                 "task": t.name,
@@ -570,7 +552,7 @@ def _read_guide(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
     return {"topic": doc.topic, "title": doc.title, "document": doc.text}
 
 
-# --- downtime, replacement, planned maintenance, contracts, tickets ---------------------
+# --- downtime, replacement, planned maintenance, tickets -------------------------------
 
 
 def _department_and_category(run: _Run, args: dict[str, Any]) -> dict[str, Any] | tuple:
@@ -711,20 +693,6 @@ def _maintenance_due(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
     )  # fmt: skip
 
 
-def _contracts(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
-    if not has_permission(run.user, Permission.CONTRACTS_MANAGE):
-        return {"error": "Contracts are for administrators. For one item's contracts use get_item."}
-    state = args.get("state")
-    rows, total = contract_service.list_contracts(
-        run.db,
-        status=state if state in ("not_started", "active", "expiring", "expired",
-                                  "cancelled") else None,
-        q=str(args.get("q") or "").strip() or None,
-        limit=max(1, min(int(args.get("limit") or 10), MAX_ROWS)),
-    )  # fmt: skip
-    return json.loads(_dump({"today": clock.today(), "total_matches": total, "contracts": rows}))
-
-
 def _tickets(run: _Run, args: dict[str, Any]) -> dict[str, Any]:
     view = str(args.get("view") or "")
     if view not in ("reported", "assigned", "queue"):
@@ -771,7 +739,6 @@ TOOLS: dict[str, Callable[[_Run, dict[str, Any]], dict[str, Any]]] = {
     "downtime": _downtime,
     "replacement_plan": _replacement_plan,
     "maintenance_due": _maintenance_due,
-    "contracts": _contracts,
     "tickets": _tickets,
 }
 
@@ -861,7 +828,7 @@ def _system(db: Session, user: User, run: _Run, item_id: int | None) -> str:
     else:
         name = user.department.name if user.department else "no department"
         kind = (
-            "department manager"
+            "HOD (head of department)"
             if has_permission(user, Permission.USERS_MANAGE_DEPARTMENT)
             else "staff"
         )
@@ -897,7 +864,6 @@ TOOL_STATUS = {
     "downtime": "Counting days out of service…",
     "replacement_plan": "Ranking what to replace…",
     "maintenance_due": "Checking planned maintenance…",
-    "contracts": "Looking at service contracts…",
     "tickets": "Looking at fault tickets…",
 }
 

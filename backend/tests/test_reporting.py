@@ -249,20 +249,13 @@ def test_dashboard_dates_coming_due(
 
     data = get(client, admin_headers, "/reports/dashboard").json()
     due = {row.pop("alert_type"): row for row in data["due"]}
+    # Warranty only (2026-12-02): calibration, service and AMC dates in custom
+    # fields are Planned maintenance's to follow, not the dashboard's.
     assert due == {
         "warranty_expiry": {"overdue": 1, "within_30": 1, "within_60": 2, "within_90": 3},
-        # Overdue work stays due however long ago it was; a lapsed warranty does not.
-        "calibration_due": {"overdue": 1, "within_30": 0, "within_60": 0, "within_90": 0},
-        "amc_expiry": {"overdue": 0, "within_30": 1, "within_60": 1, "within_90": 1},
-        "service_due": {"overdue": 0, "within_30": 1, "within_60": 1, "within_90": 1},
     }
-    first = data["due_items"][0]
-    assert (first["alert_type"], first["days_left"], first["item"]["name"]) == (
-        "calibration_due",
-        -400,
-        "Defibrillator",
-    )
-    assert [row["days_left"] for row in data["due_items"]] == [-400, -5, 0, 10, 20, 45, 90]
+    assert {row["alert_type"] for row in data["due_items"]} == {"warranty_expiry"}
+    assert [row["days_left"] for row in data["due_items"]] == [-5, 10, 45, 90]
 
 
 def test_dashboard_replacement_candidates(
@@ -506,22 +499,18 @@ def test_check_raises_alerts_within_each_lead_time(
     retired = register(client, admin_headers, med, department, warranty_expiry=day(1))
     change_status(client, admin_headers, retired, "condemned")
 
-    assert run_check(client, admin_headers) == {"created": 4, "dismissed": 0}
+    # Warranty only: the Analyser's calibration and AMC raise nothing.
+    assert run_check(client, admin_headers) == {"created": 2, "dismissed": 0}
     found = {(a["item"]["name"], a["alert_type"]) for a in alerts(client, admin_headers)}
-    assert found == {
-        ("Soon", "warranty_expiry"),
-        ("Lapsed", "warranty_expiry"),
-        ("Analyser", "calibration_due"),
-        ("Analyser", "amc_expiry"),
-    }
+    assert found == {("Soon", "warranty_expiry"), ("Lapsed", "warranty_expiry")}
     # Most urgent first.
-    assert alerts(client, admin_headers)[0]["item"]["name"] == "Analyser"
+    assert alerts(client, admin_headers)[0]["item"]["name"] == "Lapsed"
     # Running it again changes nothing.
     assert run_check(client, admin_headers) == {"created": 0, "dismissed": 0}
     assert get(client, admin_headers, "/alerts/summary").json() == {
-        "open": 4,
+        "open": 2,
         "acknowledged": 0,
-        "overdue": 2,
+        "overdue": 1,
     }
 
 
@@ -539,18 +528,18 @@ def test_lead_times_are_configurable(
     assert len(alert_service.check(db).created) == 1
 
 
-def test_only_an_active_date_field_with_the_known_key_raises_alerts(
+def test_custom_field_dates_raise_no_alerts_and_old_ones_are_closed(
     client: TestClient, db: Session, admin_headers: dict, hvac: Category, department: Department
 ) -> None:
-    register(client, admin_headers, hvac, department, custom={"next_service_due": day(2)})
-    field = db.query(CategoryField).filter_by(key="next_service_due").one()
-
-    field.is_active = False  # the admin hid the field: its values stop raising alerts
-    db.commit()
+    # Calibration, service and AMC are Planned maintenance's (2026-12-02).
+    item = register(client, admin_headers, hvac, department, custom={"next_service_due": day(2)})
     assert run_check(client, admin_headers)["created"] == 0
-    field.is_active = True
+    # An alert of that kind raised before the change is closed by the next check.
+    db.add(Alert(item_id=item["id"], alert_type=AlertType.SERVICE_DUE, due_date=clock.today()))
     db.commit()
-    assert run_check(client, admin_headers)["created"] == 1
+    assert run_check(client, admin_headers) == {"created": 0, "dismissed": 1}
+    closed = alerts(client, admin_headers, status=["dismissed"])[0]
+    assert "Planned maintenance" in closed["note"]
 
 
 def test_acknowledge_and_resolve(
@@ -607,14 +596,14 @@ def test_acknowledge_and_resolve(
 def test_alert_is_dismissed_when_its_date_moves_and_a_new_one_follows(
     client: TestClient, admin_headers: dict, med: Category, department: Department
 ) -> None:
-    item = register(client, admin_headers, med, department, custom={"next_calibration_due": day(3)})
+    item = register(client, admin_headers, med, department, warranty_expiry=day(3))
     run_check(client, admin_headers)
     first = alerts(client, admin_headers)[0]
 
-    # Calibration done: the next due date moves a year on.
+    # Warranty extended: the date moves a year on.
     client.patch(
         f"{API}/items/{item['id']}",
-        json={"custom_fields": {"next_calibration_due": day(368)}},
+        json={"warranty_expiry": day(368)},
         headers=admin_headers,
     )
     assert run_check(client, admin_headers) == {"created": 0, "dismissed": 1}
@@ -626,7 +615,7 @@ def test_alert_is_dismissed_when_its_date_moves_and_a_new_one_follows(
     # ...and moved to a near date, a fresh alert is raised for it.
     client.patch(
         f"{API}/items/{item['id']}",
-        json={"custom_fields": {"next_calibration_due": day(7)}},
+        json={"warranty_expiry": day(7)},
         headers=admin_headers,
     )
     assert run_check(client, admin_headers) == {"created": 1, "dismissed": 0}
@@ -652,15 +641,14 @@ def test_alert_list_filters(
     icu: Department,
 ) -> None:
     register(client, admin_headers, med, department, warranty_expiry=day(5))
-    register(client, admin_headers, hvac, icu, custom={"next_service_due": day(1)})
+    register(client, admin_headers, hvac, icu, warranty_expiry=day(1))
     run_check(client, admin_headers)
 
     assert len(alerts(client, admin_headers)) == 2
-    assert [a["alert_type"] for a in alerts(client, admin_headers, department_id=icu.id)] == [
-        "service_due"
-    ]
+    assert [a["item"]["department"]["id"] for a in alerts(
+        client, admin_headers, department_id=icu.id)] == [icu.id]  # fmt: skip
     assert len(alerts(client, admin_headers, category_id=med.id)) == 1
-    assert len(alerts(client, admin_headers, alert_type="warranty_expiry")) == 1
+    assert len(alerts(client, admin_headers, alert_type="warranty_expiry")) == 2
     page = get(client, admin_headers, "/alerts", limit=1, offset=1).json()
     assert (page["total"], len(page["items"])) == (2, 1)
 

@@ -53,7 +53,7 @@ from app.services.errors import Conflict, ValidationFailed
 NEW_REQUESTS = "pims_new_rating_requests"
 ONLY_EXPERTS = "Only an expert of this category rates condition"
 # The user, 2026-11-27: experts are managers.
-ONLY_MANAGERS = "Only a manager can be a category expert"
+ONLY_MANAGERS = "Only an HOD (Head of Department) can be a category expert"
 ITEM_LOAD = (
     selectinload(Item.category),
     selectinload(Item.department),

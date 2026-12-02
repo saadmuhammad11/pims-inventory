@@ -11,7 +11,6 @@ import { setTokens } from '@/lib/auth/tokenStore'
 import { DowntimePage } from '@/pages/admin/DowntimePage'
 import { ReplacementPlanPage } from '@/pages/admin/ReplacementPlanPage'
 import { PlannedMaintenancePage } from '@/pages/PlannedMaintenancePage'
-import { ContractPage } from '@/pages/admin/ContractPage'
 import { TicketPage } from '@/pages/TicketPage'
 
 const ADMIN = {
@@ -120,40 +119,6 @@ const PM_COMPLIANCE = {
   by_department: [{ ...row, name: 'Radiology' }],
 }
 
-const CONTRACT = {
-  id: 5,
-  vendor: 'Siemens Healthineers',
-  contract_type: 'cmc',
-  reference: 'PO-114',
-  start_date: '2026-01-01',
-  end_date: '2026-12-31',
-  cost: '4500000.00',
-  response_days: 2,
-  uptime_percent: '95.00',
-  pm_included: true,
-  notes: null,
-  is_active: true,
-  status: 'expiring',
-  days_left: 37,
-  item_count: 1,
-  items: [CT],
-  performance: {
-    period_start: '2026-01-01',
-    period_end: '2026-11-24',
-    period_days: 328,
-    response: {
-      calls: 3,
-      attended: 2,
-      within_promise: 1,
-      breaches: 2,
-      response_days_average: 3,
-      response_days_longest: 5,
-    },
-    uptime: [{ item: CT, days_down: 40, availability_percent: 87.8, meets_promise: false }],
-    items_below_promise: 1,
-  },
-}
-
 const TICKET = {
   id: 12,
   number: 'T-000012',
@@ -201,11 +166,9 @@ beforeEach(() => {
             ? PM_DUE
             : url.pathname.endsWith('/reports/pm-compliance')
               ? PM_COMPLIANCE
-              : url.pathname.endsWith('/contracts/5')
-                ? CONTRACT
-                : url.pathname.endsWith('/tickets/12')
-                  ? TICKET
-                  : []
+              : url.pathname.endsWith('/tickets/12')
+                ? TICKET
+                : []
       return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
     }),
   )
@@ -226,7 +189,6 @@ function renderAt(path: string) {
           <Route path="/admin/downtime" element={<DowntimePage />} />
           <Route path="/admin/replacement-plan" element={<ReplacementPlanPage />} />
           <Route path="/maintenance/planned" element={<PlannedMaintenancePage />} />
-          <Route path="/admin/contracts/:id" element={<ContractPage />} />
           <Route path="/tickets/:id" element={<TicketPage />} />
         </Routes>
       </MemoryRouter>
@@ -271,15 +233,6 @@ test('planned maintenance lists what is overdue and, for administrators, complia
   expect(await screen.findByText('50.0%', { selector: 'div' })).toBeTruthy()
   await userEvent.click(screen.getByRole('button', { name: 'Overdue' }))
   await waitFor(() => expect(requested.some((path) => path.includes('status=overdue'))).toBe(true))
-})
-
-test('a contract shows whether the vendor kept its promises', async () => {
-  renderAt('/admin/contracts/5')
-  expect(await screen.findByRole('heading', { name: 'Siemens Healthineers' })).toBeTruthy()
-  expect(screen.getByText('Ending soon')).toBeTruthy()
-  expect(screen.getByText('Promise broken')).toBeTruthy()
-  expect(screen.getByText('Broken')).toBeTruthy() // CT below 95% uptime
-  expect(screen.getByText('87.8%')).toBeTruthy()
 })
 
 test('a ticket shows the problem, its history and what this user may do', async () => {

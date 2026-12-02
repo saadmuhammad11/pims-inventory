@@ -1,7 +1,7 @@
 # Stock-take (physical verification) of a room or ward
 > Step-by-step: counting what is in one location by scanning, seeing what is missing or in the wrong place, and downloading the verification report for audits.
 
-Who: Department managers (their own department's locations) and Administrators (any location). Staff do not run stock-takes.
+Who: HODs (their own department's locations) and Administrators (any location). Staff do not run stock-takes.
 
 ## Start a count
 1. Tap **Stock-take** in the menu.

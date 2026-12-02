@@ -21,7 +21,7 @@ import { msg, type Tr, useTr } from '@/lib/i18n/tr'
 
 const ROLE_LABEL: Record<Role, string> = {
   staff: msg('Staff'),
-  manager: msg('Manager'),
+  manager: msg('HOD'),
   admin: msg('Admin'),
 }
 
@@ -83,7 +83,7 @@ function RoleSelect({
       onChange={(e) => onChange(e.target.value as Role)}
     >
       <option value="staff">{tr('Staff')}</option>
-      <option value="manager">{tr('Manager (one per department)')}</option>
+      <option value="manager">{tr('HOD - Head of Department (one per department)')}</option>
       <option value="admin">{tr('Admin')}</option>
     </SelectField>
   )
@@ -112,7 +112,7 @@ function ExpertCategoriesField({
       </legend>
       <p className="mb-2 text-xs text-neutral-500">
         {tr(
-          'Only experts rate condition. Tick the categories this manager will rate, in every department. Leave empty if they are not an expert.',
+          'Only experts rate condition. Tick the categories this HOD will rate, in every department. Leave empty if they are not an expert.',
         )}
       </p>
       <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-neutral-200 p-2">
@@ -377,7 +377,7 @@ function RowActions({ user, open }: { user: User; open: (dialog: Dialog) => void
     !user.is_active && !can('users:manage') && user.deactivated_by_id !== me?.id
   // A department manager's own account is looked after by an administrator.
   if (isSelf && !can('users:manage')) {
-    return <span className="text-xs text-neutral-500">{tr('You (manager)')}</span>
+    return <span className="text-xs text-neutral-500">{tr('You (HOD)')}</span>
   }
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-2">

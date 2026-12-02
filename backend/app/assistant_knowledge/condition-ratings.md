@@ -1,10 +1,10 @@
 # Condition ratings and category experts
 > Who rates an item's condition (category experts only), rating new items, rating earlier items, and making someone an expert.
 
-Who: Only a **category expert** rates an item's condition (1-10) - a **manager** an administrator has made the expert of a category (only managers can be experts), such as a biomedical engineer for medical equipment - and administrators. Staff, and managers who are not experts, do not rate condition.
+Who: Only a **category expert** rates an item's condition (1-10) - an **HOD** an administrator has made the expert of a category (only HODs can be experts), such as a biomedical engineer for medical equipment - and administrators. Staff, and HODs who are not experts, do not rate condition.
 
 ## What happens when an item is added
-- Staff and managers register the item without a condition (there is no Condition step for them).
+- Staff and HODs register the item without a condition (there is no Condition step for them).
 - The item waits for an expert of its category: the item page shows **Waiting for an expert to rate it** under **Condition**.
 - The category's experts are notified. While a category has no expert, the administrators are.
 - An expert of that category, or an administrator, gets a **Condition** step when registering and rates it then.
@@ -22,10 +22,10 @@ Who: Only a **category expert** rates an item's condition (1-10) - a **manager**
 - **Rated** lists the ratings already given, newest first. Every rating an item was given is kept.
 
 ## Make someone a category expert (Administrators)
-Either when adding or editing the manager in **Users** (choose the role **Manager**, then tick their categories under **Category expert for**), or from the category:
+Either when adding or editing the HOD in **Users** (choose the role **HOD**, then tick their categories under **Category expert for**), or from the category:
 1. Open **Categories & fields**.
 2. On the category, tap **Experts**.
-3. Under **Find a person**, type a name; choose the manager in **Add an expert** and tap **Add expert** (only managers are offered).
+3. Under **Find a person**, type a name; choose the HOD in **Add an expert** and tap **Add expert** (only HODs are offered).
 4. To stop someone being an expert, tap **Remove** next to their name. Ratings they already gave keep their name.
 
 ## Good to know

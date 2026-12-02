@@ -386,7 +386,7 @@ def test_urdu_questions_are_answered_in_urdu(client, staff_headers, use_model):
 def test_the_new_tools_keep_to_each_users_rights(
     client, staff_headers, admin_headers, use_model, med, icu
 ):
-    for tool in ("downtime", "replacement_plan", "contracts"):
+    for tool in ("downtime", "replacement_plan"):
         fake = use_model(call(tool), say("Only administrators."))
         ask(client, staff_headers, "Show me")
         assert "error" in tool_result(fake), tool
@@ -409,35 +409,17 @@ def test_the_new_tools_keep_to_each_users_rights(
     assert tool_result(fake)["view"] == "reported"
 
 
-def test_an_item_tells_who_to_call_and_what_is_due(client, admin_headers, use_model, med, icu):
-    from datetime import timedelta
-
-    from app.core import clock
-
+def test_an_item_tells_what_is_due(client, admin_headers, use_model, med, icu):
     item = register(client, admin_headers, med, icu, name="CT")
-    today = clock.today()
-    client.post(
-        "/api/v1/contracts",
-        headers=admin_headers,
-        json={
-            "vendor": "Siemens",
-            "contract_type": "cmc",
-            "start_date": str(today),
-            "end_date": str(today + timedelta(days=300)),
-            "response_days": 2,
-            "item_ids": [item["id"]],
-        },
-    )
     client.post(
         f"/api/v1/categories/{med.id}/pm-tasks",
         headers=admin_headers,
         json={"name": "Service", "interval_months": 6},
     )
-    fake = use_model(call("get_item", asset_id=item["asset_id"]), say("Siemens covers it."))
-    ask(client, admin_headers, "Who do I call about the CT?")
+    fake = use_model(call("get_item", asset_id=item["asset_id"]), say("A service is due."))
+    ask(client, admin_headers, "What is due on the CT?")
     facts = tool_result(fake)
-    assert facts["service_contracts"][0]["vendor"] == "Siemens"
-    assert facts["service_contracts"][0]["comes_within_days"] == 2
+    assert "service_contracts" not in facts  # contracts left the app (2026-12-02)
     assert facts["planned_maintenance"][0]["task"] == "Service"
     assert facts["open_fault_tickets"] == []
 

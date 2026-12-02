@@ -591,7 +591,7 @@ export function AdminDashboard() {
               {!everyDepartment && (
                 <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-primary-900 py-1 ps-1.5 pe-3.5 text-sm">
                   <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold tracking-wide text-accent-ink uppercase">
-                    {can('users:manage_department') ? tr('Manager') : tr('Staff')}
+                    {can('users:manage_department') ? tr('HOD') : tr('Staff')}
                   </span>
                   {ownDepartment ? (
                     <span className="text-primary-100">

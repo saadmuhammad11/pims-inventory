@@ -29,7 +29,7 @@ from app.schemas.reports import (
     StatusCount,
 )
 from app.services import items as item_service
-from app.services.due_dates import RETIRED, SOURCES, due_dates
+from app.services.due_dates import ALERT_SOURCES, RETIRED, due_dates
 
 # Same bands as the condition rubric shown when rating an item. Best first.
 CONDITION_BANDS: tuple[tuple[int, int], ...] = ((10, 10), (7, 9), (4, 6), (1, 3))
@@ -239,7 +239,7 @@ def _due(
 ) -> tuple[list[DueCount], list[DueItem]]:
     counts: list[DueCount] = []
     upcoming: list[tuple[date, int, Any]] = []
-    for source in SOURCES:
+    for source in ALERT_SOURCES:
         found = due_dates(
             db,
             source,

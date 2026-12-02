@@ -145,7 +145,7 @@ def query(user: User, view: str, status: str | None) -> Select[tuple[Ticket]]:
     elif view == "assigned":
         stmt = stmt.where(Ticket.assignee_id == user.id)
     elif not has_permission(user, Permission.TICKETS_MANAGE):
-        raise Forbidden("Only a manager or an administrator sees the queue")
+        raise Forbidden("Only an HOD or an administrator sees the queue")
     if status == "active":
         stmt = stmt.where(Ticket.status.not_in(CLOSED))
     elif status == "closed":
@@ -240,7 +240,7 @@ def create_for(
 
 def assign(db: Session, ticket: Ticket, user: User, assignee_id: int) -> User:
     if not can_manage(user, ticket):
-        raise Forbidden("Only the department's manager or an administrator assigns tickets")
+        raise Forbidden("Only the department's HOD or an administrator assigns tickets")
     _open(ticket)
     assignee = next((u for u in assignable(db, ticket) if u.id == assignee_id), None)
     if assignee is None:
@@ -257,7 +257,7 @@ def assign(db: Session, ticket: Ticket, user: User, assignee_id: int) -> User:
 
 def change_status(db: Session, ticket: Ticket, user: User, status: str, note: str | None) -> None:
     if not can_work(user, ticket):
-        raise Forbidden("Only the person it is assigned to, or a manager, updates this ticket")
+        raise Forbidden("Only the person it is assigned to, or the HOD, updates this ticket")
     _open(ticket)
     ticket.status = TicketStatus(status)
     _event(db, ticket, user, TicketEventKind.STATUS, status=ticket.status, text=note)
@@ -275,7 +275,7 @@ def resolve(
     """Resolved first, then the repair closed - so the repair's own hook sees
     a ticket already resolved and does nothing more."""
     if not can_work(user, ticket):
-        raise Forbidden("Only the person it is assigned to, or a manager, resolves this ticket")
+        raise Forbidden("Only the person it is assigned to, or the HOD, resolves this ticket")
     _open(ticket)
     ticket.status = TicketStatus.RESOLVED
     ticket.closed_at = datetime.now(UTC)
@@ -292,7 +292,7 @@ def resolve(
 
 def cancel(db: Session, ticket: Ticket, user: User, reason: str) -> None:
     if not can_manage(user, ticket):
-        raise Forbidden("Only the department's manager or an administrator cancels tickets")
+        raise Forbidden("Only the department's HOD or an administrator cancels tickets")
     _open(ticket)
     ticket.status = TicketStatus.CANCELLED
     ticket.closed_at = datetime.now(UTC)

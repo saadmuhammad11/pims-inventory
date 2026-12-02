@@ -160,7 +160,7 @@ export function PeopleTab() {
     <>
       <p className="mb-4 text-sm text-neutral-600">
         {tr(
-          'Managers and staff are asked for a check at each shift they work. Administrators are not.',
+          'HODs and staff are asked for a check at each shift they work. Administrators are not.',
         )}
       </p>
       <div className="mb-4 sm:w-72">

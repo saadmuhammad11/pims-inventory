@@ -1,7 +1,7 @@
 # Area checks: photographing your area at each shift
 > What an area check is, step-by-step how to send one, what happens to the photo, how to see what came of it, and how to resolve an issue assigned to you.
 
-Three times a day, at the start of each shift, managers and staff are asked to photograph the area they are working in. A computer model on the hospital's own machine looks at each photo against a checklist of things that should not be there (an overflowing bin, a blocked exit, exposed wiring, a broken bed), and an administrator decides what is a real problem. It is a monitoring aid; it does not replace a formal inspection.
+Three times a day, at the start of each shift, HODs and staff are asked to photograph the area they are working in. A computer model on the hospital's own machine looks at each photo against a checklist of things that should not be there (an overflowing bin, a blocked exit, exposed wiring, a broken bed), and an administrator decides what is a real problem. It is a monitoring aid; it does not replace a formal inspection.
 
 You get a notification that says **تصویر لیں / Take a photo of your area**. You then have a set time to send it (2 hours unless the administration changed it). You are reminded once if you have not sent it. After the time is up the check is recorded as missed.
 
@@ -20,7 +20,7 @@ If the screen says **کیمرے کی اجازت دیں** (**Allow the camera**),
 1. Look at the bar at the top of any page.
 2. Tap **اردو** for Urdu or **English** for English.
 
-The switch is there for everyone. Staff and managers start in Urdu, administrators in English. The choice is remembered on that phone or computer. It changes the menu, taking the photo, and the history; the other pages are in English.
+The switch is there for everyone. Staff and HODs start in Urdu, administrators in English. The choice is remembered on that phone or computer. It changes the menu, taking the photo, and the history; the other pages are in English.
 
 The check is recorded for your usual location, which an administrator sets. If you have moved to another place, ask an administrator to change it.
 

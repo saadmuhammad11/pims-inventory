@@ -8,7 +8,7 @@ Each store belongs to one of the hospital's departments (a department can have s
 ## Who sees what
 
 - **Staff** see the catalogues of their own department's stores. They cannot change them.
-- **Managers** see their own department's stores and can add, edit, retire and bring back their materials.
+- **HODs** see their own department's stores and can add, edit, retire and bring back their materials.
 - **Administrators** see every store and can change any of them.
 
 Every change is written to the Activity log. Nothing is ever deleted: a material that is no longer used is retired.

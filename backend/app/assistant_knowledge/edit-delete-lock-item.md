@@ -1,7 +1,7 @@
 # Edit, lock or delete an item
 > Step-by-step: correcting the details of a registered item, locking a record against further edits, and deleting one. Who may do which.
 
-Who: Staff and Managers edit the items they registered themselves, until an administrator locks them. Administrators edit any item, lock and unlock records, and delete.
+Who: Staff and HODs edit the items they registered themselves, until an administrator locks them. Administrators edit any item, lock and unlock records, and delete.
 
 ## Edit an item
 1. Open the item from **Inventory**.
@@ -12,7 +12,7 @@ Who: Staff and Managers edit the items they registered themselves, until an admi
 
 ## Lock a record (Administrators)
 1. Open the item from **Inventory**.
-2. Tap **Lock**. The item now shows **Locked**. Staff and Managers can no longer edit its details; they can still record maintenance and log repairs for it.
+2. Tap **Lock**. The item now shows **Locked**. Staff and HODs can no longer edit its details; they can still record maintenance and log repairs for it.
 3. To allow edits again, tap **Unlock**.
 
 ## Delete an item (Administrators)

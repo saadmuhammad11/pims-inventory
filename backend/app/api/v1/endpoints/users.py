@@ -86,7 +86,9 @@ def _check_manager_seat(
     if role != Role.MANAGER or not is_active:
         return
     if department_id is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="A manager needs a department")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, detail="An HOD (Head of Department) needs a department"
+        )
     other = db.scalar(
         select(User).where(
             User.role == Role.MANAGER,
@@ -98,7 +100,7 @@ def _check_manager_seat(
     if other is not None:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            detail=f"This department already has a manager ({other.full_name}). "
+            detail=f"This department already has an HOD ({other.full_name}). "
             "Change their role or deactivate them first.",
         )
 
@@ -267,7 +269,7 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
             raise HTTPException(
                 status.HTTP_403_FORBIDDEN,
                 detail="Only an administrator can change a role or department, "
-                "or a manager's own account",
+                "or an HOD's own account",
             )
     elif user.id == actor.id and (
         changes.get("is_active") is False or changes.get("role", Role.ADMIN) != Role.ADMIN

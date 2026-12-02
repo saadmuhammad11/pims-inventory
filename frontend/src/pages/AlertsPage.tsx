@@ -5,10 +5,8 @@ import { Button, ErrorNote, Modal, SelectField, TextAreaField } from '@/componen
 import { AlertSubject, DueBadge } from '@/features/alerts/AlertRow'
 import {
   type Alert,
-  ALERT_LABELS,
   ALERT_PAGE_SIZE,
   type AlertFilters,
-  type AlertType,
   useAcknowledgeAlert,
   useAlerts,
   useAlertSummary,
@@ -148,18 +146,7 @@ export function AlertsPage() {
       )}
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-        <SelectField
-          label={tr('Kind')}
-          value={filters.alert_type ?? ''}
-          onChange={(e) => change({ alert_type: e.target.value || undefined })}
-        >
-          <option value="">{tr('All kinds')}</option>
-          {(Object.keys(ALERT_LABELS) as AlertType[]).map((type) => (
-            <option key={type} value={type}>
-              {tr(ALERT_LABELS[type])}
-            </option>
-          ))}
-        </SelectField>
+        {/* No Kind filter: only warranty expiry raises alerts (2026-12-02). */}
         <SelectField
           label={tr('Department')}
           value={filters.department_id ?? ''}

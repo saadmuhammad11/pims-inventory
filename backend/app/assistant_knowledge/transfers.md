@@ -8,7 +8,7 @@
 4. Tap **Save changes**, or **Send for approval** if you are staff.
 
 ## Good to know
-- A transfer requested by staff waits for their department manager (or an administrator) on the **Approvals** page.
-- A manager's or administrator's own transfer is applied at once.
+- A transfer requested by staff waits for their HOD (or an administrator) on the **Approvals** page.
+- An HOD's or administrator's own transfer is applied at once.
 - After the transfer the item belongs to the other department, and your department no longer sees it.
 - Every move is kept in the item's **Transfers** history.

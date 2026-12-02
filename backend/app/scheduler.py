@@ -32,7 +32,6 @@ from app.services import (
     area_reports,
     area_schedule,
     backup_watch,
-    contracts,
     idempotency,
     login_throttle,
     notifications,
@@ -57,11 +56,8 @@ def alert_check() -> None:
             pm.notify_due(db)
     except Exception:
         log.exception("pm_check_failed")
-    try:
-        with get_sessionmaker()() as db:
-            contracts.notify_expiring(db)
-    except Exception:
-        log.exception("contract_check_failed")
+    # Service contracts are off the web app (the user, 2026-12-02): no
+    # expiry notices (contracts.notify_expiring) while nobody can manage them.
 
 
 def housekeeping() -> None:

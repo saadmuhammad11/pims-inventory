@@ -50,6 +50,12 @@ SOURCES: tuple[DueSource, ...] = (
     DueSource(AlertType.SERVICE_DUE, "next_service_due", "alert_service_lead_days", None),
 )
 SOURCE_BY_TYPE = {source.alert_type: source for source in SOURCES}
+# What raises alerts and counts on the dashboard: warranty only (the user,
+# 2026-12-02). Calibration, service and AMC are followed by Planned
+# maintenance (services/pm.py); alerting on these custom fields as well gave
+# two warnings, from two different dates, for one job. SOURCES stays whole
+# for GET /maintenance (the API is a contract).
+ALERT_SOURCES: tuple[DueSource, ...] = (SOURCE_BY_TYPE[AlertType.WARRANTY_EXPIRY],)
 
 
 def _parse(value: object) -> date | None:
