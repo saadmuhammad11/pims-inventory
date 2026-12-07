@@ -391,7 +391,9 @@ service module; keep them apart.
   (`AREA_CHECK_MAX_PHOTOS=1`; the tables hold more, the API and web app accept
   one). **No location step for staff:** `location_id` is optional and defaults
   to the person's assigned location (`area_capture.assigned_location`; with
-  none set, the first location of their department rather than a refusal). A
+  none set, the first place of their department that has an area type - else
+  its first place - rather than a refusal; since the six-department merge the
+  first place is often a plant room with no checklist, 2026-12-07). A
   reviewer corrects it with `PATCH /area-checks/submissions/{id}`
   (`correct_location`: flags move with it and are **never deleted** - the
   owner, 2026-11-24; another kind of area means another checklist, so the

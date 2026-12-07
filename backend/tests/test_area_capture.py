@@ -886,3 +886,25 @@ def test_one_person_cannot_hold_many_uploads_open(
     assert refused.status_code == 429 and refused.headers["retry-after"] == "10"
     # Others are not affected, and the person's own count is untouched.
     assert endpoint._uploads_by_user == {staff.id: endpoint.UPLOADS_PER_USER}
+
+
+def test_with_no_assigned_place_a_check_goes_where_it_can_be_analysed(db: Session) -> None:
+    # Since the wards became places of six departments, a department's first
+    # place is often a plant room: no kind of area, so no checklist.
+    department = Department(name="Islamabad Hospital (Main)", code="D-IH")
+    db.add(department)
+    db.flush()
+    plant_room = Location(department_id=department.id, block="Main", floor="G", room="Plant")
+    db.add(plant_room)
+    db.flush()
+    ward = Location(
+        department_id=department.id, block="Main", floor="1", room="MW-1", area_type=AreaType.WARD
+    )
+    db.add(ward)
+    person = make_user(db, "wardstaff", Role.STAFF, department_id=department.id)
+    db.commit()
+    assert area_capture.assigned_location(db, person).id == ward.id
+
+    ward.area_type = None  # no place with a checklist: still not turned away
+    db.commit()
+    assert area_capture.assigned_location(db, person).id == plant_room.id

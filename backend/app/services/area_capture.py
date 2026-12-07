@@ -214,17 +214,23 @@ def open_assignment(db: Session, user_id: int, *, lock: bool = False) -> AreaChe
 def assigned_location(db: Session, user: User) -> Location | None:
     """Where a person's check is recorded when they do not say: their assigned
     location. Someone with none yet is not turned away - the check goes to the
-    first location of their department, and an administrator can correct it
-    from the review screen (`correct_location`)."""
+    first place of their department that has a kind of area (so it has a
+    checklist and can be analysed), else its first place; an administrator
+    corrects it from the review screen (`correct_location`).
+
+    Since the wards became places of six departments (2026-12-02) a
+    department's first place is often a plant room with no kind of area: a
+    check filed there could never be analysed."""
     if user.location_id is not None:
         location = db.get(Location, user.location_id)
         if location is not None and location.is_active:
             return location
     query = select(Location).where(Location.is_active).order_by(Location.id).limit(1)
     if user.department_id is not None:
-        own = db.scalar(query.where(Location.department_id == user.department_id))
-        if own is not None:
-            return own
+        own = query.where(Location.department_id == user.department_id)
+        found = db.scalar(own.where(Location.area_type.is_not(None))) or db.scalar(own)
+        if found is not None:
+            return found
     return db.scalar(query)
 
 
