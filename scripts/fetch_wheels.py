@@ -20,6 +20,7 @@ ones are quick enough for the build to download itself.
 
 import hashlib
 import os
+import platform
 import re
 import sys
 import urllib.request
@@ -36,12 +37,23 @@ ALLOWED_HOST = "https://files.pythonhosted.org/"
 
 WHEEL = re.compile(r'url = "([^"]+\.whl)", hash = "sha256:([0-9a-f]{64})", size = (\d+)')
 
+# The build image (backend/Dockerfile) is python:3.12-slim -> glibc Linux (manylinux),
+# on this machine's own CPU architecture. Match wheels to that, so the wheelhouse is
+# correct whether the build runs on the ecs server (x86_64) or the DGX Spark (aarch64).
+# FETCH_ARCH overrides it, to pre-stage wheels for a different target.
+_ARCH_TAGS = {"x86_64": "x86_64", "amd64": "x86_64", "aarch64": "aarch64", "arm64": "aarch64"}
+ARCH = os.environ.get("FETCH_ARCH") or _ARCH_TAGS.get(platform.machine().lower(), platform.machine().lower())
+
 
 def usable(filename: str) -> bool:
-    """A wheel CPython 3.12 on linux/arm64 (glibc) can install."""
+    """True if CPython 3.12 on this machine (glibc Linux, ARCH) can install the wheel.
+    Linux glibc wheels are tagged `manylinux...`; `any` is pure Python. musl, macOS and
+    Windows tags are rejected (the latter two also carry an `x86_64`/`arm64` substring)."""
     parts = filename[: -len(".whl")].split("-")
-    python, abi, platform = parts[-3], parts[-2], parts[-1]
-    if "musllinux" in platform or not ("aarch64" in platform or platform == "any"):
+    python, abi, plat = parts[-3], parts[-2], parts[-1]
+    if plat == "any":
+        pass  # pure-Python wheel: installs on any platform
+    elif not (plat.startswith("manylinux") and ARCH in plat):
         return False
     if abi == "cp312" or (abi == "none" and python.startswith("py3")):
         return True
