@@ -260,9 +260,17 @@ services:
       # Strict-Transport-Security value; empty = header not sent (see run.sh).
       NGINX_HSTS: ${NGINX_HSTS:-}
     ports:
-      # The only published port. 0.0.0.0 = reachable from the local network.
-      - "0.0.0.0:${APP_PORT:-5000}:443"
+      # Loopback only: PIMS is reached by an SSH tunnel from the operator's
+      # laptop (like Satori), never exposed on the network. This box opens no
+      # ports; a public domain (pims.tmcltd.com) will front it via nginx later.
+      # HTTP for now (tunnel-only, no trusted TLS name): maps to the container's
+      # plain-HTTP server. Switch back to :443 when the HTTPS template is used.
+      - "127.0.0.1:${APP_PORT:-5000}:80"
     volumes:
+      # HTTP-only config for the tunnel setup. To go back to HTTPS (real domain
+      # or the DGX), drop this line and restore the ":443" port above — the
+      # baked-in nginx.conf (HTTPS) is unchanged.
+      - ./frontend/nginx.http.conf:/etc/nginx/templates/default.conf.template:ro
       # Folders, not single files: a renewed certificate is picked up by
       # `./run.sh certs` (which reloads nginx) without recreating the container.
       - ./certs/live:/etc/nginx/tls:ro
