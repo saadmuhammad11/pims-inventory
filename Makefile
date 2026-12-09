@@ -6,7 +6,7 @@ export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai eval-area wheels
+.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai eval-area wheels postman
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ test-backend: ## Backend tests, in their own database (docker-compose.test.yml),
 lint: ## Lint and format-check the backend
 	$(COMPOSE) exec -T backend ruff check .
 	$(COMPOSE) exec -T backend ruff format --check .
+
+postman: ## Rebuild docs/postman/PAMS.postman_collection.json from the API's OpenAPI document
+	$(COMPOSE) exec -T backend python - < backend/app/scripts/postman_collection.py > docs/postman/PAMS.postman_collection.json
 
 lock: ## Re-resolve backend/uv.lock after editing pyproject.toml
 	$(COMPOSE) run --rm --no-deps backend uv lock
