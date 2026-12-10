@@ -15,6 +15,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, StorageDep, require, run_service
+from app.api.responses import errors
 from app.core.config import get_settings
 from app.core.permissions import Permission, has_permission
 from app.db.audit import record_event
@@ -71,6 +72,15 @@ def get_my_area_check_status(user: Submitter, db: DbSession) -> MyAreaCheckStatu
     status_code=status.HTTP_201_CREATED,
     summary="Upload one area-check photo",
     openapi_extra=IMAGE_BODY,
+    responses=errors(
+        {
+            400: "The request has no image in it",
+            408: "The image did not arrive in time",
+            413: "The image is larger than allowed",
+            429: "This person already has uploads waiting; try again shortly",
+            503: "The server is busy with other uploads; try again shortly",
+        }
+    ),
 )
 async def upload_area_photo(
     request: Request, user: Submitter, db: DbSession, storage: StorageDep

@@ -6,7 +6,7 @@ export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai eval-area wheels postman
+.PHONY: help up down migrate revision seed test lint lock logs ps eval-ai eval-area wheels postman api-test
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -51,8 +51,14 @@ lint: ## Lint and format-check the backend
 	$(COMPOSE) exec -T backend ruff check .
 	$(COMPOSE) exec -T backend ruff format --check .
 
-postman: ## Rebuild docs/postman/PAMS.postman_collection.json from the API's OpenAPI document
-	$(COMPOSE) exec -T backend python - < backend/app/scripts/postman_collection.py > docs/postman/PAMS.postman_collection.json
+APITEST = docker compose -f docker-compose.apitest.yml
+
+postman: ## Rebuild docs/postman/PAMS.postman_collection.json from the current source's OpenAPI document
+	$(APITEST) run --rm --no-deps -T api python -m app.scripts.postman_collection > docs/postman/PAMS.postman_collection.json.new
+	mv docs/postman/PAMS.postman_collection.json.new docs/postman/PAMS.postman_collection.json
+
+api-test: postman ## Send every request in the Postman collection to a throw-away API and check each response against the OpenAPI document
+	$(APITEST) run --rm newman; status=$$?; $(APITEST) down --volumes >/dev/null 2>&1; exit $$status
 
 lock: ## Re-resolve backend/uv.lock after editing pyproject.toml
 	$(COMPOSE) run --rm --no-deps backend uv lock

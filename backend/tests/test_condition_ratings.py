@@ -288,6 +288,23 @@ def test_people_outside_get_a_404(
     assert client.get(f"{API}/condition-ratings").status_code == 401
 
 
+def test_a_taken_email_with_expert_categories_is_a_409(
+    client: TestClient, db: Session, admin_headers: dict
+) -> None:
+    # Choosing expert categories queries the database, which wrote the user's
+    # change first - the duplicate email escaped as a 500 (found by the
+    # Postman contract run, 2026-12-09).
+    make_user(db, "taken", Role.STAFF, email="taken@example.org")
+    other = make_user(db, "other", Role.STAFF)
+    changed = client.patch(
+        f"{API}/users/{other.id}",
+        headers=admin_headers,
+        json={"email": "taken@example.org", "expert_category_ids": []},
+    )
+    assert changed.status_code == 409, changed.text
+    assert changed.json()["detail"] == "Username or email is already in use"
+
+
 def test_expert_categories_are_chosen_on_the_user_form(
     client: TestClient,
     db: Session,

@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.api.deps import DbSession, require
+from app.api.responses import errors
 from app.api.v1.endpoints.reports import PDF, XLSX, _file
 from app.core import clock
 from app.core.permissions import Permission
@@ -26,6 +27,9 @@ DayTo = Annotated[date | None, Query(alias="to", description="Last day (default:
 MAX_DAYS = 366
 
 
+PERIOD_ERRORS = errors({400: "`from` is after `to`, or the period is longer than a year"})
+
+
 def _period(day_from: date | None, day_to: date | None) -> tuple[date, date]:
     last = day_to or clock.today()
     first = day_from or last - timedelta(days=29)
@@ -36,7 +40,11 @@ def _period(day_from: date | None, day_to: date | None) -> tuple[date, date]:
     return first, last
 
 
-@router.get("/compliance", summary="Who sent their area checks, and who missed them")
+@router.get(
+    "/compliance",
+    summary="Who sent their area checks, and who missed them",
+    responses=PERIOD_ERRORS,
+)
 def get_area_check_compliance(
     _: Reviewer,
     db: DbSession,
@@ -54,7 +62,7 @@ def get_area_check_compliance(
     "/compliance/export",
     summary="Excel export of the compliance report",
     response_class=Response,
-    responses=XLSX,
+    responses={**XLSX, **PERIOD_ERRORS},
 )
 def export_area_check_compliance(
     _: Reviewer,
@@ -75,7 +83,7 @@ def export_area_check_compliance(
     "/compliance/report",
     summary="PDF of the compliance report",
     response_class=Response,
-    responses=PDF,
+    responses={**PDF, **PERIOD_ERRORS},
 )
 def print_area_check_compliance(
     _: Reviewer,

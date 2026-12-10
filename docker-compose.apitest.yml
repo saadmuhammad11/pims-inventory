@@ -1,0 +1,91 @@
+name: pims-apitest
+
+# API CONTRACT RUN ONLY - the Postman collection against a throw-away API.
+#
+#   make api-test
+#
+# Like docker-compose.test.yml: its own project name, so its own network and
+# no shared volumes - `db` here is an in-memory Postgres, never the live one.
+# No .env is read and no port is published. The API is migrated, given the
+# seed data and the demo inventory, and Newman then sends every request in
+# docs/postman/PAMS.postman_collection.json as the seeded administrator.
+# Requests change data freely here: everything is gone when it stops.
+#
+# Uses the backend image already built (./run.sh or make up), with the
+# current source mounted - nothing is rebuilt.
+
+x-api-env: &api-env
+  APP_ENV: development
+  POSTGRES_HOST: db
+  POSTGRES_USER: pims
+  POSTGRES_PASSWORD: apitest-only-not-a-secret
+  POSTGRES_DB: pims
+  JWT_SECRET: apitest-only-jwt-secret-not-used-anywhere-else
+  SEED_ADMIN_USERNAME: admin
+  SEED_STAFF1_USERNAME: staff1
+  SEED_STAFF2_USERNAME: staff2
+  DEMO_PASSWORD: apitest-demo-password
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+    environment:
+      POSTGRES_USER: pims
+      POSTGRES_PASSWORD: apitest-only-not-a-secret
+      POSTGRES_DB: pims
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pims -d pims"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: pims-backend
+    pull_policy: never
+    environment: *api-env
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head
+      && python -m app.scripts.seed
+      && python -m app.scripts.seed_demo
+      && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready')"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+
+  newman:
+    image: postman/newman:alpine
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./docs/postman:/etc/newman
+    entrypoint: ["newman"]
+    command:
+      - run
+      - PAMS.postman_collection.json
+      - --env-var
+      - baseUrl=http://api:8000/api/v1
+      - --env-var
+      - username=admin
+      - --env-var
+      - password=1234
+      # The user requests (edit, reset password, deactivate) act on staff1, not
+      # on the administrator the run is signed in as.
+      - --env-var
+      - user_id=2
+      - --reporters
+      - cli,json
+      - --reporter-json-export
+      - /tmp/newman-report.json
+      - --reporter-cli-no-assertions
+      - --reporter-cli-no-console

@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession, run_service
+from app.api.responses import errors
 from app.core import security
 from app.core.config import get_settings
 from app.core.permissions import Permission, has_permission
@@ -135,14 +136,27 @@ def _keep_an_admin(db: Session, user: User, changes: dict) -> None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=LAST_ADMIN)
 
 
+def _conflict(db: Session, exc: IntegrityError) -> HTTPException:
+    db.rollback()
+    if "active administrator" in str(exc.orig):
+        return HTTPException(status.HTTP_409_CONFLICT, detail=LAST_ADMIN)
+    return DUPLICATE
+
+
 def _commit_or_conflict(db: Session) -> None:
     try:
         db.commit()
     except IntegrityError as exc:
-        db.rollback()
-        if "active administrator" in str(exc.orig):
-            raise HTTPException(status.HTTP_409_CONFLICT, detail=LAST_ADMIN) from None
-        raise DUPLICATE from None
+        raise _conflict(db, exc) from None
+
+
+def _flush_or_conflict(db: Session) -> None:
+    """Write the user's own changes before anything queries: a query would flush
+    them anyway, and a duplicate username or email must still be a 409."""
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        raise _conflict(db, exc) from None
 
 
 @router.get("", summary="List users")
@@ -175,7 +189,12 @@ def list_users(
     return Page(items=users, total=total, limit=limit, offset=offset)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, summary="Create a user")
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a user",
+    responses=errors({400: "Unknown department, or an HOD without a department"}),
+)
 def create_user(body: UserCreate, actor: Manager, db: DbSession) -> UserRead:
     """A department manager can only add staff, and only to their own
     department: `role` and `department_id` are set for them."""
@@ -208,11 +227,7 @@ def create_user(body: UserCreate, actor: Manager, db: DbSession) -> UserRead:
     )
     db.add(user)
     if experts:
-        try:
-            db.flush()  # the user's id, for the assignments
-        except IntegrityError:
-            db.rollback()
-            raise DUPLICATE from None
+        _flush_or_conflict(db)  # also gives the user's id, for the assignments
         condition_ratings.set_expert_categories(db, actor, user, experts)
     _commit_or_conflict(db)
     return user
@@ -230,7 +245,16 @@ def get_user(user_id: int, actor: Manager, db: DbSession) -> UserRead:
     return _get_user_or_404(db, user_id, actor)
 
 
-@router.patch("/{user_id}", summary="Update, activate or deactivate a user")
+@router.patch(
+    "/{user_id}",
+    summary="Update, activate or deactivate a user",
+    responses=errors(
+        {
+            400: "A required field set to null, an unknown department, an HOD without a "
+            "department, or deactivating yourself / removing your own admin role"
+        }
+    ),
+)
 def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -> UserRead:
     """Users are never deleted; set `is_active` to false to deactivate.
     Deactivating a user signs them out everywhere. A department manager can
@@ -314,6 +338,7 @@ def update_user(user_id: int, body: UserUpdate, actor: Manager, db: DbSession) -
     if changes.get("is_active") is False:
         auth_service.revoke_all_refresh_tokens(db, user.id)
     if experts is not None:
+        _flush_or_conflict(db)
         condition_ratings.set_expert_categories(db, actor, user, experts)
 
     _commit_or_conflict(db)

@@ -20,6 +20,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import DbSession, require, run_service
+from app.api.responses import errors
 from app.core import clock
 from app.core.config import get_settings
 from app.core.permissions import Permission
@@ -112,7 +113,17 @@ def get_import_template_file(category_id: int, _: Importer, db: DbSession) -> Re
     return _xlsx(content, f"pims-import-template-{category.code.lower()}.xlsx")
 
 
-@router.post("/imports", status_code=status.HTTP_201_CREATED, summary="Upload a file to import")
+@router.post(
+    "/imports",
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload a file to import",
+    responses=errors(
+        {
+            400: "The file cannot be read as a spreadsheet",
+            413: "The file is larger than allowed",
+        }
+    ),
+)
 def create_import(
     file: UploadFile,
     category_id: Annotated[int, Form(description="Every row becomes an item of this category")],

@@ -34,3 +34,7 @@ backend/eval_area/
 /ALL DEPARTMENT CLIENT DATA.zip
 /ALL DEPARTMENT CLIENT DATA/
 /docs/data-request/*.xlsx
+
+# Database dumps hold hospital data - never commit them
+*.dump
+pims-db-*.sql

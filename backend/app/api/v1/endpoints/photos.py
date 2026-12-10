@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, 
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, StorageDep, require, run_service
+from app.api.responses import errors
 from app.core.config import get_settings
 from app.core.permissions import (
     Permission,
@@ -74,7 +75,18 @@ def _image_response(storage: StorageDep, key: str, request: Request) -> Response
     return Response(content, media_type="image/jpeg", headers=headers)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, summary="Upload one or more photos")
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload one or more photos",
+    responses=errors(
+        {
+            400: "No files, or more than allowed in one request",
+            413: "A file, or the whole request, is larger than allowed",
+            415: "A file is not a JPEG, PNG or WebP image (HEIC is refused)",
+        }
+    ),
+)
 def upload_photos(
     files: list[UploadFile],
     user: Annotated[User, Depends(require(Permission.PHOTOS_UPLOAD))],

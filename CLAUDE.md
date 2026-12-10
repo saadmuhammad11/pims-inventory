@@ -143,7 +143,9 @@ scripts/certs/       the certificate tool image (mkcert + openssl) and certs.sh,
                      which run.sh runs in a container (see HTTPS)
 certs/               git-ignored: ca/ (the local CA - its key is a secret),
                      live/ (what nginx serves), public/ (what /setup offers)
-docs/                API_GUIDE.md (mobile developer), OPERATIONS.md (operator)
+docs/                API_GUIDE.md (mobile developer), OPERATIONS.md (operator),
+                     postman/ (generated Postman collection + environments)
+docker-compose.apitest.yml  throw-away API + Newman for `make api-test`
 Makefile             the entry point for every routine task
 .env.example         all configuration, documented; copied to .env
 backend/
@@ -1300,7 +1302,15 @@ exports and ANA's tools stay. Route them again once costs are loaded.
   Hand-built 422s must include `type`. Every operation documents 401/403/404/409/422
   (`ERROR_RESPONSES` in `main.py`); `tests/test_hardening.py` checks the OpenAPI
   document (summaries, tags, operationIds, examples, paging) - it is the contract
-  the mobile app is generated from.
+  the mobile app is generated from. A route that can answer any other status
+  (400, 408, 413, 415, 429, 502, 503) documents it with `api/responses.errors`.
+- **Postman collection** (`docs/postman/`, the mobile developer's): generated
+  from the OpenAPI document by `app/scripts/postman_collection.py` - after an
+  API change run `make postman` and commit the result; never edit it by hand.
+  `make api-test` sends every request to a throw-away API
+  (`docker-compose.apitest.yml`: own project, in-memory database, no port, no
+  `.env`) and checks each response against the document (no 500, a documented
+  status, the documented schema). Never point it at the live stack.
 - **Operational tables** (`models/ops.py`: `login_attempts`, `idempotency_keys`)
   are not audited and *are* hard-deleted by the scheduler's `housekeeping` job,
   which also soft-deletes photos uploaded but never attached (after 48 h).

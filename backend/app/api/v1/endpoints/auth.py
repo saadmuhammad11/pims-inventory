@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession
+from app.api.responses import errors
 from app.core import security
 from app.core.config import get_settings
 from app.core.permissions import permissions_for
@@ -157,7 +158,11 @@ def get_me(user: CurrentUser, db: DbSession) -> CurrentUserRead:
     )
 
 
-@router.post("/change-password", summary="Change your own password")
+@router.post(
+    "/change-password",
+    summary="Change your own password",
+    responses=errors({400: "Current password is incorrect"}),
+)
 def change_password(
     body: ChangePasswordRequest, user: CurrentUser, db: DbSession, user_agent: UserAgent = None
 ) -> TokenPair:

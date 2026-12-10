@@ -8,6 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession, require, run_service
+from app.api.responses import errors
 from app.core import clock
 from app.core.permissions import Permission, can_verify_location, can_view_item
 from app.db.audit import record_event
@@ -78,7 +79,12 @@ def _too_many() -> HTTPException:
 # --- scanning ------------------------------------------------------------------------
 
 
-@router.post("/scan", tags=["scan"], summary="Look up a scanned QR code or barcode")
+@router.post(
+    "/scan",
+    tags=["scan"],
+    summary="Look up a scanned QR code or barcode",
+    responses=errors({429: "Too many other-department items shown this hour (`Retry-After`)"}),
+)
 def scan_code(body: ScanRequest, user: Viewer, db: DbSession) -> ScanResult:
     """What a camera read: a PIMS sticker (the asset id) or a maker's barcode
     (matched against serial numbers - several items can share one). Case and
@@ -247,6 +253,7 @@ def get_verification(verification_id: int, user: Verifier, db: DbSession) -> Ver
     "/verifications/{verification_id}/scans",
     tags=["verifications"],
     summary="Add a scanned code to a stock-take",
+    responses=errors({429: "Too many other-department items shown this hour (`Retry-After`)"}),
 )
 def scan_into_verification(
     verification_id: int, body: ScanRequest, user: Verifier, db: DbSession

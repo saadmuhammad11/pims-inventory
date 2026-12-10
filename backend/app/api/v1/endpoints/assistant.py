@@ -11,6 +11,7 @@ from app.ai import get_chat_model
 from app.ai.base import ExtractionTimeout, ProviderError
 from app.ai.chat import ChatModel
 from app.api.deps import DbSession, require
+from app.api.responses import errors
 from app.core.permissions import Permission
 from app.db.audit import record_event
 from app.db.session import get_session_factory
@@ -73,7 +74,16 @@ def _note_question(db: Session, user_id: int) -> None:
     db.commit()
 
 
-@router.post("/chat", summary="Ask the assistant a question")
+@router.post(
+    "/chat",
+    summary="Ask the assistant a question",
+    responses=errors(
+        {
+            502: "The model failed to answer; try again",
+            503: "The assistant is not switched on",
+        }
+    ),
+)
 def ask_assistant(
     body: AssistantChatRequest, user: Asker, db: DbSession, chat: Chat
 ) -> AssistantReply:
@@ -113,7 +123,8 @@ def ask_assistant(
                     '"sources": []}\n\n'
                 }
             },
-        }
+        },
+        **errors({503: "The assistant is not switched on"}),
     },
 )
 def stream_assistant(

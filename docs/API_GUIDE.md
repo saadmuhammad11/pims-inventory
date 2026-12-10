@@ -6,6 +6,9 @@ request and response are in the OpenAPI document, which is the contract:
 
 - OpenAPI JSON: `https://<host>:5000/api/v1/openapi.json` (generate your client from this)
 - Interactive docs: `https://<host>:5000/api/v1/docs` (needs internet access to load; may be switched off in production)
+- Postman collection: `docs/postman/` in the repository - every endpoint with an
+  example request, sign-in that stores the tokens, and a check of every response
+  against the OpenAPI document (see `docs/postman/README.md`)
 
 `<host>` is the server's address on the hospital network. `./run.sh` prints it.
 
@@ -46,11 +49,13 @@ Every error is JSON with a `detail`:
 | 403 | Signed in, but not allowed | string | Show it; hide the action next time (see permissions) |
 | 404 | No such record | string | Show "not found" |
 | 409 | Valid, but the record's state forbids it (already imported, pending request exists, item disposed) | string | Show it; reload the record |
+| 408 | An area-check photo did not arrive in time | string | Retry the upload |
 | 411 | Upload without `Content-Length` | string | Do not use chunked uploads |
 | 413 | Body too large (photo over 15 MB) | string | Shrink the photo and retry |
 | 415 | Not a JPEG / PNG / WebP image | string | Convert and retry |
 | 422 | One or more fields are invalid | **array** | Show each message beside its field |
-| 429 | Too many failed sign-ins | string | Wait `Retry-After` seconds |
+| 429 | Too many failed sign-ins, too many other-department scans in an hour, or area-check uploads already waiting | string | Wait `Retry-After` seconds (when sent) and retry |
+| 502 / 503 | The assistant's model failed or is off; the server is busy with area-check uploads | string | Retry later |
 | 5xx | Server problem | - | Retry later (with the same `Idempotency-Key` where one applies) |
 
 A 422 looks like this; the last element of `loc` is the field:
@@ -64,7 +69,9 @@ A 422 looks like this; the last element of `loc` is the field:
 }
 ```
 
-`detail` strings are written to be shown to the user as they are.
+`detail` strings are written to be shown to the user as they are. Each operation
+lists in the OpenAPI document the statuses beyond 401/403/404/409/422 it can
+return.
 
 ## 1. Signing in
 
